@@ -1,0 +1,184 @@
+{
+  "schema": "shdlt-dirtygen-epoch-phase6-audit-results-v1",
+  "status": "PASS",
+  "recorded_at": "2026-09-16T19:45:18+08:00",
+  "console_replay": {
+    "performed": false,
+    "required": false,
+    "trigger_detected": false
+  },
+  "instruction_audit": {
+    "status": "PASS",
+    "elf_fingerprints": {
+      "matched": 34,
+      "total": 34,
+      "fields": [
+        "ELF",
+        "selection",
+        "workload window",
+        "timed window",
+        ".text.init"
+      ]
+    },
+    "backend_pairs": {
+      "matched": 17,
+      "total": 17,
+      "startup_code_equal": true
+    },
+    "mc_fence_i": {
+      "passed": 18,
+      "total": 18,
+      "active_hart_guard_precedes_boot": true,
+      "fence_i_encoding": "0x0000100f",
+      "fence_i_immediately_after_boot_return": true,
+      "fence_i_precedes_guest_mret": true
+    },
+    "single_hart_fence_i": {
+      "status": "NOT_APPLICABLE",
+      "elfs": 16,
+      "reason": "The single-hart firmware does not copy guest code at runtime."
+    },
+    "pte_rearm_ordering": {
+      "passed": 34,
+      "total": 34,
+      "single_hart_release_hfence_acquire": true,
+      "mc_hart0_rearm_release_hfence": true,
+      "mc_observer_acquire_converges_on_local_hfence": true
+    }
+  },
+  "provenance_audit": {
+    "status": "PASS",
+    "campaign_sources": {
+      "matched": 68,
+      "total": 68,
+      "common_source_fingerprint": "0d9625b93cad3155057e8f183ab52ac779af5a6ed12d41fbcb604852139f6ab0",
+      "simulator_and_parser_exit_codes_zero": true
+    },
+    "campaign_source_files": {
+      "matched": 168,
+      "total": 168
+    },
+    "historical_baseline_commit": "327f6928ab4402a2af538aac01847123efbe2dd4",
+    "historical_files": [
+      {
+        "path": "benchmarks/dirtygen/SHDLT_VALIDATION_AUDIT.md",
+        "sha256": "2bd61baa5a4d3692f900cb03a5d04ed26164fdb2f5065db5ee875c05d8b58d9c"
+      },
+      {
+        "path": "benchmarks/dirtygen/SHDLT_ISA_CONSISTENCY_AUDIT.md",
+        "sha256": "e208e14d7e58ef8559a928b0008a264bf14242b0f7f1d73a11dec5d3a498b32c"
+      },
+      {
+        "path": "benchmarks/dirtygen/SHDLT_DIRTYGEN_PERF_MC_REPORT.md",
+        "sha256": "ab59f5945e9669a240c024f1def9cb16ed1b0700bad3e22dc3aa2bfbeac81592"
+      },
+      {
+        "path": "benchmarks/dirtygen/SHDLT_BUFFER_BOUNDARY_PHASE4_REPORT.md",
+        "sha256": "12e23812d025c5938de42f2dc20be1dcd2fcb431d034a427ca0b7653c70809cf"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_validation_inputs.json",
+        "sha256": "79d7d497c00ca61d524c60152926e9a38a199191781570606ec8f1237b05e35f"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_isa_consistency_inputs.json",
+        "sha256": "4c0745ef233c0832494d28c92d46d7c2c7c0da6ba27af6cbfa9edecce7edea21"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_isa_consistency_results.json",
+        "sha256": "a9ce2abcd897d0075eb2b9c801ea2384a9015024e24cdab014ea756405554d65"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_inputs.json",
+        "sha256": "2f4b631dc77c894eb35b903c96bd31ed34808da9c37d41652269f7a3700c4103"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_results.json",
+        "sha256": "6b03624dcd57298e47c7917f5ef5ecc3d9920308f55597b5448f25c5bd732aea"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_buffer_boundary_phase4_inputs.json",
+        "sha256": "b765454bbab762eb01da39d739310081810ee8d380a8aaa5217d0386beae15c0"
+      },
+      {
+        "path": "benchmarks/dirtygen/audit/shdlt_buffer_boundary_phase4_results.json",
+        "sha256": "24ee5311c4558a03b1a69f8ded631d7416b06b422073eb35e7a569c1cd221032"
+      }
+    ],
+    "historical_files_matched": 11,
+    "historical_files_changed_since_baseline": 0,
+    "protected_files": {
+      "matched": 61,
+      "total": 61
+    },
+    "legacy_manifest": {
+      "matched": 43,
+      "total": 43
+    },
+    "top_level_gitlinks_match": true
+  },
+  "phase5_aggregate_evidence": {
+    "status": "PASS",
+    "sources": 68,
+    "backend_groups": 34,
+    "raw_samples": 408,
+    "measured_samples": 340,
+    "measured_pairings": 170,
+    "files": {
+      "campaign_manifest": "f0d153ce7283312358cd36fbd097f70c0820ecb5fa237d9e2dbfb6e44317812f",
+      "launch_control": "d8218e587d5f343561edba2d62b7fd0340a0dfb6ce317fec6a17044029ae3fcb",
+      "comparison_e0_json": "da3d3879125ef0235ac47244c4cb909dbc095489d228fe1837b377549c75caff",
+      "comparison_e0_csv": "0583982bcf07c4edeb2d91f581f8429de6d93377a55d8caade55b7f383be1fad",
+      "comparison_e1_json": "5fe314966b3eff28cd12aeaf294de2bc8247a55654c0f10434788f946183bfb7",
+      "comparison_e1_csv": "2ed7361167622e8cc1a0cccb3c345424c5200fccfe5bb02be4d9c4f910381498",
+      "comparison_complete_json": "9c45c486f3afbd973d7280d8137c019505e7b8ab86a0459437544dfa14416778",
+      "comparison_complete_csv": "eff54e1bc60b883dbd4034a87570135c6c0171060b54cff6cc07776712d876c1",
+      "summary_json": "5e510901c155820a4342262e05b7cdeda11cf6764a2b4a9e11f690d01f98c42a",
+      "summary_csv": "5cbc3ed4dcf834b23d1b156d861495c6dc7ceb2c53e34a429c3c9d369349b151"
+    }
+  },
+  "preserved_failures": [
+    {
+      "phase": "phase4",
+      "classification": "four-worker host resource timeouts",
+      "manifest_sha256": "307f90b33d2b03d037ebe9d64d662edc05a3241042abe1fb2250a6def7ba6e64",
+      "status": "failed"
+    },
+    {
+      "phase": "phase5-initial",
+      "classification": "MC H1 HPM configuration assumption",
+      "manifest_sha256": "3cd99b709f668df027191e6eedb6dedd058a1435d3bcec910815365b8632e231",
+      "status": "failed"
+    },
+    {
+      "phase": "phase5-hpmfix",
+      "classification": "host resource timeout",
+      "manifest_sha256": "2c4d742ee9029426e7dbea41adde7b348f0f75b0e05b0928e861404aad4f9cfd",
+      "status": "failed"
+    }
+  ],
+  "regressions": {
+    "phase6_targeted_python": {
+      "status": "PASS",
+      "passed": 10,
+      "total": 10
+    },
+    "dirtygen_python": {
+      "status": "PASS",
+      "passed": 232,
+      "total": 232
+    }
+  },
+  "ignored_outputs": {
+    "audit_json_sha256": "bd21e274fde85a5c7a9c006dacf843b14361ce6ae51ee8c50f079c118b3186e0",
+    "audit_csv_sha256": "e70431db7f08b808bfbf0ccba882e84064be5ca0c91e4355cfb6a5453bf1b471",
+    "audit_markdown_sha256": "db6c2700e1ee300d068f8076a9954c3d991da6706a65941bf10d6396eb8491da"
+  },
+  "not_performed": [
+    "UART console replay",
+    "performance statistic recomputation",
+    "ELF rebuild",
+    "TestBench or RVLS campaign",
+    "top-level gitlink update"
+  ]
+}
