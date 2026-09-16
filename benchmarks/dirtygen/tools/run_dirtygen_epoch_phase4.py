@@ -11,8 +11,9 @@ import os
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from run_dirtygen_epoch import (BLOCKS, IDENTIFIER, build_command, elf_path,
                                 fingerprints, find_repo_root, now,
@@ -20,7 +21,10 @@ from run_dirtygen_epoch import (BLOCKS, IDENTIFIER, build_command, elf_path,
 from run_dirtygen_perf import write_metadata
 
 
-SCHEMA = "shdlt-dirtygen-epoch-phase4-campaign-v1"
+SCHEMA = "shdlt-dirtygen-epoch-phase4-campaign-v2"
+CONTROL_SCHEMA = "shdlt-dirtygen-epoch-phase4-launch-control-v1"
+CONTROL_FILENAME = "launch-control.json"
+CONTROL_POLL_SECONDS = 1.0
 TRACE_POLICY = "on-failure"
 
 
@@ -79,6 +83,108 @@ class Pair:
                 "selections": [selection.record() | {"status": "pending",
                                                        "attempts": []}
                                for selection in self.selections]}
+
+
+def launch_control_document(experiment_id: str, maximum_jobs: int,
+                            desired_jobs: int) -> dict[str, Any]:
+    if maximum_jobs < 1 or desired_jobs < 0 or desired_jobs > maximum_jobs:
+        raise ValueError("invalid launch-control job count")
+    return {"schema": CONTROL_SCHEMA, "campaign_schema": SCHEMA,
+            "experiment_id": experiment_id, "maximum_jobs": maximum_jobs,
+            "desired_jobs": desired_jobs, "generation": 0,
+            "updated_at": now()}
+
+
+def validate_launch_control(document: dict[str, Any], experiment_id: str,
+                            maximum_jobs: int) -> None:
+    desired = document.get("desired_jobs")
+    generation = document.get("generation")
+    if document.get("schema") != CONTROL_SCHEMA or \
+            document.get("campaign_schema") != SCHEMA or \
+            document.get("experiment_id") != experiment_id or \
+            document.get("maximum_jobs") != maximum_jobs or \
+            not isinstance(desired, int) or isinstance(desired, bool) or \
+            desired < 0 or desired > maximum_jobs or \
+            not isinstance(generation, int) or isinstance(generation, bool) or \
+            generation < 0:
+        raise RuntimeError("invalid or mismatched launch control")
+
+
+def read_launch_control(path: Path, experiment_id: str,
+                        maximum_jobs: int) -> dict[str, Any]:
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"cannot read launch control {path}: {error}") from error
+    if not isinstance(document, dict):
+        raise RuntimeError("launch control is not an object")
+    validate_launch_control(document, experiment_id, maximum_jobs)
+    return document
+
+
+class LaunchControl:
+    """Observe an atomically updated launch limit and audit each transition."""
+
+    def __init__(self, root: Path, manifest: dict[str, Any],
+                 save: Callable[[], None], lock: threading.RLock):
+        self.path = root / CONTROL_FILENAME
+        self.manifest = manifest
+        self.save = save
+        self.lock = lock
+
+    def desired_jobs(self) -> int:
+        document = read_launch_control(
+            self.path, self.manifest["experiment_id"], self.manifest["jobs"])
+        observed = {"path": CONTROL_FILENAME,
+                    "maximum_jobs": document["maximum_jobs"],
+                    "desired_jobs": document["desired_jobs"],
+                    "generation": document["generation"],
+                    "paused": document["desired_jobs"] == 0,
+                    "observed_at": now()}
+        with self.lock:
+            previous = self.manifest.get("launch_control", {})
+            changed = (previous.get("generation") != observed["generation"] or
+                       previous.get("desired_jobs") != observed["desired_jobs"])
+            if changed:
+                self.manifest["launch_control"] = observed
+                self.manifest.setdefault("launch_control_history", []).append(
+                    {key: observed[key] for key in
+                     ("generation", "desired_jobs", "paused", "observed_at")})
+                self.save()
+        return document["desired_jobs"]
+
+
+def run_dynamic_batch(batch: list[Any], maximum_jobs: int,
+                      stop: threading.Event, run_item: Callable[[Any], None],
+                      desired_jobs: Callable[[], int],
+                      on_error: Callable[[Any, BaseException], None],
+                      poll_seconds: float = CONTROL_POLL_SECONDS) -> None:
+    """Run work with a live 0..maximum launch limit; never cancel active work."""
+    next_index = 0
+    active: dict[concurrent.futures.Future[None], Any] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=maximum_jobs) as pool:
+        while active or next_index < len(batch):
+            if stop.is_set() and not active:
+                break
+            limit = min(maximum_jobs, desired_jobs())
+            while not stop.is_set() and next_index < len(batch) and \
+                    len(active) < limit:
+                item = batch[next_index]
+                next_index += 1
+                active[pool.submit(run_item, item)] = item
+            if active:
+                done, _ = concurrent.futures.wait(
+                    active, timeout=poll_seconds,
+                    return_when=concurrent.futures.FIRST_COMPLETED)
+                for future in done:
+                    item = active.pop(future)
+                    try:
+                        future.result()
+                    except BaseException as error:
+                        stop.set()
+                        on_error(item, error)
+            elif not stop.is_set() and next_index < len(batch):
+                time.sleep(poll_seconds)
 
 
 def configurations() -> list[Config]:
@@ -248,6 +354,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print(json.dumps({"schema": SCHEMA, "trace_policy": TRACE_POLICY,
             "jobs": args.jobs, "host_timeout_seconds": args.host_timeout_seconds,
+            "launch_control": {"schema": CONTROL_SCHEMA,
+                               "initial_desired_jobs": args.jobs,
+                               "pause_value": 0},
             "pair_count": len(pairs), "selection_count": len(pairs) * 2,
             "raw_sample_count": len(pairs) * 12,
             "measured_sample_count": len(pairs) * 10,
@@ -278,6 +387,14 @@ def main(argv: list[str] | None = None) -> int:
         if root.exists():
             raise RuntimeError(f"output root exists without manifest: {root}")
         root.mkdir(parents=True)
+        control_document = launch_control_document(
+            args.experiment_id, args.jobs, args.jobs)
+        write_metadata(root / CONTROL_FILENAME, control_document)
+        initial_control = {"path": CONTROL_FILENAME,
+                           "maximum_jobs": args.jobs,
+                           "desired_jobs": args.jobs,
+                           "generation": 0, "paused": False,
+                           "observed_at": now()}
         manifest = {"schema": SCHEMA, "status": "initialized",
             "experiment_id": args.experiment_id, "seed": args.seed,
             "jobs": args.jobs, "host_timeout_seconds": args.host_timeout_seconds,
@@ -287,6 +404,10 @@ def main(argv: list[str] | None = None) -> int:
             "raw_sample_count": 408, "measured_sample_count": 340,
             "measured_pairing_count": 170, "canary": pairs[0].key,
             "blocks_serial": True, "pair_serial": True,
+            "launch_control": initial_control,
+            "launch_control_history": [
+                {key: initial_control[key] for key in
+                 ("generation", "desired_jobs", "paused", "observed_at")}],
             "comparisons": {}, "summary": None, "diagnostic": None,
             "pairs": [pair.record() for pair in pairs]}
         write_metadata(manifest_path, manifest)
@@ -294,6 +415,10 @@ def main(argv: list[str] | None = None) -> int:
     def save() -> None:
         with lock:
             write_metadata(manifest_path, manifest)
+
+    control = LaunchControl(root, manifest, save, lock)
+    # Fail closed before doing work if the control file is absent or mismatched.
+    control.desired_jobs()
 
     try:
         manifest["status"] = "prebuilding"; save()
@@ -361,34 +486,22 @@ def main(argv: list[str] | None = None) -> int:
             pair_row["status"] = "passed"; save()
 
     def run_batch(batch: list[Pair], jobs: int) -> None:
-        pending = iter(batch)
-        active: dict[concurrent.futures.Future[None], Pair] = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            def launch() -> None:
-                while not stop.is_set() and len(active) < jobs:
-                    try:
-                        pair = next(pending)
-                    except StopIteration:
-                        return
-                    active[pool.submit(run_pair, pair)] = pair
-            launch()
-            while active:
-                done, _ = concurrent.futures.wait(active,
-                    return_when=concurrent.futures.FIRST_COMPLETED)
-                for future in done:
-                    pair = active.pop(future)
-                    try:
-                        future.result()
-                    except BaseException as error:
-                        stop.set()
-                        with lock:
-                            rows[pair.key]["status"] = "failed"
-                            if not first_failure:
-                                first_failure.append({"selection": None,
-                                    "output": None, "exit_code": 1,
-                                    "internal_error": repr(error)})
-                            save()
-                launch()
+        def record_error(pair: Pair, error: BaseException) -> None:
+            with lock:
+                rows[pair.key]["status"] = "failed"
+                if not first_failure:
+                    first_failure.append({"selection": None,
+                        "output": None, "exit_code": 1,
+                        "internal_error": repr(error)})
+                save()
+        run_dynamic_batch(batch, jobs, stop, run_pair, control.desired_jobs,
+                          record_error)
+
+    def wait_until_launch_enabled() -> None:
+        # A primary failure stops the matrix, but an operator pause also applies
+        # to the one allowed diagnostic launch.  Ignore the fail-fast event here.
+        while control.desired_jobs() == 0:
+            time.sleep(CONTROL_POLL_SECONDS)
 
     def passing_roots(block: str | None = None) -> list[Path]:
         roots = []
@@ -446,6 +559,7 @@ def main(argv: list[str] | None = None) -> int:
 
         failure = first_failure[0]
         if failure.get("selection") is not None:
+            wait_until_launch_enabled()
             selection_data = failure["selection"]
             config = Config(selection_data["profile"], selection_data["workload"],
                             selection_data["value"], selection_data["harts"])

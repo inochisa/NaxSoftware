@@ -458,6 +458,22 @@ comparison contains 68 sources, 34 groups and 170 measured pairings;
 `collect_dirtygen_epoch_phase4.py` combines the five E0 and five E1 pairings for
 each of the 17 workload selections.
 
+Version-2 campaigns also create an atomic `launch-control.json`. The configured
+`--jobs` remains the immutable maximum and resume fingerprint, while the live
+desired limit can be changed without cancelling active pairs:
+
+```bash
+python3 tools/control_dirtygen_epoch_phase4.py --output-root CAMPAIGN --pause
+python3 tools/control_dirtygen_epoch_phase4.py --output-root CAMPAIGN --jobs 1
+python3 tools/control_dirtygen_epoch_phase4.py --output-root CAMPAIGN --show
+```
+
+Pausing sets the desired limit to zero and prevents new pair or diagnostic
+launches; already running pairs finish normally. Lowering the limit likewise
+never kills work, and the scheduler records every observed generation change
+in the manifest. Malformed, missing or campaign-mismatched control data fails
+closed.
+
 ### Phase-3 RVLS gate and architecture campaign
 
 The phase-3 driver runs independent TestBench groups with bounded `--jobs`
