@@ -1,0 +1,474 @@
+{
+  "schema": "shdlt-dirtygen-epoch-phase5-results-v1",
+  "recorded_at": "2026-09-16T18:40:26+08:00",
+  "status": "PASS",
+  "architecture_status": "PASS",
+  "trace_status": "NOT_COLLECTED",
+  "campaign": {
+    "experiment_id": "epoch-phase5-full-j3-t10800-20260915",
+    "status": "PASS",
+    "start_time": "2026-09-15T13:12:33.235993+08:00",
+    "end_time": "2026-09-16T18:40:26.055453+08:00",
+    "counts": {
+      "workload_configurations": 17,
+      "backend_groups": 34,
+      "sources": 68,
+      "raw_samples": 408,
+      "measured_samples": 340,
+      "measured_pairings": 170,
+      "passed_groups": 34,
+      "failed_groups": 0,
+      "timeouts": 0,
+      "diagnostic_replays": 0
+    },
+    "oracles": {
+      "firmware_failures": 0,
+      "canonical_bitmap_mismatches": 0,
+      "missing_pages": 0,
+      "extra_pages": 0,
+      "pte_errors": 0,
+      "data_errors": 0,
+      "rearm_errors": 0,
+      "timing_errors": 0,
+      "sync_errors": 0,
+      "scan_entries_per_sample": 128,
+      "scan_logger_entries": 0,
+      "scan_index": 0,
+      "same_pte_canonical_pages": 1,
+      "hfence_and_backend_reset_acks_complete": true,
+      "backend_code_windows_match": true,
+      "backend_workload_instret_match": true,
+      "backend_cpu_configuration_match": true
+    },
+    "trace_interpretation": "The primary architecture campaign intentionally did not collect physical trace. Firmware and pairing oracles passed; physical lifecycle claims are inherited only from the Phase-3 RVLS smoke and Phase-4 diagnostic evidence."
+  },
+  "statistics": {
+    "method": "Per-repetition backend pairing followed by median, min, max, MAD and inclusive IQR; no difference-of-medians substitution.",
+    "e0_e1_summaries_equal_excluding_block_label": true,
+    "combined_pairings_per_selection": 10,
+    "performance_threshold_used_for_pass": false
+  },
+  "performance_medians_cycles": [
+    {
+      "profile": "mc",
+      "harts": 1,
+      "workload": "private-strong",
+      "dirty_pages": 128,
+      "scan_workload": 13822,
+      "log_workload": 15063,
+      "runtime_overhead": 1241,
+      "scan_harvest": 42332,
+      "log_harvest": 55136,
+      "harvest_saving": -12806,
+      "scan_pause": 43920,
+      "log_pause": 56735,
+      "pause_saving": -12818,
+      "scan_epoch": 57742,
+      "log_epoch": 71798,
+      "net_epoch_gain": -14059,
+      "epoch_speedup": 0.8042285300426196
+    },
+    {
+      "profile": "mc",
+      "harts": 1,
+      "workload": "private-weak",
+      "dirty_pages": 32,
+      "scan_workload": 3481,
+      "log_workload": 3870,
+      "runtime_overhead": 389,
+      "scan_harvest": 27731,
+      "log_harvest": 22749,
+      "harvest_saving": 4972,
+      "scan_pause": 29293,
+      "log_pause": 24328,
+      "pause_saving": 4961,
+      "scan_epoch": 32774,
+      "log_epoch": 28198,
+      "net_epoch_gain": 4576,
+      "epoch_speedup": 1.162090251170711
+    },
+    {
+      "profile": "mc",
+      "harts": 1,
+      "workload": "same-pte",
+      "dirty_pages": 1,
+      "scan_workload": 150,
+      "log_workload": 172,
+      "runtime_overhead": 22,
+      "scan_harvest": 22987,
+      "log_harvest": 12277,
+      "harvest_saving": 10693,
+      "scan_pause": 24472,
+      "log_pause": 13775,
+      "pause_saving": 10682,
+      "scan_epoch": 24622,
+      "log_epoch": 13947,
+      "net_epoch_gain": 10660,
+      "epoch_speedup": 1.7644865174985658
+    },
+    {
+      "profile": "mc",
+      "harts": 2,
+      "workload": "private-strong",
+      "dirty_pages": 128,
+      "scan_workload": 8424,
+      "log_workload": 9263,
+      "runtime_overhead": 885,
+      "scan_harvest": 43437,
+      "log_harvest": 55525,
+      "harvest_saving": -12135,
+      "scan_pause": 45367,
+      "log_pause": 57462,
+      "pause_saving": -12118,
+      "scan_epoch": 53793,
+      "log_epoch": 66725,
+      "net_epoch_gain": -13008,
+      "epoch_speedup": 0.8052665459063758
+    },
+    {
+      "profile": "mc",
+      "harts": 2,
+      "workload": "private-weak",
+      "dirty_pages": 64,
+      "scan_workload": 4256,
+      "log_workload": 4744,
+      "runtime_overhead": 509,
+      "scan_harvest": 33524,
+      "log_harvest": 34046,
+      "harvest_saving": -534,
+      "scan_pause": 35434,
+      "log_pause": 35966,
+      "pause_saving": -572,
+      "scan_epoch": 39624,
+      "log_epoch": 40705,
+      "net_epoch_gain": -1039,
+      "epoch_speedup": 0.9744485158497898
+    },
+    {
+      "profile": "mc",
+      "harts": 2,
+      "workload": "same-pte",
+      "dirty_pages": 1,
+      "scan_workload": 186,
+      "log_workload": 248,
+      "runtime_overhead": 63,
+      "scan_harvest": 23732,
+      "log_harvest": 12976,
+      "harvest_saving": 10756,
+      "scan_pause": 25493,
+      "log_pause": 14769,
+      "pause_saving": 10722,
+      "scan_epoch": 25681,
+      "log_epoch": 15017,
+      "net_epoch_gain": 10664,
+      "epoch_speedup": 1.7101285210095225
+    },
+    {
+      "profile": "mc",
+      "harts": 4,
+      "workload": "private-strong",
+      "dirty_pages": 128,
+      "scan_workload": 5099,
+      "log_workload": 5892,
+      "runtime_overhead": 721,
+      "scan_harvest": 44316,
+      "log_harvest": 55411,
+      "harvest_saving": -11003,
+      "scan_pause": 46419,
+      "log_pause": 57538,
+      "pause_saving": -11119,
+      "scan_epoch": 51533,
+      "log_epoch": 63388,
+      "net_epoch_gain": -11865,
+      "epoch_speedup": 0.8129434021756267
+    },
+    {
+      "profile": "mc",
+      "harts": 4,
+      "workload": "private-weak",
+      "dirty_pages": 128,
+      "scan_workload": 5075,
+      "log_workload": 5746,
+      "runtime_overhead": 677,
+      "scan_harvest": 44200,
+      "log_harvest": 55361,
+      "harvest_saving": -11165,
+      "scan_pause": 46423,
+      "log_pause": 57585,
+      "pause_saving": -11177,
+      "scan_epoch": 51537,
+      "log_epoch": 63340,
+      "net_epoch_gain": -11707,
+      "epoch_speedup": 0.8148915312124471
+    },
+    {
+      "profile": "mc",
+      "harts": 4,
+      "workload": "same-pte",
+      "dirty_pages": 1,
+      "scan_workload": 213,
+      "log_workload": 320,
+      "runtime_overhead": 77,
+      "scan_harvest": 24345,
+      "log_harvest": 13834,
+      "harvest_saving": 10498,
+      "scan_pause": 26342,
+      "log_pause": 15836,
+      "pause_saving": 10526,
+      "scan_epoch": 26557,
+      "log_epoch": 16157,
+      "net_epoch_gain": 10449,
+      "epoch_speedup": 1.6460406750324534
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "repeat",
+      "value": 1,
+      "dirty_pages": 1,
+      "runtime_overhead": 22,
+      "harvest_saving": 10531,
+      "pause_saving": 10513,
+      "net_epoch_gain": 10491,
+      "scan_epoch": 22573,
+      "log_epoch": 12082,
+      "epoch_speedup": 1.8683165038900844
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "repeat",
+      "value": 8,
+      "dirty_pages": 1,
+      "runtime_overhead": 22,
+      "harvest_saving": 10531,
+      "pause_saving": 10513,
+      "net_epoch_gain": 10491,
+      "scan_epoch": 22710,
+      "log_epoch": 12219,
+      "epoch_speedup": 1.85858089860054
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "repeat",
+      "value": 128,
+      "dirty_pages": 1,
+      "runtime_overhead": 22,
+      "harvest_saving": 10531,
+      "pause_saving": 10512,
+      "net_epoch_gain": 10490,
+      "scan_epoch": 25110,
+      "log_epoch": 14624,
+      "epoch_speedup": 1.717128205128205
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "repeat",
+      "value": 4096,
+      "dirty_pages": 1,
+      "runtime_overhead": 22,
+      "harvest_saving": 10531,
+      "pause_saving": 10512,
+      "net_epoch_gain": 10490,
+      "scan_epoch": 104470,
+      "log_epoch": 93984,
+      "epoch_speedup": 1.1115922753630898
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "unique",
+      "value": 1,
+      "dirty_pages": 1,
+      "runtime_overhead": 22,
+      "harvest_saving": 10531,
+      "pause_saving": 10516,
+      "net_epoch_gain": 10493,
+      "scan_epoch": 22594,
+      "log_epoch": 12101,
+      "epoch_speedup": 1.8670357821667631
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "unique",
+      "value": 8,
+      "dirty_pages": 8,
+      "runtime_overhead": 176,
+      "harvest_saving": 9278,
+      "pause_saving": 9260,
+      "net_epoch_gain": 9084,
+      "scan_epoch": 24356,
+      "log_epoch": 15274,
+      "epoch_speedup": 1.5948529893261738
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "unique",
+      "value": 32,
+      "dirty_pages": 32,
+      "runtime_overhead": 389,
+      "harvest_saving": 5034,
+      "pause_saving": 5018,
+      "net_epoch_gain": 4629,
+      "scan_epoch": 30459,
+      "log_epoch": 25831,
+      "epoch_speedup": 1.1791327913279133
+    },
+    {
+      "profile": "single",
+      "harts": 1,
+      "workload": "unique",
+      "value": 128,
+      "dirty_pages": 128,
+      "runtime_overhead": 1241,
+      "harvest_saving": -11990,
+      "pause_saving": -12008,
+      "net_epoch_gain": -13249,
+      "scan_epoch": 54828,
+      "log_epoch": 68080,
+      "epoch_speedup": 0.8053821408111403
+    }
+  ],
+  "conclusions": {
+    "sparse_one_page": "SHDLT_LOG saves about 10.45k to 10.66k epoch cycles; median speedup is 1.646x to 1.868x.",
+    "unique_8_pages": "SHDLT_LOG saves 9084 epoch cycles and reaches 1.595x.",
+    "unique_32_pages": "SHDLT_LOG saves 4629 epoch cycles and reaches 1.179x.",
+    "private_weak_h2_64_pages": "The crossover is reached: SHDLT_LOG loses 1039 cycles and is 0.974x.",
+    "dense_128_pages": "SHDLT_LOG loses 11.7k to 14.1k epoch cycles and reaches only 0.804x to 0.815x.",
+    "repeat_4096": "The fixed sparse harvest saving remains about 10.49k cycles, but the long workload reduces end-to-end speedup to 1.112x.",
+    "interpretation": "For this 128-PTE serial-scan implementation, logging wins for sparse dirty sets, approaches crossover between 32 and 64 dirty pages, and loses for dense dirty sets. These are implementation measurements, not ISA thresholds."
+  },
+  "history": {
+    "phase3_smoke": {
+      "status": "PASS_AFTER_TIMEOUT_RESTART",
+      "final_processes": 18,
+      "raw_samples": 108,
+      "measured_samples": 90,
+      "measured_pairings": 45,
+      "architecture_processes": 6,
+      "rvls_processes": 12,
+      "first_manifest": {
+        "path": "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase3/epoch-phase3-20260912-gate-v2/manifest.json",
+        "sha256": "f97740f5877f4bf2fdd709d3a0974d3398c60b71290d5e3cd108853f9befa7d1"
+      },
+      "completion_manifest": {
+        "path": "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase3/epoch-phase3-20260912-gate-v3/manifest.json",
+        "sha256": "52fac6ea61faba847553928d0263d11eff1b79169d864b9f5c3150972cce4b2b"
+      },
+      "rvls_mismatches": 0,
+      "unclosed_lifecycles": 0,
+      "drain_residuals": 0
+    },
+    "phase4_four_worker_campaign": {
+      "status": "FAILED_HOST_RESOURCE_TIMEOUTS",
+      "preserved_as_failure": true,
+      "manifest": {
+        "path": "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase4/epoch-phase4-architecture-full-20260913/manifest.json",
+        "sha256": "307f90b33d2b03d037ebe9d64d662edc05a3241042abe1fb2250a6def7ba6e64"
+      },
+      "independent_h4_scan_replays": [
+        {
+          "workload": "private-strong",
+          "status": "PASS",
+          "trace": true,
+          "metadata_sha256": "0639bd654bec4f3344bf039e6b3b6a38ee0e1c85bb158438247e17c6bb6c4004"
+        },
+        {
+          "workload": "private-weak",
+          "status": "PASS",
+          "trace": false,
+          "metadata_sha256": "7a0253f14714c52731867a45a3bbbb60482ced57c948ec6fdcdd70df82692032"
+        },
+        {
+          "workload": "same-pte",
+          "status": "PASS",
+          "trace": false,
+          "metadata_sha256": "1044644bcfd98fd8ebfe7784e5f73c66784d38327593de5b56c5c10b707875c0"
+        }
+      ]
+    },
+    "phase5_initial_hpm_failure": {
+      "status": "FAIL",
+      "preserved_as_failure": true,
+      "classification": "MC_H1_HPM_CONFIGURATION_ASSUMPTION",
+      "resolution_commit": "436c12b00c3e0b2b27774e33f7eb4bb406f22360",
+      "manifest_sha256": "3cd99b709f668df027191e6eedb6dedd058a1435d3bcec910815365b8632e231"
+    },
+    "phase5_hpmfix_resource_timeout": {
+      "status": "FAIL",
+      "preserved_as_failure": true,
+      "classification": "HOST_RESOURCE_TIMEOUT",
+      "selection": "E1:mc:h4:same-pte:none:pte-scan-serial",
+      "timeout_seconds": 7200,
+      "manifest_sha256": "2c4d742ee9029426e7dbea41adde7b348f0f75b0e05b0928e861404aad4f9cfd",
+      "standalone_replay": {
+        "status": "PASS",
+        "trace": false,
+        "duration_seconds": 3246,
+        "elf_sha256": "e7fbb2a510297f6ac34ceade30321d4ebe3ab371997b5292234993086abdcabc",
+        "metadata_sha256": "d346937f8d2e7012cbdb4d479c9ee59efed6532a5cbee17b23c0271514662759"
+      }
+    }
+  },
+  "regressions": {
+    "dirtygen_python": {
+      "status": "PASS",
+      "passed": 222,
+      "total": 222
+    },
+    "epoch_host_c": {
+      "status": "PASS"
+    },
+    "protected_files": {
+      "status": "PASS",
+      "matched": 61,
+      "total": 61
+    },
+    "frozen_manifest": {
+      "status": "PASS",
+      "matched": 43,
+      "total": 43
+    },
+    "old_performance_elf_rebuild": {
+      "status": "PASS",
+      "byte_identical": 54,
+      "total": 54,
+      "single_hart": 14,
+      "multihart": 40,
+      "rebuild_root": "ext/NaxSoftware/benchmarks/dirtygen/build/epoch-final-rebuild-20260916"
+    },
+    "top_level_gitlinks": {
+      "status": "PASS",
+      "updated": false
+    }
+  },
+  "evidence": {
+    "campaign_manifest": {
+      "path": "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase5/epoch-phase5-full-j3-t10800-20260915/manifest.json",
+      "sha256": "f0d153ce7283312358cd36fbd097f70c0820ecb5fa237d9e2dbfb6e44317812f"
+    },
+    "launch_control": {
+      "path": "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase5/epoch-phase5-full-j3-t10800-20260915/launch-control.json",
+      "sha256": "d8218e587d5f343561edba2d62b7fd0340a0dfb6ce317fec6a17044029ae3fcb"
+    },
+    "comparison_e0_json_sha256": "da3d3879125ef0235ac47244c4cb909dbc095489d228fe1837b377549c75caff",
+    "comparison_e0_csv_sha256": "0583982bcf07c4edeb2d91f581f8429de6d93377a55d8caade55b7f383be1fad",
+    "comparison_e1_json_sha256": "5fe314966b3eff28cd12aeaf294de2bc8247a55654c0f10434788f946183bfb7",
+    "comparison_e1_csv_sha256": "2ed7361167622e8cc1a0cccb3c345424c5200fccfe5bb02be4d9c4f910381498",
+    "comparison_complete_json_sha256": "9c45c486f3afbd973d7280d8137c019505e7b8ab86a0459437544dfa14416778",
+    "comparison_complete_csv_sha256": "eff54e1bc60b883dbd4034a87570135c6c0171060b54cff6cc07776712d876c1",
+    "summary_json_sha256": "5e510901c155820a4342262e05b7cdeda11cf6764a2b4a9e11f690d01f98c42a",
+    "summary_csv_sha256": "5cbc3ed4dcf834b23d1b156d861495c6dc7ceb2c53e34a429c3c9d369349b151"
+  },
+  "out_of_scope_not_run": [
+    "RVLS full matrix",
+    "parallel PTE scan",
+    "Linux/KVM",
+    "FPGA",
+    "other ISA extension experiments"
+  ]
+}

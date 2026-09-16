@@ -1,0 +1,168 @@
+{
+  "schema": "shdlt-dirtygen-epoch-phase5-inputs-v1",
+  "scope": "resource-safe-complete-dirty-epoch-architecture-campaign",
+  "recorded_at": "2026-09-16T18:40:26+08:00",
+  "status": "PASS",
+  "tested_repositories": {
+    "VexiiRiscv": {
+      "head": "1f29cf11971232d967fb8eb5bd47b3d17590ba1c",
+      "branch": "ext/shdlt"
+    },
+    "NaxSoftware": {
+      "head": "436c12b00c3e0b2b27774e33f7eb4bb406f22360",
+      "branch": "tmp/shdlt",
+      "dirty_source_files": [
+        {
+          "path": "benchmarks/dirtygen/README.md",
+          "sha256": "e5958d7c679072260b0a023e217fad5127bbff58574d41b195cef6d1cd5a0dce"
+        },
+        {
+          "path": "benchmarks/dirtygen/tests/test_dirtygen_epoch_phase4.py",
+          "sha256": "daff052ec9d925715f1657054828d012ff08a0c7ee8387ceb5a311c3184ba762"
+        },
+        {
+          "path": "benchmarks/dirtygen/tools/run_dirtygen_epoch_phase4.py",
+          "sha256": "6a4f56be40160221a27d3aa31e7c94cb60360b4e3cbaaa2bd1c6539a72de7fa4"
+        },
+        {
+          "path": "benchmarks/dirtygen/tools/control_dirtygen_epoch_phase4.py",
+          "sha256": "d089b7cbb37f410be0bab888087459a556b96fca0614b6da2e5b3286ee0be4d7"
+        }
+      ],
+      "source_fingerprint": "0d9625b93cad3155057e8f183ab52ac779af5a6ed12d41fbcb604852139f6ab0",
+      "same_tree_function_commit": "fa09fa3054a89213869bcadb6e29cf8b11727b37"
+    },
+    "Spike": {
+      "head": "3bb8c37b3a9f0d690fe9726ff942feb4ef0773ae",
+      "branch": "tmp/shdlt"
+    },
+    "RVLS": {
+      "head": "bf8d5fb95eab316d129f5f45c6f0a499eb0c8a87",
+      "branch": "tmp/shdlt"
+    }
+  },
+  "top_level_gitlinks": {
+    "NaxSoftware": "539e82c5476bb4594cfde4b46ab1b60a26dba432",
+    "Spike": "6bd1623d89e1859e32b6547cca4d94045e3a64bc",
+    "RVLS": "b26582b9dee53e9fc2d966d16ab460da47e6b1b9",
+    "updated": false
+  },
+  "normative": {
+    "isa_head": "e5c0c60fa1fbfcc1d343e314299d15693485f678",
+    "sbi_head": "8a545effe9b50484ff897d9815d7d9015cdef203",
+    "shdlt_version": "RFC v6",
+    "shdlt_sha256": "28d3961d752f97338959641407462db0b16d8bc9cc1f4e0d4a7afc961b10bf3f"
+  },
+  "campaign": {
+    "experiment_id": "epoch-phase5-full-j3-t10800-20260915",
+    "root": "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase5/epoch-phase5-full-j3-t10800-20260915",
+    "mode": "architecture",
+    "seed": 2,
+    "maximum_pair_workers": 3,
+    "host_timeout_seconds": 10800,
+    "cycle_limit": 2000000000,
+    "dbus_ready_factor": "1.01",
+    "memory_latency": 0,
+    "primary_trace": "disabled",
+    "trace_policy": "on-failure",
+    "fresh_process": true,
+    "pair_serial": true,
+    "blocks_serial": true,
+    "block_order": ["E0", "E1"],
+    "backend_order": {
+      "E0": ["pte-scan-serial", "shdlt-log"],
+      "E1": ["shdlt-log", "pte-scan-serial"]
+    },
+    "samples_per_source": {
+      "warmup": 1,
+      "measured": 5
+    },
+    "launch_control_history": [
+      {
+        "generation": 0,
+        "desired_jobs": 3,
+        "observed_at": "2026-09-15T13:12:33.235979+08:00"
+      },
+      {
+        "generation": 1,
+        "desired_jobs": 0,
+        "observed_at": "2026-09-15T20:00:04.543864+08:00"
+      },
+      {
+        "generation": 2,
+        "desired_jobs": 3,
+        "observed_at": "2026-09-16T06:17:32.132280+08:00"
+      }
+    ]
+  },
+  "matrix": {
+    "single": {
+      "unique_pages": [1, 8, 32, 128],
+      "repeat_operations": [1, 8, 128, 4096],
+      "hart_count": 1
+    },
+    "multihart": {
+      "workloads": ["private-strong", "private-weak", "same-pte"],
+      "hart_counts": [1, 2, 4]
+    },
+    "backend_count": 2,
+    "block_count": 2,
+    "workload_configurations": 17,
+    "processes": 68,
+    "raw_samples": 408,
+    "measured_samples": 340,
+    "measured_pairings": 170
+  },
+  "cpu_configuration": {
+    "xlen": 64,
+    "physical_width": 32,
+    "reset_vector": "0x80000000",
+    "isa": "h,m,a,c,svadu,shdlt,zicntr",
+    "fetch_l1": true,
+    "lsu_l1": true,
+    "lsu_l1_coherency": "enabled for H2/H4",
+    "performance_counters": "4 for MC profiles; 0 for single profile",
+    "pass_policy": "all",
+    "fail_policy": "any"
+  },
+  "toolchain": {
+    "riscv_gcc": "riscv64-elf-gcc 15.2.0",
+    "python": "3.14.7",
+    "java": "OpenJDK 26.0.2.1",
+    "mill_path": "/usr/bin/mill",
+    "mill_sha256": "5f117ed78d8ab848717e9f2f476aa4d1aef888691d9ddae762602b74200686a4",
+    "verilator": "5.052"
+  },
+  "command": [
+    "python3",
+    "ext/NaxSoftware/benchmarks/dirtygen/tools/run_dirtygen_epoch_phase4.py",
+    "--experiment-id",
+    "epoch-phase5-full-j3-t10800-20260915",
+    "--jobs",
+    "3",
+    "--host-timeout-seconds",
+    "10800",
+    "--output-root",
+    "ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-epoch-phase5/epoch-phase5-full-j3-t10800-20260915",
+    "--resume"
+  ],
+  "protected_baseline": {
+    "snapshot": {
+      "path": "ext/NaxSoftware/benchmarks/dirtygen/build/epoch-baseline/protected-before.json",
+      "sha256": "ecb24c26568047fe0c1a5bec83191780bb8703c05554af7b59362fed877e888d",
+      "protected_files": 61
+    },
+    "legacy_manifest": {
+      "path": "ext/NaxSoftware/baremetal/rtl_directed_shdlt/binaries.sha256",
+      "sha256": "4eaad59b041a61fb0f8103a246eb07ec2e642614d2903ebb849345fc7826f857",
+      "entries": 43
+    },
+    "old_performance_elf_count": 54
+  },
+  "outputs": {
+    "report": "ext/NaxSoftware/benchmarks/dirtygen/SHDLT_DIRTY_EPOCH_PHASE5_REPORT.md",
+    "inputs": "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_epoch_phase5_inputs.json",
+    "results": "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_epoch_phase5_results.json",
+    "large_artifacts_ignored": true
+  }
+}
