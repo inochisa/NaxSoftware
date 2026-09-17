@@ -382,7 +382,8 @@ test-wp-epoch-common: build/wp-epoch-host-test/dirtygen_wp_epoch_common_test
 	$<
 
 test-wp-epoch-tools:
-	python3 -m unittest -v tests.test_dirtygen_wp_epoch
+	python3 -m unittest -v tests.test_dirtygen_wp_epoch \
+		tests.test_dirtygen_wp_epoch_phase4
 
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \

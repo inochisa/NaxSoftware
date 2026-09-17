@@ -68,7 +68,11 @@ def atomic_json(path: Path, document: Any) -> None:
 
 
 def command(root: Path, selection: Selection, mode: str, name: str,
-            elf: Path) -> list[str]:
+            elf: Path, trace_mode: str = "required") -> list[str]:
+    if trace_mode not in ("required", "disabled"):
+        raise GateError(f"invalid trace mode {trace_mode}")
+    if mode == "rvls" and trace_mode != "required":
+        raise GateError("RVLS runs require trace collection")
     mill = shutil.which("mill")
     if mill is None:
         raise GateError("mill was not found")
@@ -86,7 +90,9 @@ def command(root: Path, selection: Selection, mode: str, name: str,
              "--fail-symbol", "fail", "--pass-policy", "all",
              "--fail-policy", "any", "--fail-after", "2000000000",
              "--dbus-ready-factor", "1.01", "--memory-latency", "0",
-             "--seed", "2", "--name", name, "--with-rvls-log"]
+             "--seed", "2", "--name", name]
+    if trace_mode == "required":
+        argv.append("--with-rvls-log")
     if mode == "architecture":
         argv.append("--no-rvls-check")
     argv.append("--no-stdin")

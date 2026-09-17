@@ -24,6 +24,23 @@ FAULT_FIELDS = ("wp_faults", "unique_faults", "duplicate_faults",
                 "pte_transitions", "fault_hfences", "retry_count",
                 "fault_gpa_errors", "fault_sepc_errors", "fault_pte_errors",
                 "register_errors", "logger_event_errors")
+WP_SAMPLE_FAULT_FIELDS = (
+    "wp_faults", "unique_faults", "duplicate_faults", "pte_transitions",
+    "fault_hfences", "retry_count", "reprotect_pages", "fault_gpa_errors",
+    "fault_sepc_errors", "fault_pte_errors", "register_errors",
+    "logger_event_errors",
+)
+WP_ERROR_FIELDS = ("fault_gpa_errors", "fault_sepc_errors",
+                   "fault_pte_errors", "register_errors",
+                   "logger_event_errors")
+SINGLE_BEGIN_FIELDS = legacy.SINGLE_BEGIN_FIELDS
+SINGLE_SAMPLE_FIELDS = (legacy.SINGLE_SAMPLE_FIELDS[:-1] +
+                        WP_SAMPLE_FAULT_FIELDS + ("status",))
+MC_BEGIN_FIELDS = legacy.MC_BEGIN_FIELDS
+MC_SAMPLE_FIELDS = (legacy.MC_SAMPLE_FIELDS[:-1] +
+                    WP_SAMPLE_FAULT_FIELDS + ("status",))
+MC_HART_FIELDS = legacy.MC_HART_FIELDS[:-1] + FAULT_FIELDS + ("status",)
+END_FIELDS = legacy.END_FIELDS
 ERROR_FIELDS = ("missing", "extra", "invalid_log_entries",
                 "reserved_bit_errors", "index_errors", "initial_pte_errors",
                 "pte_errors", "data_errors", "control_errors",
@@ -39,6 +56,17 @@ def _integer(record: dict[str, Any], field: str, context: str) -> int:
     if not isinstance(value, int) or value < 0:
         raise ReportError(f"{context} requires nonnegative integer {field}")
     return value
+
+
+def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
+                    context: str) -> None:
+    actual = tuple(record)
+    if actual != expected:
+        missing = sorted(set(expected) - set(actual))
+        extra = sorted(set(actual) - set(expected))
+        raise ReportError(
+            f"{context} fields/order differ: missing={missing} extra={extra} "
+            f"actual={actual}")
 
 
 def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
@@ -58,21 +86,27 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
         if tag == prefix + "_BEGIN":
             if result["begin"] is not None or result["order"]:
                 raise ReportError("duplicate or late BEGIN")
+            _require_schema(fields, SINGLE_BEGIN_FIELDS if profile == "single"
+                            else MC_BEGIN_FIELDS, tag)
             result["begin"] = fields
         elif tag == prefix + "_SAMPLE":
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("SAMPLE outside BEGIN/END")
+            _require_schema(fields, SINGLE_SAMPLE_FIELDS if profile == "single"
+                            else MC_SAMPLE_FIELDS, tag)
             result["samples"].append(fields)
             result["order"].append(("sample", fields.get("sample"), None))
         elif profile == "mc" and tag == prefix + "_HART":
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("HART outside BEGIN/END")
+            _require_schema(fields, MC_HART_FIELDS, tag)
             result["harts"].append(fields)
             result["order"].append(("hart", fields.get("sample"),
                                     fields.get("hart")))
         elif tag == prefix + "_END":
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("duplicate or early END")
+            _require_schema(fields, END_FIELDS, tag)
             result["end"] = fields
         elif tag == prefix + "_ERROR":
             raise ReportError(f"firmware error: {fields}")
@@ -176,6 +210,10 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
         for name in ERROR_FIELDS:
             if _integer(sample, name, context) != 0:
                 raise ReportError(f"{context} {name} is nonzero")
+        if profile == "mc" and _integer(sample, "sync_errors", context) != 0:
+            raise ReportError(f"{context} sync_errors is nonzero")
+        if profile == "single" and sample.get("actual_cause") != 10:
+            raise ReportError(f"{context} terminal cause is not VS ecall")
         _timing(sample, context)
         hrows = sorted(grouped_harts[ordinal], key=lambda row: row["hart"])
         sample["harts"] = hrows
@@ -187,6 +225,15 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
                     "idx_reset_total" if profile == "mc" else "idx_reset",
                     "logger_event_errors")):
                 raise ReportError(f"{context} WP backend has logger/scan activity")
+            if any(_integer(sample, name, context) != 0
+                   for name in WP_ERROR_FIELDS):
+                raise ReportError(f"{context} WP fault validation error")
+            if profile == "mc" and any(_integer(sample, name, context) != 0
+                                        for name in ("d_transitions",
+                                                     "committed_appends",
+                                                     "pte_cas_attempts",
+                                                     "cas_retries")):
+                raise ReportError(f"{context} WP backend has SHDLT HPM activity")
             unique = _integer(sample, "unique_faults", context)
             duplicate = _integer(sample, "duplicate_faults", context)
             faults = _integer(sample, "wp_faults", context)
@@ -214,6 +261,14 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
             if backend == "shdlt" and any(_integer(row, name, hctx) != 0
                                            for name in FAULT_FIELDS):
                 raise ReportError(f"{hctx} SHDLT backend has WP activity")
+            if backend == "wp-dirty":
+                if any(_integer(row, name, hctx) != 0
+                       for name in WP_ERROR_FIELDS):
+                    raise ReportError(f"{hctx} WP fault validation error")
+                if any(_integer(row, name, hctx) != 0
+                       for name in ("d_transitions", "committed_appends",
+                                    "pte_cas_attempts", "cas_retries")):
+                    raise ReportError(f"{hctx} WP backend has SHDLT HPM activity")
     return {"schema": "shdlt-dirtygen-wp-epoch-samples-v1",
             "status": "PASS", "profile": profile, "workload": workload,
             "value": value, "hart_count": harts, "backend": backend,
@@ -279,6 +334,14 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
             "architectural_mmu_stores": 0}
 
 
+def trace_not_collected(samples: dict[str, Any]) -> dict[str, Any]:
+    return {"schema": "shdlt-dirtygen-wp-epoch-trace-v1",
+            "status": "NOT_COLLECTED", "requested": False,
+            "generated": False,
+            "profile": samples["profile"], "backend": samples["backend"],
+            "reason": "architecture primary run with trace disabled"}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("console", type=Path)
@@ -287,7 +350,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--value", type=int)
     parser.add_argument("--hart-count", type=int, required=True)
     parser.add_argument("--backend", choices=tuple(BACKENDS), required=True)
-    parser.add_argument("--tracer", type=Path, required=True)
+    trace_group = parser.add_mutually_exclusive_group(required=True)
+    trace_group.add_argument("--tracer", type=Path)
+    trace_group.add_argument("--without-trace", action="store_true")
     parser.add_argument("--elf", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
@@ -296,8 +361,11 @@ def main(argv: list[str] | None = None) -> int:
             parsed = parse_console(stream, args.profile)
         samples = validate_console(parsed, args.profile, args.workload,
                                    args.value, args.hart_count, args.backend)
-        with args.tracer.open(errors="replace") as stream:
-            trace = check_trace(stream, samples, args.elf)
+        if args.without_trace:
+            trace = trace_not_collected(samples)
+        else:
+            with args.tracer.open(errors="replace") as stream:
+                trace = check_trace(stream, samples, args.elf)
         result = {"schema": "shdlt-dirtygen-wp-epoch-report-v1",
                   "status": "PASS", "samples": samples, "trace": trace}
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"

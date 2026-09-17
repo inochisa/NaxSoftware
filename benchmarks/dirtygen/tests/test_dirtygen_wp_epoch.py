@@ -31,8 +31,47 @@ class StaticHelpersTest(unittest.TestCase):
                                 ["dirtygen_perf_mc_boot", ".word\t0x0000100f"],
                                 "test")
 
+    def test_trap_frame_rejects_register_at_wrong_offset(self) -> None:
+        actual = dict(audit.FRAME_REGISTERS)
+        actual[80], actual[88] = actual[88], actual[80]
+        with self.assertRaises(audit.AuditError):
+            audit.require_frame_registers(actual, audit.FRAME_REGISTERS,
+                                          "test frame")
+
+    def test_any_sepc_write_form_is_rejected(self) -> None:
+        for instruction in ("csrw\tsepc,a0", "csrrw\ta0,sepc,a1",
+                            "csrs\tsepc,a0"):
+            with self.assertRaises(audit.AuditError):
+                audit.require_no_sepc_write(instruction, "test")
+
 
 class ParserNegativeTest(unittest.TestCase):
+    def test_begin_requires_exact_ordered_schema(self) -> None:
+        values = {name: 0 for name in report.SINGLE_BEGIN_FIELDS}
+        values.update({"abi": 1, "harvest_backend": "WP_DIRTY",
+                       "runtime_mode": "B0", "pattern": "REPEAT",
+                       "hart_count": 1, "tracked_pages": 128,
+                       "dirty_pages": 1, "operations": 8, "samples": 6})
+        ordered = list(report.SINGLE_BEGIN_FIELDS)
+        ordered[0], ordered[1] = ordered[1], ordered[0]
+        line = "SHDLT_DIRTYGEN_WP_EPOCH_BEGIN " + " ".join(
+            f"{name}={values[name]}" for name in ordered) + "\n"
+        with self.assertRaises(report.ReportError):
+            report.parse_console(io.StringIO(line), "single")
+
+    def test_begin_rejects_extra_field(self) -> None:
+        line = "SHDLT_DIRTYGEN_WP_EPOCH_BEGIN " + " ".join(
+            f"{name}=0" for name in report.SINGLE_BEGIN_FIELDS) + \
+            " extra=0\n"
+        with self.assertRaises(report.ReportError):
+            report.parse_console(io.StringIO(line), "single")
+
+    def test_sample_rejects_missing_field(self) -> None:
+        with self.assertRaises(report.ReportError):
+            report._require_schema(
+                {name: 0 for name in report.SINGLE_SAMPLE_FIELDS[:-1]},
+                report.SINGLE_SAMPLE_FIELDS, "sample")
+
     def test_old_prefix_is_not_accepted(self) -> None:
         parsed = report.parse_console(io.StringIO(
             "SHDLT_DIRTYGEN_PERF_EPOCH_BEGIN abi=0x1\n"), "single")
@@ -62,6 +101,13 @@ class ParserNegativeTest(unittest.TestCase):
             report.legacy.symbol_values = original_symbols
             report.legacy.trace_layout = original_layout
 
+    def test_architecture_no_trace_is_explicit(self) -> None:
+        result = report.trace_not_collected(
+            {"profile": "single", "backend": "wp-dirty"})
+        self.assertEqual(result["status"], "NOT_COLLECTED")
+        self.assertFalse(result["requested"])
+        self.assertFalse(result["generated"])
+
 
 class GateScheduleTest(unittest.TestCase):
     def test_mill_wrapper_and_trace_modes_are_explicit(self) -> None:
@@ -76,6 +122,15 @@ class GateScheduleTest(unittest.TestCase):
         self.assertIn("--no-rvls-check", architecture)
         self.assertIn("--with-rvls-log", rvls)
         self.assertNotIn("--no-rvls-check", rvls)
+        with mock.patch.object(gate.shutil, "which", return_value="/usr/bin/mill"):
+            no_trace = gate.command(Path("."), selection, "architecture",
+                                    "test", Path("x.elf"), "disabled")
+        self.assertNotIn("--with-rvls-log", no_trace)
+
+    def test_rvls_cannot_disable_trace(self) -> None:
+        with self.assertRaises(gate.GateError):
+            gate.command(Path("."), gate.SELECTIONS[0], "rvls", "test",
+                         Path("x.elf"), "disabled")
 
     def test_gate_has_eight_fresh_processes(self) -> None:
         entries = gate.schedule()

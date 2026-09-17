@@ -434,15 +434,10 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
     volatile uint64_t *pte = &first_tracked_pte()[page];
     uint64_t before = *pte;
     uint64_t expected = tracked_pte_value(page);
-    uint64_t first = dirtygen_wp_bitmap_record_atomic(
-        samples[sample].canonical_bitmap, page);
+    enum dirtygen_wp_pte_state state =
+        dirtygen_wp_classify_pte(before, expected);
 
-    if (first != 0)
-      ++out->unique_faults;
-    else
-      ++out->duplicate_faults;
-    if ((before & ~((uint64_t)PERF_MC_PTE_W |
-                    (uint64_t)PERF_MC_PTE_D)) != expected) {
+    if (state == DIRTYGEN_WP_PTE_INVALID) {
       ++out->fault_pte_errors;
       out->status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
       dirtygen_perf_mc_record_trap(hart, scause, sepc, stval, htval);
@@ -451,8 +446,21 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
     before = __atomic_fetch_or(
         pte, (uint64_t)PERF_MC_PTE_W | (uint64_t)PERF_MC_PTE_D,
         __ATOMIC_ACQ_REL);
-    if ((before & (PERF_MC_PTE_W | PERF_MC_PTE_D)) !=
-        (PERF_MC_PTE_W | PERF_MC_PTE_D))
+    state = dirtygen_wp_classify_pte(before, expected);
+    if (state == DIRTYGEN_WP_PTE_INVALID) {
+      ++out->fault_pte_errors;
+      out->status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
+      dirtygen_perf_mc_record_trap(hart, scause, sepc, stval, htval);
+      return 0;
+    }
+    uint64_t first = dirtygen_wp_bitmap_record_atomic(
+        samples[sample].canonical_bitmap, page);
+
+    if (first != 0)
+      ++out->unique_faults;
+    else
+      ++out->duplicate_faults;
+    if (state == DIRTYGEN_WP_PTE_INITIAL)
       ++out->pte_transitions;
     targeted_hfence(gpa & ~UINT64_C(4095));
     ++out->fault_hfences;

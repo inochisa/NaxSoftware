@@ -21,6 +21,12 @@ struct dirtygen_wp_rearm_metrics {
   uint64_t readback_errors;
 };
 
+enum dirtygen_wp_pte_state {
+  DIRTYGEN_WP_PTE_INVALID = 0,
+  DIRTYGEN_WP_PTE_INITIAL = 1,
+  DIRTYGEN_WP_PTE_DUPLICATE = 2,
+};
+
 void dirtygen_wp_zero_bitmap(
     uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]);
 uint64_t dirtygen_wp_bitmap_has(
@@ -29,6 +35,8 @@ uint64_t dirtygen_wp_bitmap_count(
     const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]);
 uint64_t dirtygen_wp_bitmap_record_atomic(
     volatile uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t page);
+enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
+    uint64_t pte, uint64_t expected_base);
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
     const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t clear_mask,

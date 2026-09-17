@@ -40,6 +40,23 @@ uint64_t dirtygen_wp_bitmap_record_atomic(
   return (previous & mask) == 0;
 }
 
+enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
+    uint64_t pte, uint64_t expected_base) {
+  const uint64_t state_mask = DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;
+
+  if ((expected_base & state_mask) != 0 ||
+      (pte & ~state_mask) != expected_base)
+    return DIRTYGEN_WP_PTE_INVALID;
+  switch (pte & state_mask) {
+    case 0:
+      return DIRTYGEN_WP_PTE_INITIAL;
+    case DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D:
+      return DIRTYGEN_WP_PTE_DUPLICATE;
+    default:
+      return DIRTYGEN_WP_PTE_INVALID;
+  }
+}
+
 static uint64_t first_set_bit(uint64_t value) {
   uint64_t bit = 0;
 

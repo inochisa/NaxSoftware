@@ -28,6 +28,24 @@ static void test_atomic_bitmap(void) {
     CHECK(dirtygen_wp_bitmap_has((const uint64_t *)bitmap, pages[index]) == 1);
 }
 
+static void test_pte_classification(void) {
+  const uint64_t expected = UINT64_C(0xabc000000000051);
+
+  CHECK(dirtygen_wp_classify_pte(expected, expected) ==
+        DIRTYGEN_WP_PTE_INITIAL);
+  CHECK(dirtygen_wp_classify_pte(
+            expected | DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D, expected) ==
+        DIRTYGEN_WP_PTE_DUPLICATE);
+  CHECK(dirtygen_wp_classify_pte(expected | DIRTYGEN_WP_PTE_W, expected) ==
+        DIRTYGEN_WP_PTE_INVALID);
+  CHECK(dirtygen_wp_classify_pte(expected | DIRTYGEN_WP_PTE_D, expected) ==
+        DIRTYGEN_WP_PTE_INVALID);
+  CHECK(dirtygen_wp_classify_pte(expected ^ UINT64_C(0x400), expected) ==
+        DIRTYGEN_WP_PTE_INVALID);
+  CHECK(dirtygen_wp_classify_pte(expected, expected | DIRTYGEN_WP_PTE_W) ==
+        DIRTYGEN_WP_PTE_INVALID);
+}
+
 static void test_rearm(uint64_t clear_mask) {
   uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
   uint64_t before[DIRTYGEN_WP_TRACKED_PAGES];
@@ -58,6 +76,7 @@ static void test_rearm(uint64_t clear_mask) {
 
 int main(void) {
   test_atomic_bitmap();
+  test_pte_classification();
   test_rearm(DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D);
   test_rearm(DIRTYGEN_WP_PTE_D);
   if (failures != 0)

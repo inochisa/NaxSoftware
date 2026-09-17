@@ -19,6 +19,14 @@ class AuditError(RuntimeError):
 
 LABEL_RE = re.compile(r"^[0-9a-f]+ <([^>]+)>:$")
 ADDRESS_RE = re.compile(r"^\s*([0-9a-f]+):")
+FRAME_REGISTERS = {
+    8: "ra", 16: "t0", 24: "gp", 32: "tp", 40: "t0", 48: "t1",
+    56: "t2", 64: "s0", 72: "s1", 80: "a0", 88: "a1", 96: "a2",
+    104: "a3", 112: "a4", 120: "a5", 128: "a6", 136: "a7",
+    144: "s2", 152: "s3", 160: "s4", 168: "s5", 176: "s6",
+    184: "s7", 192: "s8", 200: "s9", 208: "s10", 216: "s11",
+    224: "t3", 232: "t4", 240: "t5", 248: "t6",
+}
 
 
 def command(*args: str) -> str:
@@ -64,33 +72,58 @@ def require_order(text: str, needles: list[str], context: str) -> None:
         offset = found + len(needle)
 
 
+def frame_registers(text: str, mnemonic: str) -> dict[int, str]:
+    result: dict[int, str] = {}
+    pattern = re.compile(rf"\b{mnemonic}\s+(\w+),([0-9]+)\(sp\)")
+    for register, raw_offset in pattern.findall(text):
+        offset = int(raw_offset)
+        register = "s0" if register == "fp" else register
+        if offset in result:
+            raise AuditError(f"duplicate {mnemonic} at trap-frame offset {offset}")
+        result[offset] = register
+    return result
+
+
+def require_frame_registers(actual: dict[int, str], expected: dict[int, str],
+                            context: str) -> None:
+    if actual != expected:
+        wrong = {offset: (expected.get(offset), actual.get(offset))
+                 for offset in sorted(set(expected) | set(actual))
+                 if expected.get(offset) != actual.get(offset)}
+        raise AuditError(f"{context} register/offset mapping differs: {wrong}")
+
+
+def require_no_sepc_write(text: str, context: str) -> None:
+    writers = ("csrw", "csrrw", "csrs", "csrrs", "csrc", "csrrc",
+               "csrwi", "csrrwi", "csrsi", "csrrsi", "csrci", "csrrci")
+    pattern = rf"\b(?:{'|'.join(writers)})\s+(?:\w+,)?sepc(?:,|\b)"
+    if re.search(pattern, text):
+        raise AuditError(f"{context} modifies sepc")
+
+
 def audit_trap(text: str, prefix: str) -> dict[str, Any]:
     entry = symbol_block(text, prefix + "_trap_entry")
     resume = symbol_block(text, prefix + "_trap_resume") if \
         prefix == "dirtygen_perf_wp" else entry
     if "csrrw\tsp,sscratch,sp" not in entry:
         raise AuditError("trap entry does not switch through sscratch")
-    saved = {int(match.group(1)) for match in
-             re.finditer(r"\bsd\s+\w+,([0-9]+)\(sp\)", entry)}
-    expected = set(range(8, 256, 8))
-    if saved != expected:
-        raise AuditError(f"trap frame save offsets differ: {sorted(expected - saved)}")
+    require_order(entry, ["csrr\tt0,sscratch", "sd\tt0,16(sp)"],
+                  "guest-sp trap save")
+    require_frame_registers(frame_registers(entry, "sd"), FRAME_REGISTERS,
+                            "trap-frame save")
+    restored = {offset: register for offset, register in FRAME_REGISTERS.items()
+                if offset != 16}
     if prefix == "dirtygen_perf_wp":
-        loaded = {int(match.group(1)) for match in
-                  re.finditer(r"\bld\s+\w+,([0-9]+)\(sp\)", resume)}
-        if loaded != expected - {16}:
-            raise AuditError("trap frame restore offsets differ")
+        require_frame_registers(frame_registers(resume, "ld"), restored,
+                                "trap-frame restore")
         if "csrrw\tsp,sscratch,sp" not in resume or "sret" not in resume:
             raise AuditError("single trap resume lacks sscratch restore/sret")
     else:
         if "sret" not in entry:
             raise AuditError("MC trap resume lacks sret")
-        loaded = {int(match.group(1)) for match in
-                  re.finditer(r"\bld\s+\w+,([0-9]+)\(sp\)", entry)}
-        if loaded != expected - {16}:
-            raise AuditError("MC trap frame restore offsets differ")
-    if "csrw\tsepc" in entry or "csrw\tsepc" in resume:
-        raise AuditError("fault trap path modifies sepc")
+        require_frame_registers(frame_registers(entry, "ld"), restored,
+                                "MC trap-frame restore")
+    require_no_sepc_write(entry + "\n" + resume, "fault trap path")
     return {"saved_registers": 31, "restored_registers": 31,
             "sscratch_switch": True, "sepc_unchanged": True,
             "sret_retry": True}
@@ -100,10 +133,12 @@ def audit_dispatch(text: str, label: str) -> dict[str, Any]:
     block = symbol_block(text, label)
     if "amoor.d.aqrl" not in block:
         raise AuditError("fault dispatcher lacks PTE amoor.d.aqrl")
-    if "csrw\tsepc" in block:
-        raise AuditError("fault dispatcher modifies sepc")
-    require_order(block, ["amoor.d.aqrl", "fence\trw,w", ".insn\t4, 0x620",
-                          "fence\tr,rw"], "PTE publish/HFENCE")
+    require_no_sepc_write(block, "fault dispatcher")
+    require_order(block, ["dirtygen_wp_classify_pte", "amoor.d.aqrl",
+                          "dirtygen_wp_classify_pte",
+                          "dirtygen_wp_bitmap_record_atomic", "fence\trw,w",
+                          ".insn\t4, 0x620", "fence\tr,rw"],
+                  "PTE validation/publish/HFENCE")
     return {"pte_amo": "amoor.d.aqrl", "release_before_hfence": True,
             "targeted_hfence": True}
 
