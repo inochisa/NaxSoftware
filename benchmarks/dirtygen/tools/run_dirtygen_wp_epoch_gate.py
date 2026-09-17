@@ -104,6 +104,15 @@ def functional_signature(document: dict[str, Any]) -> dict[str, Any]:
             "end": document["end"]}
 
 
+def archive_trace(raw: Path, folder: Path) -> Path | None:
+    """Preserve a trace before the next SpinalSim elaboration clears it."""
+    if not raw.is_file():
+        return None
+    archived = folder / "tracer.log"
+    shutil.copy2(raw, archived)
+    return archived
+
+
 def run_one(repo: Path, output: Path, selection: Selection, mode: str,
             timeout: int, ordinal: int) -> dict[str, Any]:
     dirty = repo / "ext/NaxSoftware/benchmarks/dirtygen"
@@ -133,20 +142,22 @@ def run_one(repo: Path, output: Path, selection: Selection, mode: str,
         except subprocess.TimeoutExpired:
             exit_code = 124
             timed_out = True
-    tracer = (output / "workspace/TestBenchDut" / name / "tracer.log")
+    raw_tracer = output / "workspace/TestBenchDut" / name / "tracer.log"
+    tracer = archive_trace(raw_tracer, folder)
     metadata = {"schema": "shdlt-dirtygen-wp-gate-source-v1",
                 "status": "failed", "ordinal": ordinal, "mode": mode,
                 "profile": selection.profile, "workload": selection.workload,
                 "value": selection.value, "hart_count": selection.harts,
                 "backend": selection.backend, "seed": 2,
                 "elf": str(elf), "elf_sha256": sha256(elf),
-                "console": str(console), "tracer": str(tracer),
+                "console": str(console),
+                "tracer": str(folder / "tracer.log") if tracer else None,
                 "command": argv, "exit_code": exit_code,
                 "timed_out": timed_out, "duration_seconds": time.time() - started}
     atomic_json(folder / "metadata.json", metadata)
     if exit_code != 0:
         raise GateError(f"{key} simulation exited {exit_code}")
-    if not tracer.is_file():
+    if tracer is None:
         raise GateError(f"{key} did not produce trace")
     with console.open(errors="replace") as stream:
         parsed = report.parse_console(stream, selection.profile)

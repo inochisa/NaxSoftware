@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -110,6 +111,28 @@ class ParserNegativeTest(unittest.TestCase):
 
 
 class GateScheduleTest(unittest.TestCase):
+    def test_trace_is_archived_outside_shared_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raw = root / "workspace/TestBenchDut/run/tracer.log"
+            raw.parent.mkdir(parents=True)
+            raw.write_text("trace evidence\n", encoding="utf-8")
+            folder = root / "runs/source"
+            folder.mkdir(parents=True)
+            archived = gate.archive_trace(raw, folder)
+            self.assertEqual(archived, folder / "tracer.log")
+            self.assertEqual(archived.read_text(encoding="utf-8"),
+                             "trace evidence\n")
+            raw.unlink()
+            self.assertTrue(archived.is_file())
+
+    def test_missing_trace_is_not_archived(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            folder = root / "runs/source"
+            folder.mkdir(parents=True)
+            self.assertIsNone(gate.archive_trace(root / "missing.log", folder))
+
     def test_mill_wrapper_and_trace_modes_are_explicit(self) -> None:
         selection = gate.SELECTIONS[0]
         with mock.patch.object(gate.shutil, "which", return_value="/usr/bin/mill"):
