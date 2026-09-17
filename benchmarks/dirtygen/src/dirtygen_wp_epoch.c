@@ -1,0 +1,79 @@
+#include "dirtygen_wp_epoch.h"
+
+void dirtygen_wp_zero_bitmap(
+    uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]) {
+  for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word)
+    bitmap[word] = 0;
+}
+
+uint64_t dirtygen_wp_bitmap_has(
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t page) {
+  if (page >= DIRTYGEN_WP_TRACKED_PAGES)
+    return 0;
+  return (bitmap[page >> 6] >> (page & 63)) & 1;
+}
+
+static uint64_t popcount64(uint64_t value) {
+  uint64_t count = 0;
+
+  while (value != 0) {
+    value &= value - 1;
+    ++count;
+  }
+  return count;
+}
+
+uint64_t dirtygen_wp_bitmap_count(
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]) {
+  return popcount64(bitmap[0]) + popcount64(bitmap[1]);
+}
+
+uint64_t dirtygen_wp_bitmap_record_atomic(
+    volatile uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t page) {
+  uint64_t mask;
+  uint64_t previous;
+
+  if (page >= DIRTYGEN_WP_TRACKED_PAGES)
+    return 0;
+  mask = UINT64_C(1) << (page & 63);
+  previous = __atomic_fetch_or(&bitmap[page >> 6], mask, __ATOMIC_ACQ_REL);
+  return (previous & mask) == 0;
+}
+
+static uint64_t first_set_bit(uint64_t value) {
+  uint64_t bit = 0;
+
+  while ((value & 1) == 0) {
+    value >>= 1;
+    ++bit;
+  }
+  return bit;
+}
+
+void dirtygen_wp_rearm_from_bitmap(
+    volatile uint64_t *ptes, uint64_t tracked_pages,
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t clear_mask,
+    struct dirtygen_wp_rearm_metrics *metrics) {
+  for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word) {
+    uint64_t pending = bitmap[word];
+
+    while (pending != 0) {
+      uint64_t in_word = first_set_bit(pending);
+      uint64_t page = word * 64 + in_word;
+      uint64_t bit = UINT64_C(1) << in_word;
+
+      pending &= ~bit;
+      if (page < tracked_pages) {
+        uint64_t before = ptes[page];
+        uint64_t after = before & ~clear_mask;
+
+        if ((before & clear_mask) != clear_mask)
+          ++metrics->missing_bits;
+        ptes[page] = after;
+        if (ptes[page] != after)
+          ++metrics->readback_errors;
+        ++metrics->pages;
+      }
+    }
+  }
+}

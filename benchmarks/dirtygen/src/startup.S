@@ -12,6 +12,9 @@
 #include "phase6.h"
 #elif defined(DIRTYGEN_PERF)
 #include "dirtygen_perf.h"
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+#include "dirtygen_perf_wp_epoch.h"
+#endif
 #else
 #include "dirtygen.h"
 #endif
@@ -60,7 +63,16 @@ pmp_probe_done:
   li a1, TRACKED_GPA_BASE
   la a2, tracked_data
   li a3, DIRTYGEN_TRACKED_PAGES
-#ifdef DIRTYGEN_PERF_EPOCH
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  la t0, dirtygen_perf_epoch_selection
+  lw t0, 12(t0)
+  beqz t0, 1f
+  li a4, (PTE_V | PTE_R | PTE_W | PTE_U | PTE_A)
+  j 2f
+1:
+  li a4, (PTE_V | PTE_R | PTE_U | PTE_A)
+2:
+#elif defined(DIRTYGEN_PERF_EPOCH)
   li a4, (PTE_V | PTE_R | PTE_W | PTE_U | PTE_A)
 #else
   li a4, (PTE_V | PTE_R | PTE_W | PTE_U | PTE_A | PTE_D)
@@ -100,6 +112,10 @@ park_hart:
 hs_entry:
   la t0, hs_trap
   csrw stvec, t0
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  la t0, dirtygen_perf_wp_trap_stack_top
+  csrw sscratch, t0
+#endif
   csrw vsatp, zero
 
   la t0, gpt
@@ -120,6 +136,9 @@ hs_entry:
 
 .align 2
 hs_trap:
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  j dirtygen_perf_wp_trap_entry
+#endif
 #ifdef DIRTYGEN_PERF
   /* The first perf-only trap action defines the collect interval start. */
   csrr t6, cycle
@@ -240,6 +259,14 @@ tracked_data:
 stack_bottom:
   .zero RISCV_PGSIZE
 stack_top:
+
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+.align 12
+dirtygen_perf_wp_trap_stack_bottom:
+  .zero RISCV_PGSIZE
+.global dirtygen_perf_wp_trap_stack_top
+dirtygen_perf_wp_trap_stack_top:
+#endif
 
 /* Keep the Sv39x4 root 16 KiB aligned. */
 .section .page_tables,"aw",@nobits

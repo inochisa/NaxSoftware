@@ -1,4 +1,7 @@
 #include "dirtygen_perf_mc.h"
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+#include "dirtygen_wp_epoch.h"
+#endif
 
 extern uint8_t dirtygen_perf_mc_stack_space[];
 
@@ -76,10 +79,18 @@ void dirtygen_perf_mc_build_tables(const uint8_t *guest,
            PERF_MC_PTE_V | PERF_MC_PTE_R | PERF_MC_PTE_W |
                PERF_MC_PTE_A | PERF_MC_PTE_D);
 
-  uint64_t tracked_flags = PERF_MC_PTE_V | PERF_MC_PTE_R | PERF_MC_PTE_W |
+  uint64_t tracked_flags = PERF_MC_PTE_V | PERF_MC_PTE_R |
                            PERF_MC_PTE_U | PERF_MC_PTE_A;
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+  if (dirtygen_perf_mc_selection.reserved[0] == DIRTYGEN_WP_BACKEND_SHDLT)
+    tracked_flags |= PERF_MC_PTE_W;
+#else
+  tracked_flags |= PERF_MC_PTE_W;
+#endif
 #ifndef DIRTYGEN_PERF_MC_EPOCH
+#ifndef DIRTYGEN_PERF_MC_WP_EPOCH
   tracked_flags |= PERF_MC_PTE_D;
+#endif
 #endif
   for (uint64_t page = 0; page < DIRTYGEN_PERF_MC_TRACKED_PAGES; ++page)
     map_leaf(PERF_MC_TRACKED_GPA + page * 4096,

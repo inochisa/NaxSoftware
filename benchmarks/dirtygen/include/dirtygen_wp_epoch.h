@@ -1,0 +1,38 @@
+#ifndef DIRTYGEN_WP_EPOCH_H
+#define DIRTYGEN_WP_EPOCH_H
+
+#define DIRTYGEN_WP_EPOCH_ABI_VERSION 1
+#define DIRTYGEN_WP_BACKEND_DIRTY 0
+#define DIRTYGEN_WP_BACKEND_SHDLT 1
+#define DIRTYGEN_WP_BITMAP_WORDS 2
+#define DIRTYGEN_WP_TRACKED_PAGES 128
+#define DIRTYGEN_WP_RUNS 6
+
+#ifndef __ASSEMBLER__
+
+#include <stdint.h>
+
+#define DIRTYGEN_WP_PTE_W UINT64_C(0x004)
+#define DIRTYGEN_WP_PTE_D UINT64_C(0x080)
+
+struct dirtygen_wp_rearm_metrics {
+  uint64_t pages;
+  uint64_t missing_bits;
+  uint64_t readback_errors;
+};
+
+void dirtygen_wp_zero_bitmap(
+    uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]);
+uint64_t dirtygen_wp_bitmap_has(
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t page);
+uint64_t dirtygen_wp_bitmap_count(
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]);
+uint64_t dirtygen_wp_bitmap_record_atomic(
+    volatile uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t page);
+void dirtygen_wp_rearm_from_bitmap(
+    volatile uint64_t *ptes, uint64_t tracked_pages,
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t clear_mask,
+    struct dirtygen_wp_rearm_metrics *metrics);
+
+#endif
+#endif

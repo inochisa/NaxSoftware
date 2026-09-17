@@ -1,14 +1,18 @@
 /* Independent dirtygen performance coordinator and shared VS workloads. */
 
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+#include "dirtygen_perf_wp_epoch.h"
+#else
 #include "dirtygen_epoch.h"
+#endif
 
 dirtygen_perf_hs_start:
   call dirtygen_perf_init
   li s1, 0                         /* run 0 warmup; runs 1..5 measured */
 
 dirtygen_perf_run_loop:
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   .globl dirtygen_perf_epoch_trace_start
 dirtygen_perf_epoch_trace_start:
   nop
@@ -94,13 +98,16 @@ dirtygen_perf_run_loop:
 
 .align 6
 dirtygen_perf_guest_entry:
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  li s6, 0x5750444952545931
+#endif
   li t0, DIRTYGEN_PERF_PATTERN_REPEAT
   beq a3, t0, dirtygen_perf_guest_repeat
 
   /* UNIQUE: one 64-bit store to each of a1 consecutive pages. */
   li t0, 0
   li t1, RISCV_PGSIZE
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   .globl dirtygen_perf_unique_timed_start
 dirtygen_perf_unique_timed_start:
 #endif
@@ -108,6 +115,10 @@ dirtygen_perf_unique_timed_start:
   csrr s5, instret
 dirtygen_perf_guest_unique_loop:
   or t2, a2, t0
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  .globl dirtygen_perf_guest_unique_store
+dirtygen_perf_guest_unique_store:
+#endif
   sd t2, 0(a0)
   add a0, a0, t1
   addi t0, t0, 1
@@ -118,7 +129,7 @@ dirtygen_perf_guest_unique_loop:
 dirtygen_perf_guest_repeat:
   /* REPEAT: a4 stores to the first page with a changing value. */
   li t0, 0
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   .globl dirtygen_perf_repeat_timed_start
 dirtygen_perf_repeat_timed_start:
 #endif
@@ -126,6 +137,10 @@ dirtygen_perf_repeat_timed_start:
   csrr s5, instret
 dirtygen_perf_guest_repeat_loop:
   or t2, a2, t0
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  .globl dirtygen_perf_guest_repeat_store
+dirtygen_perf_guest_repeat_store:
+#endif
   sd t2, 0(a0)
   addi t0, t0, 1
   bltu t0, a4, dirtygen_perf_guest_repeat_loop
@@ -134,13 +149,13 @@ dirtygen_perf_guest_complete:
   fence rw, rw
   csrr t3, cycle
   csrr t4, instret
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   .globl dirtygen_perf_timed_end
 dirtygen_perf_timed_end:
 #endif
   sub a0, t3, s4
   sub a1, t4, s5
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   /* Absolute boundaries are outside the unchanged counter interval. */
   mv a2, s4
   mv a3, t3
@@ -149,6 +164,7 @@ dirtygen_perf_timed_end:
   unimp
 
 dirtygen_perf_trap_handler:
+#ifndef DIRTYGEN_PERF_WP_EPOCH
   la t0, trap_scause
   ld t1, 0(t0)
   li t2, CAUSE_VIRTUAL_SUPERVISOR_ECALL
@@ -164,14 +180,17 @@ dirtygen_perf_trap_handler:
   la t0, dirtygen_perf_epoch_workload_end
   sd a3, 0(t0)
 #endif
+#else
+dirtygen_perf_wp_terminal:
+#endif
   call dirtygen_perf_collect
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   .globl dirtygen_perf_epoch_trace_end
 dirtygen_perf_epoch_trace_end:
   nop
 #endif
   addi s1, s1, 1
-#ifdef DIRTYGEN_PERF_EPOCH
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
   li t0, DIRTYGEN_EPOCH_RUNS
   bltu s1, t0, dirtygen_perf_run_loop
   j dirtygen_perf_done
@@ -195,3 +214,102 @@ dirtygen_perf_done:
 dirtygen_perf_oracle_fail:
   li TESTNUM, 22
   j fail
+
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+.align 2
+dirtygen_perf_wp_trap_entry:
+  csrrw sp, sscratch, sp
+  addi sp, sp, -256
+  sd ra, 8(sp)
+  sd gp, 24(sp)
+  sd tp, 32(sp)
+  sd t0, 40(sp)
+  sd t1, 48(sp)
+  sd t2, 56(sp)
+  sd s0, 64(sp)
+  sd s1, 72(sp)
+  sd a0, 80(sp)
+  sd a1, 88(sp)
+  sd a2, 96(sp)
+  sd a3, 104(sp)
+  sd a4, 112(sp)
+  sd a5, 120(sp)
+  sd a6, 128(sp)
+  sd a7, 136(sp)
+  sd s2, 144(sp)
+  sd s3, 152(sp)
+  sd s4, 160(sp)
+  sd s5, 168(sp)
+  sd s6, 176(sp)
+  sd s7, 184(sp)
+  sd s8, 192(sp)
+  sd s9, 200(sp)
+  sd s10, 208(sp)
+  sd s11, 216(sp)
+  sd t3, 224(sp)
+  sd t4, 232(sp)
+  sd t5, 240(sp)
+  sd t6, 248(sp)
+  csrr t0, sscratch
+  sd t0, 16(sp)
+
+  mv a0, sp
+  csrr a1, scause
+  csrr a2, sepc
+  csrr a3, stval
+  csrr a4, htval
+  call dirtygen_perf_wp_trap_dispatch
+  li t0, 1
+  beq a0, t0, dirtygen_perf_wp_trap_resume
+  beqz a0, dirtygen_perf_wp_trap_terminal
+  j dirtygen_perf_wp_trap_error
+
+dirtygen_perf_wp_trap_resume:
+  ld ra, 8(sp)
+  ld gp, 24(sp)
+  ld tp, 32(sp)
+  ld t0, 40(sp)
+  ld t1, 48(sp)
+  ld t2, 56(sp)
+  ld s0, 64(sp)
+  ld s1, 72(sp)
+  ld a0, 80(sp)
+  ld a1, 88(sp)
+  ld a2, 96(sp)
+  ld a3, 104(sp)
+  ld a4, 112(sp)
+  ld a5, 120(sp)
+  ld a6, 128(sp)
+  ld a7, 136(sp)
+  ld s2, 144(sp)
+  ld s3, 152(sp)
+  ld s4, 160(sp)
+  ld s5, 168(sp)
+  ld s6, 176(sp)
+  ld s7, 184(sp)
+  ld s8, 192(sp)
+  ld s9, 200(sp)
+  ld s10, 208(sp)
+  ld s11, 216(sp)
+  ld t3, 224(sp)
+  ld t4, 232(sp)
+  ld t5, 240(sp)
+  ld t6, 248(sp)
+  addi sp, sp, 256
+  csrrw sp, sscratch, sp
+  sret
+
+dirtygen_perf_wp_trap_terminal:
+  addi sp, sp, 256
+  csrw sscratch, sp
+  la sp, stack_top
+  j dirtygen_perf_wp_terminal
+
+dirtygen_perf_wp_trap_error:
+  addi sp, sp, 256
+  csrw sscratch, sp
+  la sp, stack_top
+  call dirtygen_perf_unexpected
+  li TESTNUM, 23
+  j fail
+#endif

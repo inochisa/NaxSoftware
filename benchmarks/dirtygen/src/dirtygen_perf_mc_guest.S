@@ -11,6 +11,9 @@
 .align 6
 .globl dirtygen_perf_mc_guest_start
 dirtygen_perf_mc_guest_start:
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+  li s6, 0x57504d4344495254
+#endif
   li s2, PERF_MC_CONTROL_GPA + PERF_MC_CONTROL_SLOT_BASE
   slli t0, tp, 6
   add s2, s2, t0
@@ -29,6 +32,10 @@ dirtygen_perf_mc_timed_start:
   li t0, 0
 dirtygen_perf_mc_store_loop:
   xor t1, a3, t0
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+.globl dirtygen_perf_mc_wp_guest_store
+dirtygen_perf_mc_wp_guest_store:
+#endif
   sd t1, 0(a0)
   add a0, a0, a2
   addi t0, t0, 1
