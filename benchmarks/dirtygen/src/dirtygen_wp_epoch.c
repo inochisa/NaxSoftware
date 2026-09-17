@@ -40,6 +40,35 @@ uint64_t dirtygen_wp_bitmap_record_atomic(
   return (previous & mask) == 0;
 }
 
+void dirtygen_wp_bitmap_snapshot(
+    const volatile uint64_t live[DIRTYGEN_WP_BITMAP_WORDS],
+    uint64_t snapshot[DIRTYGEN_WP_BITMAP_WORDS]) {
+  for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word)
+    snapshot[word] = __atomic_load_n(&live[word], __ATOMIC_ACQUIRE);
+}
+
+void dirtygen_wp_bitmap_reset_atomic(
+    volatile uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]) {
+  for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word)
+    __atomic_store_n(&bitmap[word], 0, __ATOMIC_RELEASE);
+}
+
+uint64_t dirtygen_wp_account_faults(
+    uint64_t faults,
+    const uint64_t canonical_bitmap[DIRTYGEN_WP_BITMAP_WORDS],
+    struct dirtygen_wp_fault_accounting *accounting) {
+  uint64_t unique = dirtygen_wp_bitmap_count(canonical_bitmap);
+
+  accounting->faults = faults;
+  accounting->unique_dirty_pages = unique;
+  if (faults < unique) {
+    accounting->duplicate_faults = 0;
+    return 0;
+  }
+  accounting->duplicate_faults = faults - unique;
+  return 1;
+}
+
 enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
     uint64_t pte, uint64_t expected_base) {
   const uint64_t state_mask = DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;

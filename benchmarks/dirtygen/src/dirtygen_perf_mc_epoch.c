@@ -35,6 +35,10 @@ static struct dirtygen_perf_mc_epoch_sync epoch_sync
 static struct dirtygen_perf_mc_epoch_sample samples[DIRTYGEN_EPOCH_RUNS];
 static uint64_t pte_snapshot[DIRTYGEN_EPOCH_TRACKED_PAGES];
 static uint64_t log_snapshot[LOG_SNAPSHOT_ENTRIES];
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+static volatile uint64_t wp_live_bitmap[DIRTYGEN_WP_BITMAP_WORDS]
+    __attribute__((aligned(64)));
+#endif
 
 static volatile uint64_t *barrier_count(void) {
   return (volatile uint64_t *)(uintptr_t)(PERF_MC_SHARED_CONTROL +
@@ -255,6 +259,15 @@ static void fill_fixture(uint64_t sample) {
   struct dirtygen_perf_mc_epoch_sample *summary = &samples[sample];
   volatile uint64_t *ptes = first_tracked_pte();
 
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+  if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY) {
+    uint64_t stale[DIRTYGEN_WP_BITMAP_WORDS];
+
+    dirtygen_wp_bitmap_snapshot(wp_live_bitmap, stale);
+    if (dirtygen_wp_bitmap_count(stale) != 0)
+      summary->status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
+  }
+#endif
   for (uint64_t page = 0; page < DIRTYGEN_EPOCH_TRACKED_PAGES; ++page) {
     zero_words(PERF_MC_TRACKED_DATA + page * 4096, 512);
     summary->initial_pte_errors += ptes[page] != tracked_pte_value(page);
@@ -283,6 +296,9 @@ void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
                sizeof(pte_snapshot) / sizeof(uint64_t));
     zero_words((uint64_t)(uintptr_t)log_snapshot,
                sizeof(log_snapshot) / sizeof(uint64_t));
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+    dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+#endif
     release_store(&boot_ready, 1);
   } else {
     wait_for(&boot_ready, 1);
@@ -453,8 +469,7 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
       dirtygen_perf_mc_record_trap(hart, scause, sepc, stval, htval);
       return 0;
     }
-    uint64_t first = dirtygen_wp_bitmap_record_atomic(
-        samples[sample].canonical_bitmap, page);
+    uint64_t first = dirtygen_wp_bitmap_record_atomic(wp_live_bitmap, page);
 
     if (first != 0)
       ++out->unique_faults;
@@ -619,7 +634,10 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     summary->hart0_cycle_start = result(0, sample)->cycle_start;
     if (harvest_backend() == DIRTYGEN_EPOCH_PTE_SCAN_SERIAL) {
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
-      /* The WP fault handlers have already built the canonical bitmap. */
+      /* All workload harts are quiesced.  Preserve the accepted-fault bitmap
+         before clearing live state for the next epoch. */
+      dirtygen_wp_bitmap_snapshot(wp_live_bitmap,
+                                  summary->canonical_bitmap);
 #else
       dirtygen_epoch_scan_ptes(first_tracked_pte(),
                                DIRTYGEN_EPOCH_TRACKED_PAGES,
@@ -713,6 +731,10 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
   if (hart == 0) {
     wait_at_least(&epoch_sync.reset_count,
                   dirtygen_perf_mc_selection.hart_count);
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+    if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY)
+      dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+#endif
     summary->reset_acks = epoch_sync.reset_count;
     t_reset = read_cycle_ordered();
     release_store(&epoch_sync.resume_generation, sample + 1);
@@ -726,6 +748,22 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     t_resume = read_cycle_ordered();
 
     aggregate_harts(sample, summary);
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+    if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY) {
+      struct dirtygen_wp_fault_accounting accounting = {0};
+      uint64_t recorded_unique = summary->unique_faults;
+      uint64_t recorded_duplicates = summary->duplicate_faults;
+
+      if (dirtygen_wp_account_faults(summary->wp_faults,
+                                     summary->canonical_bitmap,
+                                     &accounting) == 0 ||
+          recorded_unique != accounting.unique_dirty_pages ||
+          recorded_duplicates != accounting.duplicate_faults)
+        summary->status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
+      summary->unique_faults = accounting.unique_dirty_pages;
+      summary->duplicate_faults = accounting.duplicate_faults;
+    }
+#endif
     if (t_discover < t_quiesce || t_normalize < t_discover ||
         t_clear < t_normalize || t_hfence < t_clear ||
         t_reset < t_hfence || t_resume < t_reset)

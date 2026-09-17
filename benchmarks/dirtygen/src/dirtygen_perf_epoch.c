@@ -29,6 +29,10 @@ volatile uint64_t dirtygen_perf_epoch_workload_end;
 static struct dirtygen_perf_epoch_sample samples[DIRTYGEN_EPOCH_RUNS];
 static uint64_t pte_snapshot[DIRTYGEN_EPOCH_TRACKED_PAGES];
 static uint64_t log_snapshot[DIRTYGEN_LOG_BASE_CAPACITY];
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+static volatile uint64_t wp_live_bitmap[DIRTYGEN_WP_BITMAP_WORDS]
+    __attribute__((aligned(64)));
+#endif
 static uint32_t sample_count;
 static uint32_t failures;
 
@@ -195,6 +199,9 @@ void dirtygen_perf_init(void) {
   zero_words(samples, sizeof(samples));
   zero_words(pte_snapshot, sizeof(pte_snapshot));
   zero_words(log_snapshot, sizeof(log_snapshot));
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+#endif
   write_hdltctl(0);
   write_hdltidx(0);
   for (uint32_t slot = 0; slot < DIRTYGEN_LOG_BASE_CAPACITY; ++slot)
@@ -272,6 +279,7 @@ void dirtygen_perf_collect(void) {
   struct dirtygen_epoch_metrics metrics;
 #ifdef DIRTYGEN_PERF_WP_EPOCH
   struct dirtygen_wp_rearm_metrics wp_rearm = {0};
+  struct dirtygen_wp_fault_accounting wp_accounting = {0};
 #endif
   uint64_t t_quiesce;
   uint64_t t_discover;
@@ -295,7 +303,9 @@ void dirtygen_perf_collect(void) {
   sample->idx_after = read_hdltidx();
   if (sample->harvest_backend == DIRTYGEN_EPOCH_PTE_SCAN_SERIAL) {
 #ifdef DIRTYGEN_PERF_WP_EPOCH
-    /* WP discovery is performed by the real fault handler. */
+    /* Fault handlers publish only the live bitmap.  Quiesce makes this
+       snapshot immutable evidence for the retained sample. */
+    dirtygen_wp_bitmap_snapshot(wp_live_bitmap, sample->canonical_bitmap);
 #else
     dirtygen_epoch_scan_ptes(first_tracked_pte(),
                              DIRTYGEN_EPOCH_TRACKED_PAGES,
@@ -310,8 +320,19 @@ void dirtygen_perf_collect(void) {
 
   if (sample->harvest_backend == DIRTYGEN_EPOCH_PTE_SCAN_SERIAL) {
 #ifdef DIRTYGEN_PERF_WP_EPOCH
+    uint64_t recorded_unique = sample->unique_faults;
+    uint64_t recorded_duplicates = sample->duplicate_faults;
+
     metrics.canonical_dirty_pages =
         dirtygen_wp_bitmap_count(sample->canonical_bitmap);
+    if (dirtygen_wp_account_faults(sample->wp_faults,
+                                   sample->canonical_bitmap,
+                                   &wp_accounting) == 0 ||
+        recorded_unique != wp_accounting.unique_dirty_pages ||
+        recorded_duplicates != wp_accounting.duplicate_faults)
+      sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
+    sample->unique_faults = wp_accounting.unique_dirty_pages;
+    sample->duplicate_faults = wp_accounting.duplicate_faults;
 #else
     dirtygen_epoch_normalize_pte_snapshot(
         pte_snapshot, DIRTYGEN_EPOCH_TRACKED_PAGES,
@@ -346,6 +367,10 @@ void dirtygen_perf_collect(void) {
   write_hdltidx(0);
   if (sample->harvest_backend == DIRTYGEN_EPOCH_SHDLT_LOG)
     write_hdltctl(logger_base_control() | 1);
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+  if (sample->harvest_backend == DIRTYGEN_WP_BACKEND_DIRTY)
+    dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+#endif
   sample->idx_reset = read_hdltidx();
   sample->reset_acks = 1;
   t_reset = read_cycle_ordered();
@@ -557,8 +582,7 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
       return 2;
     }
-    uint64_t first = dirtygen_wp_bitmap_record_atomic(
-        sample->canonical_bitmap, page);
+    uint64_t first = dirtygen_wp_bitmap_record_atomic(wp_live_bitmap, page);
 
     if (first != 0)
       ++sample->unique_faults;

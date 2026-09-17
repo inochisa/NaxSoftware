@@ -143,6 +143,24 @@ def _mc_dirty_pages(workload: str, harts: int) -> int:
     return 1
 
 
+def wp_fault_metrics(faults: int, bitmap: tuple[int, int]) -> dict[str, Any]:
+    """Derive the authoritative WP accounting from the canonical bitmap."""
+    unique = bitmap[0].bit_count() + bitmap[1].bit_count()
+    if faults < unique:
+        raise ReportError(
+            f"WP faults {faults} are fewer than canonical pages {unique}")
+    duplicates = faults - unique
+    return {
+        "wp_faults": faults,
+        "wp_unique_dirty_pages": unique,
+        "wp_duplicate_faults": duplicates,
+        "faults_per_unique_dirty_page": (
+            faults / unique if unique != 0 else None),
+        "duplicate_fault_ratio": (
+            duplicates / faults if faults != 0 else None),
+    }
+
+
 def validate_console(document: dict[str, Any], profile: str, workload: str,
                      value: int | None, harts: int,
                      backend: str) -> dict[str, Any]:
@@ -187,6 +205,7 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
             raise ReportError("single selection values differ")
 
     grouped_harts: dict[int, list[dict[str, Any]]] = {i: [] for i in range(RUNS)}
+    derived_fault_metrics: list[dict[str, Any]] = []
     for hart in document["harts"]:
         grouped_harts[_integer(hart, "sample", "hart")].append(hart)
     for ordinal, sample in enumerate(document["samples"]):
@@ -237,13 +256,20 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
             unique = _integer(sample, "unique_faults", context)
             duplicate = _integer(sample, "duplicate_faults", context)
             faults = _integer(sample, "wp_faults", context)
-            if (unique != dirty_pages or faults != unique + duplicate or
+            derived = wp_fault_metrics(
+                faults,
+                (_integer(sample, "canonical_bitmap0", context),
+                 _integer(sample, "canonical_bitmap1", context)))
+            if (unique != derived["wp_unique_dirty_pages"] or
+                    duplicate != derived["wp_duplicate_faults"] or
+                    unique != dirty_pages or faults != unique + duplicate or
                     _integer(sample, "pte_transitions", context) != dirty_pages or
                     _integer(sample, "fault_hfences", context) != faults or
                     _integer(sample, "retry_count", context) != faults):
                 raise ReportError(f"{context} WP fault accounting differs")
             if profile == "single" and (faults != dirty_pages or duplicate != 0):
                 raise ReportError(f"{context} single WP fault is not unique")
+            derived_fault_metrics.append(dict(sample=ordinal, **derived))
         else:
             if any(_integer(sample, name, context) != 0 for name in FAULT_FIELDS):
                 raise ReportError(f"{context} SHDLT backend has WP activity")
@@ -269,10 +295,27 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
                        for name in ("d_transitions", "committed_appends",
                                     "pte_cas_attempts", "cas_retries")):
                     raise ReportError(f"{hctx} WP backend has SHDLT HPM activity")
+                hart_faults = _integer(row, "wp_faults", hctx)
+                if (hart_faults !=
+                        _integer(row, "unique_faults", hctx) +
+                        _integer(row, "duplicate_faults", hctx) or
+                        _integer(row, "fault_hfences", hctx) != hart_faults or
+                        _integer(row, "retry_count", hctx) != hart_faults or
+                        _integer(row, "pte_transitions", hctx) > hart_faults):
+                    raise ReportError(f"{hctx} WP fault accounting differs")
+        if profile == "mc":
+            for name in FAULT_FIELDS:
+                total = sum(_integer(row, name,
+                                     f"sample {ordinal} hart {row.get('hart')}")
+                            for row in hrows)
+                if _integer(sample, name, context) != total:
+                    raise ReportError(
+                        f"{context} {name} does not equal per-hart sum")
     return {"schema": "shdlt-dirtygen-wp-epoch-samples-v1",
             "status": "PASS", "profile": profile, "workload": workload,
             "value": value, "hart_count": harts, "backend": backend,
-            "begin": begin, "samples": document["samples"], "end": end}
+            "begin": begin, "samples": document["samples"],
+            "wp_fault_metrics": derived_fault_metrics, "end": end}
 
 
 def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str, Any]:

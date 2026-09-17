@@ -28,6 +28,36 @@ static void test_atomic_bitmap(void) {
     CHECK(dirtygen_wp_bitmap_has((const uint64_t *)bitmap, pages[index]) == 1);
 }
 
+static void test_bitmap_snapshot_and_accounting(void) {
+  volatile uint64_t live[DIRTYGEN_WP_BITMAP_WORDS] = {0, 0};
+  uint64_t snapshot[DIRTYGEN_WP_BITMAP_WORDS] = {0, 0};
+  struct dirtygen_wp_fault_accounting accounting = {0};
+
+  CHECK(dirtygen_wp_bitmap_record_atomic(live, 0) == 1);
+  CHECK(dirtygen_wp_bitmap_record_atomic(live, 63) == 1);
+  CHECK(dirtygen_wp_bitmap_record_atomic(live, 64) == 1);
+  CHECK(dirtygen_wp_bitmap_record_atomic(live, 127) == 1);
+  CHECK(dirtygen_wp_bitmap_record_atomic(live, 64) == 0);
+  dirtygen_wp_bitmap_snapshot(live, snapshot);
+  CHECK(dirtygen_wp_account_faults(7, snapshot, &accounting) == 1);
+  CHECK(accounting.faults == 7);
+  CHECK(accounting.unique_dirty_pages == 4);
+  CHECK(accounting.duplicate_faults == 3);
+
+  dirtygen_wp_bitmap_reset_atomic(live);
+  CHECK(dirtygen_wp_bitmap_count((const uint64_t *)live) == 0);
+  CHECK(dirtygen_wp_bitmap_count(snapshot) == 4);
+  CHECK(dirtygen_wp_account_faults(3, snapshot, &accounting) == 0);
+  CHECK(accounting.unique_dirty_pages == 4);
+  CHECK(accounting.duplicate_faults == 0);
+
+  snapshot[0] = 0;
+  snapshot[1] = 0;
+  CHECK(dirtygen_wp_account_faults(0, snapshot, &accounting) == 1);
+  CHECK(accounting.unique_dirty_pages == 0);
+  CHECK(accounting.duplicate_faults == 0);
+}
+
 static void test_pte_classification(void) {
   const uint64_t expected = UINT64_C(0xabc000000000051);
 
@@ -76,6 +106,7 @@ static void test_rearm(uint64_t clear_mask) {
 
 int main(void) {
   test_atomic_bitmap();
+  test_bitmap_snapshot_and_accounting();
   test_pte_classification();
   test_rearm(DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D);
   test_rearm(DIRTYGEN_WP_PTE_D);
