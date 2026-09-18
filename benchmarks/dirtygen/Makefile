@@ -385,7 +385,8 @@ test-wp-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_wp_epoch \
 		tests.test_dirtygen_wp_epoch_phase4 \
 		tests.test_dirtygen_wp_epoch_phase5 \
-		tests.test_dirtygen_wp_epoch_phase6
+		tests.test_dirtygen_wp_epoch_phase6 \
+		tests.test_dirtygen_wp_epoch_phase7
 
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \

@@ -67,6 +67,44 @@ static int test_log_bounds_and_validation(void) {
   return 0;
 }
 
+static int test_log_prefix_and_multihart_concat(void) {
+  uint64_t first[4] = {
+      UINT64_C(0x10000), UINT64_C(0x11000),
+      UINT64_C(0xff00000000012001), UINT64_C(0x13000),
+  };
+  uint64_t second[3] = {
+      UINT64_C(0x12000), UINT64_C(0xff00000000013001),
+      UINT64_C(0x14000),
+  };
+  uint64_t snapshot[6];
+  uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS];
+  struct dirtygen_epoch_metrics metrics = {0};
+  uint64_t copied = 0;
+
+  for (uint64_t slot = 0; slot < 6; ++slot)
+    snapshot[slot] = UINT64_C(0xaaaaaaaaaaaaaaaa);
+  copied += dirtygen_epoch_copy_log(first, 2, 4, snapshot + copied,
+                                    &metrics);
+  copied += dirtygen_epoch_copy_log(second, 1, 3, snapshot + copied,
+                                    &metrics);
+  CHECK(copied == 3);
+  CHECK(snapshot[0] == UINT64_C(0x10000));
+  CHECK(snapshot[1] == UINT64_C(0x11000));
+  CHECK(snapshot[2] == UINT64_C(0x12000));
+  CHECK(snapshot[3] == UINT64_C(0xaaaaaaaaaaaaaaaa));
+  CHECK(metrics.raw_log_entries == 3);
+  CHECK(metrics.committed_log_entries == 3);
+  dirtygen_epoch_normalize_log(snapshot, copied, UINT64_C(0x10000), 128,
+                               bitmap, &metrics);
+  CHECK(metrics.canonical_dirty_pages == 3);
+  CHECK(metrics.invalid_log_entries == 0);
+  CHECK(metrics.reserved_bit_errors == 0);
+  CHECK(dirtygen_epoch_bitmap_has(bitmap, 0) == 1);
+  CHECK(dirtygen_epoch_bitmap_has(bitmap, 1) == 1);
+  CHECK(dirtygen_epoch_bitmap_has(bitmap, 2) == 1);
+  return 0;
+}
+
 static int test_rearm_preserves_complete_pte(void) {
   uint64_t ptes[DIRTYGEN_EPOCH_TRACKED_PAGES];
   uint64_t original[DIRTYGEN_EPOCH_TRACKED_PAGES];
@@ -122,6 +160,7 @@ static int test_scan_and_log_agree(void) {
 int main(void) {
   CHECK(test_scan_all_entries() == 0);
   CHECK(test_log_bounds_and_validation() == 0);
+  CHECK(test_log_prefix_and_multihart_concat() == 0);
   CHECK(test_rearm_preserves_complete_pte() == 0);
   CHECK(test_scan_and_log_agree() == 0);
   puts("dirtygen epoch common tests: PASS");

@@ -318,6 +318,65 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
             "wp_fault_metrics": derived_fault_metrics, "end": end}
 
 
+def validate_shdlt_slot_coverage(
+        trace: dict[str, Any], samples: dict[str, Any],
+        layout: dict[str, Any]) -> list[dict[str, Any]]:
+    """Require committed logger stores to fill exactly [0, INDEX) per hart.
+
+    Superseded physical attempts deliberately do not participate in this
+    check.  A later successful attempt may reuse and overwrite their physical
+    slot, so their final address is not required to remain beyond INDEX.
+    """
+    harts = samples["hart_count"]
+    bases = layout["log_bases"]
+    if len(bases) != harts:
+        raise ReportError("SHDLT trace logger-base count differs from hart count")
+    committed: dict[tuple[int, int], list[int]] = {}
+    for lifecycle in trace.get("lifecycles", []):
+        if lifecycle.get("terminal_state") != "committed":
+            continue
+        sample = lifecycle.get("sample")
+        hart = lifecycle.get("hart")
+        if not isinstance(sample, int) or not 0 <= sample < RUNS or \
+                not isinstance(hart, int) or not 0 <= hart < harts:
+            raise ReportError("committed logger lifecycle has invalid attribution")
+        raw_address = lifecycle.get("address")
+        try:
+            address = (int(raw_address, 0) if isinstance(raw_address, str)
+                       else int(raw_address))
+        except (TypeError, ValueError) as error:
+            raise ReportError("committed logger lifecycle has invalid address") from error
+        offset = address - bases[hart]
+        if offset < 0 or offset % 8 != 0:
+            raise ReportError(
+                f"sample {sample} hart {hart} committed logger slot is invalid")
+        committed.setdefault((sample, hart), []).append(offset // 8)
+
+    coverage = []
+    for sample_id, firmware in enumerate(samples["samples"]):
+        if samples["profile"] == "mc":
+            rows = firmware.get("harts", [])
+            limits = {row["hart"]: row["idx_after"] for row in rows}
+            if set(limits) != set(range(harts)):
+                raise ReportError(
+                    f"sample {sample_id} lacks complete per-hart INDEX evidence")
+        else:
+            limits = {0: firmware["idx_after"]}
+        hart_coverage = []
+        for hart in range(harts):
+            limit = limits[hart]
+            slots = sorted(committed.get((sample_id, hart), []))
+            expected = list(range(limit))
+            if slots != expected:
+                raise ReportError(
+                    f"sample {sample_id} hart {hart} committed logger slots "
+                    f"{slots} do not cover [0, {limit})")
+            hart_coverage.append({"hart": hart, "idx_after": limit,
+                                  "committed_slots": slots})
+        coverage.append({"sample": sample_id, "harts": hart_coverage})
+    return coverage
+
+
 def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str, Any]:
     backend = samples["backend"]
     symbols = legacy.symbol_values(elf, samples["profile"], samples["workload"])
@@ -330,6 +389,8 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
             raise ReportError(str(error)) from error
         result["schema"] = "shdlt-dirtygen-wp-epoch-trace-v1"
         result["backend"] = backend
+        result["slot_coverage"] = validate_shdlt_slot_coverage(
+            result, samples, layout)
         return result
     active = [None] * samples["hart_count"]
     timed = [None] * samples["hart_count"]

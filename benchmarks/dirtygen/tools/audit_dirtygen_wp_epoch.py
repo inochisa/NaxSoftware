@@ -19,6 +19,14 @@ class AuditError(RuntimeError):
 
 LABEL_RE = re.compile(r"^[0-9a-f]+ <([^>]+)>:$")
 ADDRESS_RE = re.compile(r"^\s*([0-9a-f]+):")
+INSTRUCTION_RE = re.compile(
+    r"^\s*([0-9a-f]+):\s+[0-9a-f]+\s+([.a-z0-9_]+)(?:\s+(.*))?$")
+CONDITIONAL_BRANCHES = {
+    "beq", "bne", "blt", "bge", "bltu", "bgeu", "beqz", "bnez",
+    "blez", "bgez", "bltz", "bgtz", "bgt", "ble", "bgtu", "bleu",
+    "c.beqz", "c.bnez",
+}
+UNCONDITIONAL_BRANCHES = {"j", "c.j"}
 FRAME_REGISTERS = {
     8: "ra", 16: "t0", 24: "gp", 32: "tp", 40: "t0", 48: "t1",
     56: "t2", 64: "s0", 72: "s1", 80: "a0", 88: "a1", 96: "a2",
@@ -176,6 +184,76 @@ def function_disassembly(elf: Path, label: str) -> str:
                    "--stop-address", hex(end), str(elf))
 
 
+def instruction_graph(text: str) -> tuple[dict[int, set[int]], dict[int, str]]:
+    instructions: list[tuple[int, str, str, str]] = []
+    for line in text.splitlines():
+        matched = INSTRUCTION_RE.match(line)
+        if matched:
+            instructions.append((int(matched.group(1), 16), matched.group(2),
+                                 matched.group(3) or "", line))
+    if not instructions:
+        raise AuditError("cannot parse instructions for control-flow audit")
+    addresses = {address for address, _, _, _ in instructions}
+    lines = {address: line for address, _, _, line in instructions}
+    graph: dict[int, set[int]] = {address: set() for address in addresses}
+    for index, (address, mnemonic, operands, _) in enumerate(instructions):
+        following = instructions[index + 1][0] if index + 1 < len(instructions) \
+            else None
+        target_match = re.search(r"([0-9a-f]+)\s+<", operands)
+        target = int(target_match.group(1), 16) if target_match else None
+        if mnemonic in CONDITIONAL_BRANCHES:
+            if following is not None:
+                graph[address].add(following)
+            if target in addresses:
+                graph[address].add(target)
+        elif mnemonic in UNCONDITIONAL_BRANCHES:
+            if target in addresses:
+                graph[address].add(target)
+        elif mnemonic not in {"ret", "jr", "c.jr", "tail"} and \
+                following is not None:
+            # Calls are modeled as returning to the next instruction. Their
+            # target functions are outside the audited caller CFG.
+            graph[address].add(following)
+    return graph, lines
+
+
+def unique_call_site(lines: dict[int, str], symbol: str) -> int:
+    matches = [address for address, line in lines.items()
+               if f"<{symbol}>" in line and
+               re.search(r"\bjalr?\b", line)]
+    if len(matches) != 1:
+        raise AuditError(
+            f"expected one call to {symbol}, got {len(matches)}")
+    return matches[0]
+
+
+def graph_reaches(graph: dict[int, set[int]], start: int, target: int) -> bool:
+    pending = [start]
+    visited: set[int] = set()
+    while pending:
+        address = pending.pop()
+        if address == target:
+            return True
+        if address in visited:
+            continue
+        visited.add(address)
+        pending.extend(graph.get(address, set()) - visited)
+    return False
+
+
+def audit_shdlt_discovery_control_flow(text: str) -> dict[str, bool]:
+    graph, lines = instruction_graph(text)
+    copy_site = unique_call_site(lines, "dirtygen_epoch_copy_log")
+    normalize_site = unique_call_site(lines, "dirtygen_epoch_normalize_log")
+    rearm_site = unique_call_site(lines, "dirtygen_wp_rearm_from_bitmap")
+    if not graph_reaches(graph, copy_site, normalize_site):
+        raise AuditError("SHDLT copy_log cannot reach normalize_log")
+    if not graph_reaches(graph, normalize_site, rearm_site):
+        raise AuditError("SHDLT normalize_log cannot reach common rearm")
+    return {"copy_reaches_normalize": True,
+            "normalize_reaches_common_rearm": True}
+
+
 def audit_rearm(elf: Path, profile: str) -> dict[str, Any]:
     helper = "dirtygen_wp_rearm_from_bitmap"
     caller = ("dirtygen_perf_collect" if profile == "single" else
@@ -201,6 +279,77 @@ def audit_rearm(elf: Path, profile: str) -> dict[str, Any]:
             "historical_rearm_calls": 0, "release_before_hfence": True,
             "hfence_ack_after_hfence": profile == "mc",
             "code_sha256": helper_hash}
+
+
+def audit_shdlt_freeze_blocks(dispatch: str, profile: str,
+                              record: str | None = None) -> dict[str, Any]:
+    require_order(dispatch, ["csrr\t", "0x681", "andi\t", "csrw\t0x681",
+                             "fence\trw,rw"],
+                  f"{profile} SHDLT terminal logger freeze")
+    if profile == "mc":
+        if record is None:
+            raise AuditError("MC SHDLT audit lacks terminal record path")
+        require_order(dispatch, ["csrw\t0x681", "fence\trw,rw",
+                                 "<dirtygen_perf_mc_record_trap>"],
+                      "MC SHDLT freeze/completion publication")
+        require_order(record, ["csrr\t", "0x682", "fence\trw,w"],
+                      "MC SHDLT INDEX capture/completion release")
+    return {"logger_disabled_before_completion": True,
+            "index_captured_after_freeze": True,
+            "completion_release_after_index": profile == "mc"}
+
+
+def audit_shdlt_reset_block(text: str, profile: str) -> dict[str, Any]:
+    helper = "<dirtygen_wp_rearm_from_bitmap>"
+    if text.count(helper) != 1:
+        raise AuditError("SHDLT epoch path must reference common rearm once")
+    if text.count("<dirtygen_epoch_copy_log>") != 1 or \
+            text.count("<dirtygen_epoch_normalize_log>") != 1:
+        raise AuditError("SHDLT epoch path lacks one log copy/normalize site")
+    tail = text[text.index(helper):]
+    if profile == "single":
+        require_order(
+            tail,
+            [helper, "fence\trw,w", ".insn\t4, 0x620", "fence\tr,rw",
+             "csrw\t0x681", "csrw\t0x682", "csrw\t0x681",
+             "csrr\t", "0x682", "fence\trw,rw"],
+            "single SHDLT rearm/HFENCE/reset/resume")
+    else:
+        require_order(
+            tail,
+            [helper, "fence\trw,w", ".insn\t4, 0x620",
+             "amoadd.d.aqrl", "fence\trw,w", "csrw\t0x681",
+             "csrw\t0x682", "csrw\t0x681", "csrr\t", "0x682",
+             "amoadd.d.aqrl", "fence\trw,w", "amoadd.d.aqrl"],
+            "MC SHDLT rearm/HFENCE/reset/resume")
+    return {"copy_log_sites": 1, "normalize_log_sites": 1,
+            "common_rearm_calls": 1, "index_reset_after_hfence": True,
+            "logger_restart_after_index_reset": True,
+            "reset_ack_before_resume": profile == "mc"}
+
+
+def audit_shdlt_epoch(elf: Path, profile: str) -> dict[str, Any]:
+    text = disassembly(elf)
+    dispatch_name = ("dirtygen_perf_wp_trap_dispatch" if profile == "single"
+                     else "dirtygen_perf_mc_wp_trap_dispatch")
+    dispatch = symbol_block(text, dispatch_name)
+    record = (symbol_block(text, "dirtygen_perf_mc_record_trap")
+              if profile == "mc" else None)
+    collect_name = ("dirtygen_perf_collect" if profile == "single" else
+                    "dirtygen_perf_mc_complete")
+    collect = function_disassembly(elf, collect_name)
+    freeze = audit_shdlt_freeze_blocks(dispatch, profile, record)
+    if profile == "single":
+        require_order(collect, ["csrr\t", "0x681", "csrr\t", "0x682"],
+                      "single SHDLT frozen control/INDEX capture")
+    elif collect.count("<hs_barrier>") < 2:
+        raise AuditError("MC SHDLT discovery lacks quiesce barriers")
+    discovery = audit_shdlt_discovery_control_flow(collect)
+    reset = audit_shdlt_reset_block(collect, profile)
+    return {"status": "PASS", "freeze": freeze, "reset": reset,
+            "discovery_control_flow": discovery,
+            "quiesce_before_discovery": True,
+            "valid_log_range": "per-hart [0, INDEX)"}
 
 
 def paired_hash(left: Path, right: Path, start_name: str,
@@ -251,13 +400,14 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
     shdlt_rearm = audit_rearm(shdlt, profile)
     if wp_rearm["code_sha256"] != shdlt_rearm["code_sha256"]:
         raise AuditError("backend pair does not share identical rearm code")
+    shdlt_epoch = audit_shdlt_epoch(shdlt, profile)
     return {"status": "PASS", "profile": profile,
             "workload": workload,
             "wp_elf_sha256": hashlib.sha256(wp.read_bytes()).hexdigest(),
             "shdlt_elf_sha256": hashlib.sha256(shdlt.read_bytes()).hexdigest(),
             "workload_sha256": workload_hash, "timed_window_sha256": timed,
             "trap": trap, "dispatch": dispatch, "rearm": wp_rearm,
-            "fence_i": fence_i}
+            "shdlt_epoch": shdlt_epoch, "fence_i": fence_i}
 
 
 def audit_matrix(root: Path) -> list[dict[str, Any]]:
