@@ -69,6 +69,23 @@ C_SOURCES := \
   src/dirtygen_epoch.c \
   src/dirtygen_wp_epoch.c \
   src/page_table.c
+else ifeq ($(SUITE),perf-wp-epoch-v2)
+BUILD_DIR ?= build/perf-wp-epoch-v2-unique-p1-wp-dirty
+IMAGE_NAME := dirtygen_perf_wp_epoch_v2
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF -DDIRTYGEN_PERF_WP_EPOCH \
+                  -DDIRTYGEN_PERF_WP_TIMING_V2 \
+                  -DDIRTYGEN_PERF_WP_PATTERN=$(PERF_EPOCH_PATTERN_ID) \
+                  -DDIRTYGEN_PERF_WP_PAGES=$(PERF_EPOCH_PAGES) \
+                  -DDIRTYGEN_PERF_WP_OPERATIONS=$(PERF_EPOCH_OPERATIONS) \
+                  -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
+C_SOURCES := \
+  src/dirtygen_perf_wp_epoch.c \
+  src/dirtygen_perf_wp_epoch_selection.c \
+  src/dirtygen_epoch.c \
+  src/dirtygen_wp_epoch.c \
+  src/dirtygen_wp_timing.c \
+  src/page_table.c
 else ifeq ($(SUITE),perf-mc)
 BUILD_DIR ?= build/perf-mc-v2-h1-private-strong-b0
 IMAGE_NAME := dirtygen_perf_mc
@@ -119,6 +136,28 @@ C_SOURCES := \
   src/dirtygen_perf_mc_wp_epoch_selection.c \
   src/dirtygen_epoch.c \
   src/dirtygen_wp_epoch.c
+ASM_SOURCES := \
+  src/dirtygen_perf_mc_startup.S \
+  src/dirtygen_perf_mc_guest.S
+else ifeq ($(SUITE),perf-mc-wp-epoch-v2)
+BUILD_DIR ?= build/perf-mc-wp-epoch-v2-h1-private-strong-wp-dirty
+IMAGE_NAME := dirtygen_perf_mc_wp_epoch_v2
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
+SUITE_LDFLAGS := -Wl,--build-id=none
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_WP_EPOCH \
+                  -DDIRTYGEN_PERF_WP_TIMING_V2 \
+                  -DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) \
+                  -DDIRTYGEN_PERF_MC_WORKLOAD=$(PERF_MC_WORKLOAD_ID) \
+                  -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
+LINKER_SCRIPT := linker_perf_mc_wp.ld
+C_SOURCES := \
+  src/dirtygen_perf_mc_wp_epoch.c \
+  src/dirtygen_perf_mc_page_table.c \
+  src/dirtygen_perf_mc_wp_epoch_selection.c \
+  src/dirtygen_epoch.c \
+  src/dirtygen_wp_epoch.c \
+  src/dirtygen_wp_timing.c
 ASM_SOURCES := \
   src/dirtygen_perf_mc_startup.S \
   src/dirtygen_perf_mc_guest.S
@@ -175,7 +214,7 @@ C_SOURCES := \
   src/dirty_log_random.c \
   src/page_table.c
 else
-$(error SUITE must be dirtygen, phase1, phase6, perf, perf-epoch, perf-wp-epoch, perf-mc, perf-mc-epoch, perf-mc-wp-epoch, perf-mc-prefilled, buffer-mc, or buffer-boundary)
+$(error SUITE must be dirtygen, phase1, phase6, perf, perf-epoch, perf-wp-epoch, perf-wp-epoch-v2, perf-mc, perf-mc-epoch, perf-mc-wp-epoch, perf-mc-wp-epoch-v2, perf-mc-prefilled, buffer-mc, or buffer-boundary)
 endif
 
 CASE_FIRST ?= 0
@@ -200,14 +239,14 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(C_SOURCES)) \
            $(patsubst src/%.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES))
 DEPS := $(OBJECTS:.o=.d)
 
-.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-epoch perf-wp-epoch perf-mc perf-mc-epoch perf-mc-wp-epoch perf-mc-prefilled buffer-mc \
+.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-mc perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-prefilled buffer-mc \
         buffer-boundary-h1 buffer-boundary-mc buffer-boundary-stress clean report \
         perf-report perf-mc-report \
         test-report test-phase1-report test-phase6-report \
         test-perf-report test-perf-campaign test-perf-compare \
         test-perf-mc-report test-perf-mc-campaign test-perf-mc-compare \
         test-buffer-mc-report test-buffer-boundary-report test-epoch-common \
-        test-wp-epoch-common test-wp-epoch-tools \
+        test-wp-epoch-common test-wp-epoch-timing test-wp-epoch-tools \
         test-epoch-tools test-perf
 
 all: $(BUILD_DIR)/$(IMAGE_NAME).elf $(BUILD_DIR)/$(IMAGE_NAME).bin \
@@ -279,6 +318,21 @@ perf-wp-epoch:
 		PERF_EPOCH_OPERATIONS=$(PERF_EPOCH_VALUE) \
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
 
+perf-wp-epoch-v2:
+	@test -n "$(PERF_EPOCH_PATTERN_ID)" || { \
+		echo "PERF_EPOCH_PATTERN must be unique or repeat"; exit 2; }
+	@test -n "$(PERF_WP_BACKEND_ID)" || { \
+		echo "PERF_WP_BACKEND must be wp-dirty or shdlt"; exit 2; }
+	@case "$(PERF_EPOCH_PATTERN):$(PERF_EPOCH_VALUE)" in \
+		unique:1|unique:8|unique:32|unique:128|repeat:1|repeat:8|repeat:128|repeat:4096) ;; \
+		*) echo "invalid PERF_EPOCH_PATTERN/PERF_EPOCH_VALUE combination"; exit 2;; esac
+	$(MAKE) SUITE=perf-wp-epoch-v2 \
+		BUILD_DIR=build/perf-wp-epoch-v2-$(PERF_EPOCH_PATTERN)-$(if $(filter unique,$(PERF_EPOCH_PATTERN)),p,o)$(PERF_EPOCH_VALUE)-$(PERF_WP_BACKEND) \
+		PERF_EPOCH_PATTERN_ID=$(PERF_EPOCH_PATTERN_ID) \
+		PERF_EPOCH_PAGES=$(if $(filter unique,$(PERF_EPOCH_PATTERN)),$(PERF_EPOCH_VALUE),1) \
+		PERF_EPOCH_OPERATIONS=$(PERF_EPOCH_VALUE) \
+		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
+
 PERF_MC_HARTS ?= 1
 PERF_MC_WORKLOAD ?= private-strong
 PERF_MC_BASELINE ?= 0
@@ -322,6 +376,19 @@ perf-mc-wp-epoch:
 		echo "PERF_WP_BACKEND must be wp-dirty or shdlt"; exit 2; }
 	$(MAKE) SUITE=perf-mc-wp-epoch \
 		BUILD_DIR=build/perf-mc-wp-epoch-v1-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)-$(PERF_WP_BACKEND) \
+		PERF_MC_HARTS=$(PERF_MC_HARTS) \
+		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
+		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
+
+perf-mc-wp-epoch-v2:
+	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
+		echo "PERF_MC_HARTS must be 1, 2, or 4"; exit 2;; esac
+	@test -n "$(PERF_MC_WORKLOAD_ID)" || { \
+		echo "PERF_MC_WORKLOAD must be private-strong, private-weak, or same-pte"; exit 2; }
+	@test -n "$(PERF_WP_BACKEND_ID)" || { \
+		echo "PERF_WP_BACKEND must be wp-dirty or shdlt"; exit 2; }
+	$(MAKE) SUITE=perf-mc-wp-epoch-v2 \
+		BUILD_DIR=build/perf-mc-wp-epoch-v2-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)-$(PERF_WP_BACKEND) \
 		PERF_MC_HARTS=$(PERF_MC_HARTS) \
 		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
@@ -381,12 +448,16 @@ test-epoch-common: build/epoch-host-test/dirtygen_epoch_common_test
 test-wp-epoch-common: build/wp-epoch-host-test/dirtygen_wp_epoch_common_test
 	$<
 
+test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
+	$<
+
 test-wp-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_wp_epoch \
 		tests.test_dirtygen_wp_epoch_phase4 \
 		tests.test_dirtygen_wp_epoch_phase5 \
 		tests.test_dirtygen_wp_epoch_phase6 \
-		tests.test_dirtygen_wp_epoch_phase7
+		tests.test_dirtygen_wp_epoch_phase7 \
+		tests.test_dirtygen_wp_epoch_timing
 
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \
@@ -406,6 +477,13 @@ build/wp-epoch-host-test/dirtygen_wp_epoch_common_test: \
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_common_test.c -o $@
+
+build/wp-epoch-host-test/dirtygen_wp_timing_test: \
+		src/dirtygen_wp_timing.c tests/dirtygen_wp_timing_test.c \
+		include/dirtygen_wp_timing.h
+	mkdir -p $(@D)
+	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
+		src/dirtygen_wp_timing.c tests/dirtygen_wp_timing_test.c -o $@
 
 $(BUILD_DIR)/$(IMAGE_NAME).elf: $(OBJECTS) $(or $(LINKER_SCRIPT),linker.ld) | $(BUILD_DIR)
 	$(CC) $(OBJECTS) $(LDFLAGS) -lgcc -o $@

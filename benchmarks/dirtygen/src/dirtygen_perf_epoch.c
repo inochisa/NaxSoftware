@@ -1,5 +1,8 @@
 #include "dirtygen_perf.h"
 #include "dirtygen_perf_epoch.h"
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#include "dirtygen_wp_timing.h"
+#endif
 
 #define PUTC_ADDRESS UINT64_C(0x10000000)
 #define PUT_HEX_ADDRESS UINT64_C(0x10000008)
@@ -47,6 +50,7 @@ static inline uint64_t read_cycle_ordered(void) {
   return value;
 }
 
+#ifndef DIRTYGEN_PERF_WP_TIMING_V2
 static uint64_t timing_add(uint64_t left, uint64_t right,
                            uint64_t *errors) {
   uint64_t sum = left + right;
@@ -55,6 +59,7 @@ static uint64_t timing_add(uint64_t left, uint64_t right,
     ++*errors;
   return sum;
 }
+#endif
 
 static inline uint64_t read_hdltctl(void) {
   uint64_t value;
@@ -381,6 +386,44 @@ void dirtygen_perf_collect(void) {
   __asm__ volatile("fence rw,rw" ::: "memory");
   t_resume = read_cycle_ordered();
 
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  {
+    const struct dirtygen_wp_timing_boundaries boundaries = {
+        .mode = DIRTYGEN_WP_TIMING_SINGLE,
+        .workload_start = sample->workload_cycle_start,
+        .workload_end = sample->workload_cycle_end,
+        .workload_cycles = sample->workload_cycles,
+        .quiesce = t_quiesce,
+        .discover = t_discover,
+        .harvest = t_normalize,
+        .rearm = t_clear,
+        .hfence = t_hfence,
+        .backend_reset = t_reset,
+        .resume = t_resume,
+    };
+    struct dirtygen_wp_timing_metrics timing;
+
+    sample->quiesce_boundary = t_quiesce;
+    sample->discover_boundary = t_discover;
+    sample->harvest_boundary = t_normalize;
+    sample->rearm_boundary = t_clear;
+    sample->hfence_boundary = t_hfence;
+    sample->backend_reset_boundary = t_reset;
+    sample->resume_boundary = t_resume;
+    sample->timing_errors +=
+        dirtygen_wp_timing_calculate(&boundaries, &timing);
+    sample->quiesce_cycles = timing.quiesce_cycles;
+    sample->discover_cycles = timing.discover_cycles;
+    sample->normalize_cycles = timing.normalize_cycles;
+    sample->harvest_cycles = timing.harvest_cycles;
+    sample->rearm_cycles = timing.rearm_cycles;
+    sample->hfence_cycles = timing.hfence_cycles;
+    sample->backend_reset_cycles = timing.backend_reset_cycles;
+    sample->resume_cycles = timing.resume_cycles;
+    sample->pause_cycles = timing.pause_cycles;
+    sample->epoch_cycles = timing.epoch_cycles;
+  }
+#else
   if (t_discover < t_quiesce || t_normalize < t_discover ||
       t_clear < t_normalize || t_hfence < t_clear ||
       t_reset < t_hfence || t_resume < t_reset)
@@ -418,6 +461,7 @@ void dirtygen_perf_collect(void) {
   if (t_resume < sample->workload_cycle_start ||
       sample->epoch_cycles != t_resume - sample->workload_cycle_start)
     ++sample->timing_errors;
+#endif
 
   sample->pte_entries_scanned = metrics.pte_entries_scanned;
   sample->raw_log_entries = metrics.raw_log_entries;
@@ -646,7 +690,9 @@ static const char *runtime_name(uint64_t mode) {
 }
 
 static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_SAMPLE");
+#elif defined(DIRTYGEN_PERF_WP_EPOCH)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_SAMPLE");
 #else
   puts_perf("SHDLT_DIRTYGEN_PERF_EPOCH_SAMPLE");
@@ -668,10 +714,23 @@ static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
   field("workload_cycle_end", sample->workload_cycle_end);
   field("workload_cycles", sample->workload_cycles);
   field("workload_instret", sample->workload_instret);
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  field("quiesce_boundary", sample->quiesce_boundary);
+  field("discover_boundary", sample->discover_boundary);
+  field("harvest_boundary", sample->harvest_boundary);
+  field("rearm_boundary", sample->rearm_boundary);
+  field("hfence_boundary", sample->hfence_boundary);
+  field("backend_reset_boundary", sample->backend_reset_boundary);
+  field("resume_boundary", sample->resume_boundary);
+#endif
   field("quiesce_cycles", sample->quiesce_cycles);
   field("discover_cycles", sample->discover_cycles);
   field("normalize_cycles", sample->normalize_cycles);
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  field("rearm_cycles", sample->rearm_cycles);
+#else
   field("clear_d_cycles", sample->clear_d_cycles);
+#endif
   field("hfence_cycles", sample->hfence_cycles);
   field("backend_reset_cycles", sample->backend_reset_cycles);
   field("resume_cycles", sample->resume_cycles);
@@ -729,7 +788,11 @@ void dirtygen_perf_unexpected(void) {
   ++sample->unexpected_traps;
   sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_CAUSE;
 #ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_ERROR");
+#else
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_ERROR");
+#endif
 #else
   puts_perf("SHDLT_DIRTYGEN_PERF_EPOCH_ERROR");
 #endif
@@ -745,7 +808,11 @@ uint32_t dirtygen_perf_finish(void) {
   uint32_t status = failures != 0 || sample_count != DIRTYGEN_EPOCH_RUNS;
 
 #ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_BEGIN");
+#else
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_BEGIN");
+#endif
   field("abi", DIRTYGEN_WP_EPOCH_ABI_VERSION);
 #else
   puts_perf("SHDLT_DIRTYGEN_PERF_EPOCH_BEGIN");
@@ -766,7 +833,11 @@ uint32_t dirtygen_perf_finish(void) {
   for (uint32_t index = 0; index < sample_count; ++index)
     emit_sample(&samples[index]);
 #ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_END");
+#else
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_END");
+#endif
 #else
   puts_perf("SHDLT_DIRTYGEN_PERF_EPOCH_END");
 #endif

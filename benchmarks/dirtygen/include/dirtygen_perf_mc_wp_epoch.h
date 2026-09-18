@@ -5,7 +5,11 @@
 #include "dirtygen_perf_mc.h"
 #include "dirtygen_wp_epoch.h"
 
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x534857504d433032)
+#else
 #define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x534857504d433031)
+#endif
 
 #define DIRTYGEN_PERF_MC_WP_STATUS_CAUSE (UINT64_C(1) << 0)
 #define DIRTYGEN_PERF_MC_WP_STATUS_SELECTION (UINT64_C(1) << 1)
@@ -79,10 +83,22 @@ struct dirtygen_perf_mc_epoch_sample {
   uint64_t max_local_cycles;
   uint64_t hart0_cycle_start;
   uint64_t quiesce_boundary;
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  uint64_t discover_boundary;
+  uint64_t harvest_boundary;
+  uint64_t rearm_boundary;
+  uint64_t hfence_boundary;
+  uint64_t backend_reset_boundary;
+  uint64_t resume_boundary;
+#endif
   uint64_t quiesce_cycles;
   uint64_t discover_cycles;
   uint64_t normalize_cycles;
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  uint64_t rearm_cycles;
+#else
   uint64_t clear_d_cycles;
+#endif
   uint64_t hfence_cycles;
   uint64_t backend_reset_cycles;
   uint64_t resume_cycles;
@@ -131,7 +147,11 @@ struct dirtygen_perf_mc_epoch_sample {
   uint64_t fault_pte_errors;
   uint64_t register_errors;
   uint64_t logger_event_errors;
+#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+  uint64_t reserved[55];
+#else
   uint64_t reserved[61];
+#endif
 };
 
 struct dirtygen_perf_mc_wp_trap_frame {
