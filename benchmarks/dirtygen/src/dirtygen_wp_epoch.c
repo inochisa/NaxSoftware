@@ -98,8 +98,19 @@ static uint64_t first_set_bit(uint64_t value) {
 
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
-    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t clear_mask,
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
+    const uint64_t clean_ptes[DIRTYGEN_WP_TRACKED_PAGES], uint64_t backend,
     struct dirtygen_wp_rearm_metrics *metrics) {
+  uint64_t clear_mask;
+
+  if (backend == DIRTYGEN_WP_BACKEND_DIRTY)
+    clear_mask = DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;
+  else if (backend == DIRTYGEN_WP_BACKEND_SHDLT)
+    clear_mask = DIRTYGEN_WP_PTE_D;
+  else {
+    ++metrics->missing_bits;
+    return;
+  }
   for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word) {
     uint64_t pending = bitmap[word];
 
@@ -109,16 +120,19 @@ void dirtygen_wp_rearm_from_bitmap(
       uint64_t bit = UINT64_C(1) << in_word;
 
       pending &= ~bit;
-      if (page < tracked_pages) {
+      if (page < tracked_pages && page < DIRTYGEN_WP_TRACKED_PAGES) {
         uint64_t before = ptes[page];
         uint64_t after = before & ~clear_mask;
+        uint64_t expected_before = clean_ptes[page] | clear_mask;
 
-        if ((before & clear_mask) != clear_mask)
+        if (before != expected_before)
           ++metrics->missing_bits;
         ptes[page] = after;
-        if (ptes[page] != after)
+        if (ptes[page] != clean_ptes[page])
           ++metrics->readback_errors;
         ++metrics->pages;
+      } else {
+        ++metrics->missing_bits;
       }
     }
   }

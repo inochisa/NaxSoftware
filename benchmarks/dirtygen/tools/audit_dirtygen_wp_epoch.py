@@ -159,6 +159,50 @@ def byte_range(elf: Path, start: int, end: int) -> bytes:
     return bytes(data[:end - start])
 
 
+def function_range(elf: Path, label: str) -> tuple[int, int]:
+    table = symbols(elf)
+    if label not in table:
+        raise AuditError(f"missing function {label}")
+    start = table[label]
+    later = [address for address in table.values() if address > start]
+    if not later:
+        raise AuditError(f"cannot determine end of function {label}")
+    return start, min(later)
+
+
+def function_disassembly(elf: Path, label: str) -> str:
+    start, end = function_range(elf, label)
+    return command("riscv64-elf-objdump", "-d", "--start-address", hex(start),
+                   "--stop-address", hex(end), str(elf))
+
+
+def audit_rearm(elf: Path, profile: str) -> dict[str, Any]:
+    helper = "dirtygen_wp_rearm_from_bitmap"
+    caller = ("dirtygen_perf_collect" if profile == "single" else
+              "dirtygen_perf_mc_complete")
+    text = function_disassembly(elf, caller)
+    references = [line for line in text.splitlines()
+                  if f"<{helper}>" in line]
+    if len(references) != 1:
+        raise AuditError(
+            f"{caller} must call the common rearm exactly once, got "
+            f"{len(references)}")
+    if "<dirtygen_epoch_rearm_from_bitmap>" in text:
+        raise AuditError(f"{caller} also calls the historical epoch rearm")
+    tail = text[text.index(f"<{helper}>"):]
+    ordered = [f"<{helper}>", "fence\trw,w", ".insn\t4, 0x620",
+               "fence\tr,rw"]
+    if profile == "mc":
+        ordered.append("amoadd.d.aqrl")
+    require_order(tail, ordered, f"{profile} rearm publication/HFENCE")
+    start, end = function_range(elf, helper)
+    helper_hash = hashlib.sha256(byte_range(elf, start, end)).hexdigest()
+    return {"symbol": helper, "calls_from_epoch_path": 1,
+            "historical_rearm_calls": 0, "release_before_hfence": True,
+            "hfence_ack_after_hfence": profile == "mc",
+            "code_sha256": helper_hash}
+
+
 def paired_hash(left: Path, right: Path, start_name: str,
                 end_name: str) -> str:
     digests = []
@@ -203,12 +247,17 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
     if "amoor.d.aqrl" not in shdlt_text:
         # The shared binary contains the handler even though SHDLT does not use it.
         raise AuditError("SHDLT paired ELF lost shared WP handler")
+    wp_rearm = audit_rearm(wp, profile)
+    shdlt_rearm = audit_rearm(shdlt, profile)
+    if wp_rearm["code_sha256"] != shdlt_rearm["code_sha256"]:
+        raise AuditError("backend pair does not share identical rearm code")
     return {"status": "PASS", "profile": profile,
             "workload": workload,
             "wp_elf_sha256": hashlib.sha256(wp.read_bytes()).hexdigest(),
             "shdlt_elf_sha256": hashlib.sha256(shdlt.read_bytes()).hexdigest(),
             "workload_sha256": workload_hash, "timed_window_sha256": timed,
-            "trap": trap, "dispatch": dispatch, "fence_i": fence_i}
+            "trap": trap, "dispatch": dispatch, "rearm": wp_rearm,
+            "fence_i": fence_i}
 
 
 def audit_matrix(root: Path) -> list[dict[str, Any]]:

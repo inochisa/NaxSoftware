@@ -54,7 +54,8 @@ enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
     uint64_t pte, uint64_t expected_base);
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
-    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t clear_mask,
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
+    const uint64_t clean_ptes[DIRTYGEN_WP_TRACKED_PAGES], uint64_t backend,
     struct dirtygen_wp_rearm_metrics *metrics);
 
 #endif

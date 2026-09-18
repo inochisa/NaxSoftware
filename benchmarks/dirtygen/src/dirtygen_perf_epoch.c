@@ -32,6 +32,7 @@ static uint64_t log_snapshot[DIRTYGEN_LOG_BASE_CAPACITY];
 #ifdef DIRTYGEN_PERF_WP_EPOCH
 static volatile uint64_t wp_live_bitmap[DIRTYGEN_WP_BITMAP_WORDS]
     __attribute__((aligned(64)));
+static uint64_t wp_clean_ptes[DIRTYGEN_WP_TRACKED_PAGES];
 #endif
 static uint32_t sample_count;
 static uint32_t failures;
@@ -167,7 +168,11 @@ static void check_clean_ptes(struct dirtygen_perf_epoch_sample *sample) {
   volatile uint64_t *ptes = first_tracked_pte();
 
   for (uint32_t page = 0; page < DIRTYGEN_EPOCH_TRACKED_PAGES; ++page)
+#ifdef DIRTYGEN_PERF_WP_EPOCH
+    sample->pte_errors += ptes[page] != wp_clean_ptes[page];
+#else
     sample->pte_errors += ptes[page] != clean_pte(page);
+#endif
   if (sample->pte_errors != 0)
     sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_PTE;
 }
@@ -201,6 +206,8 @@ void dirtygen_perf_init(void) {
   zero_words(log_snapshot, sizeof(log_snapshot));
 #ifdef DIRTYGEN_PERF_WP_EPOCH
   dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+  for (uint32_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
+    wp_clean_ptes[page] = first_tracked_pte()[page];
 #endif
   write_hdltctl(0);
   write_hdltidx(0);
@@ -348,10 +355,7 @@ void dirtygen_perf_collect(void) {
 #ifdef DIRTYGEN_PERF_WP_EPOCH
   dirtygen_wp_rearm_from_bitmap(
       first_tracked_pte(), DIRTYGEN_WP_TRACKED_PAGES,
-      sample->canonical_bitmap,
-      sample->harvest_backend == DIRTYGEN_WP_BACKEND_DIRTY
-          ? DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D
-          : DIRTYGEN_WP_PTE_D,
+      sample->canonical_bitmap, wp_clean_ptes, sample->harvest_backend,
       &wp_rearm);
 #else
   dirtygen_epoch_rearm_from_bitmap(
@@ -564,7 +568,7 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
     }
     uint64_t page = (gpa - TRACKED_GPA_BASE) >> RISCV_PGSHIFT;
     volatile uint64_t *pte = &first_tracked_pte()[page];
-    uint64_t expected_base = clean_pte((uint32_t)page);
+    uint64_t expected_base = wp_clean_ptes[page];
     uint64_t before = *pte;
     enum dirtygen_wp_pte_state state =
         dirtygen_wp_classify_pte(before, expected_base);

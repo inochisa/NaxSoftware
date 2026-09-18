@@ -38,6 +38,7 @@ static uint64_t log_snapshot[LOG_SNAPSHOT_ENTRIES];
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
 static volatile uint64_t wp_live_bitmap[DIRTYGEN_WP_BITMAP_WORDS]
     __attribute__((aligned(64)));
+static uint64_t wp_clean_ptes[DIRTYGEN_WP_TRACKED_PAGES];
 #endif
 
 static volatile uint64_t *barrier_count(void) {
@@ -298,6 +299,8 @@ void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
                sizeof(log_snapshot) / sizeof(uint64_t));
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
     dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+    for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
+      wp_clean_ptes[page] = first_tracked_pte()[page];
 #endif
     release_store(&boot_ready, 1);
   } else {
@@ -449,7 +452,7 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
     uint64_t page = (gpa - PERF_MC_TRACKED_GPA) >> 12;
     volatile uint64_t *pte = &first_tracked_pte()[page];
     uint64_t before = *pte;
-    uint64_t expected = tracked_pte_value(page);
+    uint64_t expected = wp_clean_ptes[page];
     enum dirtygen_wp_pte_state state =
         dirtygen_wp_classify_pte(before, expected);
 
@@ -540,7 +543,11 @@ static void validate_after_rearm(
       summary->missing != 0 || summary->extra != 0)
     summary->status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_PTE;
   for (uint64_t page = 0; page < DIRTYGEN_EPOCH_TRACKED_PAGES; ++page) {
+#ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+    summary->pte_errors += ptes[page] != wp_clean_ptes[page];
+#else
     summary->pte_errors += ptes[page] != tracked_pte_value(page);
+#endif
     volatile uint64_t *data = (volatile uint64_t *)(uintptr_t)(
         PERF_MC_TRACKED_DATA + page * 4096);
     for (uint64_t word = 0; word < 512; ++word)
@@ -681,10 +688,7 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
     dirtygen_wp_rearm_from_bitmap(
         first_tracked_pte(), DIRTYGEN_WP_TRACKED_PAGES,
-        summary->canonical_bitmap,
-        harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY
-            ? DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D
-            : DIRTYGEN_WP_PTE_D,
+        summary->canonical_bitmap, wp_clean_ptes, harvest_backend(),
         &wp_rearm);
 #else
     dirtygen_epoch_rearm_from_bitmap(

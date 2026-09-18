@@ -45,6 +45,30 @@ class StaticHelpersTest(unittest.TestCase):
             with self.assertRaises(audit.AuditError):
                 audit.require_no_sepc_write(instruction, "test")
 
+    def test_common_rearm_requires_one_ordered_call(self) -> None:
+        body = ("jal <dirtygen_wp_rearm_from_bitmap>\n"
+                "fence\trw,w\n.insn\t4, 0x620\nfence\tr,rw\n"
+                "amoadd.d.aqrl a0,a1,(a2)\n")
+        with mock.patch.object(audit, "function_disassembly",
+                               return_value=body), \
+             mock.patch.object(audit, "function_range", return_value=(1, 2)), \
+             mock.patch.object(audit, "byte_range", return_value=b"rearm"):
+            result = audit.audit_rearm(Path("test.elf"), "mc")
+        self.assertEqual(result["calls_from_epoch_path"], 1)
+        self.assertTrue(result["hfence_ack_after_hfence"])
+
+    def test_common_rearm_rejects_duplicate_or_historical_call(self) -> None:
+        duplicate = ("jal <dirtygen_wp_rearm_from_bitmap>\n"
+                     "jal <dirtygen_wp_rearm_from_bitmap>\n")
+        historical = ("jal <dirtygen_wp_rearm_from_bitmap>\n"
+                      "jal <dirtygen_epoch_rearm_from_bitmap>\n"
+                      "fence\trw,w\n.insn\t4, 0x620\nfence\tr,rw\n")
+        for body in (duplicate, historical):
+            with mock.patch.object(audit, "function_disassembly",
+                                   return_value=body):
+                with self.assertRaises(audit.AuditError):
+                    audit.audit_rearm(Path("test.elf"), "single")
+
 
 class ParserNegativeTest(unittest.TestCase):
     def test_begin_requires_exact_ordered_schema(self) -> None:

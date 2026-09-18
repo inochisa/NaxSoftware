@@ -76,31 +76,185 @@ static void test_pte_classification(void) {
         DIRTYGEN_WP_PTE_INVALID);
 }
 
-static void test_rearm(uint64_t clear_mask) {
+static uint64_t clean_pte(uint64_t page, uint64_t backend) {
+  uint64_t value = UINT64_C(0xabc000000000053) | (page << 10);
+
+  if (backend == DIRTYGEN_WP_BACKEND_SHDLT)
+    value |= DIRTYGEN_WP_PTE_W;
+  return value;
+}
+
+static uint64_t dirty_mask(uint64_t backend) {
+  return backend == DIRTYGEN_WP_BACKEND_DIRTY
+             ? DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D
+             : DIRTYGEN_WP_PTE_D;
+}
+
+static void initialize_rearm(uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES],
+                             uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES],
+                             uint64_t backend) {
+  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page) {
+    clean[page] = clean_pte(page, backend);
+    ptes[page] = clean[page];
+  }
+}
+
+static void test_rearm_sparse(uint64_t backend) {
   uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
   uint64_t before[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
   uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS] = {
       UINT64_C(1) | (UINT64_C(1) << 63),
       UINT64_C(1) | (UINT64_C(1) << 63),
   };
   struct dirtygen_wp_rearm_metrics metrics = {0};
+  uint64_t clear_mask = dirty_mask(backend);
 
+  initialize_rearm(ptes, clean, backend);
   for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page) {
-    ptes[page] = UINT64_C(0xabc000000000053) |
-                  (page << 10) | DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;
+    uint64_t selected = page == 0 || page == 63 || page == 64 || page == 127;
+
+    if (selected)
+      ptes[page] |= clear_mask;
     before[page] = ptes[page];
   }
   dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
-                                clear_mask, &metrics);
+                                clean, backend, &metrics);
   CHECK(metrics.pages == 4);
   CHECK(metrics.missing_bits == 0);
   CHECK(metrics.readback_errors == 0);
   for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page) {
     uint64_t selected = page == 0 || page == 63 || page == 64 || page == 127;
-    uint64_t expected = selected ? before[page] & ~clear_mask : before[page];
+    uint64_t expected = selected ? clean[page] : before[page];
 
     CHECK(ptes[page] == expected);
     CHECK((ptes[page] & ~clear_mask) == (before[page] & ~clear_mask));
+    CHECK(clean[page] == clean_pte(page, backend));
+  }
+}
+
+static void test_rearm_empty_and_full(void) {
+  uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t empty[DIRTYGEN_WP_BITMAP_WORDS] = {0, 0};
+  uint64_t full[DIRTYGEN_WP_BITMAP_WORDS] = {UINT64_MAX, UINT64_MAX};
+  struct dirtygen_wp_rearm_metrics metrics = {0};
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_DIRTY);
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, empty,
+                                clean, DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+  CHECK(metrics.pages == 0);
+  CHECK(metrics.missing_bits == 0);
+  CHECK(metrics.readback_errors == 0);
+  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page) {
+    CHECK(ptes[page] == clean[page]);
+    ptes[page] |= dirty_mask(DIRTYGEN_WP_BACKEND_DIRTY);
+  }
+  metrics = (struct dirtygen_wp_rearm_metrics){0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, full,
+                                clean, DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+  CHECK(metrics.pages == DIRTYGEN_WP_TRACKED_PAGES);
+  CHECK(metrics.missing_bits == 0);
+  CHECK(metrics.readback_errors == 0);
+  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
+    CHECK(ptes[page] == clean[page]);
+}
+
+static void test_rearm_rejects_bad_states(void) {
+  uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS] = {UINT64_C(1) << 7, 0};
+  struct dirtygen_wp_rearm_metrics metrics;
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_DIRTY);
+  ptes[7] |= DIRTYGEN_WP_PTE_W;
+  metrics = (struct dirtygen_wp_rearm_metrics){0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                clean, DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+  CHECK(metrics.pages == 1);
+  CHECK(metrics.missing_bits == 1);
+  CHECK(metrics.readback_errors == 0);
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_DIRTY);
+  ptes[7] |= DIRTYGEN_WP_PTE_D;
+  metrics = (struct dirtygen_wp_rearm_metrics){0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                clean, DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+  CHECK(metrics.missing_bits == 1);
+  CHECK(metrics.readback_errors == 0);
+
+  static const uint64_t drift_masks[] = {
+      UINT64_C(1) << 10, /* PPN */
+      UINT64_C(1) << 1,  /* permission */
+      UINT64_C(1) << 8,  /* RSW */
+  };
+  for (uint64_t index = 0;
+       index < sizeof(drift_masks) / sizeof(drift_masks[0]); ++index) {
+    initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_DIRTY);
+    ptes[7] |= dirty_mask(DIRTYGEN_WP_BACKEND_DIRTY);
+    ptes[7] ^= drift_masks[index];
+    metrics = (struct dirtygen_wp_rearm_metrics){0};
+    dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                  clean, DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+    CHECK(metrics.missing_bits == 1);
+    CHECK(metrics.readback_errors == 1);
+    CHECK(ptes[7] == (clean[7] ^ drift_masks[index]));
+  }
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_SHDLT);
+  ptes[7] = clean[7];
+  metrics = (struct dirtygen_wp_rearm_metrics){0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                clean, DIRTYGEN_WP_BACKEND_SHDLT, &metrics);
+  CHECK(metrics.missing_bits == 1);
+  CHECK(metrics.readback_errors == 0);
+}
+
+static void test_rearm_rejects_range_and_backend(void) {
+  uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS] = {0, 1};
+  struct dirtygen_wp_rearm_metrics metrics = {0};
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_DIRTY);
+  dirtygen_wp_rearm_from_bitmap(ptes, 64, bitmap, clean,
+                                DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+  CHECK(metrics.pages == 0);
+  CHECK(metrics.missing_bits == 1);
+  CHECK(metrics.readback_errors == 0);
+  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
+    CHECK(ptes[page] == clean[page]);
+
+  bitmap[0] = 1;
+  bitmap[1] = 0;
+  metrics = (struct dirtygen_wp_rearm_metrics){0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                clean, 2, &metrics);
+  CHECK(metrics.pages == 0);
+  CHECK(metrics.missing_bits == 1);
+  CHECK(metrics.readback_errors == 0);
+  CHECK(ptes[0] == clean[0]);
+}
+
+static void test_rearm_two_epochs(void) {
+  uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS] = {UINT64_C(1) << 12, 0};
+
+  for (uint64_t backend = DIRTYGEN_WP_BACKEND_DIRTY;
+       backend <= DIRTYGEN_WP_BACKEND_SHDLT; ++backend) {
+    initialize_rearm(ptes, clean, backend);
+    for (uint64_t epoch = 0; epoch < 2; ++epoch) {
+      struct dirtygen_wp_rearm_metrics metrics = {0};
+
+      ptes[12] |= dirty_mask(backend);
+      dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                    clean, backend, &metrics);
+      CHECK(metrics.pages == 1);
+      CHECK(metrics.missing_bits == 0);
+      CHECK(metrics.readback_errors == 0);
+      CHECK(ptes[12] == clean[12]);
+    }
   }
 }
 
@@ -108,8 +262,12 @@ int main(void) {
   test_atomic_bitmap();
   test_bitmap_snapshot_and_accounting();
   test_pte_classification();
-  test_rearm(DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D);
-  test_rearm(DIRTYGEN_WP_PTE_D);
+  test_rearm_sparse(DIRTYGEN_WP_BACKEND_DIRTY);
+  test_rearm_sparse(DIRTYGEN_WP_BACKEND_SHDLT);
+  test_rearm_empty_and_full();
+  test_rearm_rejects_bad_states();
+  test_rearm_rejects_range_and_backend();
+  test_rearm_two_epochs();
   if (failures != 0)
     return 1;
   puts("dirtygen WP epoch common tests: PASS");
