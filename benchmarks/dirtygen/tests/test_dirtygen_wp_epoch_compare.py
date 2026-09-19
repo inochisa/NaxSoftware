@@ -256,6 +256,16 @@ class SourceLoaderTest(unittest.TestCase):
 
 
 class CampaignScheduleTest(unittest.TestCase):
+    def test_campaign_artifact_keys_match_phase8_frozen_matrix(self) -> None:
+        frozen = {key for key, _, _ in campaign.phase8.all_build_pairs()}
+        self.assertEqual(
+            {campaign.artifact_key(config)
+             for config in campaign.configurations()},
+            frozen)
+        self.assertTrue(all(
+            campaign.artifact_key(config) in frozen
+            for config in campaign._rvls_configs()))
+
     def test_presets_have_exact_cardinality_and_order(self) -> None:
         canary = campaign.dry_run_document("canary")
         self.assertEqual((canary["pair_count"], canary["source_count"],

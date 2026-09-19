@@ -187,6 +187,13 @@ def _selection(config: Config, backend: str) -> gate.Selection:
     return phase8.mc_selection(config.workload, config.harts, backend)
 
 
+def artifact_key(config: Config) -> str:
+    """Return the Phase 8 frozen-artifact key for a campaign config."""
+    if config.profile == "single":
+        return config.key
+    return f"mc:h{config.harts}:{config.workload}"
+
+
 def launch_control_document(experiment_id: str, maximum_jobs: int,
                             desired_jobs: int) -> dict[str, Any]:
     if maximum_jobs not in (1, 2, 3, 4) or \
@@ -497,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
         toolchain = perf_tools.toolchain_information(
             gate.command(repo, _selection(pairs[0].config, "wp-dirty"),
                          pairs[0].mode, "toolchain-probe",
-                         Path(artifacts[pairs[0].config.key]
+                         Path(artifacts[artifact_key(pairs[0].config)]
                               ["wp-dirty"]["elf"]),
                          "required" if pairs[0].mode == "rvls"
                          else "disabled"))
@@ -588,7 +595,8 @@ def main(argv: list[str] | None = None) -> int:
             trace_mode = "required" if pair.mode == "rvls" else "disabled"
             try:
                 item = run_one(
-                    repo, output, pair, backend, artifacts[pair.config.key],
+                    repo, output, pair, backend, artifacts[artifact_key(
+                        pair.config)],
                     provenance, args.host_timeout_seconds, environment,
                     ordinal, attempt, trace_mode)
             except SourceError as error:
@@ -684,7 +692,7 @@ def main(argv: list[str] | None = None) -> int:
                 try:
                     diagnostic = run_one(
                         repo, output, pair, backend,
-                        artifacts[pair.config.key], provenance,
+                        artifacts[artifact_key(pair.config)], provenance,
                         args.host_timeout_seconds, environment,
                         launch_ordinal[0], 1, "required", diagnostic=True)
                     manifest["diagnostic"] = diagnostic["metadata"]
