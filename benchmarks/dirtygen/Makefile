@@ -273,7 +273,7 @@ DEPS := $(OBJECTS:.o=.d)
         test-perf-mc-report test-perf-mc-campaign test-perf-mc-compare \
         test-buffer-mc-report test-buffer-boundary-report test-epoch-common \
         test-wp-epoch-common test-wp-epoch-timing test-wp-epoch-tools \
-        test-no-tracking-tools \
+        test-no-tracking-tools test-wp-epoch-comparison \
         test-epoch-tools test-perf
 
 all: $(BUILD_DIR)/$(IMAGE_NAME).elf $(BUILD_DIR)/$(IMAGE_NAME).bin \
@@ -512,7 +512,11 @@ test-wp-epoch-tools:
 		tests.test_dirtygen_wp_epoch_phase5 \
 		tests.test_dirtygen_wp_epoch_phase6 \
 		tests.test_dirtygen_wp_epoch_phase7 \
-		tests.test_dirtygen_wp_epoch_timing
+		tests.test_dirtygen_wp_epoch_timing \
+		tests.test_dirtygen_wp_epoch_compare
+
+test-wp-epoch-comparison:
+	python3 -m unittest -v tests.test_dirtygen_wp_epoch_compare
 
 test-no-tracking-tools:
 	python3 -m unittest -v tests.test_dirtygen_no_tracking
