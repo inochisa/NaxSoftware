@@ -34,6 +34,8 @@ def pair_item(backend: str, block: str = "E0", mode: str = "architecture",
         "configuration_fingerprint": "configuration",
         "workload_sha256": "workload", "timed_window_sha256": "timed",
         "address_layout": {"guest": 1}, "trace_mode": "disabled",
+        "elf_sha256": f"{backend}-elf", "cpu_configuration": {"cpu": 1},
+        "host_timeout_seconds": 7200,
         "launch_ordinal": ordinal,
         "started_monotonic_ns": ordinal * 20 + 10,
         "finished_monotonic_ns": ordinal * 20 + 20,
@@ -148,6 +150,46 @@ class ComparisonMathTest(unittest.TestCase):
         with self.assertRaisesRegex(compare.ComparisonError, "trace_mode"):
             compare.compare_pair(pair)
 
+    def test_architecture_rvls_backend_signatures_and_order(self) -> None:
+        architecture = {backend: pair_item(backend, mode="architecture")
+                        for backend in ("wp-dirty", "shdlt")}
+        rvls = {backend: pair_item(backend, mode="rvls")
+                for backend in ("wp-dirty", "shdlt")}
+        for ordinal, backend in enumerate(("wp-dirty", "shdlt")):
+            architecture[backend]["metadata"].update({
+                "pair_key": "architecture:E0:test",
+                "started_monotonic_ns": ordinal * 20 + 10,
+                "finished_monotonic_ns": ordinal * 20 + 20,
+            })
+            rvls[backend]["metadata"].update({
+                "pair_key": "rvls:E0:test", "trace_mode": "required",
+                "started_monotonic_ns": ordinal * 20 + 100,
+                "finished_monotonic_ns": ordinal * 20 + 110,
+            })
+        rows = compare.compare_mode_pair(architecture, rvls)
+        self.assertEqual([row["backend"] for row in rows],
+                         ["wp-dirty", "shdlt"])
+        self.assertTrue(all(row["status"] == "PASS" for row in rows))
+
+        broken = copy.deepcopy(rvls)
+        broken["wp-dirty"]["metadata"]["elf_sha256"] = "drift"
+        with self.assertRaisesRegex(compare.ComparisonError, "elf_sha256"):
+            compare.compare_mode_pair(architecture, broken)
+        broken = copy.deepcopy(rvls)
+        broken["wp-dirty"]["report"]["samples"]["samples"][0][
+            "rearm_pages"] += 1
+        with self.assertRaisesRegex(compare.ComparisonError,
+                                    "functional signature"):
+            compare.compare_mode_pair(architecture, broken)
+        broken = copy.deepcopy(rvls)
+        broken["wp-dirty"]["metadata"]["started_monotonic_ns"] = 15
+        with self.assertRaisesRegex(compare.ComparisonError,
+                                    "before architecture"):
+            compare.compare_mode_pair(architecture, broken)
+        with self.assertRaisesRegex(compare.ComparisonError, "both WP"):
+            compare.compare_mode_pair(architecture,
+                                      {"wp-dirty": rvls["wp-dirty"]})
+
 
 class SourceLoaderTest(unittest.TestCase):
     def _source(self, root: Path) -> dict:
@@ -224,6 +266,10 @@ class CampaignScheduleTest(unittest.TestCase):
         smoke = campaign.dry_run_document("rvls-smoke")
         self.assertEqual((smoke["pair_count"], smoke["source_count"]),
                          (12, 24))
+        self.assertEqual((smoke["execution_group_count"],
+                          smoke["mode_pair_count"]), (6, 12))
+        self.assertTrue(all(group["mode_order"] == ["architecture", "rvls"]
+                            for group in smoke["execution_groups"]))
         full = campaign.dry_run_document("full-architecture")
         self.assertEqual((full["pair_count"], full["source_count"],
                           full["raw_sample_count"],
@@ -269,7 +315,10 @@ class CampaignScheduleTest(unittest.TestCase):
     def test_resume_rejects_running_failed_and_fingerprint_drift(self) -> None:
         pairs = campaign.pair_schedule("canary")
         base = {"schema": campaign.SCHEMA, "status": "running",
+                "selection_set": "canary",
                 "campaign_fingerprint": "fingerprint",
+                "execution_groups": [group.record() for group in
+                                     campaign.execution_groups("canary", pairs)],
                 "pairs": [pairs[0].record()]}
         campaign.validate_resume(copy.deepcopy(base), "fingerprint", pairs)
         for status in ("running", "failed"):
@@ -279,6 +328,35 @@ class CampaignScheduleTest(unittest.TestCase):
                 campaign.validate_resume(broken, "fingerprint", pairs)
         with self.assertRaises(campaign.CampaignError):
             campaign.validate_resume(base, "other", pairs)
+
+    def test_resume_accepts_architecture_passed_rvls_pending_only(self) -> None:
+        pairs = campaign.pair_schedule("rvls-smoke")
+        groups = campaign.execution_groups("rvls-smoke", pairs)
+        records = [pair.record() for pair in pairs]
+        first = groups[0]
+        by_key = {row["key"]: row for row in records}
+        by_key[first.pairs[0].key].update({
+            "status": "passed",
+            "sources": [{"backend": "wp-dirty"}, {"backend": "shdlt"}],
+        })
+        manifest = {
+            "schema": campaign.SCHEMA, "status": "running",
+            "selection_set": "rvls-smoke",
+            "campaign_fingerprint": "fingerprint",
+            "execution_groups": [group.record() for group in groups],
+            "pairs": records,
+        }
+        with mock.patch.object(campaign, "validate_passed_source"), \
+             mock.patch.object(campaign.compare, "load_source"):
+            campaign.validate_resume(manifest, "fingerprint", pairs)
+            by_key[first.pairs[0].key].update({"status": "pending",
+                                               "sources": []})
+            by_key[first.pairs[1].key].update({
+                "status": "passed", "sources": [
+                    {"backend": "wp-dirty"}, {"backend": "shdlt"}]})
+            with self.assertRaisesRegex(campaign.CampaignError,
+                                        "prefix"):
+                campaign.validate_resume(manifest, "fingerprint", pairs)
 
     def test_configuration_fingerprint_changes_with_timeout_and_trace(self) \
             -> None:
@@ -347,6 +425,68 @@ class CampaignScheduleTest(unittest.TestCase):
             manifest = json.loads((output / "manifest.json").read_text())
             self.assertEqual(manifest["status"], "failed")
             self.assertTrue(manifest["diagnostic"]["trace_requested"])
+
+    def test_rvls_failure_uses_primary_trace_without_replay(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); output = root / "campaign"
+            nt = root / "no-tracking.json"; nt.write_text("{}")
+            config = campaign.Config("single", "unique", 1, 1)
+            pairs = [campaign.Pair(0, "architecture", "E0", config),
+                     campaign.Pair(1, "rvls", "E0", config)]
+            groups = [campaign.ExecutionGroup(
+                f"mode-group:{config.key}", "E0", tuple(pairs))]
+            artifacts = {config.key: {
+                "profile": "single", "workload": "unique",
+                "hart_count": 1, "value": 1, "layout": {},
+                "workload_sha256": "w", "timed_window_sha256": "t",
+                "wp-dirty": {"elf": "wp", "sha256": "a"},
+                "shdlt": {"elf": "sh", "sha256": "b"}}}
+            provenance = {"heads": {}, "gitlinks": {}, "host": {},
+                          "source": {"digest": "source"}}
+            calls = []
+
+            def fake_run(*args, **kwargs):
+                trace_mode = args[10]
+                pair, backend = args[2], args[3]
+                calls.append((pair.mode, backend, trace_mode,
+                              kwargs.get("diagnostic", False)))
+                if pair.mode == "rvls":
+                    raise campaign.SourceError("rvls failure", {
+                        "status": "failed", "backend": backend,
+                        "trace_requested": True})
+                return {"metadata": {"status": "passed", "backend": backend},
+                        "report": {}}
+
+            with mock.patch.object(campaign, "pair_schedule",
+                                   return_value=pairs), \
+                 mock.patch.object(campaign, "execution_groups",
+                                   return_value=groups), \
+                 mock.patch.object(campaign.phase8, "build_matrix"), \
+                 mock.patch.object(campaign.phase8, "freeze_artifacts",
+                                   return_value=artifacts), \
+                 mock.patch.object(campaign.provenance_tools,
+                                   "worktree_provenance",
+                                   return_value=provenance), \
+                 mock.patch.object(campaign.perf_tools,
+                                   "toolchain_information", return_value={}), \
+                 mock.patch.object(campaign.compare, "load_no_tracking",
+                                   return_value={}), \
+                 mock.patch.object(campaign.compare, "compare_pair"), \
+                 mock.patch.object(campaign.parallel, "group_environment",
+                                   return_value={}), \
+                 mock.patch.object(campaign, "run_one", side_effect=fake_run):
+                code = campaign.main([
+                    "--repo", str(root), "--output", str(output),
+                    "--selection-set", "rvls-smoke", "--jobs", "1",
+                    "--no-tracking-manifest", str(nt)])
+            self.assertEqual(code, 1)
+            self.assertEqual(calls, [
+                ("architecture", "wp-dirty", "disabled", False),
+                ("architecture", "shdlt", "disabled", False),
+                ("rvls", "wp-dirty", "required", False),
+            ])
+            manifest = json.loads((output / "manifest.json").read_text())
+            self.assertEqual(manifest["diagnostic"]["status"], "NOT_RUN")
 
 
 class CompleteManifestTest(unittest.TestCase):

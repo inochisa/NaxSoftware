@@ -86,6 +86,18 @@ class Pair:
 
 
 @dataclass(frozen=True)
+class ExecutionGroup:
+    key: str
+    block: str
+    pairs: tuple[Pair, ...]
+
+    def record(self) -> dict[str, Any]:
+        return {"key": self.key, "block": self.block,
+                "pair_keys": [pair.key for pair in self.pairs],
+                "mode_order": [pair.mode for pair in self.pairs]}
+
+
+@dataclass(frozen=True)
 class EnvironmentKey:
     slug: str
 
@@ -129,14 +141,44 @@ def pair_schedule(selection_set: str) -> list[Pair]:
             for ordinal, definition in enumerate(definitions)]
 
 
+def execution_groups(selection_set: str,
+                     pairs: list[Pair] | None = None) -> list[ExecutionGroup]:
+    schedule = pair_schedule(selection_set) if pairs is None else pairs
+    if selection_set != "rvls-smoke":
+        return [ExecutionGroup(pair.key, pair.block, (pair,))
+                for pair in schedule]
+    by_config: dict[str, dict[str, Pair]] = {}
+    for pair in schedule:
+        modes = by_config.setdefault(pair.config.key, {})
+        if pair.mode in modes:
+            raise CampaignError("duplicate mode in RVLS smoke schedule")
+        modes[pair.mode] = pair
+    groups = []
+    for config in _rvls_configs():
+        modes = by_config.get(config.key, {})
+        if set(modes) != {"architecture", "rvls"}:
+            raise CampaignError("incomplete RVLS smoke execution group")
+        groups.append(ExecutionGroup(
+            f"mode-group:{config.key}", "E0",
+            (modes["architecture"], modes["rvls"])))
+    if len(groups) != 6 or len(by_config) != 6:
+        raise CampaignError("RVLS smoke execution-group count differs")
+    return groups
+
+
 def expected_counts(pairs: list[Pair]) -> dict[str, int]:
     sources = len(pairs) * 2
+    modes = {(pair.config.key, pair.mode) for pair in pairs}
+    mode_pair_count = sum(
+        (key, "architecture") in modes and (key, "rvls") in modes
+        for key in {pair.config.key for pair in pairs}) * 2
     return {"pair_count": len(pairs), "source_count": sources,
             "architecture_pair_count": sum(pair.mode == "architecture"
                                            for pair in pairs),
             "raw_sample_count": sources * RUNS,
             "measured_sample_count": sources * MEASURED,
-            "formal_pairing_count": len(pairs) * MEASURED}
+            "formal_pairing_count": len(pairs) * MEASURED,
+            "mode_pair_count": mode_pair_count}
 
 
 def _selection(config: Config, backend: str) -> gate.Selection:
@@ -218,7 +260,7 @@ def campaign_fingerprint(selection_set: str, pairs: list[Pair],
         "seed": 2, "jobs": jobs, "timeout": timeout,
         "dbus_ready_factor": "1.01", "memory_latency": 0,
         "fail_after_cycles": 2_000_000_000,
-        "trace_policy": "architecture-disabled-rvls-required-on-failure",
+        "trace_policy": "architecture-disabled-rvls-required",
         "no_tracking_manifest_sha256": nt_hash,
     }
     return hashlib.sha256(json.dumps(
@@ -357,6 +399,11 @@ def validate_resume(manifest: dict[str, Any], fingerprint: str,
     records = manifest.get("pairs", [])
     if [row.get("key") for row in records] != expected_keys:
         raise CampaignError("resume schedule differs")
+    groups = execution_groups(manifest.get("selection_set"), pairs)
+    if manifest.get("execution_groups") != [group.record()
+                                              for group in groups]:
+        raise CampaignError("resume execution-group schedule differs")
+    by_key = {row["key"]: row for row in records}
     for pair in records:
         if pair.get("status") in ("running", "failed"):
             raise CampaignError("resume refuses running or failed pair state")
@@ -367,13 +414,30 @@ def validate_resume(manifest: dict[str, Any], fingerprint: str,
                 validate_passed_source(source)
         elif pair.get("status") != "pending" or pair.get("sources"):
             raise CampaignError("resume pending pair state is invalid")
+    for group in groups:
+        states = [by_key[pair.key]["status"] for pair in group.pairs]
+        if states not in (["pending"], ["passed"],
+                          ["pending", "pending"],
+                          ["passed", "pending"], ["passed", "passed"]):
+            raise CampaignError("resume mode-group prefix is invalid")
+        if states == ["passed", "passed"]:
+            loaded = {}
+            for pair in group.pairs:
+                loaded[pair.mode] = {
+                    source["backend"]: compare.load_source(source, reparse=True)
+                    for source in by_key[pair.key]["sources"]}
+            compare.compare_mode_pair(
+                loaded["architecture"], loaded["rvls"])
 
 
 def dry_run_document(selection_set: str) -> dict[str, Any]:
     pairs = pair_schedule(selection_set)
+    groups = execution_groups(selection_set, pairs)
     return {"schema": SCHEMA, "selection_set": selection_set,
             "build_pair_count": 17, "build_elf_count": 34,
+            "execution_group_count": len(groups),
             **expected_counts(pairs),
+            "execution_groups": [group.record() for group in groups],
             "pairs": [pair.record() for pair in pairs]}
 
 
@@ -415,6 +479,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--host-timeout-seconds must be positive")
     repo, output = args.repo.resolve(), args.output.resolve()
     pairs = pair_schedule(args.selection_set)
+    groups = execution_groups(args.selection_set, pairs)
     dirty = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     manifest_path = output / "manifest.json"
     nt_path = args.no_tracking_manifest.resolve() \
@@ -476,7 +541,7 @@ def main(argv: list[str] | None = None) -> int:
             "host_timeout_seconds": args.host_timeout_seconds,
             "fail_after_cycles": 2_000_000_000,
             "dbus_ready_factor": "1.01", "memory_latency": 0,
-            "trace_policy": "architecture-disabled-rvls-required-on-failure",
+            "trace_policy": "architecture-disabled-rvls-required",
             "expected": expected_counts(pairs), "provenance": provenance,
             "artifacts": artifacts,
             "no_tracking_manifest": str(nt_path) if nt_path else None,
@@ -484,6 +549,7 @@ def main(argv: list[str] | None = None) -> int:
             if nt_path else None,
             "phase8_compatibility": phase8_audit,
             "toolchain": toolchain,
+            "execution_groups": [group.record() for group in groups],
             "pairs": [pair.record() for pair in pairs],
             "diagnostic": None,
         }
@@ -503,7 +569,7 @@ def main(argv: list[str] | None = None) -> int:
     control = LaunchControl(output / "launch-control.json", manifest, save, lock)
     save()
 
-    def execute(pair: Pair) -> None:
+    def execute_pair(pair: Pair) -> None:
         record = records[pair.key]
         environment = parallel.group_environment(
             repo, output, EnvironmentKey(
@@ -515,8 +581,6 @@ def main(argv: list[str] | None = None) -> int:
             save()
         results: list[dict[str, Any]] = []
         for backend in pair.launch_order:
-            if stop.is_set():
-                break
             with launch_lock:
                 ordinal = launch_ordinal[0]
                 launch_ordinal[0] += 1
@@ -557,7 +621,36 @@ def main(argv: list[str] | None = None) -> int:
         with lock:
             record["status"] = "passed"; save()
 
-    def on_error(pair: Pair, error: BaseException) -> None:
+    def execute_group(group: ExecutionGroup) -> None:
+        for pair in group.pairs:
+            if records[pair.key]["status"] == "passed":
+                continue
+            execute_pair(pair)
+            if records[pair.key]["status"] != "passed":
+                return
+        if len(group.pairs) == 2:
+            try:
+                loaded: dict[str, dict[str, dict[str, Any]]] = {}
+                for pair in group.pairs:
+                    loaded[pair.mode] = {
+                        source["backend"]: compare.load_source(
+                            source, reparse=True)
+                        for source in records[pair.key]["sources"]}
+                compare.compare_mode_pair(
+                    loaded["architecture"], loaded["rvls"])
+            except compare.ComparisonError as error:
+                pair = group.pairs[-1]
+                with lock:
+                    records[pair.key]["status"] = "failed"
+                    if not failures:
+                        failures.append((pair,
+                            records[pair.key]["sources"][-1], str(error)))
+                    stop.set(); save()
+
+    def on_error(group: ExecutionGroup, error: BaseException) -> None:
+        pair = next((item for item in group.pairs
+                     if records[item.key]["status"] != "passed"),
+                    group.pairs[-1])
         record = records[pair.key]
         metadata = {"status": "failed", "internal_error": repr(error),
                     "pair_key": pair.key}
@@ -569,32 +662,42 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         manifest["status"] = "running"; save()
-        # A block is a global barrier. A pair owns its two serial processes.
+        # A block is a global barrier.  An RVLS smoke execution group owns the
+        # architecture pair followed by the matching RVLS pair.
         for block in ("E0", "E1"):
-            batch = [pair for pair in pairs if pair.block == block and
-                     records[pair.key]["status"] != "passed"]
+            batch = [group for group in groups if group.block == block and
+                     any(records[pair.key]["status"] != "passed"
+                         for pair in group.pairs)]
             if not batch or stop.is_set():
                 continue
             parallel.run_dynamic_batch(
-                batch, args.jobs, stop, execute, control.desired_jobs,
+                batch, args.jobs, stop, execute_group, control.desired_jobs,
                 on_error, poll_seconds=1.0)
         if stop.is_set():
             pair, failed_source, message = failures[0]
-            backend = _diagnostic_target(pair, records[pair.key])
-            environment = parallel.group_environment(
-                repo, output, EnvironmentKey(
-                    f"diagnostic-p{pair.ordinal:02d}-{pair.mode}-"
-                    f"{pair.block}-{pair.config.slug}"), clone_lock)
-            try:
-                diagnostic = run_one(
-                    repo, output, pair, backend, artifacts[pair.config.key],
-                    provenance, args.host_timeout_seconds, environment,
-                    launch_ordinal[0], 1, "required", diagnostic=True)
-                manifest["diagnostic"] = diagnostic["metadata"]
-            except (SourceError, CampaignError, gate.GateError,
-                    report.ReportError, OSError) as error:
-                manifest["diagnostic"] = getattr(error, "metadata", {
-                    "status": "failed", "failure": str(error)})
+            if pair.mode == "architecture":
+                backend = _diagnostic_target(pair, records[pair.key])
+                environment = parallel.group_environment(
+                    repo, output, EnvironmentKey(
+                        f"diagnostic-p{pair.ordinal:02d}-{pair.mode}-"
+                        f"{pair.block}-{pair.config.slug}"), clone_lock)
+                try:
+                    diagnostic = run_one(
+                        repo, output, pair, backend,
+                        artifacts[pair.config.key], provenance,
+                        args.host_timeout_seconds, environment,
+                        launch_ordinal[0], 1, "required", diagnostic=True)
+                    manifest["diagnostic"] = diagnostic["metadata"]
+                except (SourceError, CampaignError, gate.GateError,
+                        report.ReportError, OSError) as error:
+                    manifest["diagnostic"] = getattr(error, "metadata", {
+                        "status": "failed", "failure": str(error)})
+            else:
+                manifest["diagnostic"] = {
+                    "status": "NOT_RUN",
+                    "reason": "RVLS primary already collected required trace",
+                    "pair_key": pair.key,
+                }
             manifest["status"] = "failed"
             manifest["failure"] = {"pair": pair.key,
                                    "message": message,

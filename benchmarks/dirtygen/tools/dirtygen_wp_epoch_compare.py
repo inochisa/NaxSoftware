@@ -291,6 +291,59 @@ def compare_pair(pair: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     return results
 
 
+def compare_mode_pair(architecture: dict[str, dict[str, Any]],
+                      rvls: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate one configuration's architecture/RVLS backend pairs."""
+    if set(architecture) != {"wp-dirty", "shdlt"} or \
+            set(rvls) != {"wp-dirty", "shdlt"}:
+        raise ComparisonError(
+            "mode pair does not contain both WP and SHDLT backends")
+    architecture_finished = max(
+        item["metadata"]["finished_monotonic_ns"]
+        for item in architecture.values())
+    rvls_started = min(item["metadata"]["started_monotonic_ns"]
+                       for item in rvls.values())
+    if architecture_finished > rvls_started:
+        raise ComparisonError("RVLS started before architecture completed")
+    results = []
+    for backend in ("wp-dirty", "shdlt"):
+        left, right = architecture[backend], rvls[backend]
+        lm, rm = left["metadata"], right["metadata"]
+        if lm.get("mode") != "architecture" or rm.get("mode") != "rvls":
+            raise ComparisonError("mode pair identities are invalid")
+        for field in (
+                "block", "profile", "workload", "value", "hart_count",
+                "backend", "seed", "heads", "gitlinks",
+                "source_fingerprint", "elf_sha256", "workload_sha256",
+                "timed_window_sha256", "address_layout",
+                "cpu_configuration", "host_timeout_seconds"):
+            if lm.get(field) != rm.get(field):
+                raise ComparisonError(
+                    f"{field} differs across architecture/RVLS mode pair")
+        if phase8.backend_signature(left["report"]["samples"], backend) != \
+                phase8.backend_signature(right["report"]["samples"], backend):
+            raise ComparisonError(
+                "functional signature differs across architecture/RVLS "
+                f"mode pair for {backend}")
+        value = "none" if lm.get("value") is None else str(lm["value"])
+        results.append({
+            "key": (f"{lm['profile']}:h{lm['hart_count']}:"
+                    f"{lm['workload']}:{value}:s{lm['seed']}:{backend}"),
+            "backend": backend, "status": "PASS",
+            "block": lm["block"], "profile": lm["profile"],
+            "workload": lm["workload"], "value": lm.get("value"),
+            "hart_count": lm["hart_count"], "seed": lm["seed"],
+            "architecture_pair": lm.get("pair_key"),
+            "rvls_pair": rm.get("pair_key"),
+            "architecture_finished_monotonic_ns": architecture_finished,
+            "rvls_started_monotonic_ns": rvls_started,
+            "elf_sha256": lm["elf_sha256"],
+            "workload_sha256": lm["workload_sha256"],
+            "timed_window_sha256": lm["timed_window_sha256"],
+        })
+    return results
+
+
 def _selection_key(profile: str, harts: int, workload: str,
                    value: int | None) -> str:
     return (f"{profile}:h{harts}:{workload}:"
@@ -440,6 +493,7 @@ def compare_campaign(manifest_path: Path,
     groups = []
     source_count = raw = measured = 0
     seen: set[str] = set()
+    smoke_modes: dict[str, dict[str, dict[str, dict[str, Any]]]] = {}
     block_rows: dict[str, list[dict[str, Any]]] = {"E0": [], "E1": []}
     for pair_record in pairs:
         if pair_record.get("status") != "passed" or \
@@ -466,6 +520,14 @@ def compare_campaign(manifest_path: Path,
         if key in seen:
             raise ComparisonError("duplicate formal pair key")
         seen.add(key)
+        if manifest.get("selection_set") == "rvls-smoke":
+            selection = _selection_key(
+                pair_record["profile"], pair_record["hart_count"],
+                pair_record["workload"], pair_record.get("value"))
+            modes = smoke_modes.setdefault(selection, {})
+            if pair_record["mode"] in modes:
+                raise ComparisonError("duplicate architecture/RVLS mode pair")
+            modes[pair_record["mode"]] = pair
         rows = compare_pair(pair)
         block_rows[pair_record["block"]].extend(rows)
         selection = _selection_key(
@@ -515,6 +577,19 @@ def compare_campaign(manifest_path: Path,
         raise ComparisonError("unknown campaign selection set")
     if seen != expected_keys:
         raise ComparisonError("campaign matrix identities are incomplete")
+    mode_pairs: list[dict[str, Any]] = []
+    if selection_set == "rvls-smoke":
+        if len(smoke_modes) != 6:
+            raise ComparisonError("RVLS smoke mode-pair cardinality differs")
+        for selection, modes in sorted(smoke_modes.items()):
+            if set(modes) != {"architecture", "rvls"}:
+                raise ComparisonError(
+                    f"incomplete architecture/RVLS mode pair: {selection}")
+            mode_pairs.extend(compare_mode_pair(
+                modes["architecture"], modes["rvls"]))
+    expected_mode_pairs = expected.get("mode_pair_count", 0)
+    if len(mode_pairs) != expected_mode_pairs:
+        raise ComparisonError("architecture/RVLS mode-pair count differs")
     e0_finished = [source["finished_monotonic_ns"] for pair in pairs
                    if pair["block"] == "E0" for source in pair["sources"]]
     e1_started = [source["started_monotonic_ns"] for pair in pairs
@@ -560,6 +635,7 @@ def compare_campaign(manifest_path: Path,
         "source_count": source_count, "raw_sample_count": raw,
         "measured_sample_count": measured,
         "formal_pairing_count": formal, "group_count": len(groups),
+        "mode_pair_count": len(mode_pairs), "mode_pairs": mode_pairs,
         "groups": groups, "block_summaries": summaries,
         "combined_summaries": combined_summaries,
     }
