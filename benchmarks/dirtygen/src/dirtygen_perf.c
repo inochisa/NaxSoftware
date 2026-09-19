@@ -188,11 +188,18 @@ static void field(const char *name, uint64_t value) {
 static void set_prefix(uint32_t config, uint32_t warmup,
                        uint32_t repetition) {
   uint64_t pattern = config_pattern(config);
-  uint64_t size_index = config_size_index(config);
   uint64_t run = warmup != 0 ? UINT64_C(0x80) : repetition;
+
+#ifdef DIRTYGEN_PERF_NO_TRACKING
+  /* Match the WP/SHDLT epoch operand contract exactly. */
+  dirtygen_perf_current_value_prefix =
+      VALUE_PREFIX | (pattern << 24) | (run << 16);
+#else
+  uint64_t size_index = config_size_index(config);
 
   dirtygen_perf_current_value_prefix =
       VALUE_PREFIX | (pattern << 24) | (size_index << 20) | (run << 16);
+#endif
 }
 
 void dirtygen_perf_init(void) {

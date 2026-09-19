@@ -1,5 +1,9 @@
 /* Independent dirtygen performance coordinator and shared VS workloads. */
 
+#if defined(DIRTYGEN_PERF_WP_EPOCH) || defined(DIRTYGEN_PERF_NO_TRACKING)
+#define DIRTYGEN_PERF_WP_GUEST_CONTRACT
+#endif
+
 #if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
 #ifdef DIRTYGEN_PERF_WP_EPOCH
 #include "dirtygen_perf_wp_epoch.h"
@@ -98,7 +102,7 @@ dirtygen_perf_run_loop:
 
 .align 6
 dirtygen_perf_guest_entry:
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_GUEST_CONTRACT
   li s6, 0x5750444952545931
 #endif
   li t0, DIRTYGEN_PERF_PATTERN_REPEAT
@@ -107,7 +111,7 @@ dirtygen_perf_guest_entry:
   /* UNIQUE: one 64-bit store to each of a1 consecutive pages. */
   li t0, 0
   li t1, RISCV_PGSIZE
-#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_GUEST_CONTRACT)
   .globl dirtygen_perf_unique_timed_start
 dirtygen_perf_unique_timed_start:
 #endif
@@ -115,7 +119,7 @@ dirtygen_perf_unique_timed_start:
   csrr s5, instret
 dirtygen_perf_guest_unique_loop:
   or t2, a2, t0
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_GUEST_CONTRACT
   .globl dirtygen_perf_guest_unique_store
 dirtygen_perf_guest_unique_store:
 #endif
@@ -129,7 +133,7 @@ dirtygen_perf_guest_unique_store:
 dirtygen_perf_guest_repeat:
   /* REPEAT: a4 stores to the first page with a changing value. */
   li t0, 0
-#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_GUEST_CONTRACT)
   .globl dirtygen_perf_repeat_timed_start
 dirtygen_perf_repeat_timed_start:
 #endif
@@ -137,7 +141,7 @@ dirtygen_perf_repeat_timed_start:
   csrr s5, instret
 dirtygen_perf_guest_repeat_loop:
   or t2, a2, t0
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_WP_GUEST_CONTRACT
   .globl dirtygen_perf_guest_repeat_store
 dirtygen_perf_guest_repeat_store:
 #endif
@@ -149,13 +153,13 @@ dirtygen_perf_guest_complete:
   fence rw, rw
   csrr t3, cycle
   csrr t4, instret
-#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_GUEST_CONTRACT)
   .globl dirtygen_perf_timed_end
 dirtygen_perf_timed_end:
 #endif
   sub a0, t3, s4
   sub a1, t4, s5
-#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_GUEST_CONTRACT)
   /* Absolute boundaries are outside the unchanged counter interval. */
   mv a2, s4
   mv a3, t3
@@ -312,4 +316,8 @@ dirtygen_perf_wp_trap_error:
   call dirtygen_perf_unexpected
   li TESTNUM, 23
   j fail
+#endif
+
+#ifdef DIRTYGEN_PERF_WP_GUEST_CONTRACT
+#undef DIRTYGEN_PERF_WP_GUEST_CONTRACT
 #endif

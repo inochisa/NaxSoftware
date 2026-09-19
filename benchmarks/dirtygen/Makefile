@@ -41,6 +41,17 @@ C_SOURCES := \
 ifneq ($(strip $(PERF_ISOLATED_CONFIG)),)
 C_SOURCES += src/dirtygen_perf_selection.c
 endif
+else ifeq ($(SUITE),perf-wp-no-tracking)
+BUILD_DIR ?= build/perf-wp-no-tracking-v1-unique-p1
+IMAGE_NAME := dirtygen_perf_wp_no_tracking
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF -DDIRTYGEN_PERF_ISOLATED \
+                  -DDIRTYGEN_PERF_NO_TRACKING
+C_SOURCES := \
+  src/dirtygen_perf.c \
+  src/dirtygen_perf_selection.c \
+  src/dirty_log_check.c \
+  src/page_table.c
 else ifeq ($(SUITE),perf-epoch)
 BUILD_DIR ?= build/perf-epoch-v1-unique-p1-pte-scan-serial
 IMAGE_NAME := dirtygen_perf_epoch
@@ -92,6 +103,21 @@ IMAGE_NAME := dirtygen_perf_mc
 ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
 SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
 SUITE_LDFLAGS := -Wl,--build-id=none
+LINKER_SCRIPT := linker_perf_mc.ld
+C_SOURCES := \
+  src/dirtygen_perf_mc.c \
+  src/dirtygen_perf_mc_page_table.c \
+  src/dirtygen_perf_mc_selection.c
+ASM_SOURCES := \
+  src/dirtygen_perf_mc_startup.S \
+  src/dirtygen_perf_mc_guest.S
+else ifeq ($(SUITE),perf-mc-wp-no-tracking)
+BUILD_DIR ?= build/perf-mc-wp-no-tracking-v1-h1-private-strong
+IMAGE_NAME := dirtygen_perf_mc_wp_no_tracking
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
+SUITE_LDFLAGS := -Wl,--build-id=none
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_NO_TRACKING
 LINKER_SCRIPT := linker_perf_mc.ld
 C_SOURCES := \
   src/dirtygen_perf_mc.c \
@@ -214,7 +240,7 @@ C_SOURCES := \
   src/dirty_log_random.c \
   src/page_table.c
 else
-$(error SUITE must be dirtygen, phase1, phase6, perf, perf-epoch, perf-wp-epoch, perf-wp-epoch-v2, perf-mc, perf-mc-epoch, perf-mc-wp-epoch, perf-mc-wp-epoch-v2, perf-mc-prefilled, buffer-mc, or buffer-boundary)
+$(error SUITE must be dirtygen, phase1, phase6, perf, perf-wp-no-tracking, perf-epoch, perf-wp-epoch, perf-wp-epoch-v2, perf-mc, perf-mc-wp-no-tracking, perf-mc-epoch, perf-mc-wp-epoch, perf-mc-wp-epoch-v2, perf-mc-prefilled, buffer-mc, or buffer-boundary)
 endif
 
 CASE_FIRST ?= 0
@@ -239,7 +265,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(C_SOURCES)) \
            $(patsubst src/%.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES))
 DEPS := $(OBJECTS:.o=.d)
 
-.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-mc perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-prefilled buffer-mc \
+.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-wp-no-tracking perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-mc perf-mc-wp-no-tracking perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-prefilled buffer-mc \
         buffer-boundary-h1 buffer-boundary-mc buffer-boundary-stress clean report \
         perf-report perf-mc-report \
         test-report test-phase1-report test-phase6-report \
@@ -247,6 +273,7 @@ DEPS := $(OBJECTS:.o=.d)
         test-perf-mc-report test-perf-mc-campaign test-perf-mc-compare \
         test-buffer-mc-report test-buffer-boundary-report test-epoch-common \
         test-wp-epoch-common test-wp-epoch-timing test-wp-epoch-tools \
+        test-no-tracking-tools \
         test-epoch-tools test-perf
 
 all: $(BUILD_DIR)/$(IMAGE_NAME).elf $(BUILD_DIR)/$(IMAGE_NAME).bin \
@@ -272,6 +299,23 @@ perf-isolated:
 	$(MAKE) SUITE=perf \
 		BUILD_DIR=build/perf-isolated-c$(PERF_ISOLATED_CONFIG) \
 		PERF_ISOLATED_CONFIG=$(PERF_ISOLATED_CONFIG) all
+
+PERF_NO_TRACKING_CONFIG_unique_1 := 0
+PERF_NO_TRACKING_CONFIG_unique_8 := 4
+PERF_NO_TRACKING_CONFIG_unique_32 := 8
+PERF_NO_TRACKING_CONFIG_unique_128 := 12
+PERF_NO_TRACKING_CONFIG_repeat_1 := 16
+PERF_NO_TRACKING_CONFIG_repeat_8 := 20
+PERF_NO_TRACKING_CONFIG_repeat_128 := 24
+PERF_NO_TRACKING_CONFIG_repeat_4096 := 28
+
+perf-wp-no-tracking:
+	@case "$(PERF_EPOCH_PATTERN):$(PERF_EPOCH_VALUE)" in \
+		unique:1|unique:8|unique:32|unique:128|repeat:1|repeat:8|repeat:128|repeat:4096) ;; \
+		*) echo "invalid PERF_EPOCH_PATTERN/PERF_EPOCH_VALUE combination"; exit 2;; esac
+	$(MAKE) SUITE=perf-wp-no-tracking \
+		BUILD_DIR=build/perf-wp-no-tracking-v1-$(PERF_EPOCH_PATTERN)-$(if $(filter unique,$(PERF_EPOCH_PATTERN)),p,o)$(PERF_EPOCH_VALUE) \
+		PERF_ISOLATED_CONFIG=$(PERF_NO_TRACKING_CONFIG_$(PERF_EPOCH_PATTERN)_$(PERF_EPOCH_VALUE)) all
 
 PERF_EPOCH_PATTERN ?= unique
 PERF_EPOCH_VALUE ?= 1
@@ -353,6 +397,17 @@ perf-mc:
 		PERF_MC_HARTS=$(PERF_MC_HARTS) \
 		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
 		PERF_MC_BASELINE=$(PERF_MC_BASELINE) all
+
+perf-mc-wp-no-tracking:
+	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
+		echo "PERF_MC_HARTS must be 1, 2, or 4"; exit 2;; esac
+	@test -n "$(PERF_MC_WORKLOAD_ID)" || { \
+		echo "PERF_MC_WORKLOAD must be private-strong, private-weak, or same-pte"; exit 2; }
+	$(MAKE) SUITE=perf-mc-wp-no-tracking \
+		BUILD_DIR=build/perf-mc-wp-no-tracking-v1-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD) \
+		PERF_MC_HARTS=$(PERF_MC_HARTS) \
+		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
+		PERF_MC_BASELINE=0 all
 
 perf-mc-epoch:
 	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
@@ -459,6 +514,9 @@ test-wp-epoch-tools:
 		tests.test_dirtygen_wp_epoch_phase7 \
 		tests.test_dirtygen_wp_epoch_timing
 
+test-no-tracking-tools:
+	python3 -m unittest -v tests.test_dirtygen_no_tracking
+
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \
 		tests.test_dirtygen_epoch_compare tests.test_dirtygen_epoch_campaign \
@@ -504,7 +562,7 @@ $(BUILD_DIR)/dirtygen_perf_selection.o: src/dirtygen_perf_selection.c | $(BUILD_
 		-MMD -MP -c $< -o $@
 endif
 
-ifeq ($(SUITE),perf-mc)
+ifneq ($(filter $(SUITE),perf-mc perf-mc-wp-no-tracking),)
 $(BUILD_DIR)/dirtygen_perf_mc_selection.o: src/dirtygen_perf_mc_selection.c | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) \
 		-DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) \
