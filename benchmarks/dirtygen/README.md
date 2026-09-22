@@ -375,6 +375,9 @@ never overwritten. Cycle values and their signs remain descriptive only.
 
 ## Dirty-epoch firmware profiles
 
+PTE_SCAN_SERIAL is a historical exploratory Svadu D-bit scan baseline.
+It is not the primary no-SHDLT dirty-logging baseline.
+
 The independent epoch ABI v1 images compare serial PTE scanning with SHDLT
 log harvesting while preserving the existing guest payloads and counter
 windows:
