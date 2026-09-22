@@ -37,6 +37,8 @@ def pair_item(backend: str, block: str = "E0", mode: str = "architecture",
         "elf_sha256": f"{backend}-elf", "cpu_configuration": {"cpu": 1},
         "host_timeout_seconds": 7200,
         "launch_ordinal": ordinal,
+        "started_at": f"2026-01-01T00:00:{ordinal * 2:02d}+00:00",
+        "finished_at": f"2026-01-01T00:00:{ordinal * 2 + 1:02d}+00:00",
         "started_monotonic_ns": ordinal * 20 + 10,
         "finished_monotonic_ns": ordinal * 20 + 20,
     }
@@ -158,11 +160,15 @@ class ComparisonMathTest(unittest.TestCase):
         for ordinal, backend in enumerate(("wp-dirty", "shdlt")):
             architecture[backend]["metadata"].update({
                 "pair_key": "architecture:E0:test",
+                "started_at": f"2026-01-01T00:00:0{ordinal}+00:00",
+                "finished_at": f"2026-01-01T00:00:1{ordinal}+00:00",
                 "started_monotonic_ns": ordinal * 20 + 10,
                 "finished_monotonic_ns": ordinal * 20 + 20,
             })
             rvls[backend]["metadata"].update({
                 "pair_key": "rvls:E0:test", "trace_mode": "required",
+                "started_at": f"2026-01-01T00:01:0{ordinal}+00:00",
+                "finished_at": f"2026-01-01T00:01:1{ordinal}+00:00",
                 "started_monotonic_ns": ordinal * 20 + 100,
                 "finished_monotonic_ns": ordinal * 20 + 110,
             })
@@ -182,6 +188,9 @@ class ComparisonMathTest(unittest.TestCase):
                                     "functional signature"):
             compare.compare_mode_pair(architecture, broken)
         broken = copy.deepcopy(rvls)
+        broken["wp-dirty"]["metadata"]["monotonic_clock_id"] = "same-boot"
+        for item in architecture.values():
+            item["metadata"]["monotonic_clock_id"] = "same-boot"
         broken["wp-dirty"]["metadata"]["started_monotonic_ns"] = 15
         with self.assertRaisesRegex(compare.ComparisonError,
                                     "before architecture"):
@@ -213,6 +222,8 @@ class SourceLoaderTest(unittest.TestCase):
             "profile": "single", "workload": "repeat", "value": 8,
             "hart_count": 1, "backend": "wp-dirty", "seed": 2,
             "launch_ordinal": 0, "pair_ordinal": 0,
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "finished_at": "2026-01-01T00:00:01+00:00",
             "started_monotonic_ns": 10, "finished_monotonic_ns": 20,
             "trace_mode": "disabled", "trace_requested": False,
             "trace_generated": False, "host_timeout_seconds": 7200,
@@ -234,6 +245,44 @@ class SourceLoaderTest(unittest.TestCase):
             source = self._source(Path(temporary))
             loaded = compare.load_source(source)
             self.assertEqual(loaded["report"]["samples"]["begin"]["abi"], 2)
+
+    def test_cross_boot_order_uses_wall_time(self) -> None:
+        first = {
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "finished_at": "2026-01-01T00:00:10+00:00",
+            "started_monotonic_ns": 1000,
+            "finished_monotonic_ns": 2000,
+            "monotonic_clock_id": "boot-a",
+        }
+        second = {
+            "started_at": "2026-01-01T00:00:11+00:00",
+            "finished_at": "2026-01-01T00:00:20+00:00",
+            "started_monotonic_ns": 10,
+            "finished_monotonic_ns": 20,
+            "monotonic_clock_id": "boot-b",
+        }
+        compare._cross_source_order([first], [second], "overlap")
+        second["started_at"] = "2026-01-01T00:00:09+00:00"
+        with self.assertRaisesRegex(compare.ComparisonError, "overlap"):
+            compare._cross_source_order([first], [second], "overlap")
+
+    def test_same_boot_order_retains_monotonic_check(self) -> None:
+        first = {
+            "started_at": "2026-01-01T00:00:00+00:00",
+            "finished_at": "2026-01-01T00:00:10+00:00",
+            "started_monotonic_ns": 10,
+            "finished_monotonic_ns": 100,
+            "monotonic_clock_id": "boot-a",
+        }
+        second = {
+            "started_at": "2026-01-01T00:00:11+00:00",
+            "finished_at": "2026-01-01T00:00:20+00:00",
+            "started_monotonic_ns": 99,
+            "finished_monotonic_ns": 200,
+            "monotonic_clock_id": "boot-a",
+        }
+        with self.assertRaisesRegex(compare.ComparisonError, "overlap"):
+            compare._cross_source_order([first], [second], "overlap")
 
     def test_hash_abi_and_configuration_drift_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

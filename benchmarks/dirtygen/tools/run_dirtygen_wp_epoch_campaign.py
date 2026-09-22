@@ -290,6 +290,15 @@ def cpu_configuration(config: Config) -> dict[str, Any]:
             "fail_after_cycles": 2_000_000_000}
 
 
+def monotonic_clock_id() -> str | None:
+    """Identify the boot-local domain of time.monotonic_ns()."""
+    try:
+        value = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    except OSError:
+        return None
+    return value or None
+
+
 def run_one(repo: Path, output: Path, pair: Pair, backend: str,
             artifact: dict[str, Any], provenance: dict[str, Any],
             timeout: int, environment: dict[str, str], launch_ordinal: int,
@@ -354,6 +363,7 @@ def run_one(repo: Path, output: Path, pair: Pair, backend: str,
         "host_timeout_seconds": timeout, "exit_code": exit_code,
         "timed_out": timed_out,
         "started_at": started_wall, "finished_at": finished_wall,
+        "monotonic_clock_id": monotonic_clock_id(),
         "started_monotonic_ns": started_ns,
         "finished_monotonic_ns": finished_ns,
         "duration_seconds": (finished_ns - started_ns) / 1_000_000_000,

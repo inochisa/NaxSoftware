@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import hashlib
 import json
 import statistics
@@ -28,6 +29,49 @@ MEASURED = 5
 
 class ComparisonError(RuntimeError):
     pass
+
+
+def _wall_timestamp(source: dict[str, Any], field: str) -> datetime.datetime:
+    value = source.get(field)
+    if not isinstance(value, str):
+        raise ComparisonError(f"source has invalid {field}")
+    try:
+        parsed = datetime.datetime.fromisoformat(value)
+    except ValueError as error:
+        raise ComparisonError(f"source has invalid {field}") from error
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ComparisonError(f"source has non-RFC3339 {field}")
+    return parsed
+
+
+def _cross_source_order(first: list[dict[str, Any]],
+                        second: list[dict[str, Any]], message: str) -> None:
+    """Check ordering across processes which may span a host reboot.
+
+    CLOCK_MONOTONIC values are comparable only within one Linux boot.  The
+    wall timestamps provide the cross-boot ordering proof; when a recorded
+    boot id is shared, retain the stronger monotonic check as well.
+    """
+    if not first or not second:
+        raise ComparisonError(message)
+    first_finished = max(_wall_timestamp(item, "finished_at")
+                         for item in first)
+    second_started = min(_wall_timestamp(item, "started_at")
+                         for item in second)
+    if first_finished > second_started:
+        raise ComparisonError(message)
+    clock_ids = {
+        item.get("monotonic_clock_id") for item in (*first, *second)
+        if isinstance(item.get("monotonic_clock_id"), str) and
+        item["monotonic_clock_id"]
+    }
+    for clock_id in clock_ids:
+        finishes = [item["finished_monotonic_ns"] for item in first
+                    if item.get("monotonic_clock_id") == clock_id]
+        starts = [item["started_monotonic_ns"] for item in second
+                  if item.get("monotonic_clock_id") == clock_id]
+        if finishes and starts and max(finishes) > min(starts):
+            raise ComparisonError(message)
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -135,6 +179,13 @@ def load_source(source: dict[str, Any], reparse: bool = True) \
             raise ComparisonError(f"source has invalid {name}")
     if source["finished_monotonic_ns"] < source["started_monotonic_ns"]:
         raise ComparisonError("source finish precedes its start")
+    started_wall = _wall_timestamp(source, "started_at")
+    finished_wall = _wall_timestamp(source, "finished_at")
+    if finished_wall < started_wall:
+        raise ComparisonError("source wall-clock finish precedes its start")
+    clock_id = source.get("monotonic_clock_id")
+    if clock_id is not None and (not isinstance(clock_id, str) or not clock_id):
+        raise ComparisonError("source has invalid monotonic_clock_id")
     report_path = _path(source.get("report"), "report")
     _hash(report_path, source.get("report_sha256"), "report")
     elf = _path(source.get("elf"), "ELF")
@@ -298,13 +349,16 @@ def compare_mode_pair(architecture: dict[str, dict[str, Any]],
             set(rvls) != {"wp-dirty", "shdlt"}:
         raise ComparisonError(
             "mode pair does not contain both WP and SHDLT backends")
+    architecture_sources = [item["metadata"]
+                            for item in architecture.values()]
+    rvls_sources = [item["metadata"] for item in rvls.values()]
+    _cross_source_order(
+        architecture_sources, rvls_sources,
+        "RVLS started before architecture completed")
     architecture_finished = max(
-        item["metadata"]["finished_monotonic_ns"]
-        for item in architecture.values())
-    rvls_started = min(item["metadata"]["started_monotonic_ns"]
-                       for item in rvls.values())
-    if architecture_finished > rvls_started:
-        raise ComparisonError("RVLS started before architecture completed")
+        item["finished_monotonic_ns"] for item in architecture_sources)
+    rvls_started = min(item["started_monotonic_ns"]
+                       for item in rvls_sources)
     results = []
     for backend in ("wp-dirty", "shdlt"):
         left, right = architecture[backend], rvls[backend]
@@ -337,6 +391,11 @@ def compare_mode_pair(architecture: dict[str, dict[str, Any]],
             "rvls_pair": rm.get("pair_key"),
             "architecture_finished_monotonic_ns": architecture_finished,
             "rvls_started_monotonic_ns": rvls_started,
+            "architecture_finished_at": max(
+                item["finished_at"] for item in architecture_sources),
+            "rvls_started_at": min(
+                item["started_at"] for item in rvls_sources),
+            "ordering_clock": "rfc3339-wall-plus-per-boot-monotonic",
             "elf_sha256": lm["elf_sha256"],
             "workload_sha256": lm["workload_sha256"],
             "timed_window_sha256": lm["timed_window_sha256"],
@@ -590,12 +649,13 @@ def compare_campaign(manifest_path: Path,
     expected_mode_pairs = expected.get("mode_pair_count", 0)
     if len(mode_pairs) != expected_mode_pairs:
         raise ComparisonError("architecture/RVLS mode-pair count differs")
-    e0_finished = [source["finished_monotonic_ns"] for pair in pairs
-                   if pair["block"] == "E0" for source in pair["sources"]]
-    e1_started = [source["started_monotonic_ns"] for pair in pairs
-                  if pair["block"] == "E1" for source in pair["sources"]]
-    if e1_started and (not e0_finished or max(e0_finished) > min(e1_started)):
-        raise ComparisonError("E1 started before the global E0 barrier")
+    e0_sources = [source for pair in pairs if pair["block"] == "E0"
+                  for source in pair["sources"]]
+    e1_sources = [source for pair in pairs if pair["block"] == "E1"
+                  for source in pair["sources"]]
+    if e1_sources:
+        _cross_source_order(e0_sources, e1_sources,
+                            "E1 started before the global E0 barrier")
     if source_count != expected.get("source_count") or \
             raw != expected.get("raw_sample_count") or \
             measured != expected.get("measured_sample_count"):
