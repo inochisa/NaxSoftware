@@ -16,6 +16,20 @@ import run_dirtygen_wp_epoch_gate as gate
 
 
 class StaticHelpersTest(unittest.TestCase):
+    @staticmethod
+    def dispatch(hfence: str = "0x62068073",
+                 shift: str = "srli\ta3,s4,0x2",
+                 cause: str = "li\ta5,23\nbne\ta1,a5,240") -> str:
+        return "\n".join((
+            "00000200 <dispatch>:", cause,
+            "jal <dirtygen_wp_classify_pte>",
+            "amoor.d.aqrl\ta0,a5,(s2)",
+            "jal <dirtygen_wp_classify_pte>",
+            "jal <dirtygen_wp_bitmap_record_atomic>",
+            shift, "fence\trw,w", f".insn\t4, {hfence}",
+            "fence\tr,rw", "00000240 <after>:", "ret",
+        ))
+
     def test_order_accepts_release_hfence(self) -> None:
         audit.require_order("amoor.d.aqrl x\nfence\trw,w\n.insn\t4, 0x620\nfence\tr,rw",
                             ["amoor.d.aqrl", "fence\trw,w", ".insn\t4, 0x620",
@@ -44,6 +58,96 @@ class StaticHelpersTest(unittest.TestCase):
                             "csrs\tsepc,a0"):
             with self.assertRaises(audit.AuditError):
                 audit.require_no_sepc_write(instruction, "test")
+
+    def test_dispatch_requires_cause_and_gpa_targeted_hfence(self) -> None:
+        result = audit.audit_dispatch(self.dispatch(), "dispatch")
+        self.assertEqual(result["fault_cause"], 23)
+        self.assertEqual(result["targeted_hfence"], {
+            "encoding": "0x62068073", "rs1": 13, "rs2": 0,
+            "gpa_shift": 2,
+        })
+        variants = (
+            self.dispatch(cause="li\ta5,24\nbne\ta1,a5,240"),
+            self.dispatch(hfence="0x62000073"),
+            self.dispatch(shift="srli\ta4,s4,0x2"),
+        )
+        for block in variants:
+            with self.subTest(block=block):
+                with self.assertRaises(audit.AuditError):
+                    audit.audit_dispatch(block, "dispatch")
+
+    def test_guest_store_symbols_must_be_exact_instructions(self) -> None:
+        table = {
+            "dirtygen_perf_guest_entry": 0x100,
+            "dirtygen_perf_guest_unique_store": 0x104,
+            "dirtygen_perf_guest_repeat_store": 0x108,
+            "dirtygen_perf_trap_handler": 0x10c,
+        }
+        text = "\n".join((
+            "00000100 <dirtygen_perf_guest_entry>:",
+            " 100: 00000013 nop",
+            "00000104 <dirtygen_perf_guest_unique_store>:",
+            " 104: 00a5b023 sd a0,0(a1)",
+            "00000108 <dirtygen_perf_guest_repeat_store>:",
+            " 108: 00a5b023 sd a0,0(a1)",
+            "0000010c <dirtygen_perf_trap_handler>:",
+            " 10c: 00008067 ret",
+        ))
+        dispatch = ("addi a0,a0,0 # 104 "
+                    "<dirtygen_perf_guest_unique_store>\n"
+                    "addi a0,a0,0 # 108 <dirtygen_perf_guest_repeat_store>")
+        with mock.patch.object(audit, "symbols", return_value=table):
+            result = audit.audit_guest_store_contract(
+                Path("test.elf"), text, "single", dispatch)
+            self.assertEqual(result["store_instruction"], "sd")
+            broken = text.replace("104: 00a5b023 sd", "104: 00000013 nop")
+            with self.assertRaisesRegex(audit.AuditError, "not an RV64 store"):
+                audit.audit_guest_store_contract(
+                    Path("test.elf"), broken, "single", dispatch)
+
+    def test_dedicated_trap_stack_layout_and_setup(self) -> None:
+        single_symbols = {
+            "dirtygen_perf_wp_trap_stack_bottom": 0x8000,
+            "dirtygen_perf_wp_trap_stack_top": 0x9000,
+        }
+        single = "\n".join((
+            "00000100 <hs_entry>:",
+            " 100: 00000297 auipc t0,0 # 9000 <stack_alias>",
+            " 104: 14029073 csrw\tsscratch,t0",
+            " 106: 0000006f j 200 <dirtygen_perf_hs_start>",
+            "00000108 <after>:", " 108: 00008067 ret",
+        ))
+        with mock.patch.object(audit, "symbols", return_value=single_symbols):
+            self.assertEqual(audit.audit_trap_stack(
+                Path("test.elf"), single, "single")["stack_count"], 1)
+            single_symbols["dirtygen_perf_wp_trap_stack_top"] = 0xa000
+            with self.assertRaisesRegex(audit.AuditError, "4 KiB"):
+                audit.audit_trap_stack(Path("test.elf"), single, "single")
+
+        mc_symbols = {
+            "dirtygen_perf_mc_trap_stack_space": 0x10000,
+            "dirtygen_perf_mc_trap_stack_end": 0x14000,
+        }
+        mc = "\n".join((
+            "00000100 <_start>:",
+            " 100: 00000297 auipc t0,0 # 10000 <stack_alias>",
+            " 104: 00c21313 slli\tt1,tp,0xc",
+            " 108: 006282b3 add\tt0,t0,t1",
+            " 10c: 00001337 lui\tt1,0x1",
+            " 110: 006282b3 add\tt0,t0,t1",
+            " 114: 14029073 csrw\tsscratch,t0",
+            " 116: 000000ef jal 200 <dirtygen_perf_mc_boot>",
+            " 11a: 0000100f .word\t0x0000100f",
+            " 11e: 30200073 mret",
+            "00000118 <after>:", " 118: 00008067 ret",
+        ))
+        with mock.patch.object(audit, "symbols", return_value=mc_symbols):
+            result = audit.audit_trap_stack(Path("test.elf"), mc, "mc")
+            self.assertEqual((result["stack_count"], result["hart_stride"]),
+                             (4, 4096))
+            broken = mc.replace("slli\tt1,tp,0xc", "slli\tt1,tp,0xb")
+            with self.assertRaises(audit.AuditError):
+                audit.audit_trap_stack(Path("test.elf"), broken, "mc")
 
     def test_common_rearm_requires_one_ordered_call(self) -> None:
         body = ("jal <dirtygen_wp_rearm_from_bitmap>\n"

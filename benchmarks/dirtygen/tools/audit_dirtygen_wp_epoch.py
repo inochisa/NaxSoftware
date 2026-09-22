@@ -35,6 +35,14 @@ FRAME_REGISTERS = {
     184: "s7", 192: "s8", 200: "s9", 208: "s10", 216: "s11",
     224: "t3", 232: "t4", 240: "t5", 248: "t6",
 }
+REGISTER_NUMBERS = {
+    "zero": 0, "ra": 1, "sp": 2, "gp": 3, "tp": 4,
+    "t0": 5, "t1": 6, "t2": 7, "s0": 8, "fp": 8, "s1": 9,
+    "a0": 10, "a1": 11, "a2": 12, "a3": 13, "a4": 14, "a5": 15,
+    "a6": 16, "a7": 17, "s2": 18, "s3": 19, "s4": 20, "s5": 21,
+    "s6": 22, "s7": 23, "s8": 24, "s9": 25, "s10": 26,
+    "s11": 27, "t3": 28, "t4": 29, "t5": 30, "t6": 31,
+}
 
 
 def command(*args: str) -> str:
@@ -115,6 +123,8 @@ def audit_trap(text: str, prefix: str) -> dict[str, Any]:
         prefix == "dirtygen_perf_wp" else entry
     if "csrrw\tsp,sscratch,sp" not in entry:
         raise AuditError("trap entry does not switch through sscratch")
+    if "addi\tsp,sp,-256" not in entry:
+        raise AuditError("trap entry does not allocate the 256-byte frame")
     require_order(entry, ["csrr\tt0,sscratch", "sd\tt0,16(sp)"],
                   "guest-sp trap save")
     require_frame_registers(frame_registers(entry, "sd"), FRAME_REGISTERS,
@@ -126,29 +136,163 @@ def audit_trap(text: str, prefix: str) -> dict[str, Any]:
                                 "trap-frame restore")
         if "csrrw\tsp,sscratch,sp" not in resume or "sret" not in resume:
             raise AuditError("single trap resume lacks sscratch restore/sret")
+        require_order(resume, ["addi\tsp,sp,256",
+                               "csrrw\tsp,sscratch,sp", "sret"],
+                      "single trap-frame release")
     else:
         if "sret" not in entry:
             raise AuditError("MC trap resume lacks sret")
         require_frame_registers(frame_registers(entry, "ld"), restored,
                                 "MC trap-frame restore")
+        require_order(entry, ["addi\tsp,sp,256",
+                              "csrrw\tsp,sscratch,sp", "sret"],
+                      "MC trap-frame release")
     require_no_sepc_write(entry + "\n" + resume, "fault trap path")
-    return {"saved_registers": 31, "restored_registers": 31,
+    return {"frame_bytes": 256, "saved_registers": 31,
+            "restored_registers": 31,
             "sscratch_switch": True, "sepc_unchanged": True,
             "sret_retry": True}
+
+
+def register_number(name: str) -> int:
+    if re.fullmatch(r"x(?:[12]?\d|3[01])", name):
+        return int(name[1:])
+    if name not in REGISTER_NUMBERS:
+        raise AuditError(f"unknown register name {name}")
+    return REGISTER_NUMBERS[name]
+
+
+def audit_targeted_hfence(block: str) -> dict[str, Any]:
+    encoded = []
+    for matched in re.finditer(r"\.insn\s+4,\s*0x([0-9a-fA-F]+)", block):
+        word = int(matched.group(1), 16)
+        if word & 0xfe007fff == 0x62000073:
+            encoded.append((matched.start(), word))
+    if len(encoded) != 1:
+        raise AuditError(
+            f"fault dispatcher must contain one HFENCE.GVMA, got {len(encoded)}")
+    offset, word = encoded[0]
+    rs1, rs2 = (word >> 15) & 31, (word >> 20) & 31
+    if rs1 == 0 or rs2 != 0:
+        raise AuditError(
+            f"fault HFENCE.GVMA is not GPA-targeted/current-VMID: "
+            f"rs1=x{rs1} rs2=x{rs2}")
+    amo = block.rfind("amoor.d.aqrl", 0, offset)
+    if amo < 0:
+        raise AuditError("fault HFENCE.GVMA has no preceding PTE AMO")
+    producers = re.findall(
+        r"\bsrli\s+(\w+),\w+,(?:0x)?2\b", block[amo:offset])
+    if not any(register_number(register) == rs1 for register in producers):
+        raise AuditError(
+            "fault HFENCE.GVMA rs1 is not produced by GPA >> 2")
+    return {"encoding": f"0x{word:08x}", "rs1": rs1, "rs2": rs2,
+            "gpa_shift": 2}
+
+
+def require_store_instruction(text: str, address: int, label: str) -> None:
+    for line in text.splitlines():
+        matched = INSTRUCTION_RE.match(line)
+        if matched and int(matched.group(1), 16) == address:
+            if matched.group(2) != "sd":
+                raise AuditError(
+                    f"{label} is not an RV64 store instruction")
+            return
+    raise AuditError(f"missing instruction at {label}")
+
+
+def audit_guest_store_contract(elf: Path, text: str, profile: str,
+                               dispatch: str) -> dict[str, Any]:
+    table = symbols(elf)
+    if profile == "single":
+        start_name, end_name = ("dirtygen_perf_guest_entry",
+                                "dirtygen_perf_trap_handler")
+        stores = ("dirtygen_perf_guest_unique_store",
+                  "dirtygen_perf_guest_repeat_store")
+    else:
+        start_name, end_name = ("dirtygen_perf_mc_guest_start",
+                                "dirtygen_perf_mc_guest_end")
+        stores = ("dirtygen_perf_mc_wp_guest_store",)
+    required = (start_name, end_name) + stores
+    missing = [name for name in required if name not in table]
+    if missing:
+        raise AuditError(f"missing guest store contract symbols {missing}")
+    start, end = table[start_name], table[end_name]
+    if end <= start:
+        raise AuditError("invalid guest payload symbol range")
+    for name in stores:
+        address = table[name]
+        if not start <= address < end:
+            raise AuditError(f"{name} lies outside the guest payload")
+        require_store_instruction(text, address, name)
+        if f"<{name}>" not in dispatch:
+            raise AuditError(f"fault dispatcher does not reference {name}")
+    if profile == "mc" and f"<{start_name}>" not in dispatch:
+        raise AuditError("MC fault dispatcher does not form the guest PC offset")
+    return {"guest_start": f"0x{start:016x}",
+            "guest_end": f"0x{end:016x}",
+            "store_pcs": {name: f"0x{table[name]:016x}" for name in stores},
+            "store_instruction": "sd"}
+
+
+def audit_trap_stack(elf: Path, text: str, profile: str) -> dict[str, Any]:
+    table = symbols(elf)
+    if profile == "single":
+        bottom_name = "dirtygen_perf_wp_trap_stack_bottom"
+        top_name = "dirtygen_perf_wp_trap_stack_top"
+        if bottom_name not in table or top_name not in table:
+            raise AuditError("single trap-stack symbols are missing")
+        bottom, top = table[bottom_name], table[top_name]
+        if top - bottom != 4096 or bottom & 4095 or top & 4095:
+            raise AuditError("single trap stack is not one aligned 4 KiB page")
+        startup = symbol_block(text, "hs_entry")
+        target = f"# {top:x} <"
+        if target not in startup:
+            raise AuditError("single sscratch does not load trap-stack top")
+        require_order(startup, [target, "csrw\tsscratch",
+                                "<dirtygen_perf_hs_start>"],
+                      "single trap-stack setup")
+        return {"stack_count": 1, "bytes_per_hart": 4096,
+                "bottom": f"0x{bottom:016x}", "top": f"0x{top:016x}",
+                "sscratch_before_guest": True}
+
+    space_name = "dirtygen_perf_mc_trap_stack_space"
+    end_name = "dirtygen_perf_mc_trap_stack_end"
+    if space_name not in table or end_name not in table:
+        raise AuditError("MC trap-stack symbols are missing")
+    space, end = table[space_name], table[end_name]
+    if end - space != 4 * 4096 or space & 4095 or end & 4095:
+        raise AuditError("MC trap stacks are not four aligned 4 KiB pages")
+    startup = symbol_block(text, "_start")
+    base = f"# {space:x} <"
+    require_order(startup, [base, "slli\tt1,tp,0xc", "add\tt0,t0,t1",
+                            "lui\tt1,0x1", "add\tt0,t0,t1",
+                            "csrw\tsscratch,t0",
+                            "<dirtygen_perf_mc_boot>",
+                            ".word\t0x0000100f", "mret"],
+                  "MC per-hart trap-stack setup")
+    return {"stack_count": 4, "bytes_per_hart": 4096,
+            "bottom": f"0x{space:016x}", "top": f"0x{end:016x}",
+            "hart_stride": 4096, "sscratch_before_guest": True}
 
 
 def audit_dispatch(text: str, label: str) -> dict[str, Any]:
     block = symbol_block(text, label)
     if "amoor.d.aqrl" not in block:
         raise AuditError("fault dispatcher lacks PTE amoor.d.aqrl")
+    cause = re.search(r"\bli\s+(\w+),23\b", block)
+    if cause is None or re.search(
+            rf"\bbne\s+a1,{re.escape(cause.group(1))},", block[cause.end():]) \
+            is None:
+        raise AuditError("fault dispatcher lacks the scause=23 gate")
     require_no_sepc_write(block, "fault dispatcher")
     require_order(block, ["dirtygen_wp_classify_pte", "amoor.d.aqrl",
                           "dirtygen_wp_classify_pte",
                           "dirtygen_wp_bitmap_record_atomic", "fence\trw,w",
                           ".insn\t4, 0x620", "fence\tr,rw"],
                   "PTE validation/publish/HFENCE")
+    hfence = audit_targeted_hfence(block)
     return {"pte_amo": "amoor.d.aqrl", "release_before_hfence": True,
-            "targeted_hfence": True}
+            "fault_cause": 23, "targeted_hfence": hfence}
 
 
 def byte_range(elf: Path, start: int, end: int) -> bytes:
@@ -372,6 +516,8 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
     if profile == "single":
         trap = audit_trap(wp_text, "dirtygen_perf_wp")
         dispatch = audit_dispatch(wp_text, "dirtygen_perf_wp_trap_dispatch")
+        dispatch_block = symbol_block(
+            wp_text, "dirtygen_perf_wp_trap_dispatch")
         workload_hash = paired_hash(wp, shdlt, "dirtygen_perf_guest_entry",
                                     "dirtygen_perf_trap_handler")
         timed_start = ("dirtygen_perf_unique_timed_start"
@@ -384,6 +530,8 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
         trap = audit_trap(wp_text, "dirtygen_perf_mc_wp")
         dispatch = audit_dispatch(wp_text,
                                   "dirtygen_perf_mc_wp_trap_dispatch")
+        dispatch_block = symbol_block(
+            wp_text, "dirtygen_perf_mc_wp_trap_dispatch")
         workload_hash = paired_hash(wp, shdlt,
                                     "dirtygen_perf_mc_guest_start",
                                     "dirtygen_perf_mc_guest_end")
@@ -393,6 +541,9 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
         require_order(startup, ["dirtygen_perf_mc_boot", ".word\t0x0000100f"],
                       "MC boot/FENCE.I")
         fence_i = "PASS"
+    trap_stack = audit_trap_stack(wp, wp_text, profile)
+    guest_store = audit_guest_store_contract(
+        wp, wp_text, profile, dispatch_block)
     if "amoor.d.aqrl" not in shdlt_text:
         # The shared binary contains the handler even though SHDLT does not use it.
         raise AuditError("SHDLT paired ELF lost shared WP handler")
@@ -406,7 +557,9 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
             "wp_elf_sha256": hashlib.sha256(wp.read_bytes()).hexdigest(),
             "shdlt_elf_sha256": hashlib.sha256(shdlt.read_bytes()).hexdigest(),
             "workload_sha256": workload_hash, "timed_window_sha256": timed,
-            "trap": trap, "dispatch": dispatch, "rearm": wp_rearm,
+            "trap": trap, "trap_stack": trap_stack,
+            "dispatch": dispatch, "guest_store": guest_store,
+            "rearm": wp_rearm,
             "shdlt_epoch": shdlt_epoch, "fence_i": fence_i}
 
 

@@ -99,6 +99,43 @@ static void initialize_rearm(uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES],
   }
 }
 
+static void test_pte_state_transitions(void) {
+  uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
+  uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS] = {UINT64_C(1) << 5, 0};
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_DIRTY);
+  CHECK(dirtygen_wp_classify_pte(ptes[5], clean[5]) ==
+        DIRTYGEN_WP_PTE_INITIAL);
+  ptes[5] |= DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;
+  CHECK(dirtygen_wp_classify_pte(ptes[5], clean[5]) ==
+        DIRTYGEN_WP_PTE_DUPLICATE);
+  struct dirtygen_wp_rearm_metrics wp_metrics = {0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                clean, DIRTYGEN_WP_BACKEND_DIRTY,
+                                &wp_metrics);
+  CHECK(ptes[5] == clean[5]);
+  CHECK((wp_metrics.pages == 1) && (wp_metrics.missing_bits == 0) &&
+        (wp_metrics.readback_errors == 0));
+
+  initialize_rearm(ptes, clean, DIRTYGEN_WP_BACKEND_SHDLT);
+  CHECK((ptes[5] & (DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D)) ==
+        DIRTYGEN_WP_PTE_W);
+  ptes[5] |= DIRTYGEN_WP_PTE_D;
+  CHECK((ptes[5] & (DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D)) ==
+        (DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D));
+  struct dirtygen_wp_rearm_metrics shdlt_metrics = {0};
+  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                clean, DIRTYGEN_WP_BACKEND_SHDLT,
+                                &shdlt_metrics);
+  CHECK(ptes[5] == clean[5]);
+  CHECK((ptes[5] & (DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D)) ==
+        DIRTYGEN_WP_PTE_W);
+  CHECK((shdlt_metrics.pages == 1) &&
+        (shdlt_metrics.missing_bits == 0) &&
+        (shdlt_metrics.readback_errors == 0));
+}
+
 static void test_rearm_sparse(uint64_t backend) {
   uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
   uint64_t before[DIRTYGEN_WP_TRACKED_PAGES];
@@ -262,6 +299,7 @@ int main(void) {
   test_atomic_bitmap();
   test_bitmap_snapshot_and_accounting();
   test_pte_classification();
+  test_pte_state_transitions();
   test_rearm_sparse(DIRTYGEN_WP_BACKEND_DIRTY);
   test_rearm_sparse(DIRTYGEN_WP_BACKEND_SHDLT);
   test_rearm_empty_and_full();

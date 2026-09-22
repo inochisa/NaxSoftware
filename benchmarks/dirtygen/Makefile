@@ -272,7 +272,8 @@ DEPS := $(OBJECTS:.o=.d)
         test-perf-report test-perf-campaign test-perf-compare \
         test-perf-mc-report test-perf-mc-campaign test-perf-mc-compare \
         test-buffer-mc-report test-buffer-boundary-report test-epoch-common \
-        test-wp-epoch-common test-wp-epoch-timing test-wp-epoch-tools \
+        test-wp-epoch-common test-wp-epoch-access test-wp-epoch-timing \
+        test-wp-epoch-tools \
         test-no-tracking-tools test-wp-epoch-comparison \
         test-epoch-tools test-perf
 
@@ -503,6 +504,9 @@ test-epoch-common: build/epoch-host-test/dirtygen_epoch_common_test
 test-wp-epoch-common: build/wp-epoch-host-test/dirtygen_wp_epoch_common_test
 	$<
 
+test-wp-epoch-access: build/wp-epoch-host-test/dirtygen_wp_epoch_access_test
+	ASAN_OPTIONS=detect_leaks=0 $<
+
 test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 	$<
 
@@ -513,7 +517,8 @@ test-wp-epoch-tools:
 		tests.test_dirtygen_wp_epoch_phase6 \
 		tests.test_dirtygen_wp_epoch_phase7 \
 		tests.test_dirtygen_wp_epoch_timing \
-		tests.test_dirtygen_wp_epoch_compare
+		tests.test_dirtygen_wp_epoch_compare \
+		tests.test_dirtygen_wp_epoch_regression_matrix
 
 test-wp-epoch-comparison:
 	python3 -m unittest -v tests.test_dirtygen_wp_epoch_compare
@@ -539,6 +544,14 @@ build/wp-epoch-host-test/dirtygen_wp_epoch_common_test: \
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_common_test.c -o $@
+
+build/wp-epoch-host-test/dirtygen_wp_epoch_access_test: \
+		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_access_test.c \
+		include/dirtygen_wp_epoch.h
+	mkdir -p $(@D)
+	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
+		-fsanitize=address -fno-omit-frame-pointer \
+		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_access_test.c -o $@
 
 build/wp-epoch-host-test/dirtygen_wp_timing_test: \
 		src/dirtygen_wp_timing.c tests/dirtygen_wp_timing_test.c \
