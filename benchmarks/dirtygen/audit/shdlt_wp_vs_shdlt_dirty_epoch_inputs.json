@@ -1,0 +1,149 @@
+{
+  "schema": "shdlt-wp-vs-shdlt-dirty-epoch-inputs-v1",
+  "recorded_at": "2026-09-22T11:50:04+08:00",
+  "scope": "wp-dirty-versus-shdlt-timing-v2-final-evidence",
+  "status": "PASS",
+  "tested_repositories": {
+    "VexiiRiscv": {
+      "branch": "ext/shdlt",
+      "head": "1f29cf11971232d967fb8eb5bd47b3d17590ba1c"
+    },
+    "NaxSoftware": {
+      "branch": "tmp/shdlt",
+      "tested_head": "5de51466300ded17a40dbeb516c1f9a16d79bc97",
+      "tested_source_fingerprint": "7bf9839302d1e41650966253d06ae33ec0adcbf5d4a093fc270478c2a8797d34",
+      "tested_source_file_count": 180,
+      "aggregate_tool_fix": "f84e0df0bcaca073912868c5fe78e15d2233a0e9",
+      "evidence_commit": "SELF: Record WP-vs-SHDLT dirty epoch results"
+    },
+    "Spike": {
+      "branch": "tmp/shdlt",
+      "head": "3bb8c37b3a9f0d690fe9726ff942feb4ef0773ae"
+    },
+    "RVLS": {
+      "branch": "tmp/shdlt",
+      "head": "bf8d5fb95eab316d129f5f45c6f0a499eb0c8a87"
+    }
+  },
+  "top_level_gitlinks": {
+    "NaxSoftware": "539e82c5476bb4594cfde4b46ab1b60a26dba432",
+    "Spike": "6bd1623d89e1859e32b6547cca4d94045e3a64bc",
+    "RVLS": "b26582b9dee53e9fc2d966d16ab460da47e6b1b9",
+    "updated": false
+  },
+  "normative_references": {
+    "campaign_model": {
+      "isa_head": "e5c0c60fa1fbfcc1d343e314299d15693485f678",
+      "sbi_head": "8a545effe9b50484ff897d9815d7d9015cdef203",
+      "shdlt_version": "RFC v6",
+      "shdlt_sha256": "28d3961d752f97338959641407462db0b16d8bc9cc1f4e0d4a7afc961b10bf3f"
+    },
+    "current_local": {
+      "isa_head": "5597685c215600e6dba0d3724e7d0a5108a4b2d0",
+      "sbi_head": "8a545effe9b50484ff897d9815d7d9015cdef203",
+      "shdlt_sha256": "79076e7e8b28b2b57943997c2f0f81a0418a894d1973df514e65c38b074b0696",
+      "shdlt_difference": "mail-header removal only; body unchanged"
+    }
+  },
+  "campaign": {
+    "experiment_id": "wp-paired-phase11-full-architecture-20260920",
+    "root": "ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/stage11-full-architecture-v1-20260920",
+    "campaign_fingerprint": "e92a6ad8794a8d070048a536e0bab170013e263a484094710cd0e877f8a5881d",
+    "mode": "architecture",
+    "seed": 2,
+    "maximum_pair_workers": 2,
+    "host_timeout_seconds": 7200,
+    "cycle_limit": 2000000000,
+    "dbus_ready_factor": "1.01",
+    "memory_latency": 0,
+    "primary_trace": "disabled",
+    "fresh_process": true,
+    "pair_serial": true,
+    "blocks_serial": true,
+    "backend_order": {
+      "E0": ["wp-dirty", "shdlt"],
+      "E1": ["shdlt", "wp-dirty"]
+    },
+    "samples_per_source": {
+      "warmup": 1,
+      "measured": 5
+    },
+    "started_at": "2026-09-20T18:33:28.905748+08:00",
+    "finished_at": "2026-09-22T11:33:05.302927+08:00",
+    "launch_control": {
+      "generation": 4,
+      "desired_jobs": 2,
+      "maximum_jobs": 2,
+      "sha256": "7d7f5765072b7869d58f38e22bd860da62bad47b978b361772d7a71a178a6385"
+    }
+  },
+  "matrix": {
+    "single": {
+      "unique_pages": [1, 8, 32, 128],
+      "repeat_operations": [1, 8, 128, 4096],
+      "hart_count": 1
+    },
+    "multihart": {
+      "workloads": ["private-strong", "private-weak", "same-pte"],
+      "hart_counts": [1, 2, 4]
+    },
+    "workload_configurations": 17,
+    "backend_groups": 34,
+    "sources": 68,
+    "raw_samples": 408,
+    "measured_samples": 340,
+    "formal_pairings": 170,
+    "no_tracking_references": 170
+  },
+  "command": [
+    "python3",
+    "benchmarks/dirtygen/tools/run_dirtygen_wp_epoch_campaign.py",
+    "--repo",
+    "/mnt/files/inochi/cache/fpga/spinal/VexiiRiscv/shdlt",
+    "--output",
+    "/mnt/files/inochi/cache/fpga/spinal/VexiiRiscv/shdlt/ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/stage11-full-architecture-v1-20260920",
+    "--experiment-id",
+    "wp-paired-phase11-full-architecture-20260920",
+    "--selection-set",
+    "full-architecture",
+    "--jobs",
+    "2",
+    "--host-timeout-seconds",
+    "7200",
+    "--no-tracking-manifest",
+    "/mnt/files/inochi/cache/fpga/spinal/VexiiRiscv/shdlt/ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/stage9-no-tracking-reference-v1-20260919/manifest.json",
+    "--phase8-compat-manifest",
+    "/mnt/files/inochi/cache/fpga/spinal/VexiiRiscv/shdlt/ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/stage8-timing-gate-v2-20260919-retry1/manifest.json",
+    "--resume"
+  ],
+  "toolchain": {
+    "riscv_gcc": "riscv64-elf-gcc 15.2.0",
+    "python": "3.14.7",
+    "java": "OpenJDK 26.0.2.1",
+    "mill_path": "/usr/bin/mill",
+    "mill_sha256": "5f117ed78d8ab848717e9f2f476aa4d1aef888691d9ddae762602b74200686a4",
+    "verilator": "5.052"
+  },
+  "artifact_contract": {
+    "manifest_contains_all_34_elf_hashes": true,
+    "manifest_contains_all_68_source_console_report_configuration_and_command_hashes": true,
+    "manifest_contains_all_guest_and_timed_window_hashes": true,
+    "primary_trace_not_requested": true
+  },
+  "evidence": {
+    "campaign_manifest_sha256": "348c54b51eaddcd22f83074da9f067f92fc89ea10fa4c718abe5d50bb5768291",
+    "failed_aggregate_manifest_sha256": "5c30616e4a6492fa6cb1328aabcbc7fdbc7f8c60a2613cbfde31224f72201549",
+    "comparison_json_sha256": "f0aaca442a55c47d6f5db8c324d2a827f997bcf82ae167eed2e15a03d696e460",
+    "comparison_csv_sha256": "9b2b8f93874c64dacd0da86331f2747b20579662b483fb3893b924a5e2757469",
+    "phase8_manifest_sha256": "59d902fef8f38bf2c88b34e26d931e439de7afef97aa4d28301bbf9e70bccd20",
+    "no_tracking_manifest_sha256": "5fda18788cbca76eb62afb5fcf285ff00aa177982fcd32872cdd932a6f95b515",
+    "no_tracking_results_sha256": "e3c21f6fc3102b841e0252233c1d7f7a88b809bc0498f6fc0776bd2b14e5a46e",
+    "stage10_manifest_sha256": "ec24da6597fabd0d917410a795b251d911da59e5449b1d699305f566af6e4ac4",
+    "stage10_comparison_sha256": "34d414f80aac6e29f0801a16655a98007081380723cf09801f4ed3842012e9ac",
+    "stage11_smoke_manifest_sha256": "2cb9a7584d5e754a07b81964e7f6cf40fca03b279a044f4dcc11a4f3c696d436",
+    "stage11_smoke_comparison_sha256": "b35eda19c4c8f5650c505c045297826caf589a31f42d2b0abc14069efbd35c77",
+    "v2_static_audit_sha256": "a0bc1a41c3249b2108261c55daef56ac74f991c439be635f73c85d3f10c5b2fc",
+    "no_tracking_static_audit_sha256": "4d278fb2fb67a6bada79540ad43a99217f7db07a89b9715392edd4a855aa20c7",
+    "protection_audit_sha256": "d88b41a4eb92341800d7c9e8e83d46f16a25e85ddfd986f07e2fd7a36de8654c"
+  }
+}

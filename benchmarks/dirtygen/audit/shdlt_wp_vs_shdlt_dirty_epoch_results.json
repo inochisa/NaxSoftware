@@ -1,0 +1,110 @@
+{
+  "schema": "shdlt-wp-vs-shdlt-dirty-epoch-results-v1",
+  "recorded_at": "2026-09-22T11:50:04+08:00",
+  "status": "PASS",
+  "architecture_correctness": "PASS",
+  "rvls_smoke": "PASS",
+  "full_campaign_trace_status": "NOT_COLLECTED",
+  "campaign": {
+    "status": "PASS",
+    "counts": {
+      "workload_configurations": 17,
+      "backend_groups": 34,
+      "passed_groups": 34,
+      "failed_groups": 0,
+      "sources": 68,
+      "raw_samples": 408,
+      "measured_samples": 340,
+      "formal_pairings": 170,
+      "no_tracking_references": 170,
+      "timeouts": 0,
+      "nonzero_source_exits": 0,
+      "diagnostic_replays": 0
+    },
+    "oracles": {
+      "firmware_failures": 0,
+      "canonical_bitmap_mismatches": 0,
+      "pte_errors": 0,
+      "data_errors": 0,
+      "logger_errors": 0,
+      "rearm_errors": 0,
+      "timing_errors": 0,
+      "sync_errors": 0,
+      "hfence_and_backend_reset_acks_complete": true,
+      "backend_guest_and_timed_windows_match": true,
+      "backend_address_layouts_match": true,
+      "backend_cpu_configurations_match": true,
+      "backend_functional_signatures_match": true
+    }
+  },
+  "stage11_rvls_smoke": {
+    "campaign": "stage11-rvls-smoke-v1-20260920-retry2",
+    "status": "PASS",
+    "sources": 24,
+    "raw_samples": 144,
+    "measured_samples": 120,
+    "formal_pairings": 60,
+    "mode_pairs": 12,
+    "architecture_no_tracking_references": 30,
+    "rvls_mismatches": 0,
+    "open_lifecycles": 0,
+    "final_drain_residuals": 0
+  },
+  "statistics": {
+    "method": "compute each measured repetition pair first, then median/min/max/MAD/inclusive-IQR",
+    "difference_of_medians_used": false,
+    "combined_pairings_per_configuration": 10,
+    "performance_threshold_used_for_pass": false,
+    "full_statistics_artifact": "comparison/comparison.json"
+  },
+  "performance_medians_cycles": [
+    {"profile":"single","harts":1,"workload":"unique","value":1,"dirty_pages":1,"no_tracking_workload":141,"wp_workload":1358,"shdlt_workload":170,"wp_pause":1879,"shdlt_pause":2405,"wp_epoch":3238,"shdlt_epoch":2575,"runtime_gain":1188,"pause_gain":-524,"epoch_gain":662,"speedup":1.2572872133696074,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"unique","value":8,"dirty_pages":8,"no_tracking_workload":827,"wp_workload":8834,"shdlt_workload":1059,"wp_pause":3482,"shdlt_pause":5259,"wp_epoch":12316,"shdlt_epoch":6318,"runtime_gain":7775,"pause_gain":-1776,"epoch_gain":5999,"speedup":1.9502613654364012,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"unique","value":32,"dirty_pages":32,"no_tracking_workload":3179,"wp_workload":34120,"shdlt_workload":3791,"wp_pause":15767,"shdlt_pause":21836,"wp_epoch":49887,"shdlt_epoch":25627,"runtime_gain":30329,"pause_gain":-6069,"epoch_gain":24262,"speedup":1.9468467062129253,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"unique","value":128,"dirty_pages":128,"no_tracking_workload":12601,"wp_workload":135588,"shdlt_workload":14723,"wp_pause":94863,"shdlt_pause":118041,"wp_epoch":230451,"shdlt_epoch":132764,"runtime_gain":120865,"pause_gain":-23178,"epoch_gain":97688,"speedup":1.7358074162228934,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"repeat","value":1,"dirty_pages":1,"no_tracking_workload":120,"wp_workload":1322,"shdlt_workload":149,"wp_pause":1882,"shdlt_pause":2406,"wp_epoch":3204,"shdlt_epoch":2555,"runtime_gain":1173,"pause_gain":-521,"epoch_gain":651,"speedup":1.2547945205479452,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"repeat","value":8,"dirty_pages":1,"no_tracking_workload":260,"wp_workload":1462,"shdlt_workload":289,"wp_pause":1879,"shdlt_pause":2403,"wp_epoch":3341,"shdlt_epoch":2692,"runtime_gain":1173,"pause_gain":-524,"epoch_gain":649,"speedup":1.2410846953937593,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"repeat","value":128,"dirty_pages":1,"no_tracking_workload":2660,"wp_workload":3862,"shdlt_workload":2689,"wp_pause":1882,"shdlt_pause":2407,"wp_epoch":5744,"shdlt_epoch":5096,"runtime_gain":1173,"pause_gain":-522,"epoch_gain":648,"speedup":1.1271835132482826,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"single","harts":1,"workload":"repeat","value":4096,"dirty_pages":1,"no_tracking_workload":82020,"wp_workload":83222,"shdlt_workload":82049,"wp_pause":1882,"shdlt_pause":2407,"wp_epoch":85104,"shdlt_epoch":84456,"runtime_gain":1173,"pause_gain":-522,"epoch_gain":648,"speedup":1.0076727251198863,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":1,"workload":"private-strong","value":null,"dirty_pages":128,"no_tracking_workload":12746,"wp_workload":134000,"shdlt_workload":15063,"wp_pause":93410,"shdlt_pause":121112,"wp_epoch":227404,"shdlt_epoch":136190,"runtime_gain":118937,"pause_gain":-27668,"epoch_gain":91265,"speedup":1.6703564686611674,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":2,"workload":"private-strong","value":null,"dirty_pages":128,"no_tracking_workload":8231,"wp_workload":73499,"shdlt_workload":9309,"wp_pause":94815,"shdlt_pause":123136,"wp_epoch":168350,"shdlt_epoch":132386,"runtime_gain":64190,"pause_gain":-28321,"epoch_gain":35880,"speedup":1.2708496889908811,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":4,"workload":"private-strong","value":null,"dirty_pages":128,"no_tracking_workload":5185,"wp_workload":38506,"shdlt_workload":5745,"wp_pause":95728,"shdlt_pause":124627,"wp_epoch":134109,"shdlt_epoch":130320,"runtime_gain":32629,"pause_gain":-28933,"epoch_gain":3676,"speedup":1.0282126849634678,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":1,"workload":"private-weak","value":null,"dirty_pages":32,"no_tracking_workload":3212,"wp_workload":34112,"shdlt_workload":3870,"wp_pause":16328,"shdlt_pause":23632,"wp_epoch":50440,"shdlt_epoch":27502,"runtime_gain":30242,"pause_gain":-7312,"epoch_gain":22928,"speedup":1.8335757399461858,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":2,"workload":"private-weak","value":null,"dirty_pages":64,"no_tracking_workload":4114,"wp_workload":37220,"shdlt_workload":4749,"wp_pause":49317,"shdlt_pause":63817,"wp_epoch":86488,"shdlt_epoch":68566,"runtime_gain":32503,"pause_gain":-14542,"epoch_gain":17990,"speedup":1.2626469085334695,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":4,"workload":"private-weak","value":null,"dirty_pages":128,"no_tracking_workload":5120,"wp_workload":38415,"shdlt_workload":5781,"wp_pause":95683,"shdlt_pause":124612,"wp_epoch":134165,"shdlt_epoch":130505,"runtime_gain":32646,"pause_gain":-28935,"epoch_gain":3571,"speedup":1.0274055655323786,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":1,"workload":"same-pte","value":null,"dirty_pages":1,"no_tracking_workload":128,"wp_workload":1377,"shdlt_workload":172,"wp_pause":3093,"shdlt_pause":3751,"wp_epoch":4470,"shdlt_epoch":3923,"runtime_gain":1205,"pause_gain":-661,"epoch_gain":540,"speedup":1.1377551020408163,"wp_faults_per_dirty_page":1.0,"wp_duplicate_ratio":0.0},
+    {"profile":"mc","harts":2,"workload":"same-pte","value":null,"dirty_pages":1,"no_tracking_workload":178,"wp_workload":1620,"shdlt_workload":249,"wp_pause":4007,"shdlt_pause":4848,"wp_epoch":5628,"shdlt_epoch":5099,"runtime_gain":1370,"pause_gain":-841,"epoch_gain":529,"speedup":1.1037458325161797,"wp_faults_per_dirty_page":2.0,"wp_duplicate_ratio":0.5},
+    {"profile":"mc","harts":4,"workload":"same-pte","value":null,"dirty_pages":1,"no_tracking_workload":199,"wp_workload":1820,"shdlt_workload":280,"wp_pause":5020,"shdlt_pause":5902,"wp_epoch":6832,"shdlt_epoch":6195,"runtime_gain":1544,"pause_gain":-878,"epoch_gain":656,"speedup":1.1025160181278324,"wp_faults_per_dirty_page":4.0,"wp_duplicate_ratio":0.75}
+  ],
+  "historical_status": {
+    "stage2_to_stage8_functional_evidence_preserved": true,
+    "stage10_canary_preserved": true,
+    "incomplete_smoke_attempts_preserved": true,
+    "successful_smoke_is_fresh_retry2": true,
+    "operator_killed_full_campaign_attempts_preserved": true,
+    "aggregate_monotonic_false_positive_preserved": true,
+    "aggregate_tool_fix_commit": "f84e0df0bcaca073912868c5fe78e15d2233a0e9"
+  },
+  "final_regression": {
+    "python_tests": {"passed": 339, "failed": 0},
+    "host_c_test_sets": {"passed": 3, "failed": 0},
+    "v2_elf_static": {"passed": 34, "failed": 0},
+    "no_tracking_elf_static": {"passed": 17, "failed": 0},
+    "historical_b0_candidates": {"accepted": 0, "rejected": 17},
+    "wp_v1_elf_hashes": {"matched": 34, "total": 34},
+    "old_epoch_elf_hashes": {"matched": 34, "total": 34},
+    "old_performance_elf_hashes": {"matched": 54, "total": 54},
+    "protected_files": {"matched": 61, "total": 61},
+    "legacy_manifest": {"matched": 43, "total": 43},
+    "top_level_gitlinks_unchanged": true
+  },
+  "boundary": {
+    "full_rvls_matrix_run": false,
+    "linux_kvm_run": false,
+    "fpga_run": false,
+    "parallel_pte_scan_run": false,
+    "forced_cas_run": false,
+    "rtl_spike_rvls_or_firmware_modified": false,
+    "top_level_gitlinks_updated": false
+  }
+}
