@@ -518,6 +518,10 @@ test-wp-epoch-tools:
 		tests.test_dirtygen_wp_epoch_phase7 \
 		tests.test_dirtygen_wp_epoch_timing \
 		tests.test_dirtygen_wp_epoch_compare \
+		tests.test_dirtygen_wp_cost_attribution \
+		tests.test_dirtygen_wp_cost_timing_window \
+		tests.test_dirtygen_wp_cost_components \
+		tests.test_dirtygen_wp_runtime_attribution \
 		tests.test_dirtygen_wp_epoch_regression_matrix
 
 test-wp-epoch-comparison:
