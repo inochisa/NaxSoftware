@@ -337,6 +337,7 @@ void dirtygen_perf_collect(void) {
 
     metrics.canonical_dirty_pages =
         dirtygen_wp_bitmap_count(sample->canonical_bitmap);
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
     if (dirtygen_wp_account_faults(sample->wp_faults,
                                    sample->canonical_bitmap,
                                    &wp_accounting) == 0 ||
@@ -345,6 +346,10 @@ void dirtygen_perf_collect(void) {
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
     sample->unique_faults = wp_accounting.unique_dirty_pages;
     sample->duplicate_faults = wp_accounting.duplicate_faults;
+#else
+    (void)recorded_unique;
+    (void)recorded_duplicates;
+#endif
 #else
     dirtygen_epoch_normalize_pte_snapshot(
         pte_snapshot, DIRTYGEN_EPOCH_TRACKED_PAGES,
@@ -463,6 +468,23 @@ void dirtygen_perf_collect(void) {
     ++sample->timing_errors;
 #endif
 
+#if defined(DIRTYGEN_PERF_WP_EPOCH) && \
+    defined(DIRTYGEN_PERF_WP_MEASUREMENT)
+  if (sample->harvest_backend == DIRTYGEN_WP_BACKEND_DIRTY) {
+    uint64_t recorded_unique = sample->unique_faults;
+    uint64_t recorded_duplicates = sample->duplicate_faults;
+
+    if (dirtygen_wp_account_faults(sample->wp_faults,
+                                   sample->canonical_bitmap,
+                                   &wp_accounting) == 0 ||
+        recorded_unique != wp_accounting.unique_dirty_pages ||
+        recorded_duplicates != wp_accounting.duplicate_faults)
+      sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
+    sample->unique_faults = wp_accounting.unique_dirty_pages;
+    sample->duplicate_faults = wp_accounting.duplicate_faults;
+  }
+#endif
+
   sample->pte_entries_scanned = metrics.pte_entries_scanned;
   sample->raw_log_entries = metrics.raw_log_entries;
   sample->committed_log_entries = metrics.committed_log_entries;
@@ -473,7 +495,12 @@ void dirtygen_perf_collect(void) {
   sample->index_errors = metrics.index_errors;
 #ifdef DIRTYGEN_PERF_WP_EPOCH
   sample->rearm_pages = wp_rearm.pages;
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  sample->rearm_function_errors =
+      wp_rearm.missing_bits + wp_rearm.readback_errors;
+#else
   sample->rearm_errors = wp_rearm.missing_bits + wp_rearm.readback_errors;
+#endif
   sample->reprotect_pages = wp_rearm.pages;
 #else
   sample->rearm_pages = metrics.rearm_pages;
@@ -487,7 +514,11 @@ void dirtygen_perf_collect(void) {
       sample->missing != 0 || sample->extra != 0)
     sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_PTE;
   if (sample->rearm_pages != sample->canonical_dirty_pages ||
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+      sample->rearm_function_errors != 0)
+#else
       sample->rearm_errors != 0)
+#endif
     sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_REARM;
   if (sample->actual_cause != CAUSE_VIRTUAL_SUPERVISOR_ECALL)
     sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_CAUSE;
@@ -506,8 +537,14 @@ void dirtygen_perf_collect(void) {
         sample->pte_transitions != sample->pages ||
         sample->fault_hfences != sample->wp_faults ||
         sample->retry_count != sample->wp_faults ||
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+        sample->fault_gpa_errors != 0 ||
+        sample->fault_pte_state_errors != 0
+#else
         sample->fault_gpa_errors != 0 || sample->fault_sepc_errors != 0 ||
-        sample->fault_pte_errors != 0 || sample->register_errors != 0)
+        sample->fault_pte_errors != 0 || sample->register_errors != 0
+#endif
+        )
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
 #else
     if (sample->pte_entries_scanned != DIRTYGEN_EPOCH_TRACKED_PAGES ||
@@ -553,9 +590,11 @@ void dirtygen_perf_collect(void) {
 extern const uint8_t dirtygen_perf_guest_unique_store[];
 extern const uint8_t dirtygen_perf_guest_repeat_store[];
 
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
 static uint64_t guest_code_gpa(const uint8_t *symbol) {
   return (uint64_t)(uintptr_t)symbol & (RISCV_PGSIZE - 1);
 }
+#endif
 
 static void targeted_hfence(uint64_t gpa) {
   uint64_t shifted = gpa >> 2;
@@ -572,6 +611,7 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
   struct dirtygen_perf_epoch_sample *sample = current_sample();
 
   trap_scause[0] = scause;
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
   trap_scause[1] = sepc;
   trap_scause[2] = stval;
   trap_scause[3] = htval;
@@ -579,7 +619,13 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
     ++sample->register_errors;
     sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_REGISTER;
   }
+#endif
   if (scause == CAUSE_VIRTUAL_SUPERVISOR_ECALL) {
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+    trap_scause[1] = sepc;
+    trap_scause[2] = stval;
+    trap_scause[3] = htval;
+#endif
     write_hdltctl(read_hdltctl() & ~UINT64_C(1));
     __asm__ volatile("fence rw,rw" ::: "memory");
     dirtygen_perf_workload_cycles = frame->x[10];
@@ -591,20 +637,26 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
   if (scause == CAUSE_STORE_GUEST_PAGE_FAULT &&
       sample->harvest_backend == DIRTYGEN_WP_BACKEND_DIRTY) {
     uint64_t gpa = htval != 0 ? htval << 2 : stval;
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
     uint64_t expected_sepc =
         sample->pattern == DIRTYGEN_PERF_PATTERN_REPEAT
             ? guest_code_gpa(dirtygen_perf_guest_repeat_store)
             : guest_code_gpa(dirtygen_perf_guest_unique_store);
+#endif
     uint64_t limit = TRACKED_GPA_BASE +
                      DIRTYGEN_WP_TRACKED_PAGES * (uint64_t)RISCV_PGSIZE;
 
     ++sample->wp_faults;
     ++sample->retry_count;
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
     if (sepc != expected_sepc) {
       ++sample->fault_sepc_errors;
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
       return 2;
     }
+#else
+    (void)sepc;
+#endif
     if (gpa < TRACKED_GPA_BASE || gpa >= limit) {
       ++sample->fault_gpa_errors;
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
@@ -612,6 +664,7 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
     }
     uint64_t page = (gpa - TRACKED_GPA_BASE) >> RISCV_PGSHIFT;
     volatile uint64_t *pte = &first_tracked_pte()[page];
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
     uint64_t expected_base = wp_clean_ptes[page];
     uint64_t before = *pte;
     enum dirtygen_wp_pte_state state =
@@ -622,11 +675,23 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
       return 2;
     }
+#else
+    uint64_t before;
+    enum dirtygen_wp_pte_state state;
+#endif
     before = __atomic_fetch_or(pte, UINT64_C(PTE_W) | UINT64_C(PTE_D),
                                __ATOMIC_ACQ_REL);
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+    state = dirtygen_wp_classify_wd_state(before);
+#else
     state = dirtygen_wp_classify_pte(before, expected_base);
+#endif
     if (state == DIRTYGEN_WP_PTE_INVALID) {
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+      ++sample->fault_pte_state_errors;
+#else
       ++sample->fault_pte_errors;
+#endif
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
       return 2;
     }
@@ -668,6 +733,15 @@ static void field(const char *name, uint64_t value) {
   puthex_perf(value);
 }
 
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+static void status_field(const char *name, const char *value) {
+  putc_perf(' ');
+  puts_perf(name);
+  putc_perf('=');
+  puts_perf(value);
+}
+#endif
+
 static const char *backend_name(uint64_t backend) {
 #ifdef DIRTYGEN_PERF_WP_EPOCH
   return backend == DIRTYGEN_WP_BACKEND_SHDLT ? "SHDLT" : "WP_DIRTY";
@@ -690,7 +764,9 @@ static const char *runtime_name(uint64_t mode) {
 }
 
 static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
-#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_SAMPLE");
+#elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_SAMPLE");
 #elif defined(DIRTYGEN_PERF_WP_EPOCH)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_SAMPLE");
@@ -761,7 +837,13 @@ static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
   field("pte_errors", sample->pte_errors);
   field("data_errors", sample->data_errors);
   field("control_errors", sample->control_errors);
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  field("rearm_function_errors", sample->rearm_function_errors);
+  status_field("rearm_prestate_errors", "NOT_COLLECTED");
+  status_field("rearm_readback_errors", "NOT_COLLECTED");
+#else
   field("rearm_errors", sample->rearm_errors);
+#endif
   field("timing_errors", sample->timing_errors);
   field("actual_cause", sample->actual_cause);
 #ifdef DIRTYGEN_PERF_WP_EPOCH
@@ -773,9 +855,16 @@ static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
   field("retry_count", sample->retry_count);
   field("reprotect_pages", sample->reprotect_pages);
   field("fault_gpa_errors", sample->fault_gpa_errors);
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  status_field("fault_sepc_errors", "NOT_COLLECTED");
+  field("fault_pte_state_errors", sample->fault_pte_state_errors);
+  status_field("full_pte_template_errors", "NOT_COLLECTED");
+  status_field("register_errors", "NOT_COLLECTED");
+#else
   field("fault_sepc_errors", sample->fault_sepc_errors);
   field("fault_pte_errors", sample->fault_pte_errors);
   field("register_errors", sample->register_errors);
+#endif
   field("logger_event_errors", sample->logger_event_errors);
 #endif
   field("status", sample->status);
@@ -788,7 +877,9 @@ void dirtygen_perf_unexpected(void) {
   ++sample->unexpected_traps;
   sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_CAUSE;
 #ifdef DIRTYGEN_PERF_WP_EPOCH
-#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_ERROR");
+#elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_ERROR");
 #else
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_ERROR");
@@ -808,12 +899,18 @@ uint32_t dirtygen_perf_finish(void) {
   uint32_t status = failures != 0 || sample_count != DIRTYGEN_EPOCH_RUNS;
 
 #ifdef DIRTYGEN_PERF_WP_EPOCH
-#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_BEGIN");
+#elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_BEGIN");
 #else
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_BEGIN");
 #endif
   field("abi", DIRTYGEN_WP_EPOCH_ABI_VERSION);
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  puts_perf(" validation_profile=MEASUREMENT");
+  field("measurement_schema", 1);
+#endif
 #else
   puts_perf("SHDLT_DIRTYGEN_PERF_EPOCH_BEGIN");
   field("abi", DIRTYGEN_EPOCH_ABI_VERSION);
@@ -833,7 +930,9 @@ uint32_t dirtygen_perf_finish(void) {
   for (uint32_t index = 0; index < sample_count; ++index)
     emit_sample(&samples[index]);
 #ifdef DIRTYGEN_PERF_WP_EPOCH
-#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_END");
+#elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_END");
 #else
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_END");

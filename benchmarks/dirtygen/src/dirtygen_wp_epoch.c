@@ -86,6 +86,21 @@ enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
   }
 }
 
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+enum dirtygen_wp_pte_state dirtygen_wp_classify_wd_state(uint64_t pte) {
+  const uint64_t state_mask = DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;
+
+  switch (pte & state_mask) {
+    case 0:
+      return DIRTYGEN_WP_PTE_INITIAL;
+    case DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D:
+      return DIRTYGEN_WP_PTE_DUPLICATE;
+    default:
+      return DIRTYGEN_WP_PTE_INVALID;
+  }
+}
+#endif
+
 static uint64_t first_set_bit(uint64_t value) {
   uint64_t bit = 0;
 
@@ -102,6 +117,10 @@ void dirtygen_wp_rearm_from_bitmap(
     const uint64_t clean_ptes[DIRTYGEN_WP_TRACKED_PAGES], uint64_t backend,
     struct dirtygen_wp_rearm_metrics *metrics) {
   uint64_t clear_mask;
+
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  (void)clean_ptes;
+#endif
 
   if (backend == DIRTYGEN_WP_BACKEND_DIRTY)
     clear_mask = DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D;
@@ -123,13 +142,16 @@ void dirtygen_wp_rearm_from_bitmap(
       if (page < tracked_pages && page < DIRTYGEN_WP_TRACKED_PAGES) {
         uint64_t before = ptes[page];
         uint64_t after = before & ~clear_mask;
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
         uint64_t expected_before = clean_ptes[page] | clear_mask;
-
         if (before != expected_before)
           ++metrics->missing_bits;
+#endif
         ptes[page] = after;
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
         if (ptes[page] != clean_ptes[page])
           ++metrics->readback_errors;
+#endif
         ++metrics->pages;
       } else {
         ++metrics->missing_bits;

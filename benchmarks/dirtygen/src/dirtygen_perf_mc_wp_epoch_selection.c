@@ -31,5 +31,11 @@ const struct dirtygen_perf_mc_selection dirtygen_perf_mc_selection = {
                     ? DIRTYGEN_PERF_MC_B3
                     : DIRTYGEN_PERF_MC_B0,
     .runs = DIRTYGEN_WP_RUNS,
-    .reserved = {DIRTYGEN_PERF_WP_BACKEND, 0},
+    .reserved = {DIRTYGEN_PERF_WP_BACKEND,
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+                 DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT
+#else
+                 DIRTYGEN_PERF_WP_PROFILE_VALIDATED
+#endif
+    },
 };

@@ -4,7 +4,10 @@
 #include "dirtygen_epoch.h"
 #include "dirtygen_wp_epoch.h"
 
-#ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#define DIRTYGEN_PERF_WP_EPOCH_SELECTION_MAGIC \
+  UINT64_C(0x53485750454d3031)
+#elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
 #define DIRTYGEN_PERF_WP_EPOCH_SELECTION_MAGIC \
   UINT64_C(0x5348575045503032)
 #else
@@ -102,7 +105,11 @@ struct dirtygen_perf_epoch_sample {
   uint64_t pte_errors;
   uint64_t data_errors;
   uint64_t control_errors;
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  uint64_t rearm_function_errors;
+#else
   uint64_t rearm_errors;
+#endif
   uint64_t timing_errors;
   uint64_t unexpected_traps;
   uint64_t actual_cause;
@@ -115,9 +122,15 @@ struct dirtygen_perf_epoch_sample {
   uint64_t retry_count;
   uint64_t reprotect_pages;
   uint64_t fault_gpa_errors;
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+  uint64_t measurement_reserved_fault_sepc_errors;
+  uint64_t fault_pte_state_errors;
+  uint64_t measurement_reserved_register_errors;
+#else
   uint64_t fault_sepc_errors;
   uint64_t fault_pte_errors;
   uint64_t register_errors;
+#endif
   uint64_t logger_event_errors;
 #ifdef DIRTYGEN_PERF_WP_TIMING_V2
   uint64_t reserved[56];

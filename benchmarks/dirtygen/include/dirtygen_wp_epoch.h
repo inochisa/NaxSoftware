@@ -8,6 +8,8 @@
 #endif
 #define DIRTYGEN_WP_BACKEND_DIRTY 0
 #define DIRTYGEN_WP_BACKEND_SHDLT 1
+#define DIRTYGEN_PERF_WP_PROFILE_VALIDATED 0
+#define DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT 1
 #define DIRTYGEN_WP_BITMAP_WORDS 2
 #define DIRTYGEN_WP_TRACKED_PAGES 128
 #define DIRTYGEN_WP_RUNS 6
@@ -56,6 +58,9 @@ uint64_t dirtygen_wp_account_faults(
     struct dirtygen_wp_fault_accounting *accounting);
 enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
     uint64_t pte, uint64_t expected_base);
+#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+enum dirtygen_wp_pte_state dirtygen_wp_classify_wd_state(uint64_t pte);
+#endif
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
     const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
