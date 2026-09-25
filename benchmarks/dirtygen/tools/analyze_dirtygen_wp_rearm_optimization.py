@@ -8,7 +8,9 @@ import csv
 import hashlib
 import json
 import re
+import shlex
 import statistics
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Iterable
@@ -29,6 +31,11 @@ TIMING_FIELDS = (
     "discover_cycles",
     "normalize_cycles", "harvest_cycles", "rearm_cycles", "hfence_cycles",
     "backend_reset_cycles", "resume_cycles", "pause_cycles", "epoch_cycles",
+)
+TIMING_BOUNDARY_FIELDS = (
+    "workload_cycle_start", "workload_cycle_end", "quiesce_boundary",
+    "discover_boundary", "harvest_boundary", "rearm_boundary",
+    "hfence_boundary", "backend_reset_boundary", "resume_boundary",
 )
 LOADS = {"lb", "lbu", "lh", "lhu", "lw", "lwu", "ld"}
 STORES = {"sb", "sh", "sw", "sd"}
@@ -58,6 +65,21 @@ def summarize(values: Iterable[float]) -> dict[str, float | int]:
         "q1_inclusive": q1, "q3_inclusive": q3,
         "iqr_inclusive": q3 - q1,
     }
+
+
+def summarize_nullable(values: Iterable[float | None]) -> dict[str, Any]:
+    rows = list(values)
+    present = [value for value in rows if value is not None]
+    if not present:
+        return {
+            "count": 0, "null_count": len(rows), "median": None,
+            "min": None, "max": None, "mad": None,
+            "q1_inclusive": None, "q3_inclusive": None,
+            "iqr_inclusive": None,
+        }
+    result = summarize(present)
+    result["null_count"] = len(rows) - len(present)
+    return result
 
 
 def _instructions(block: str) -> list[dict[str, Any]]:
@@ -355,7 +377,7 @@ def measured(report: dict[str, Any], context: str) -> dict[int, dict[str, Any]]:
     return selected
 
 
-def _backend_metrics(old: dict[str, Any], new: dict[str, Any]) \
+def _backend_metrics(old: dict[str, Any], new: dict[str, Any], pages: int) \
         -> dict[str, Any]:
     result = {}
     for field in TIMING_FIELDS:
@@ -366,6 +388,14 @@ def _backend_metrics(old: dict[str, Any], new: dict[str, Any]) \
             "speedup": ratio(legacy, optimized),
             "remaining_fraction": ratio(optimized, legacy),
         }
+    result["rearm_cycles_per_dirty_page"] = {
+        "legacy": ratio(old["rearm_cycles"], pages),
+        "optimized": ratio(new["rearm_cycles"], pages),
+        "removed": ratio(old["rearm_cycles"] - new["rearm_cycles"], pages),
+        "speedup": ratio(old["rearm_cycles"], new["rearm_cycles"]),
+        "remaining_fraction": ratio(new["rearm_cycles"],
+                                    old["rearm_cycles"]),
+    }
     return result
 
 
@@ -409,7 +439,8 @@ def compare_rows(legacy: dict[tuple[str, int, int, str], dict[str, Any]],
                     "block": block, "value": value,
                     "repetition": repetition,
                     "same_backend": {
-                        backend: _backend_metrics(old[backend], new[backend])
+                        backend: _backend_metrics(old[backend], new[backend],
+                                                  value)
                         for backend in BACKENDS},
                     "within_impl": {
                         "legacy": _within_metrics(old["wp-dirty"],
@@ -428,17 +459,20 @@ def summarize_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
         metrics: dict[str, Any] = {}
         for backend in BACKENDS:
             metrics[backend] = {}
-            for field in TIMING_FIELDS:
+            for field in (*TIMING_FIELDS, "rearm_cycles_per_dirty_page"):
                 metrics[backend][field] = {
-                    key: summarize(row["same_backend"][backend][field][key]
-                                   for row in selected)
-                    for key in ("removed", "speedup", "remaining_fraction")
+                    key: summarize_nullable(
+                        row["same_backend"][backend][field][key]
+                        for row in selected)
+                    for key in ("legacy", "optimized", "removed", "speedup",
+                                "remaining_fraction")
                 }
         within = {}
         for implementation in ("legacy", "optimized"):
             within[implementation] = {
-                field: summarize(row["within_impl"][implementation][field]
-                                 for row in selected)
+                field: summarize_nullable(
+                    row["within_impl"][implementation][field]
+                    for row in selected)
                 for field in ("runtime_gain", "pause_penalty", "epoch_gain",
                               "runtime_speedup", "epoch_speedup")
             }
@@ -448,7 +482,7 @@ def summarize_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _functional_sample(sample: dict[str, Any]) -> dict[str, Any]:
-    excluded = set(TIMING_FIELDS)
+    excluded = set(TIMING_FIELDS) | set(TIMING_BOUNDARY_FIELDS)
     return {key: value for key, value in sample.items() if key not in excluded}
 
 
@@ -493,6 +527,10 @@ def load_campaign_document(folder: Path, implementation: str) \
         if not report_path.is_file() or sha256(report_path) != \
                 metadata.get("report_sha256"):
             raise RearmOptimizationError("campaign report hash differs")
+        elf_path = Path(metadata["elf"])
+        if not elf_path.is_file() or sha256(elf_path) != \
+                metadata.get("elf_sha256"):
+            raise RearmOptimizationError("campaign ELF hash differs")
         report = json.loads(report_path.read_text())
         expected_report_schema = (
             "shdlt-dirtygen-wp-rearm-optimized-h1-report-v1"
@@ -548,68 +586,587 @@ def validate_campaign_compatibility(legacy: dict[str, Any],
                     "cross-implementation functional signature differs")
 
 
+def load_json(path: Path, context: str) -> dict[str, Any]:
+    if not path.is_file():
+        raise RearmOptimizationError(f"missing {context}: {path}")
+    document = json.loads(path.read_text())
+    if not isinstance(document, dict):
+        raise RearmOptimizationError(f"{context} is not an object")
+    return document
+
+
+def current_head(repo: Path) -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise RearmOptimizationError("cannot determine analysis HEAD") from error
+
+
+def load_legacy_instruction_evidence(
+        root: Path, legacy_manifest_sha256: str) -> dict[str, Any]:
+    results_path = root / "results.json"
+    summary_path = root / "rearm-cost-summary.json"
+    dynamic_path = root / "dynamic-evidence.json"
+    results = load_json(results_path, "legacy rearm attribution results")
+    summary = load_json(summary_path, "legacy rearm cost summary")
+    dynamic = load_json(dynamic_path, "legacy dynamic evidence")
+    if results.get("status") != "PASS" or summary.get("status") != "PASS" or \
+            dynamic.get("status") != "PASS":
+        raise RearmOptimizationError("legacy instruction evidence is not PASS")
+    counts = summary.get("formal_sample_counts", {})
+    if counts != {"sources": 16, "raw": 96, "measured": 80,
+                  "groups": 8}:
+        raise RearmOptimizationError("legacy cost summary counts differ")
+    summary_inputs = summary.get("inputs", {})
+    if summary_inputs.get("phase5_manifest_sha256") != \
+            legacy_manifest_sha256:
+        raise RearmOptimizationError("legacy manifest provenance differs")
+    if summary_inputs.get("dynamic_evidence_sha256") != sha256(dynamic_path):
+        raise RearmOptimizationError("legacy dynamic evidence hash differs")
+    stage = results.get("closure", {}).get("stages", {}).get(
+        "stage4-complete-results.json", {})
+    recorded = stage.get("outputs", {}).get(
+        "rearm-cost-summary.json", {}).get("sha256")
+    if recorded != sha256(summary_path):
+        raise RearmOptimizationError("legacy cost summary result hash differs")
+
+    rows: dict[tuple[int, str], dict[str, Any]] = {}
+    for row in summary.get("rows", []):
+        key = (row.get("pages"), row.get("backend"))
+        if key in rows or key[0] not in VALUES or key[1] not in BACKENDS:
+            raise RearmOptimizationError("legacy instruction row identity differs")
+        instructions = row.get("instructions", {})
+        if instructions.get("fixed_outside_function_commits") != 15 or \
+                instructions.get("target_pte_loads") != key[0] or \
+                instructions.get("target_pte_stores") != key[0] or \
+                instructions.get("metrics_loads") != key[0] or \
+                instructions.get("metrics_stores") != key[0]:
+            raise RearmOptimizationError("legacy instruction work differs")
+        rows[key] = row
+    expected = {(value, backend) for value in VALUES for backend in BACKENDS}
+    if set(rows) != expected:
+        raise RearmOptimizationError("legacy instruction matrix differs")
+
+    dynamic_keys = set()
+    for source in dynamic.get("sources", []):
+        try:
+            pages = int(source.get("configuration", "").rsplit(":", 1)[1])
+        except (IndexError, ValueError) as error:
+            raise RearmOptimizationError(
+                "legacy dynamic source identity differs") from error
+        key = (pages, source.get("backend"))
+        if source.get("mode") != "architecture" or pages not in (1, 128) or \
+                key in dynamic_keys or len(source.get("samples", [])) != 6:
+            raise RearmOptimizationError("legacy dynamic source matrix differs")
+        expected_row = rows[key]["instructions"]
+        for sample in source["samples"]:
+            counts = sample.get("instruction_counts", {})
+            if counts.get("function_commits") != \
+                    expected_row["function_commits"] or \
+                    counts.get("complete_timestamp_interval_commits") != \
+                    expected_row["complete_timestamp_interval_commits"]:
+                raise RearmOptimizationError(
+                    "legacy dynamic commit evidence differs")
+        dynamic_keys.add(key)
+    if dynamic_keys != {(pages, backend) for pages in (1, 128)
+                        for backend in BACKENDS}:
+        raise RearmOptimizationError("legacy endpoint trace evidence differs")
+    return {
+        "root": root, "results_path": results_path,
+        "summary_path": summary_path, "dynamic_path": dynamic_path,
+        "results": results, "summary": summary, "dynamic": dynamic,
+        "rows": rows,
+    }
+
+
+def load_optimized_static_evidence(path: Path) -> dict[str, Any]:
+    document = load_json(path, "optimized static audit")
+    if document.get("status") != "PASS" or \
+            document.get("artifact_count") != 8 or \
+            document.get("rearm_impl") != "MONOTONIC_WORD":
+        raise RearmOptimizationError("optimized static audit differs")
+    rows = {}
+    for artifact in document.get("artifacts", []):
+        key = (artifact.get("value"), artifact.get("backend"))
+        selection = artifact.get("selection", {})
+        rearm = artifact.get("rearm", {})
+        model = rearm.get("work_model", {})
+        if key in rows or key[0] not in VALUES or key[1] not in BACKENDS or \
+                artifact.get("status") != "PASS" or \
+                selection.get("rearm_impl") != 1 or \
+                selection.get("rearm_impl_name") != "MONOTONIC_WORD" or \
+                rearm.get("status") != "PASS" or \
+                rearm.get("helper_calls") != 0 or \
+                model.get("wp_total_instructions") != \
+                "18 + 14*N + 5*B" or \
+                model.get("shdlt_total_instructions") != \
+                "21 + 14*N + 5*B":
+            raise RearmOptimizationError("optimized static work model differs")
+        rows[key] = artifact
+    expected = {(value, backend) for value in VALUES for backend in BACKENDS}
+    if set(rows) != expected:
+        raise RearmOptimizationError("optimized static matrix differs")
+    return {"path": path, "document": document, "rows": rows}
+
+
+def load_optimized_gate(folder: Path,
+                        optimized_campaign: dict[str, Any]) -> dict[str, Any]:
+    manifest_path = folder / "manifest.json"
+    results_path = folder / "gate-results.json"
+    manifest = load_json(manifest_path, "optimized gate manifest")
+    results = load_json(results_path, "optimized gate results")
+    expected_results = {
+        "status": "PASS", "processes": 8, "raw_samples": 48,
+        "measured_samples": 40, "backend_pairs": 4, "mode_pairs": 4,
+        "rvls_mismatches": 0, "attribution_errors": 0,
+        "open_lifecycles": 0, "final_drain_residue": 0,
+    }
+    for key, value in expected_results.items():
+        if results.get(key) != value:
+            raise RearmOptimizationError(f"optimized gate {key} differs")
+    if manifest.get("status") != "PASS" or \
+            manifest.get("suite") != "rearm-opt-functional-gate" or \
+            manifest.get("rearm_impl") != "MONOTONIC_WORD" or \
+            manifest.get("rearm_impl_id") != 1 or \
+            len(manifest.get("sources", [])) != 8 or \
+            manifest.get("gate_results_sha256") != sha256(results_path):
+        raise RearmOptimizationError("optimized gate manifest differs")
+
+    dynamic = {}
+    source_keys = set()
+    for source in manifest["sources"]:
+        key = (source.get("mode"), source.get("value"),
+               source.get("backend"))
+        if key in source_keys or key[0] not in ("architecture", "rvls") or \
+                key[1] not in (1, 128) or key[2] not in BACKENDS or \
+                source.get("status") != "passed" or \
+                source.get("trace_mode") != "required" or \
+                not source.get("trace_requested") or \
+                not source.get("trace_generated") or \
+                source.get("rearm_impl_id") != 1:
+            raise RearmOptimizationError("optimized gate source differs")
+        report_path = Path(source["report"])
+        trace_path = Path(source["tracer"])
+        elf_path = Path(source["elf"])
+        for path, recorded, context in (
+                (report_path, source.get("report_sha256"), "report"),
+                (trace_path, source.get("trace_sha256"), "trace"),
+                (elf_path, source.get("elf_sha256"), "ELF")):
+            if not path.is_file() or sha256(path) != recorded:
+                raise RearmOptimizationError(
+                    f"optimized gate {context} hash differs")
+        report = load_json(report_path, "optimized gate report")
+        if report.get("status") != "PASS" or \
+                report.get("trace", {}).get("status") != "PASS":
+            raise RearmOptimizationError("optimized gate report differs")
+        # Only the artifact identity is shared with the formal architecture
+        # campaign; mode/block metadata intentionally differs.
+        formal_sources = [item for (block, value, backend), item in
+                          optimized_campaign["sources"].items()
+                          if value == source["value"] and
+                          backend == source["backend"]]
+        if not formal_sources or any(
+                item["metadata"].get("elf_sha256") != source["elf_sha256"]
+                for item in formal_sources):
+            raise RearmOptimizationError(
+                "optimized gate/formal ELF identity differs")
+        if source["mode"] == "architecture":
+            dynamic[(source["value"], source["backend"])] = \
+                check_optimized_trace(trace_path, report["samples"], elf_path,
+                                      source["backend"])
+        source_keys.add(key)
+    expected_keys = {(mode, pages, backend)
+                     for mode in ("architecture", "rvls")
+                     for pages in (1, 128) for backend in BACKENDS}
+    if source_keys != expected_keys or len(dynamic) != 4:
+        raise RearmOptimizationError("optimized gate matrix differs")
+    return {
+        "folder": folder, "manifest_path": manifest_path,
+        "results_path": results_path, "manifest": manifest,
+        "results": results, "dynamic": dynamic,
+    }
+
+
+def build_instruction_work(
+        legacy: dict[str, Any], optimized_static: dict[str, Any],
+        optimized_gate: dict[str, Any]) -> dict[str, Any]:
+    rows = []
+    for value in VALUES:
+        for backend in BACKENDS:
+            old = legacy["rows"][(value, backend)]["instructions"]
+            function_commits, interval_commits = _expected_commits(
+                backend, value)
+            if value in (1, 128):
+                dynamic = optimized_gate["dynamic"][(value, backend)]
+                for record in dynamic["records"]:
+                    if record["function_commits"] != function_commits or \
+                            record["interval_commits"] != interval_commits:
+                        raise RearmOptimizationError(
+                            "optimized endpoint trace/model mismatch")
+                evidence = "DYNAMIC_TRACE_AND_STATIC_CFG"
+            else:
+                dynamic = None
+                evidence = "STATIC_EXACT_DENSE_CFG"
+            static_artifact = optimized_static["rows"][(value, backend)]
+            expected_elf_sha = static_artifact["elf_sha256"]
+            if not expected_elf_sha:
+                raise RearmOptimizationError("optimized ELF evidence missing")
+            rows.append({
+                "pages": value, "backend": backend,
+                "evidence": evidence,
+                "legacy": {
+                    "implementation": "LEGACY_SHIFT_RESTART",
+                    "function_commits": old["function_commits"],
+                    "interval_commits":
+                    old["complete_timestamp_interval_commits"],
+                    "commits_per_dirty_page":
+                    old["complete_timestamp_interval_commits"] / value,
+                    "repeated_shift_loop_commits":
+                    old["repeated_shift_loop_commits"],
+                    "pte_loads": old["target_pte_loads"],
+                    "pte_stores": old["target_pte_stores"],
+                    "metrics_updates": old["metrics_stores"],
+                },
+                "optimized": {
+                    "implementation": "MONOTONIC_WORD",
+                    "function_commits": function_commits,
+                    "interval_commits": interval_commits,
+                    "commits_per_dirty_page": interval_commits / value,
+                    "monotonic_bit_advances": value,
+                    "bitmap_word_loads": 2,
+                    "pte_loads": value, "pte_stores": value,
+                    "metrics_updates": value,
+                    "dynamic_trace_samples":
+                    None if dynamic is None else dynamic["samples"],
+                    "elf_sha256": expected_elf_sha,
+                },
+                "removed": {
+                    "function_commits": old["function_commits"] -
+                    function_commits,
+                    "interval_commits":
+                    old["complete_timestamp_interval_commits"] -
+                    interval_commits,
+                    "interval_fraction": 1 - ratio(
+                        interval_commits,
+                        old["complete_timestamp_interval_commits"]),
+                },
+            })
+    return {
+        "schema": "shdlt-dirtygen-wp-rearm-instruction-work-v1",
+        "status": "PASS", "rows": rows,
+        "per_instruction_cycles": None,
+        "per_instruction_cycles_status": "NOT_COLLECTED",
+        "interpretation": (
+            "Commit counts are dynamic at 1/128 pages and exact dense-CFG "
+            "work at 8/32 pages; they are not standalone instruction latency."),
+    }
+
+
+def validate_static_campaign_artifacts(
+        static: dict[str, Any], legacy: dict[str, Any],
+        optimized: dict[str, Any]) -> None:
+    for document, implementation, hash_field in (
+            (legacy, "legacy", "legacy_elf_sha256"),
+            (optimized, "optimized", "elf_sha256")):
+        for (block, value, backend), source in document["sources"].items():
+            artifact = static["rows"][(value, backend)]
+            metadata = source["metadata"]
+            if metadata.get("elf_sha256") != artifact.get(hash_field) or \
+                    metadata.get("workload_sha256") != \
+                    artifact.get("ranges", {}).get("workload_sha256") or \
+                    metadata.get("timed_window_sha256") != \
+                    artifact.get("ranges", {}).get("timed_window_sha256") or \
+                    metadata.get("address_layout") != artifact.get("layout"):
+                raise RearmOptimizationError(
+                    f"{implementation} campaign/static artifact differs")
+
+
+def _median(document: dict[str, Any]) -> float | int | None:
+    return document.get("median")
+
+
+def _number(value: float | int | None, digits: int = 2) -> str:
+    if value is None:
+        return "NOT_COLLECTED"
+    if isinstance(value, int) or float(value).is_integer():
+        return f"{int(value):,}"
+    return f"{value:,.{digits}f}"
+
+
+def render_report(inputs: dict[str, Any], summary: dict[str, Any],
+                  instruction_work: dict[str, Any]) -> str:
+    instructions = {(row["pages"], row["backend"]): row
+                    for row in instruction_work["rows"]}
+    lines = [
+        "# Rearm Enumeration Optimization Report", "", "Status: **PASS**", "",
+        "This is an offline, paired comparison of the frozen legacy "
+        "`LEGACY_SHIFT_RESTART` campaign and the frozen optimized "
+        "`MONOTONIC_WORD` campaign. No new simulation was run.", "",
+        "## Input identity", "",
+        f"- Legacy manifest: `{inputs['legacy']['manifest_sha256']}`",
+        f"- Optimized manifest: `{inputs['optimized']['manifest_sha256']}`",
+        f"- Optimized gate: `{inputs['optimized_gate']['manifest_sha256']}`",
+        f"- Analysis HEAD: `{inputs['analysis_head']}`", "",
+        "Absolute cycle-boundary timestamps are validated within each report "
+        "but are intentionally excluded from cross-implementation functional "
+        "identity. Derived timing and all functional fields remain strict.", "",
+        "## Instruction work", "",
+        "| Pages | Backend | Legacy interval commits | Optimized interval "
+        "commits | Removed | Reduction | Evidence |",
+        "|---:|---|---:|---:|---:|---:|---|",
+    ]
+    for value in VALUES:
+        for backend in BACKENDS:
+            row = instructions[(value, backend)]
+            old = row["legacy"]["interval_commits"]
+            new = row["optimized"]["interval_commits"]
+            removed = row["removed"]["interval_commits"]
+            lines.append(
+                f"| {value} | {backend} | {old:,} | {new:,} | "
+                f"{removed:,} | {removed / old:.2%} | {row['evidence']} |")
+    lines += [
+        "", "The 1/128-page endpoint counts are confirmed by architecture "
+        "trace; 8/32-page counts are exact dense-bitmap CFG work. These counts "
+        "are not per-instruction latency measurements.", "",
+        "## Rearm cycle comparison", "",
+        "| Pages | Backend | Legacy cycles | Optimized cycles | Removed | "
+        "Speedup | Legacy cycles/page | Optimized cycles/page |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for group in summary["groups"]:
+        value = group["value"]
+        for backend in BACKENDS:
+            metrics = group["same_backend"][backend]
+            rearm = metrics["rearm_cycles"]
+            per_page = metrics["rearm_cycles_per_dirty_page"]
+            lines.append(
+                f"| {value} | {backend} | "
+                f"{_number(_median(rearm['legacy']))} | "
+                f"{_number(_median(rearm['optimized']))} | "
+                f"{_number(_median(rearm['removed']))} | "
+                f"{_number(_median(rearm['speedup']))}x | "
+                f"{_number(_median(per_page['legacy']))} | "
+                f"{_number(_median(per_page['optimized']))} |")
+    lines += ["", "## WP versus SHDLT within each implementation", "",
+              "| Pages | Implementation | WP runtime | SHDLT runtime | "
+              "Runtime speedup | WP pause | SHDLT pause | WP epoch | "
+              "SHDLT epoch | Epoch speedup | Runtime gain | Pause penalty | "
+              "Epoch gain |",
+              "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+              "---:|---:|"]
+    for group in summary["groups"]:
+        for implementation in ("legacy", "optimized"):
+            metrics = group["within_impl"][implementation]
+            wp = group["same_backend"]["wp-dirty"]
+            shdlt = group["same_backend"]["shdlt"]
+            lines.append(
+                f"| {group['value']} | {implementation} | "
+                f"{_number(_median(wp['workload_cycles'][implementation]))} | "
+                f"{_number(_median(shdlt['workload_cycles'][implementation]))} | "
+                f"{_number(_median(metrics['runtime_speedup']))}x | "
+                f"{_number(_median(wp['pause_cycles'][implementation]))} | "
+                f"{_number(_median(shdlt['pause_cycles'][implementation]))} | "
+                f"{_number(_median(wp['epoch_cycles'][implementation]))} | "
+                f"{_number(_median(shdlt['epoch_cycles'][implementation]))} | "
+                f"{_number(_median(metrics['epoch_speedup']))}x | "
+                f"{_number(_median(metrics['runtime_gain']))} | "
+                f"{_number(_median(metrics['pause_penalty']))} | "
+                f"{_number(_median(metrics['epoch_gain']))} |")
+    lines += ["", "## Non-rearm intervals", "",
+              "| Pages | Backend | Workload removed | Harvest removed | "
+              "HFENCE removed | Pause removed | Epoch removed |",
+              "|---:|---|---:|---:|---:|---:|---:|"]
+    for group in summary["groups"]:
+        for backend in BACKENDS:
+            metrics = group["same_backend"][backend]
+            fields = ["workload_cycles", "harvest_cycles", "hfence_cycles",
+                      "pause_cycles", "epoch_cycles"]
+            values = [_number(_median(metrics[field]["removed"]))
+                      for field in fields]
+            lines.append(f"| {group['value']} | {backend} | " +
+                         " | ".join(values) + " |")
+    lines += [
+        "", "Small non-rearm timing deltas are reported as observations only. "
+        "They are not subtracted, corrected, or attributed to the enumeration "
+        "change. Functional signatures, guest code, layout, CPU configuration "
+        "and synchronization remain identical.", "",
+        "## Evidence boundary", "",
+        "- Optimized functional/RVLS gate: PASS; mismatch, attribution, open "
+        "lifecycle and final-drain residue are all zero.",
+        "- Primary campaigns did not collect trace; their internal events remain "
+        "`NOT_COLLECTED`.",
+        "- Per-instruction cycles and standalone PTE access latency remain "
+        "`NOT_COLLECTED`.",
+        "- Full min/max/MAD/inclusive-IQR values are in `summary.json`; all "
+        "differences and ratios are calculated per paired repetition first.", "",
+        "## Reproduction", "", "```text",
+        shlex.join(inputs["command"]), "```", "",
+    ]
+    return "\n".join(lines)
+
+
 def load_campaign(folder: Path, implementation: str) \
         -> dict[tuple[str, int, int, str], dict[str, Any]]:
     return load_campaign_document(folder, implementation)["samples"]
 
 
 def write_outputs(output: Path, inputs: dict[str, Any], rows: list[dict[str, Any]],
-                  summary: dict[str, Any]) -> None:
+                  summary: dict[str, Any],
+                  instruction_work: dict[str, Any]) -> None:
     if output.exists():
         raise RearmOptimizationError(f"refusing to overwrite {output}")
     output.mkdir(parents=True)
     documents = {
         "inputs.json": inputs,
-        "paired-samples.json": {"status": "PASS", "rows": rows},
+        "paired-samples.json": {
+            "schema": "shdlt-dirtygen-wp-rearm-optimization-pairs-v1",
+            "status": "PASS", "logical_pairings": len(rows),
+            "same_backend_cross_impl_pairings": len(rows) * len(BACKENDS),
+            "rows": rows,
+        },
+        "instruction-work.json": instruction_work,
         "summary.json": summary,
-        "results.json": {"status": "PASS", "pairings": len(rows),
-                         "legacy_impl": "LEGACY_SHIFT_RESTART",
-                         "optimized_impl": "MONOTONIC_WORD"},
     }
     for name, document in documents.items():
         (output / name).write_text(json.dumps(document, indent=2,
                                                sort_keys=True) + "\n")
     with (output / "paired-samples.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(("block", "value", "repetition", "backend",
-                         "rearm_removed", "rearm_speedup"))
+        header = ["block", "value", "repetition", "backend"]
+        for field in (*TIMING_FIELDS, "rearm_cycles_per_dirty_page"):
+            for metric in ("legacy", "optimized", "removed", "speedup",
+                           "remaining_fraction"):
+                header.append(f"{field}_{metric}")
+        writer.writerow(header)
         for row in rows:
             for backend in BACKENDS:
-                metric = row["same_backend"][backend]["rearm_cycles"]
-                writer.writerow((row["block"], row["value"],
-                                 row["repetition"], backend,
-                                 metric["removed"], metric["speedup"]))
+                values: list[Any] = [row["block"], row["value"],
+                                     row["repetition"], backend]
+                for field in (*TIMING_FIELDS,
+                              "rearm_cycles_per_dirty_page"):
+                    metric = row["same_backend"][backend][field]
+                    values.extend(metric[name] for name in
+                                  ("legacy", "optimized", "removed",
+                                   "speedup", "remaining_fraction"))
+                writer.writerow(values)
+    report_path = output / "REARM_ENUMERATION_OPTIMIZATION_REPORT.md"
+    report_path.write_text(render_report(inputs, summary, instruction_work))
+    output_hashes = {
+        name: sha256(output / name)
+        for name in (*documents, "paired-samples.csv",
+                     "REARM_ENUMERATION_OPTIMIZATION_REPORT.md")
+    }
+    results = {
+        "schema": "shdlt-dirtygen-wp-rearm-optimization-results-v1",
+        "status": "PASS", "legacy_impl": "LEGACY_SHIFT_RESTART",
+        "optimized_impl": "MONOTONIC_WORD",
+        "legacy": {"sources": 16, "raw_samples": 96,
+                   "measured_samples": 80, "formal_pairings": 40},
+        "optimized": {"sources": 16, "raw_samples": 96,
+                      "measured_samples": 80, "formal_pairings": 40},
+        "logical_pairings": len(rows),
+        "same_backend_cross_impl_pairings": len(rows) * len(BACKENDS),
+        "within_impl_formal_pairings": len(rows) * 2,
+        "optimized_dynamic_trace_sources": 4,
+        "optimized_dynamic_trace_intervals": 24,
+        "new_simulation_runs": 0,
+        "outputs": {name: {"sha256": digest, "status": "MATCH"}
+                    for name, digest in output_hashes.items()},
+        "next_stop": "REARM_OPT_FINAL_AUDIT_READY",
+    }
+    (output / "results.json").write_text(json.dumps(
+        results, indent=2, sort_keys=True) + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser()
     parser.add_argument("--legacy-campaign", type=Path, required=True)
+    parser.add_argument("--legacy-cost-root", type=Path, required=True)
+    parser.add_argument("--optimized-static-audit", type=Path, required=True)
+    parser.add_argument("--optimized-gate", type=Path, required=True)
     parser.add_argument("--optimized-campaign", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw_argv)
     try:
         legacy_document = load_campaign_document(
             args.legacy_campaign.resolve(), "legacy")
         optimized_document = load_campaign_document(
             args.optimized_campaign.resolve(), "optimized")
         validate_campaign_compatibility(legacy_document, optimized_document)
+        legacy_manifest_sha = sha256(args.legacy_campaign / "manifest.json")
+        legacy_evidence = load_legacy_instruction_evidence(
+            args.legacy_cost_root.resolve(), legacy_manifest_sha)
+        optimized_static = load_optimized_static_evidence(
+            args.optimized_static_audit.resolve())
+        validate_static_campaign_artifacts(
+            optimized_static, legacy_document, optimized_document)
+        optimized_gate = load_optimized_gate(
+            args.optimized_gate.resolve(), optimized_document)
         rows = compare_rows(legacy_document["samples"],
                             optimized_document["samples"])
         summary = summarize_rows(rows)
+        summary.update({
+            "schema": "shdlt-dirtygen-wp-rearm-optimization-summary-v1",
+            "logical_pairings": len(rows),
+            "same_backend_cross_impl_pairings": len(rows) * len(BACKENDS),
+            "within_impl_formal_pairings": len(rows) * 2,
+        })
+        instruction_work = build_instruction_work(
+            legacy_evidence, optimized_static, optimized_gate)
+        repo = Path(__file__).resolve().parents[3]
         inputs = {
+            "schema": "shdlt-dirtygen-wp-rearm-optimization-inputs-v1",
             "status": "PASS",
-            "legacy_manifest_sha256": sha256(args.legacy_campaign /
-                                               "manifest.json"),
-            "optimized_manifest_sha256": sha256(args.optimized_campaign /
-                                                  "manifest.json"),
+            "analysis_head": current_head(repo),
+            "command": [str(Path(__file__).resolve()), *raw_argv],
+            "legacy": {
+                "campaign": str(args.legacy_campaign.resolve()),
+                "manifest_sha256": legacy_manifest_sha,
+                "tested_heads": legacy_document["manifest"].get(
+                    "provenance", {}).get("heads", {}),
+                "cost_results_sha256": sha256(
+                    legacy_evidence["results_path"]),
+                "cost_summary_sha256": sha256(
+                    legacy_evidence["summary_path"]),
+                "dynamic_evidence_sha256": sha256(
+                    legacy_evidence["dynamic_path"]),
+            },
+            "optimized": {
+                "campaign": str(args.optimized_campaign.resolve()),
+                "manifest_sha256": sha256(
+                    args.optimized_campaign / "manifest.json"),
+                "tested_heads": optimized_document["manifest"].get(
+                    "provenance", {}).get("heads", {}),
+                "static_audit_sha256": sha256(
+                    args.optimized_static_audit),
+            },
+            "optimized_gate": {
+                "folder": str(args.optimized_gate.resolve()),
+                "manifest_sha256": sha256(
+                    optimized_gate["manifest_path"]),
+                "results_sha256": sha256(optimized_gate["results_path"]),
+                "status": "PASS", "rvls_mismatches": 0,
+                "attribution_errors": 0, "open_lifecycles": 0,
+                "final_drain_residue": 0,
+            },
             "instruction_evidence": {
-                "gate_trace": "DYNAMIC_TRACE",
-                "h1_primary": "NOT_COLLECTED",
-                "optimized_cfg": "STATIC_CFG",
+                "endpoints": "DYNAMIC_TRACE_AND_STATIC_CFG",
+                "middle_scales": "STATIC_EXACT_DENSE_CFG",
+                "formal_primary_trace": "NOT_COLLECTED",
                 "per_instruction_cycles": "NOT_COLLECTED",
             },
+            "comparison_contract": {
+                "functional_signature_excludes": [
+                    *TIMING_FIELDS, *TIMING_BOUNDARY_FIELDS],
+                "absolute_boundaries_cross_impl_equal": False,
+                "timing_contract_checked_per_sample": True,
+                "new_simulation_runs": 0,
+            },
         }
-        write_outputs(args.output.resolve(), inputs, rows, summary)
+        write_outputs(args.output.resolve(), inputs, rows, summary,
+                      instruction_work)
         return 0
     except (OSError, json.JSONDecodeError, RearmOptimizationError) as error:
         print(f"rearm optimization analysis: FAIL: {error}", file=sys.stderr)
