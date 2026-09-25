@@ -31,6 +31,11 @@ const struct dirtygen_perf_mc_selection dirtygen_perf_mc_selection = {
                     ? DIRTYGEN_PERF_MC_B3
                     : DIRTYGEN_PERF_MC_B0,
     .runs = DIRTYGEN_WP_RUNS,
+#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+    .reserved = {DIRTYGEN_PERF_WP_BACKEND,
+                 DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT,
+                 DIRTYGEN_WP_REARM_IMPL, 0},
+#else
     .reserved = {DIRTYGEN_PERF_WP_BACKEND,
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
                  DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT
@@ -38,4 +43,5 @@ const struct dirtygen_perf_mc_selection dirtygen_perf_mc_selection = {
                  DIRTYGEN_PERF_WP_PROFILE_VALIDATED
 #endif
     },
+#endif
 };

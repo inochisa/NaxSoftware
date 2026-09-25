@@ -44,6 +44,7 @@ const struct dirtygen_perf_epoch_selection dirtygen_perf_epoch_selection = {
     .tracked_pages = DIRTYGEN_WP_TRACKED_PAGES,
     .runs = DIRTYGEN_WP_RUNS,
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
-    .reserved = {DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT, 0, 0},
+    .reserved = {DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT,
+                 DIRTYGEN_WP_REARM_IMPL, 0},
 #endif
 };

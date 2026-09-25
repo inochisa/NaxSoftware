@@ -101,6 +101,7 @@ enum dirtygen_wp_pte_state dirtygen_wp_classify_wd_state(uint64_t pte) {
 }
 #endif
 
+#ifndef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
 static uint64_t first_set_bit(uint64_t value) {
   uint64_t bit = 0;
 
@@ -110,6 +111,14 @@ static uint64_t first_set_bit(uint64_t value) {
   }
   return bit;
 }
+#endif
+
+#ifdef DIRTYGEN_WP_REARM_TEST_VISIT
+extern void dirtygen_wp_rearm_test_visit(uint64_t page);
+#define DIRTYGEN_WP_REARM_VISIT(page) dirtygen_wp_rearm_test_visit(page)
+#else
+#define DIRTYGEN_WP_REARM_VISIT(page) ((void)0)
+#endif
 
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
@@ -132,13 +141,28 @@ void dirtygen_wp_rearm_from_bitmap(
   }
   for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word) {
     uint64_t pending = bitmap[word];
+#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+    uint64_t in_word = 0;
+#endif
 
     while (pending != 0) {
+#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+      while ((pending & 1) == 0) {
+        pending >>= 1;
+        ++in_word;
+      }
+      uint64_t page = word * 64 + in_word;
+
+      pending >>= 1;
+      ++in_word;
+#else
       uint64_t in_word = first_set_bit(pending);
       uint64_t page = word * 64 + in_word;
       uint64_t bit = UINT64_C(1) << in_word;
 
       pending &= ~bit;
+#endif
+      DIRTYGEN_WP_REARM_VISIT(page);
       if (page < tracked_pages && page < DIRTYGEN_WP_TRACKED_PAGES) {
         uint64_t before = ptes[page];
         uint64_t after = before & ~clear_mask;

@@ -113,7 +113,12 @@ struct dirtygen_perf_mc_selection {
   uint64_t workload;
   uint64_t baseline;
   uint64_t runs;
+#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+  /* Preserve the 64-byte selection while exposing optimized reserved[2]. */
+  uint32_t reserved[4];
+#else
   uint64_t reserved[2];
+#endif
 };
 
 struct dirtygen_perf_mc_command {
