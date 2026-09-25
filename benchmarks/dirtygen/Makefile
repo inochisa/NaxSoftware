@@ -675,6 +675,7 @@ test-wp-epoch-tools:
 		tests.test_dirtygen_wp_validation_overhead \
 		tests.test_dirtygen_wp_validation_overhead_compare \
 		tests.test_dirtygen_wp_rearm_optimized \
+		tests.test_dirtygen_wp_rearm_optimization \
 		tests.test_dirtygen_wp_epoch_regression_matrix
 
 test-wp-epoch-comparison:
