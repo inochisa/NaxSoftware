@@ -45,8 +45,8 @@ TraceMmuStore store(u64 address, u64 value, bool error) {
 
 int main() {
     Context context;
-    CpuMemoryView view0(context.memory, 1, 1);
-    CpuMemoryView view1(context.memory, 1, 1);
+    CpuMemoryView view0(context, context.memory, 1, 1);
+    CpuMemoryView view1(context, context.memory, 1, 1);
     view0.bindHartId(0);
     view1.bindHartId(1);
     SpikeIf hart0(&view0, 0, &context.pteCasEvents, &context.pteCasStates);
@@ -171,8 +171,8 @@ int main() {
     context.memory.read(kPte, 8, reinterpret_cast<u8*>(&memoryPte));
     require(memoryPte == kDirty, "successful CAS did not update reference memory");
 
-    // An error reserves and consumes the matching architectural error store,
-    // but never reports an update.
+    // An error reserves and consumes the matching architectural error store.
+    // The raw CAS-hit bit is independent of whether the PTE write succeeded.
     context.mmuPteCas(0, 5, 13, 103, kOtherPte, 8,
                       kClean, kDirty, kClean, true, false);
     observed = 0;
@@ -187,6 +187,74 @@ int main() {
                 kOtherPte, 8, bytes(kClean), bytes(kDirty), &updated, &error),
             "error CAS commit was not handled");
     require(!updated && error, "error CAS returned the wrong terminal state");
+
+    // PMP can reject the implicit PTE write after RTL reports a CAS hit.
+    // The failed terminal must retain both raw bits, leave an earlier loser
+    // pending, and neither publish a winner nor write reference memory.
+    context.mmuPteCas(1, 5, 14, 104, kOtherPte, 8,
+                      kClean, kDirty, kDirty, false, false);
+    u64 otherBefore = 0;
+    context.memory.read(kOtherPte, 8, reinterpret_cast<u8*>(&otherBefore));
+    context.mmuPteCas(0, 5, 15, 105, kOtherPte, 8,
+                      kClean, kDirty, kClean, true, true);
+    require(context.pteCasEvents.size() == 2,
+            "failed CAS hit incorrectly removed a pending mismatch");
+    require(context.pteCasHistory.back().error &&
+            context.pteCasHistory.back().updated,
+            "failed CAS hit lost its raw terminal bits");
+    require(!memcmp(context.pteCasStates.at(kOtherPte).bytes, bytes(kDirty), 8),
+            "failed CAS hit changed trace-derived PTE state");
+    observed = 0;
+    require(hart1.mmio_mmu_pte_update_probe(
+                kOtherPte, 8, bytes(kClean), bytes(kDirty),
+                reinterpret_cast<u8*>(&observed)) && observed == kDirty,
+            "mismatch was lost after a failed CAS hit");
+    observed = 0;
+    require(hart0.mmio_mmu_pte_update_probe(
+                kOtherPte, 8, bytes(kClean), bytes(kDirty),
+                reinterpret_cast<u8*>(&observed)) &&
+            observed == kClean && hart0.pteCasReservationValid,
+            "failed CAS hit was not reserved for its own hart");
+    hart0.mmuStoreQueue.push(store(kOtherPte, kDirty, true));
+    updated = false;
+    error = false;
+    require(hart0.mmio_mmu_compare_exchange(
+                kOtherPte, 8, bytes(kClean), bytes(kDirty), &updated, &error) &&
+            updated && error,
+            "failed CAS hit did not preserve its terminal bits");
+    u64 otherAfter = 0;
+    context.memory.read(kOtherPte, 8, reinterpret_cast<u8*>(&otherAfter));
+    require(otherAfter == otherBefore && context.pteCasEvents.empty() &&
+            hart0.mmuStoreQueue.empty() && !hart0.pteCasReservationValid,
+            "failed CAS hit changed memory or left pending state");
+    const u64 otherDesired = kDirty | u64(0x100);
+    context.mmuPteCas(0, 5, 16, 106, kOtherPte, 8,
+                      kClean, otherDesired, kClean, true, true);
+    require(!memcmp(context.pteCasStates.at(kOtherPte).bytes, bytes(kDirty), 8),
+            "failed CAS hit published a different desired PTE");
+    observed = 0;
+    require(hart0.mmio_mmu_pte_update_probe(
+                kOtherPte, 8, bytes(kClean), bytes(otherDesired),
+                reinterpret_cast<u8*>(&observed)),
+            "second failed CAS hit was not reserved");
+    hart0.mmuStoreQueue.push(store(kOtherPte, otherDesired, true));
+    require(hart0.mmio_mmu_compare_exchange(
+                kOtherPte, 8, bytes(kClean), bytes(otherDesired), &updated, &error) &&
+            updated && error,
+            "second failed CAS hit was not consumed exactly once");
+    context.memory.read(kOtherPte, 8, reinterpret_cast<u8*>(&otherAfter));
+    require(otherAfter == otherBefore &&
+            !memcmp(context.pteCasStates.at(kOtherPte).bytes, bytes(kDirty), 8),
+            "second failed CAS hit changed reference or trace-derived PTE state");
+    hart0.checkFinalState();
+    hart1.checkFinalState();
+    view0.storeExecute(0, kOtherPte, 8, bytes(kClean));
+    view0.storeCommit(0);
+    require(hart0.mmio_store(kOtherPte, 8, bytes(kClean)),
+            "failed-CAS test epoch was not reset by software");
+    view0.storeBroadcast(0);
+    require(context.pteCasStates.find(kOtherPte) == context.pteCasStates.end(),
+            "failed-CAS test retained stale trace-derived state");
 
     // A local terminal event must match the complete expected and desired
     // values supplied by the page-table walk.

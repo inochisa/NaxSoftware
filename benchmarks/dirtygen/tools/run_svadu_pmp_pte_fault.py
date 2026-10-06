@@ -124,22 +124,26 @@ def run_logged(command: list[str], log: Path, *, cwd: Path = ROOT,
             return 124
 
 
-def run(output: Path, timeout: int) -> dict[str, object]:
+def run(output: Path, timeout: int,
+        expected_rvls_head: str = EXPECTED_RVLS) -> dict[str, object]:
     if output.exists():
         raise ValueError(f"refusing to overwrite {output}")
     heads = {name: git_head(ROOT / path) for name, path in (
         ("vexiiriscv", "."), ("naxsoftware", "ext/NaxSoftware"),
         ("spike", "ext/riscv-isa-sim"), ("rvls", "ext/rvls"),
     )}
-    if heads["spike"] != EXPECTED_SPIKE or heads["rvls"] != EXPECTED_RVLS:
+    if heads["spike"] != EXPECTED_SPIKE or heads["rvls"] != expected_rvls_head:
         raise ValueError("independent Svadu Spike/RVLS heads are required")
-    if not (ROOT / "ext/rvls/build/apps/rvls.so").is_file():
+    rvls_library = ROOT / "ext/rvls/build/apps/rvls.so"
+    if not rvls_library.is_file():
         raise ValueError("RVLS shared library is missing")
     output.mkdir(parents=True)
     result: dict[str, object] = {
         "schema": "independent-svadu-pmp-pte-fault-v1", "status": "INCOMPLETE",
         "heads": heads, "seed": 2, "cpu_count": 1, "pmp_entries": 2,
         "pmp_granularity": 4096, "fail_after": 20_000_000,
+        "expected_rvls_head": expected_rvls_head,
+        "rvls_library_sha256": sha256(rvls_library),
         "source_sha256": sha256(APP / "src/crt.S"),
         "makefile_sha256": sha256(APP / "makefile"),
         "runner_sha256": sha256(SCRIPT), "modes": {},
@@ -189,7 +193,8 @@ def run(output: Path, timeout: int) -> dict[str, object]:
         command.append("--no-rvls-check" if mode == "architecture" else "--with-spike-log")
         started = time.monotonic()
         exit_code = run_logged(command, output / f"{mode}-console.log",
-                               env=dict(os.environ, SPINALSIM_WORKSPACE=str(workspace)),
+                               env=dict(os.environ, SPINALSIM_WORKSPACE=str(workspace),
+                                        MILL_WORKSPACE_ROOT=str(ROOT)),
                                timeout=timeout)
         record: dict[str, object] = {
             "command": command, "exit_code": exit_code,
@@ -227,9 +232,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--expected-rvls-head", default=EXPECTED_RVLS,
+                        help="exact RVLS commit to test; defaults to the historical fixture")
     args = parser.parse_args()
     try:
-        result = run(args.output.resolve(), args.timeout)
+        result = run(args.output.resolve(), args.timeout, args.expected_rvls_head)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"preflight failed: {error}", file=sys.stderr)
         return 2

@@ -161,7 +161,8 @@ def run_logged(command: list[str], log: Path, *, env: dict[str, str] | None = No
             return 124
 
 
-def run(output: Path, timeout: int) -> dict[str, object]:
+def run(output: Path, timeout: int,
+        expected_rvls_head: str = EXPECTED_RVLS) -> dict[str, object]:
     if output.exists():
         raise ValueError(f"refusing to overwrite {output}")
     heads = {
@@ -170,9 +171,10 @@ def run(output: Path, timeout: int) -> dict[str, object]:
         "spike": git_head(ROOT / "ext/riscv-isa-sim"),
         "rvls": git_head(ROOT / "ext/rvls"),
     }
-    if heads["spike"] != EXPECTED_SPIKE or heads["rvls"] != EXPECTED_RVLS:
+    if heads["spike"] != EXPECTED_SPIKE or heads["rvls"] != expected_rvls_head:
         raise ValueError("independent Svadu Spike/RVLS heads are required")
-    if not (ROOT / "ext/rvls/build/apps/rvls.so").is_file():
+    rvls_library = ROOT / "ext/rvls/build/apps/rvls.so"
+    if not rvls_library.is_file():
         raise ValueError("RVLS shared library is missing")
     output.mkdir(parents=True)
     elf = output / "shared_pte_observer.elf"
@@ -187,6 +189,8 @@ def run(output: Path, timeout: int) -> dict[str, object]:
         "status": "INCOMPLETE", "heads": heads,
         "source_sha256": sha256(SOURCE), "runner_sha256": sha256(SCRIPT),
         "seed": 2, "cpu_count": 2, "fail_after": 20_000_000,
+        "expected_rvls_head": expected_rvls_head,
+        "rvls_library_sha256": sha256(rvls_library),
         "compiler_command": compiler, "modes": {},
     }
     result_file = output / "results.json"
@@ -228,7 +232,8 @@ def run(output: Path, timeout: int) -> dict[str, object]:
             command.append("--no-rvls-check")
         else:
             command.append("--with-spike-log")
-        env = dict(os.environ, SPINALSIM_WORKSPACE=str(workspace))
+        env = dict(os.environ, SPINALSIM_WORKSPACE=str(workspace),
+                   MILL_WORKSPACE_ROOT=str(ROOT))
         started = time.monotonic()
         exit_code = run_logged(command, output / f"{mode}-console.log",
                                env=env, timeout=timeout)
@@ -266,10 +271,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--expected-rvls-head", default=EXPECTED_RVLS,
+                        help="exact RVLS commit to test; defaults to the historical fixture")
     args = parser.parse_args()
     output = args.output.resolve()
     try:
-        result = run(output, args.timeout)
+        result = run(output, args.timeout, args.expected_rvls_head)
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         print(f"preflight failed: {error}", file=sys.stderr)
         return 2

@@ -66,3 +66,10 @@ The trace oracle rejects a successful implicit PTE update or retirement of
 either faulting guest instruction. Failed physical attempts are diagnostics,
 not a required architectural count; firmware PASS and RVLS final drain remain
 hard requirements.
+
+Both paired runners retain their historical RVLS HEAD as the default. When
+testing a rewritten Svadu model, pass its exact commit with
+`--expected-rvls-head`; the result also records the loaded `rvls.so` SHA-256.
+The RTL may report `error=1,updated=1` when a CAS comparison hits but PMP
+denies the PTE write. RVLS must preserve those raw bits while treating the
+event as a failed, non-committing PTE update.
