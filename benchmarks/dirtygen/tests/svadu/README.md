@@ -41,3 +41,28 @@ Its offline negative tests can be run without simulation:
 python3 -m unittest discover \
   -s ext/NaxSoftware/benchmarks/dirtygen/tests/svadu -p 'test_*.py' -v
 ```
+
+## G-stage implicit PTE write denied by PMP
+
+`baremetal/hypervisor/slat_VS_39_ad_pmp_fault` isolates the PMP case. A
+high-priority R-only PMP entry covers the G-stage leaf-table page; another
+entry allows code and target data. A guest store with `A=D=1` first succeeds.
+After software resets the leaf and executes `HFENCE.GVMA`, an `A=0` guest
+load must trap with load access fault, and an `A=1,D=0` guest store must trap
+with store access fault. The M-mode oracle compares the precise guest PC,
+complete PTE, and target data. PMP CSR updates are followed by `SFENCE.VMA`
+and `HFENCE.GVMA`.
+
+The paired runner requires the independent Svadu Spike/RVLS branches and a
+rebuilt RVLS library. It saves the ELF, disassembly, console, raw trace,
+commands, hashes, and results in a new ignored directory, refusing overwrite:
+
+```sh
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/run_svadu_pmp_pte_fault.py \
+  --output ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/svadu-pmp-pte-fault-local
+```
+
+The trace oracle rejects a successful implicit PTE update or retirement of
+either faulting guest instruction. Failed physical attempts are diagnostics,
+not a required architectural count; firmware PASS and RVLS final drain remain
+hard requirements.
