@@ -80,6 +80,12 @@ class RandomPhase4Tests(unittest.TestCase):
                             row["comparison_role"] == "REFERENCE_ONLY" and
                             row["trace_mode"] == "disabled" for row in rows))
 
+    def test_campaign_source_fingerprint_uses_stable_input_key(self) -> None:
+        source = {"sha256": "source-digest", "files": 123}
+        self.assertEqual(phase4._source_fingerprint({"source": source}), source)
+        with self.assertRaisesRegex(phase4.Phase4Error, "lack the NaxSoftware"):
+            phase4._source_fingerprint({"naxsoftware_source": source})
+
     def test_backend_pair_accepts_both_declared_orders(self) -> None:
         for block in ("E0", "E1"):
             group = {"block": block, "pattern": "uniform_random",

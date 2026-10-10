@@ -317,6 +317,13 @@ def _artifact_index(artifacts: list[dict]) -> dict[tuple[str, int, str], dict]:
             for row in artifacts}
 
 
+def _source_fingerprint(inputs: dict[str, Any]) -> dict[str, Any]:
+    source = inputs.get("source")
+    if not isinstance(source, dict) or not isinstance(source.get("sha256"), str):
+        raise Phase4Error("campaign inputs lack the NaxSoftware source fingerprint")
+    return source
+
+
 def _current_inputs(repo: Path, nax: Path, gitlinks: dict,
                     source: dict, heads: dict, artifact: dict,
                     frozen: dict, input_dir: Path) -> None:
@@ -391,8 +398,9 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
                 *, trace_mode: str = "disabled", diagnostic: bool = False) -> dict:
     input_dir = (bench / "build/wp-dirty/h1-random-burst-v1-20261010/"
                  f"phase1-sequences/{item['pattern']}-ws{item['workload_seed']}")
+    source = _source_fingerprint(inputs)
     _current_inputs(repo, repo / "ext/NaxSoftware", inputs["gitlinks"],
-                    inputs["source"], inputs["heads"], artifact, frozen, input_dir)
+                    source, inputs["heads"], artifact, frozen, input_dir)
     folder = _source_folder(output, item, diagnostic=diagnostic)
     if folder.exists():
         raise Phase4Error(f"refusing to overwrite run folder {folder}")
@@ -431,7 +439,7 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
             "validation_profile": artifact["selection"]["validation_profile"],
             "rearm_impl_id": artifact["selection"]["rearm_impl"],
             "heads": inputs["heads"], "gitlinks": inputs["gitlinks"],
-            "source_sha256": inputs["source"]["sha256"],
+            "source_sha256": source["sha256"],
             "cpu_config_sha256": digest(
                 {"cmd": argv[4:argv.index("--load-elf")],
                  "ready": "1.01", "latency": 0, "seed": 2}),
@@ -469,7 +477,7 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
         if trace_mode == "required" and trace_path is None:
             raise Phase4Error("trace diagnostic did not produce its required trace")
         _current_inputs(repo, repo / "ext/NaxSoftware", inputs["gitlinks"],
-                        inputs["source"], inputs["heads"], artifact, frozen,
+                        source, inputs["heads"], artifact, frozen,
                         input_dir)
         with console_path.open(errors="replace") as stream:
             parsed = report.parse_console(
@@ -826,7 +834,7 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
     })
     inputs = {"schema": "shdlt-h1-random-phase4-inputs-v1",
               "suite": SUITE, "heads": heads, "gitlinks": gitlinks,
-              "naxsoftware_source": source,
+              "source": source,
               "phase2": phase2_provenance, "phase3_gate": phase3_provenance,
               "top_index_gitlinks": git(repo, "ls-files", "-s", "ext/NaxSoftware",
                                          "ext/riscv-isa-sim", "ext/rvls"),
