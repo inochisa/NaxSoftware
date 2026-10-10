@@ -86,6 +86,21 @@ class RandomPhase4Tests(unittest.TestCase):
         with self.assertRaisesRegex(phase4.Phase4Error, "lack the NaxSoftware"):
             phase4._source_fingerprint({"naxsoftware_source": source})
 
+    def test_no_tracking_metadata_does_not_invent_epoch_selection(self) -> None:
+        self.assertEqual(
+            phase4._profile_metadata("no-tracking", {"selection": None}),
+            ("NO_TRACKING", None))
+        with self.assertRaisesRegex(phase4.Phase4Error, "unexpectedly has"):
+            phase4._profile_metadata(
+                "no-tracking", {"selection": {"validation_profile": "measurement"}})
+        with self.assertRaisesRegex(phase4.Phase4Error, "lacks its epoch selection"):
+            phase4._profile_metadata("wp-dirty", {"selection": None})
+        self.assertEqual(
+            phase4._profile_metadata(
+                "wp-dirty", {"selection": {"validation_profile": 1,
+                                            "rearm_impl": 1}}),
+            (1, 1))
+
     def test_backend_pair_accepts_both_declared_orders(self) -> None:
         for block in ("E0", "E1"):
             group = {"block": block, "pattern": "uniform_random",

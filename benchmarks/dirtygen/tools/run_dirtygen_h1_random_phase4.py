@@ -324,6 +324,21 @@ def _source_fingerprint(inputs: dict[str, Any]) -> dict[str, Any]:
     return source
 
 
+def _profile_metadata(backend: str, artifact: dict[str, Any]) -> tuple[int | str, int | None]:
+    selection = artifact.get("selection")
+    if backend == "no-tracking":
+        if selection is not None:
+            raise Phase4Error("NO_TRACKING artifact unexpectedly has an epoch selection")
+        return "NO_TRACKING", None
+    if not isinstance(selection, dict):
+        raise Phase4Error(f"{backend} artifact lacks its epoch selection")
+    profile = selection.get("validation_profile")
+    rearm_impl = selection.get("rearm_impl")
+    if type(profile) is not int or type(rearm_impl) is not int:
+        raise Phase4Error(f"{backend} artifact has incomplete epoch selection identity")
+    return profile, rearm_impl
+
+
 def _current_inputs(repo: Path, nax: Path, gitlinks: dict,
                     source: dict, heads: dict, artifact: dict,
                     frozen: dict, input_dir: Path) -> None:
@@ -412,6 +427,8 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
     backend_for_command = item["backend"]
     selection = old_gate.Selection("single", "unique", 128, 1,
                                    backend_for_command, "", "")
+    validation_profile, rearm_impl_id = _profile_metadata(
+        backend_for_command, artifact)
     mode = "architecture"
     argv = old_gate.command(repo, selection, mode, name, Path(artifact["elf"]),
                             trace_mode)
@@ -436,8 +453,8 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
             "sequence_sha256": artifact["sequence_sha256"],
             "layout_sha256": digest(artifact["addresses"]),
             "selection": artifact["selection"],
-            "validation_profile": artifact["selection"]["validation_profile"],
-            "rearm_impl_id": artifact["selection"]["rearm_impl"],
+            "validation_profile": validation_profile,
+            "rearm_impl_id": rearm_impl_id,
             "heads": inputs["heads"], "gitlinks": inputs["gitlinks"],
             "source_sha256": source["sha256"],
             "cpu_config_sha256": digest(
