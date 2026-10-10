@@ -1,0 +1,160 @@
+"""Offline scheduling and pairing regressions for random Phase 4."""
+
+from __future__ import annotations
+
+import unittest
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import run_dirtygen_h1_random_phase4 as phase4
+
+
+def normalized_samples(pattern: str = "UNIFORM_RANDOM") -> list[dict]:
+    rows = []
+    for index in range(6):
+        rows.append({
+            "sample": index, "warmup": 1 if index == 0 else 0,
+            "repetition": max(index - 1, 0), "pattern": pattern,
+            "operations": 512, "dirty_pages": 80,
+            "canonical_dirty_pages": 80,
+            "expected_bitmap0": 0, "expected_bitmap1": 0,
+            "canonical_bitmap0": 0, "canonical_bitmap1": 0,
+            "missing": 0, "extra": 0, "duplicates": 0,
+            "rearm_pages": 80, "hfence_acks": 1, "reset_acks": 1,
+            "pte_errors": 0, "data_errors": 0, "control_errors": 0,
+            "status": 0,
+        })
+    return rows
+
+
+def result_for(group: dict, backend: str, start: int, finish: int) -> dict:
+    metadata = {"backend": backend, "pattern": group["pattern"],
+                "workload_seed": group["workload_seed"],
+                "sequence_sha256": "sequence", "guest_sha256": "guest",
+                "timed_window_sha256": "window", "layout_sha256": "layout",
+                "cpu_config_sha256": "cpu", "heads": {"naxsoftware": "head"},
+                "gitlinks": {"ext/NaxSoftware": "gitlink"},
+                "source_sha256": "source", "simulation_seed": 2,
+                "mode": "architecture", "trace_status": "NOT_COLLECTED",
+                "started_monotonic_ns": start,
+                "finished_monotonic_ns": finish,
+                "report_sha256": f"{backend}-report"}
+    return {"metadata": metadata,
+            "report": {"samples": normalized_samples(group["pattern"].upper())}}
+
+
+class RandomPhase4Tests(unittest.TestCase):
+    def test_schedule_closes_counts_and_reuse(self) -> None:
+        schedule = phase4.dry_run()
+        self.assertEqual(schedule["architecture_sources"], 36)
+        self.assertEqual(schedule["architecture_raw_samples"], 216)
+        self.assertEqual(schedule["architecture_measured_samples"], 180)
+        self.assertEqual(schedule["backend_pairings"], 90)
+        self.assertEqual(schedule["reused_gate_sources"], 6)
+        self.assertEqual(schedule["new_architecture_processes"], 30)
+        self.assertEqual(schedule["reference_sources"], 9)
+        self.assertEqual(schedule["new_processes"], 39)
+
+    def test_e0_e1_backend_order_and_block_barriers(self) -> None:
+        e0 = phase4.phase4_groups("E0")
+        e1 = phase4.phase4_groups("E1")
+        self.assertEqual(len(e0), 9)
+        self.assertEqual(len(e1), 9)
+        self.assertTrue(all(row["backend_order"] == ["wp-dirty", "shdlt"]
+                            for row in e0))
+        self.assertTrue(all(row["backend_order"] == ["shdlt", "wp-dirty"]
+                            for row in e1))
+        self.assertEqual([row["workload_seed"] for row in e0[:3]], [2, 17, 101])
+        with self.assertRaises(phase4.Phase4Error):
+            phase4.phase4_groups("E2")
+
+    def test_reference_is_guest_only_and_not_a_backend(self) -> None:
+        rows = phase4.reference_schedule()
+        self.assertEqual(len(rows), 9)
+        self.assertTrue(all(row["backend"] == "no-tracking" and
+                            row["timing_scope"] == "GUEST_WORKLOAD_ONLY" and
+                            row["comparison_role"] == "REFERENCE_ONLY" and
+                            row["trace_mode"] == "disabled" for row in rows))
+
+    def test_backend_pair_accepts_both_declared_orders(self) -> None:
+        for block in ("E0", "E1"):
+            group = {"block": block, "pattern": "uniform_random",
+                     "workload_seed": 2,
+                     "backend_order": ("wp-dirty", "shdlt") if block == "E0"
+                                      else ("shdlt", "wp-dirty")}
+            first, second = group["backend_order"]
+            left = result_for(group, first, 10, 20)
+            right = result_for(group, second, 21, 30)
+            pair = phase4.verify_backend_pair(group, left, right)
+            self.assertEqual(pair["status"], "PASS")
+            self.assertEqual(pair["measured_pair_count"], 5)
+
+    def test_backend_pair_rejects_overlap_and_order_mismatch(self) -> None:
+        group = {"block": "E1", "pattern": "random_burst",
+                 "workload_seed": 17,
+                 "backend_order": ["shdlt", "wp-dirty"]}
+        first = result_for(group, "shdlt", 10, 25)
+        second = result_for(group, "wp-dirty", 20, 30)
+        with self.assertRaisesRegex(phase4.Phase4Error, "overlapped"):
+            phase4.verify_backend_pair(group, first, second)
+        second["metadata"]["started_monotonic_ns"] = 26
+        first["metadata"]["backend"] = "wp-dirty"
+        with self.assertRaisesRegex(phase4.Phase4Error, "order"):
+            phase4.verify_backend_pair(group, first, second)
+
+    def test_backend_pair_rejects_identity_and_function_drift(self) -> None:
+        group = {"block": "E0", "pattern": "round_robin_burst",
+                 "workload_seed": 101,
+                 "backend_order": ["wp-dirty", "shdlt"]}
+        left = result_for(group, "wp-dirty", 10, 20)
+        right = result_for(group, "shdlt", 21, 30)
+        right["metadata"]["sequence_sha256"] = "other-sequence"
+        with self.assertRaisesRegex(phase4.Phase4Error, "sequence_sha256"):
+            phase4.verify_backend_pair(group, left, right)
+        right["metadata"]["sequence_sha256"] = "sequence"
+        right["report"]["samples"][2]["data_errors"] = 1
+        with self.assertRaisesRegex(phase4.Phase4Error, "functional signature"):
+            phase4.verify_backend_pair(group, left, right)
+
+    def test_primary_architecture_rejects_collected_trace(self) -> None:
+        group = {"block": "E0", "pattern": "uniform_random",
+                 "workload_seed": 2,
+                 "backend_order": ["wp-dirty", "shdlt"]}
+        left = result_for(group, "wp-dirty", 10, 20)
+        right = result_for(group, "shdlt", 21, 30)
+        right["metadata"]["trace_status"] = "COLLECTED_DIAGNOSTIC"
+        with self.assertRaisesRegex(phase4.Phase4Error, "trace policy"):
+            phase4.verify_backend_pair(group, left, right)
+
+    def test_normalized_reference_pairs_by_sequence_and_repetition(self) -> None:
+        reference = {"metadata": {"pattern": "uniform_random",
+                                   "workload_seed": 2,
+                                   "sequence_sha256": "sequence",
+                                   "guest_sha256": "guest",
+                                   "timed_window_sha256": "window",
+                                   "layout_sha256": "layout",
+                                   "cpu_config_sha256": "cpu",
+                                   "heads": {"naxsoftware": "head"},
+                                   "gitlinks": {"ext/NaxSoftware": "gitlink"}},
+                     "report": {"samples": [
+                         {"sample": i, "warmup": 1 if i == 0 else 0,
+                          "repetition": max(i - 1, 0)} for i in range(6)]}}
+        epoch = {"metadata": {"pattern": "uniform_random",
+                              "workload_seed": 2,
+                              "sequence_sha256": "sequence",
+                              "guest_sha256": "guest",
+                              "timed_window_sha256": "window",
+                              "layout_sha256": "layout",
+                              "cpu_config_sha256": "cpu",
+                              "heads": {"naxsoftware": "head"},
+                              "gitlinks": {"ext/NaxSoftware": "gitlink"}},
+                 "report": {"samples": reference["report"]["samples"]}}
+        phase4._validate_reference(reference, [epoch])
+        epoch["metadata"]["sequence_sha256"] = "drift"
+        with self.assertRaisesRegex(phase4.Phase4Error, "execution differs"):
+            phase4._validate_reference(reference, [epoch])
+
+
+if __name__ == "__main__":
+    unittest.main()
