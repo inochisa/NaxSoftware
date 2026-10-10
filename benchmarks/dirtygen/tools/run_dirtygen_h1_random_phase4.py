@@ -575,6 +575,7 @@ def _reused_result(reused: dict, group: dict, backend: str) -> dict:
     return {"metadata": {**metadata, "reused": True,
                           "phase4_source_id": _source_id(_new_item(group, backend)),
                           "layout_sha256": row["layout_sha256"],
+                          "simulation_seed": 2,
                           "trace_status": "NOT_COLLECTED",
                           "finished_monotonic_ns": metadata["finished_monotonic_ns"],
                           "started_monotonic_ns": metadata["started_monotonic_ns"]},

@@ -138,6 +138,20 @@ class RandomPhase4Tests(unittest.TestCase):
                 "schema": "shdlt-dirtygen-h1-random-epoch-v1",
                 "status": "PASS", "samples": samples}}))
 
+    def test_reused_gate_source_adds_explicit_simulation_seed(self) -> None:
+        group = {"block": "E0", "pattern": "uniform_random",
+                 "workload_seed": 2,
+                 "backend_order": ["wp-dirty", "shdlt"]}
+        metadata = {"backend": "wp-dirty", "pattern": "uniform_random",
+                    "workload_seed": 2, "mode": "architecture",
+                    "started_monotonic_ns": 10, "finished_monotonic_ns": 20}
+        reused = {("uniform_random", 2, "wp-dirty"): {
+            "metadata": metadata, "layout_sha256": "layout",
+            "report_document": {"samples": {"samples": normalized_samples()}}}}
+        result = phase4._reused_result(reused, group, "wp-dirty")
+        self.assertEqual(result["metadata"]["simulation_seed"], 2)
+        self.assertEqual(result["metadata"]["trace_status"], "NOT_COLLECTED")
+
     def test_normalized_reference_pairs_by_sequence_and_repetition(self) -> None:
         reference = {"metadata": {"pattern": "uniform_random",
                                    "workload_seed": 2,
