@@ -1,5 +1,8 @@
 #include "dirtygen_perf.h"
 #include "dirtygen_perf_epoch.h"
+#ifdef DIRTYGEN_PERF_RANDOM
+#include "dirtygen_perf_random.h"
+#endif
 #ifdef DIRTYGEN_PERF_WP_TIMING_V2
 #include "dirtygen_wp_timing.h"
 #endif
@@ -150,8 +153,14 @@ static uint64_t logger_base_control(void) {
 
 static void build_expected_bitmap(uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS]) {
   dirtygen_epoch_zero_bitmap(bitmap);
+#ifdef DIRTYGEN_PERF_RANDOM
+  for (uint32_t operation = 0; operation < DIRTYGEN_RANDOM_OPERATIONS;
+       ++operation)
+    dirtygen_epoch_bitmap_add(bitmap, dirtygen_random_page_ids[operation]);
+#else
   for (uint64_t page = 0; page < dirtygen_perf_epoch_selection.pages; ++page)
     dirtygen_epoch_bitmap_add(bitmap, page);
+#endif
 }
 
 static void compare_bitmap(struct dirtygen_perf_epoch_sample *sample) {
@@ -183,10 +192,24 @@ static void check_clean_ptes(struct dirtygen_perf_epoch_sample *sample) {
 }
 
 static void check_data(struct dirtygen_perf_epoch_sample *sample) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  static volatile uint64_t last_value[DIRTYGEN_RANDOM_TRACKED_PAGES];
+
+  for (uint32_t page = 0; page < DIRTYGEN_RANDOM_TRACKED_PAGES; ++page)
+    last_value[page] = 0;
+
+  for (uint32_t operation = 0; operation < DIRTYGEN_RANDOM_OPERATIONS;
+       ++operation)
+    last_value[dirtygen_random_page_ids[operation]] = operation + 1;
+#endif
   for (uint32_t page = 0; page < DIRTYGEN_EPOCH_TRACKED_PAGES; ++page) {
     for (uint32_t word = 0; word < PAGE_WORDS; ++word) {
       uint64_t expected = data_sentinel(page, word);
 
+#ifdef DIRTYGEN_PERF_RANDOM
+      if (word == 0 && last_value[page] != 0)
+        expected = last_value[page];
+#else
       if (word == 0 && sample->pattern == DIRTYGEN_PERF_PATTERN_UNIQUE &&
           page < sample->pages)
         expected = dirtygen_perf_current_value_prefix | page;
@@ -195,6 +218,7 @@ static void check_data(struct dirtygen_perf_epoch_sample *sample) {
                page == 0)
         expected = dirtygen_perf_current_value_prefix |
                    (sample->operations - 1);
+#endif
       if (tracked_data[page * PAGE_WORDS + word] != expected)
         ++sample->data_errors;
     }
@@ -509,6 +533,11 @@ void dirtygen_perf_collect(void) {
 #endif
 
   build_expected_bitmap(sample->expected_bitmap);
+#ifdef DIRTYGEN_PERF_RANDOM
+  /* The selection describes the 128-page span; this sample records actual D.
+     Expected data is inspected only after the timed epoch has ended. */
+  sample->pages = dirtygen_epoch_bitmap_count(sample->expected_bitmap);
+#endif
   compare_bitmap(sample);
   if (sample->canonical_dirty_pages != sample->pages ||
       sample->missing != 0 || sample->extra != 0)
@@ -540,6 +569,9 @@ void dirtygen_perf_collect(void) {
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
         sample->fault_gpa_errors != 0 ||
         sample->fault_pte_state_errors != 0
+#ifdef DIRTYGEN_PERF_RANDOM
+        || sample->measurement_reserved_fault_sepc_errors != 0
+#endif
 #else
         sample->fault_gpa_errors != 0 || sample->fault_sepc_errors != 0 ||
         sample->fault_pte_errors != 0 || sample->register_errors != 0
@@ -589,8 +621,11 @@ void dirtygen_perf_collect(void) {
 #ifdef DIRTYGEN_PERF_WP_EPOCH
 extern const uint8_t dirtygen_perf_guest_unique_store[];
 extern const uint8_t dirtygen_perf_guest_repeat_store[];
+#ifdef DIRTYGEN_PERF_RANDOM
+extern const uint8_t dirtygen_perf_guest_random_store[];
+#endif
 
-#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
+#if !defined(DIRTYGEN_PERF_WP_MEASUREMENT) || defined(DIRTYGEN_PERF_RANDOM)
 static uint64_t guest_code_gpa(const uint8_t *symbol) {
   return (uint64_t)(uintptr_t)symbol & (RISCV_PGSIZE - 1);
 }
@@ -637,7 +672,9 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
   if (scause == CAUSE_STORE_GUEST_PAGE_FAULT &&
       sample->harvest_backend == DIRTYGEN_WP_BACKEND_DIRTY) {
     uint64_t gpa = htval != 0 ? htval << 2 : stval;
-#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
+#ifdef DIRTYGEN_PERF_RANDOM
+    uint64_t expected_sepc = guest_code_gpa(dirtygen_perf_guest_random_store);
+#elif !defined(DIRTYGEN_PERF_WP_MEASUREMENT)
     uint64_t expected_sepc =
         sample->pattern == DIRTYGEN_PERF_PATTERN_REPEAT
             ? guest_code_gpa(dirtygen_perf_guest_repeat_store)
@@ -648,9 +685,13 @@ uint64_t dirtygen_perf_wp_trap_dispatch(
 
     ++sample->wp_faults;
     ++sample->retry_count;
-#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
+#if !defined(DIRTYGEN_PERF_WP_MEASUREMENT) || defined(DIRTYGEN_PERF_RANDOM)
     if (sepc != expected_sepc) {
+#ifdef DIRTYGEN_PERF_RANDOM
+      ++sample->measurement_reserved_fault_sepc_errors;
+#else
       ++sample->fault_sepc_errors;
+#endif
       sample->status |= DIRTYGEN_PERF_WP_EPOCH_STATUS_FAULT;
       return 2;
     }
@@ -752,8 +793,37 @@ static const char *backend_name(uint64_t backend) {
 }
 
 static const char *pattern_name(uint64_t pattern) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  if (pattern == DIRTYGEN_RANDOM_PATTERN_UNIFORM)
+    return "UNIFORM_RANDOM";
+  if (pattern == DIRTYGEN_RANDOM_PATTERN_ROUND_ROBIN_BURST)
+    return "ROUND_ROBIN_BURST";
+  if (pattern == DIRTYGEN_RANDOM_PATTERN_RANDOM_BURST)
+    return "RANDOM_BURST";
+#endif
   return pattern == DIRTYGEN_PERF_PATTERN_REPEAT ? "REPEAT" : "UNIQUE";
 }
+
+#ifdef DIRTYGEN_PERF_RANDOM
+static void emit_random_input_fields(void) {
+  static const char *const sha_names[4] = {
+      "sequence_sha256_0", "sequence_sha256_1",
+      "sequence_sha256_2", "sequence_sha256_3"};
+  field("workload_seed", dirtygen_random_input.workload_seed);
+  field("simulation_seed", dirtygen_random_input.simulation_seed);
+  field("generator_version", dirtygen_random_input.version);
+  field("burst_x_min", dirtygen_random_input.burst_min);
+  field("burst_x_max", dirtygen_random_input.burst_max);
+  for (uint32_t chunk = 0; chunk < 4; ++chunk) {
+    uint64_t value = 0;
+
+    for (uint32_t byte = 0; byte < 8; ++byte)
+      value |= (uint64_t)dirtygen_random_input.sequence_sha256[chunk * 8 + byte]
+               << (byte * 8);
+    field(sha_names[chunk], value);
+  }
+}
+#endif
 
 static const char *runtime_name(uint64_t mode) {
 #ifdef DIRTYGEN_PERF_WP_EPOCH
@@ -764,7 +834,9 @@ static const char *runtime_name(uint64_t mode) {
 }
 
 static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
-#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1_SAMPLE");
+#elif defined(DIRTYGEN_PERF_WP_MEASUREMENT)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_SAMPLE");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_V2_SAMPLE");
@@ -786,6 +858,9 @@ static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
   field("tracked_pages", sample->tracked_pages);
   field("dirty_pages", sample->pages);
   field("operations", sample->operations);
+#ifdef DIRTYGEN_PERF_RANDOM
+  emit_random_input_fields();
+#endif
   field("workload_cycle_start", sample->workload_cycle_start);
   field("workload_cycle_end", sample->workload_cycle_end);
   field("workload_cycles", sample->workload_cycles);
@@ -856,7 +931,11 @@ static void emit_sample(const struct dirtygen_perf_epoch_sample *sample) {
   field("reprotect_pages", sample->reprotect_pages);
   field("fault_gpa_errors", sample->fault_gpa_errors);
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#ifdef DIRTYGEN_PERF_RANDOM
+  field("fault_sepc_errors", sample->measurement_reserved_fault_sepc_errors);
+#else
   status_field("fault_sepc_errors", "NOT_COLLECTED");
+#endif
   field("fault_pte_state_errors", sample->fault_pte_state_errors);
   status_field("full_pte_template_errors", "NOT_COLLECTED");
   status_field("register_errors", "NOT_COLLECTED");
@@ -876,7 +955,9 @@ void dirtygen_perf_unexpected(void) {
 
   ++sample->unexpected_traps;
   sample->status |= DIRTYGEN_PERF_EPOCH_STATUS_CAUSE;
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1_ERROR");
+#elif defined(DIRTYGEN_PERF_WP_EPOCH)
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_ERROR");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
@@ -898,7 +979,12 @@ void dirtygen_perf_unexpected(void) {
 uint32_t dirtygen_perf_finish(void) {
   uint32_t status = failures != 0 || sample_count != DIRTYGEN_EPOCH_RUNS;
 
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1_BEGIN");
+  field("abi", DIRTYGEN_WP_EPOCH_ABI_VERSION);
+  puts_perf(" validation_profile=MEASUREMENT");
+  field("random_schema", 1);
+#elif defined(DIRTYGEN_PERF_WP_EPOCH)
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_BEGIN");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
@@ -925,11 +1011,16 @@ uint32_t dirtygen_perf_finish(void) {
   field("tracked_pages", DIRTYGEN_EPOCH_TRACKED_PAGES);
   field("dirty_pages", dirtygen_perf_epoch_selection.pages);
   field("operations", dirtygen_perf_epoch_selection.operations);
+#ifdef DIRTYGEN_PERF_RANDOM
+  emit_random_input_fields();
+#endif
   field("samples", DIRTYGEN_EPOCH_RUNS);
   putc_perf('\n');
   for (uint32_t index = 0; index < sample_count; ++index)
     emit_sample(&samples[index]);
-#ifdef DIRTYGEN_PERF_WP_EPOCH
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1_END");
+#elif defined(DIRTYGEN_PERF_WP_EPOCH)
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
   puts_perf("SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1_END");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)

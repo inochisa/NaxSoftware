@@ -4,6 +4,11 @@ OBJCOPY := $(TOOLCHAIN_PREFIX)-objcopy
 OBJDUMP := $(TOOLCHAIN_PREFIX)-objdump
 
 SUITE ?= dirtygen
+RANDOM_PATTERN ?= uniform_random
+RANDOM_WORKLOAD_SEED ?= 2
+RANDOM_INPUT_ROOT ?= build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences
+RANDOM_INPUT_DIR := $(RANDOM_INPUT_ROOT)/$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED)
+RANDOM_SEQUENCE_BIN := $(RANDOM_INPUT_DIR)/page_ids.bin
 
 ifeq ($(SUITE),phase1)
 BUILD_DIR ?= build/phase1
@@ -133,6 +138,42 @@ C_SOURCES := \
   src/dirtygen_epoch.c \
   src/dirtygen_wp_epoch.c \
   src/dirtygen_wp_timing.c \
+  src/page_table.c
+else ifeq ($(SUITE),perf-wp-random-epoch)
+BUILD_DIR ?= build/perf-wp-random-epoch-v1-$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED)-$(PERF_WP_BACKEND)
+IMAGE_NAME := dirtygen_perf_wp_random_epoch
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_LDFLAGS := -Wl,--section-start=.data=0x80004000
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF -DDIRTYGEN_PERF_WP_EPOCH \
+                  -DDIRTYGEN_PERF_WP_TIMING_V2 \
+                  -DDIRTYGEN_PERF_WP_MEASUREMENT \
+                  -DDIRTYGEN_PERF_WP_REARM_OPTIMIZED \
+                  -DDIRTYGEN_PERF_RANDOM \
+                  -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID) \
+                  -DDIRTYGEN_RANDOM_SEQUENCE_BIN='"$(abspath $(RANDOM_SEQUENCE_BIN))"' \
+                  -I$(BUILD_DIR)
+C_SOURCES := \
+  src/dirtygen_perf_wp_epoch.c \
+  src/dirtygen_perf_random_selection.c \
+  src/dirtygen_epoch.c \
+  src/dirtygen_wp_epoch.c \
+  src/dirtygen_wp_timing.c \
+  src/page_table.c
+else ifeq ($(SUITE),perf-wp-random-no-tracking)
+BUILD_DIR ?= build/perf-wp-random-no-tracking-v1-$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED)
+IMAGE_NAME := dirtygen_perf_wp_random_no_tracking
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_LDFLAGS := -Wl,--section-start=.data=0x80004000
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF -DDIRTYGEN_PERF_ISOLATED \
+                  -DDIRTYGEN_PERF_NO_TRACKING \
+                  -DDIRTYGEN_PERF_RANDOM \
+                  -DDIRTYGEN_PERF_RANDOM_REFERENCE \
+                  -DDIRTYGEN_RANDOM_SEQUENCE_BIN='"$(abspath $(RANDOM_SEQUENCE_BIN))"' \
+                  -I$(BUILD_DIR)
+C_SOURCES := \
+  src/dirtygen_perf.c \
+  src/dirtygen_perf_random_selection.c \
+  src/dirty_log_check.c \
   src/page_table.c
 else ifeq ($(SUITE),perf-mc)
 BUILD_DIR ?= build/perf-mc-v2-h1-private-strong-b0
@@ -324,7 +365,7 @@ C_SOURCES := \
   src/dirty_log_random.c \
   src/page_table.c
 else
-$(error SUITE must be dirtygen, phase1, phase6, perf, perf-wp-no-tracking, perf-epoch, perf-wp-epoch, perf-wp-epoch-v2, perf-wp-epoch-v2-measurement, perf-wp-epoch-v2-measurement-rearm-opt, perf-mc, perf-mc-wp-no-tracking, perf-mc-epoch, perf-mc-wp-epoch, perf-mc-wp-epoch-v2, perf-mc-wp-epoch-v2-measurement, perf-mc-wp-epoch-v2-measurement-rearm-opt, perf-mc-prefilled, buffer-mc, or buffer-boundary)
+$(error invalid SUITE)
 endif
 
 CASE_FIRST ?= 0
@@ -349,7 +390,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(C_SOURCES)) \
            $(patsubst src/%.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES))
 DEPS := $(OBJECTS:.o=.d)
 
-.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-wp-no-tracking perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-wp-epoch-v2-measurement perf-wp-epoch-v2-measurement-rearm-opt perf-mc perf-mc-wp-no-tracking perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-wp-epoch-v2-measurement perf-mc-wp-epoch-v2-measurement-rearm-opt perf-mc-prefilled buffer-mc \
+.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-wp-no-tracking perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-wp-epoch-v2-measurement perf-wp-epoch-v2-measurement-rearm-opt prepare-h1-random-inputs perf-wp-random-epoch perf-wp-random-no-tracking perf-mc perf-mc-wp-no-tracking perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-wp-epoch-v2-measurement perf-mc-wp-epoch-v2-measurement-rearm-opt perf-mc-prefilled buffer-mc \
         buffer-boundary-h1 buffer-boundary-mc buffer-boundary-stress clean report \
         perf-report perf-mc-report \
         test-report test-phase1-report test-phase6-report \
@@ -359,7 +400,7 @@ DEPS := $(OBJECTS:.o=.d)
         test-wp-epoch-common test-wp-epoch-measurement test-wp-epoch-access test-wp-epoch-rearm-optimized test-wp-epoch-timing \
         test-wp-epoch-tools \
         test-no-tracking-tools test-wp-epoch-comparison \
-        test-epoch-tools test-perf
+        test-epoch-tools test-h1-random-tools test-perf
 
 all: $(BUILD_DIR)/$(IMAGE_NAME).elf $(BUILD_DIR)/$(IMAGE_NAME).bin \
      $(BUILD_DIR)/$(IMAGE_NAME).asm
@@ -491,6 +532,35 @@ perf-wp-epoch-v2-measurement-rearm-opt:
 		PERF_EPOCH_PAGES=$(if $(filter unique,$(PERF_EPOCH_PATTERN)),$(PERF_EPOCH_VALUE),1) \
 		PERF_EPOCH_OPERATIONS=$(PERF_EPOCH_VALUE) \
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
+
+prepare-h1-random-inputs:
+	@test ! -e "$(RANDOM_INPUT_ROOT)" || { \
+		echo "refusing to overwrite $(RANDOM_INPUT_ROOT)"; exit 2; }
+	mkdir -p $(dir $(RANDOM_INPUT_ROOT))
+	python3 tools/generate_dirtygen_h1_random_sequences.py \
+		--output-root $(RANDOM_INPUT_ROOT)
+	python3 tools/audit_dirtygen_h1_random_sequences.py \
+		--input-root $(RANDOM_INPUT_ROOT)
+
+perf-wp-random-epoch:
+	@case "$(RANDOM_PATTERN)" in uniform_random|round_robin_burst|random_burst) ;; \
+		*) echo "invalid RANDOM_PATTERN"; exit 2;; esac
+	@case "$(RANDOM_WORKLOAD_SEED)" in 2|17|101) ;; \
+		*) echo "invalid RANDOM_WORKLOAD_SEED"; exit 2;; esac
+	@test -n "$(PERF_WP_BACKEND_ID)" || { echo "invalid PERF_WP_BACKEND"; exit 2; }
+	$(MAKE) SUITE=perf-wp-random-epoch \
+		RANDOM_PATTERN=$(RANDOM_PATTERN) RANDOM_WORKLOAD_SEED=$(RANDOM_WORKLOAD_SEED) \
+		BUILD_DIR=build/perf-wp-random-epoch-v1-$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED)-$(PERF_WP_BACKEND) \
+		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
+
+perf-wp-random-no-tracking:
+	@case "$(RANDOM_PATTERN)" in uniform_random|round_robin_burst|random_burst) ;; \
+		*) echo "invalid RANDOM_PATTERN"; exit 2;; esac
+	@case "$(RANDOM_WORKLOAD_SEED)" in 2|17|101) ;; \
+		*) echo "invalid RANDOM_WORKLOAD_SEED"; exit 2;; esac
+	$(MAKE) SUITE=perf-wp-random-no-tracking \
+		RANDOM_PATTERN=$(RANDOM_PATTERN) RANDOM_WORKLOAD_SEED=$(RANDOM_WORKLOAD_SEED) \
+		BUILD_DIR=build/perf-wp-random-no-tracking-v1-$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED) all
 
 PERF_MC_HARTS ?= 1
 PERF_MC_WORKLOAD ?= private-strong
@@ -684,6 +754,11 @@ test-wp-epoch-comparison:
 test-no-tracking-tools:
 	python3 -m unittest -v tests.test_dirtygen_no_tracking
 
+test-h1-random-tools:
+	python3 -m unittest -v tests.test_dirtygen_h1_random_sequences \
+		tests.test_dirtygen_h1_random_firmware_tools \
+		tests.test_dirtygen_h1_random_gate
+
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \
 		tests.test_dirtygen_epoch_compare tests.test_dirtygen_epoch_campaign \
@@ -784,6 +859,16 @@ endif
 
 $(BUILD_DIR)/%.o: src/%.S | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -MMD -MP -c $< -o $@
+
+ifneq ($(filter $(SUITE),perf-wp-random-epoch perf-wp-random-no-tracking),)
+$(BUILD_DIR)/dirtygen_random_input.h: $(RANDOM_INPUT_DIR)/input.json $(RANDOM_SEQUENCE_BIN) tools/prepare_dirtygen_h1_random_input.py | $(BUILD_DIR)
+	python3 tools/prepare_dirtygen_h1_random_input.py \
+		--input-dir $(RANDOM_INPUT_DIR) --pattern $(RANDOM_PATTERN) \
+		--seed $(RANDOM_WORKLOAD_SEED) --output $@
+
+$(BUILD_DIR)/dirtygen_perf_random_selection.o: $(BUILD_DIR)/dirtygen_random_input.h
+$(BUILD_DIR)/startup.o: $(RANDOM_SEQUENCE_BIN)
+endif
 
 $(BUILD_DIR):
 	mkdir -p $@

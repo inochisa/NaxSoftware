@@ -3,6 +3,9 @@
 #if defined(DIRTYGEN_PERF_WP_EPOCH) || defined(DIRTYGEN_PERF_NO_TRACKING)
 #define DIRTYGEN_PERF_WP_GUEST_CONTRACT
 #endif
+#ifdef DIRTYGEN_PERF_RANDOM
+#include "dirtygen_perf_random.h"
+#endif
 
 #if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_EPOCH)
 #ifdef DIRTYGEN_PERF_WP_EPOCH
@@ -105,6 +108,30 @@ dirtygen_perf_guest_entry:
 #ifdef DIRTYGEN_PERF_WP_GUEST_CONTRACT
   li s6, 0x5750444952545931
 #endif
+#ifdef DIRTYGEN_PERF_RANDOM
+  /* The frozen input occupies the first non-tracked guest data alias. */
+  li a6, DIRTYGEN_RANDOM_PAGE_IDS_GPA
+  li t0, 0
+#if defined(DIRTYGEN_PERF_EPOCH) || defined(DIRTYGEN_PERF_WP_GUEST_CONTRACT)
+  .globl dirtygen_perf_random_timed_start
+dirtygen_perf_random_timed_start:
+#endif
+  csrr s4, cycle
+  csrr s5, instret
+dirtygen_perf_guest_random_loop:
+  slli t1, t0, 1
+  add t1, a6, t1
+  lhu t2, 0(t1)
+  slli t2, t2, RISCV_PGSHIFT
+  add t3, a0, t2
+  addi t4, t0, 1
+  .globl dirtygen_perf_guest_random_store
+dirtygen_perf_guest_random_store:
+  sd t4, 0(t3)
+  addi t0, t0, 1
+  bltu t0, a4, dirtygen_perf_guest_random_loop
+  j dirtygen_perf_guest_complete
+#else
   li t0, DIRTYGEN_PERF_PATTERN_REPEAT
   beq a3, t0, dirtygen_perf_guest_repeat
 
@@ -148,6 +175,7 @@ dirtygen_perf_guest_repeat_store:
   sd t2, 0(a0)
   addi t0, t0, 1
   bltu t0, a4, dirtygen_perf_guest_repeat_loop
+#endif
 
 dirtygen_perf_guest_complete:
   fence rw, rw

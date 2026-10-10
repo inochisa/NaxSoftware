@@ -12,6 +12,9 @@
 #include "phase6.h"
 #elif defined(DIRTYGEN_PERF)
 #include "dirtygen_perf.h"
+#ifdef DIRTYGEN_PERF_RANDOM
+#include "dirtygen_perf_random.h"
+#endif
 #ifdef DIRTYGEN_PERF_WP_EPOCH
 #include "dirtygen_perf_wp_epoch.h"
 #endif
@@ -232,6 +235,12 @@ pass_spin:
 .section .data
 .align 6
 data_start:
+#ifdef DIRTYGEN_PERF_RANDOM
+.global dirtygen_random_page_ids
+dirtygen_random_page_ids:
+  .incbin DIRTYGEN_RANDOM_SEQUENCE_BIN
+  .size dirtygen_random_page_ids, DIRTYGEN_RANDOM_PAGE_IDS_BYTES
+#endif
 .global trap_scause
 trap_scause:
   .zero 32

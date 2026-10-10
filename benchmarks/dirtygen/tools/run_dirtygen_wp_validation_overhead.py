@@ -45,6 +45,7 @@ H1_SOURCE_SCHEMA = "shdlt-dirtygen-wp-measurement-h1-source-v1"
 H1_REPORT_SCHEMA = "shdlt-dirtygen-wp-measurement-h1-report-v1"
 OPT_GATE_SUITE = "rearm-opt-functional-gate"
 OPT_H1_SUITE = "rearm-opt-h1-unique"
+RANDOM_GATE_SUITE = "h1-random-functional-gate"
 OPT_GATE_SCHEMA = "shdlt-dirtygen-wp-rearm-optimized-gate-v1"
 OPT_GATE_SOURCE_SCHEMA = \
     "shdlt-dirtygen-wp-rearm-optimized-gate-source-v1"
@@ -1697,7 +1698,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--suite", choices=(SUITE, H1_SUITE, OPT_GATE_SUITE,
-                                             OPT_H1_SUITE), default=SUITE)
+                                             OPT_H1_SUITE, RANDOM_GATE_SUITE),
+                        default=SUITE)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--host-timeout-seconds", type=int, default=7200)
     parser.add_argument("--jobs", type=int, default=2)
@@ -1705,7 +1707,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args(argv)
     if args.dry_run:
-        if args.suite == SUITE:
+        if args.suite == RANDOM_GATE_SUITE:
+            import run_dirtygen_h1_random_gate as random_gate
+            document = random_gate.dry_run()
+        elif args.suite == SUITE:
             document = dry_run_document()
         elif args.suite == H1_SUITE:
             document = h1_dry_run_document(args.jobs)
@@ -1717,6 +1722,23 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.host_timeout_seconds <= 0:
         parser.error("--host-timeout-seconds must be positive")
+    if args.suite == RANDOM_GATE_SUITE:
+        import run_dirtygen_h1_random_gate as random_gate
+        repo = args.repo.resolve()
+        bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
+        root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
+        output = args.output or root / "phase3-functional-gate"
+        phase2 = root / "phase2-final-v10"
+        if args.prepare_only:
+            parser.error("random functional gate has no prepare-only mode")
+        try:
+            return random_gate.run(argparse.Namespace(
+                repo=repo, phase2=phase2, output=output,
+                host_timeout_seconds=args.host_timeout_seconds))
+        except (random_gate.GateError, OSError, ValueError,
+                subprocess.CalledProcessError) as error:
+            print(f"random gate: FAIL: {error}", file=sys.stderr)
+            return 1
     if args.suite in (H1_SUITE, OPT_H1_SUITE):
         try:
             return run_h1_campaign(args)

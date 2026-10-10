@@ -1,4 +1,7 @@
 #include "dirtygen_perf.h"
+#ifdef DIRTYGEN_PERF_RANDOM
+#include "dirtygen_perf_random.h"
+#endif
 
 #define PUTC_ADDRESS UINT64_C(0x10000000)
 #define PUT_HEX_ADDRESS UINT64_C(0x10000008)
@@ -81,36 +84,61 @@ static uint64_t log_sentinel(uint32_t slot) {
   return LOG_SENTINEL ^ slot;
 }
 
+#ifndef DIRTYGEN_PERF_RANDOM
 static uint64_t data_sentinel(uint32_t page) {
   return DATA_SENTINEL | page;
 }
+#endif
+
+#ifdef DIRTYGEN_PERF_RANDOM
+static uint64_t random_data_sentinel(uint32_t page, uint32_t word) {
+  return DATA_SENTINEL ^ ((uint64_t)page << 12) ^ word;
+}
+#endif
 
 static uint32_t config_pattern(uint32_t config) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  (void)config;
+  return dirtygen_random_input.pattern;
+#else
   return config >> 4;
+#endif
 }
 
+#ifndef DIRTYGEN_PERF_RANDOM
 static uint32_t config_size_index(uint32_t config) {
   return (config >> 2) & 3;
 }
+#endif
 
 static uint32_t config_baseline(uint32_t config) {
   return config & 3;
 }
 
 static uint32_t config_pages(uint32_t config) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  (void)config;
+  return DIRTYGEN_RANDOM_TRACKED_PAGES;
+#else
   static const uint32_t unique_pages[4] = {1, 8, 32, 128};
 
   if (config_pattern(config) == DIRTYGEN_PERF_PATTERN_REPEAT)
     return 1;
   return unique_pages[config_size_index(config)];
+#endif
 }
 
 static uint32_t config_operations(uint32_t config) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  (void)config;
+  return DIRTYGEN_RANDOM_OPERATIONS;
+#else
   static const uint32_t repeat_operations[4] = {1, 8, 128, 4096};
 
   if (config_pattern(config) == DIRTYGEN_PERF_PATTERN_REPEAT)
     return repeat_operations[config_size_index(config)];
   return config_pages(config);
+#endif
 }
 
 static uint32_t config_enabled(uint32_t config) {
@@ -271,8 +299,15 @@ void dirtygen_perf_fixture(uint32_t config, uint32_t warmup,
   dirtygen_perf_current_operations = sample->operations;
   set_prefix(config, warmup, repetition);
 
+#ifdef DIRTYGEN_PERF_RANDOM
+  for (uint32_t page = 0; page < DIRTYGEN_TRACKED_PAGES; ++page)
+    for (uint32_t word = 0; word < PAGE_WORDS; ++word)
+      tracked_data[page * PAGE_WORDS + word] =
+          random_data_sentinel(page, word);
+#else
   for (uint32_t page = 0; page < DIRTYGEN_TRACKED_PAGES; page++)
     tracked_data[page * PAGE_WORDS] = data_sentinel(page);
+#endif
   for (uint32_t slot = 0; slot < DIRTYGEN_LOG_BASE_CAPACITY; slot++)
     dirty_log_buffers[0][slot] = log_sentinel(slot);
   __asm__ volatile("fence rw, rw" ::: "memory");
@@ -373,6 +408,26 @@ static void check_ptes(struct dirtygen_perf_sample *sample,
 }
 
 static void check_data(struct dirtygen_perf_sample *sample) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  static volatile uint64_t last_value[DIRTYGEN_RANDOM_TRACKED_PAGES];
+
+  for (uint32_t page = 0; page < DIRTYGEN_RANDOM_TRACKED_PAGES; ++page)
+    last_value[page] = 0;
+
+  for (uint32_t operation = 0; operation < DIRTYGEN_RANDOM_OPERATIONS;
+       ++operation)
+    last_value[dirtygen_random_page_ids[operation]] = operation + 1;
+  for (uint32_t page = 0; page < DIRTYGEN_TRACKED_PAGES; ++page) {
+    for (uint32_t word = 0; word < PAGE_WORDS; ++word) {
+      uint64_t expected = random_data_sentinel(page, word);
+
+      if (word == 0 && last_value[page] != 0)
+        expected = last_value[page];
+      if (tracked_data[page * PAGE_WORDS + word] != expected)
+        ++sample->data_errors;
+    }
+  }
+#else
   for (uint32_t page = 0; page < DIRTYGEN_TRACKED_PAGES; page++) {
     uint64_t expected = data_sentinel(page);
 
@@ -384,6 +439,7 @@ static void check_data(struct dirtygen_perf_sample *sample) {
     if (tracked_data[page * PAGE_WORDS] != expected)
       sample->data_errors++;
   }
+#endif
   if (sample->data_errors != 0)
     sample->status |= DIRTYGEN_PERF_STATUS_DATA;
 }
@@ -476,7 +532,11 @@ void dirtygen_perf_unexpected(void) {
   struct dirtygen_perf_sample *sample = current_sample();
 
   sample->unexpected_traps++;
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1_ERROR");
+#else
   puts_perf("SHDLT_DIRTYGEN_PERF_ERROR");
+#endif
   field("config", sample->config);
   field("warmup", sample->warmup);
   field("repetition", sample->repetition);
@@ -493,11 +553,42 @@ static const char *baseline_name(uint32_t baseline) {
 }
 
 static const char *pattern_name(uint32_t pattern) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  if (pattern == DIRTYGEN_RANDOM_PATTERN_UNIFORM)
+    return "UNIFORM_RANDOM";
+  if (pattern == DIRTYGEN_RANDOM_PATTERN_ROUND_ROBIN_BURST)
+    return "ROUND_ROBIN_BURST";
+  if (pattern == DIRTYGEN_RANDOM_PATTERN_RANDOM_BURST)
+    return "RANDOM_BURST";
+#endif
   return pattern == DIRTYGEN_PERF_PATTERN_REPEAT ? "REPEAT" : "UNIQUE";
 }
 
+#ifdef DIRTYGEN_PERF_RANDOM
+static void emit_random_input_fields(void) {
+  static const char *const sha_names[4] = {
+      "sequence_sha256_0", "sequence_sha256_1",
+      "sequence_sha256_2", "sequence_sha256_3"};
+  field("workload_seed", dirtygen_random_input.workload_seed);
+  field("simulation_seed", dirtygen_random_input.simulation_seed);
+  field("generator_version", dirtygen_random_input.version);
+  for (uint32_t chunk = 0; chunk < 4; ++chunk) {
+    uint64_t value = 0;
+
+    for (uint32_t byte = 0; byte < 8; ++byte)
+      value |= (uint64_t)dirtygen_random_input.sequence_sha256[chunk * 8 + byte]
+               << (byte * 8);
+    field(sha_names[chunk], value);
+  }
+}
+#endif
+
 static void emit_sample(const struct dirtygen_perf_sample *sample) {
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1_SAMPLE");
+#else
   puts_perf("SHDLT_DIRTYGEN_PERF_SAMPLE");
+#endif
   field("config", sample->config);
   field("warmup", sample->warmup);
   field("repetition", sample->repetition);
@@ -507,14 +598,23 @@ static void emit_sample(const struct dirtygen_perf_sample *sample) {
   puts_perf(pattern_name((uint32_t)sample->pattern));
   field("pages", sample->pages);
   field("operations", sample->operations);
+#ifdef DIRTYGEN_PERF_RANDOM
+  emit_random_input_fields();
+#endif
   field("buffer_capacity", DIRTYGEN_LOG_BASE_CAPACITY);
   field("logger_enabled", sample->logger_enabled);
   field("initial_d", sample->initial_d);
   field("workload_cycles", sample->workload_cycles);
   field("workload_instret", sample->workload_instret);
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf(" prepare_cycles=NOT_APPLICABLE");
+  puts_perf(" collect_cycles=NOT_APPLICABLE");
+  puts_perf(" epoch_cycles=NOT_APPLICABLE");
+#else
   field("prepare_cycles", sample->prepare_cycles);
   field("collect_cycles", sample->collect_cycles);
   field("epoch_cycles", sample->epoch_cycles);
+#endif
   field("expected_cause", sample->expected_cause);
   field("actual_cause", sample->actual_cause);
   field("expected_dirty_pages", sample->expected_dirty_pages);
@@ -552,13 +652,24 @@ static void emit_sample(const struct dirtygen_perf_sample *sample) {
 uint32_t dirtygen_perf_finish(void) {
   uint32_t status = failures != 0 || sample_count != expected_sample_count;
 
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1_BEGIN abi=1");
+  puts_perf(" timing_scope=GUEST_WORKLOAD_ONLY");
+  puts_perf(" comparison_role=REFERENCE_ONLY");
+  emit_random_input_fields();
+#else
   puts_perf("SHDLT_DIRTYGEN_PERF_BEGIN abi=1");
+#endif
   field("configs", expected_config_count);
   field("samples", expected_sample_count);
   putc_perf('\n');
   for (uint32_t i = 0; i < sample_count; i++)
     emit_sample(&samples[i]);
+#ifdef DIRTYGEN_PERF_RANDOM
+  puts_perf("SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1_END");
+#else
   puts_perf("SHDLT_DIRTYGEN_PERF_END");
+#endif
   field("configs", expected_config_count);
   field("samples", sample_count);
   field("failures", failures);
