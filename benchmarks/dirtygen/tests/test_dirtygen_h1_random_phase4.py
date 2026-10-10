@@ -127,6 +127,14 @@ class RandomPhase4Tests(unittest.TestCase):
         with self.assertRaisesRegex(phase4.Phase4Error, "trace policy"):
             phase4.verify_backend_pair(group, left, right)
 
+    def test_phase3_nested_report_schema_normalizes_for_pairing(self) -> None:
+        samples = normalized_samples()
+        self.assertEqual(
+            phase4._pair_signature({"samples": samples}),
+            phase4._pair_signature({"samples": {
+                "schema": "shdlt-dirtygen-h1-random-epoch-v1",
+                "status": "PASS", "samples": samples}}))
+
     def test_normalized_reference_pairs_by_sequence_and_repetition(self) -> None:
         reference = {"metadata": {"pattern": "uniform_random",
                                    "workload_seed": 2,

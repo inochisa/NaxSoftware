@@ -273,7 +273,7 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
             parsed = report.parse_console(stream, reference=False)
         validated = report.validate_console(
             parsed, frozen, backend=item["backend"].upper().replace("-", "_"))
-        if validated["samples"] != stored_report.get("samples"):
+        if validated != stored_report.get("samples"):
             raise Phase4Error(f"Phase-3 parsed report differs: {key}")
         selection = old_gate.Selection("single", "unique", 128, 1,
                                        item["backend"], "", "")
@@ -517,7 +517,12 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
 
 
 def _pair_signature(report_doc: dict[str, Any]) -> list[dict[str, Any]]:
-    return gate_runner.shared_signature({"samples": report_doc["samples"]})
+    samples = report_doc["samples"]
+    if isinstance(samples, dict):
+        samples = samples.get("samples")
+    if not isinstance(samples, list):
+        raise Phase4Error("report sample schema is not a normalized sample list")
+    return gate_runner.shared_signature({"samples": samples})
 
 
 def verify_backend_pair(group: dict[str, Any], first: dict, second: dict) -> dict:
