@@ -792,7 +792,8 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
                 "sequence_sha256": frozen["sequence_sha256"],
                 "unique_dirty_pages": frozen["oracle"]["distinct_dirty_pages"],
                 "generator_version": frozen["meta"]["generator_version"],
-                "burst_statistics": frozen["oracle"].get("burst_statistics"),
+                "input_metadata": frozen["meta"],
+                "offline_oracle": frozen["oracle"],
             }
     artifacts = {}
     for key, row in artifact_idx.items():

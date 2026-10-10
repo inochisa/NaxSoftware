@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-import unittest
 import sys
+import tempfile
+import time
+import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import run_dirtygen_h1_random_phase4 as phase4
@@ -162,6 +165,39 @@ class RandomPhase4Tests(unittest.TestCase):
         epoch["metadata"]["sequence_sha256"] = "drift"
         with self.assertRaisesRegex(phase4.Phase4Error, "execution differs"):
             phase4._validate_reference(reference, [epoch])
+
+    def test_fail_fast_stops_new_groups_and_drains_inflight_group(self) -> None:
+        groups = [
+            {"block": "E0", "pattern": f"p{index}",
+             "workload_seed": index, "backend_order": ["wp-dirty", "shdlt"]}
+            for index in (17, 101, 201)]
+        started: list[int] = []
+        drained: list[int] = []
+
+        def fake_run(_repo, _bench, _output, group, *_args):
+            seed = group["workload_seed"]
+            started.append(seed)
+            if seed == 17:
+                item = phase4._new_item(group, "wp-dirty")
+                raise phase4.PairFailure(group, item, RuntimeError("injected"))
+            time.sleep(0.02)
+            drained.append(seed)
+            return {"pair": {"group": group}, "results": []}
+
+        with patch.object(phase4, "_run_pair", side_effect=fake_run):
+            completed, failure = phase4._execute_pair_groups(
+                Path("."), Path("."), Path("."), groups, {}, {}, {}, 10, 2)
+        self.assertIsNotNone(failure)
+        self.assertEqual(set(started), {17, 101})
+        self.assertEqual(drained, [101])
+        self.assertEqual(len(completed), 1)
+
+    def test_existing_output_is_never_overwritten(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "phase4"
+            output.mkdir()
+            with self.assertRaisesRegex(phase4.Phase4Error, "refusing to overwrite"):
+                phase4.run(Path(directory) / "not-a-repo", output)
 
 
 if __name__ == "__main__":
