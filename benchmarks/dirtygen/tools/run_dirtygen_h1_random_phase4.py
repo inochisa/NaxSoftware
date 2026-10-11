@@ -53,6 +53,10 @@ PHASE3_ADDED_PATHS = {
     "benchmarks/dirtygen/tools/run_dirtygen_h1_random_phase4.py",
     "benchmarks/dirtygen/tests/test_dirtygen_h1_random_phase4.py",
 }
+PHASE3_VALIDATOR_FIX_PATHS = {
+    "benchmarks/dirtygen/tools/dirtygen_h1_random_report.py",
+    "benchmarks/dirtygen/tests/test_dirtygen_h1_random_firmware_tools.py",
+}
 
 
 class Phase4Error(RuntimeError):
@@ -216,13 +220,8 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
     old_nax_head = gate_inputs.get("heads", {}).get("naxsoftware")
     current_nax = repo / "ext/NaxSoftware"
     changes = git(current_nax, "diff", "--name-status", old_nax_head, "HEAD").splitlines()
-    parsed_changes = [line.split("\t", 1) for line in changes]
-    if any(len(row) != 2 or row[0] != "A" or row[1] not in PHASE3_ADDED_PATHS
-           for row in parsed_changes):
-        raise Phase4Error("Phase 4 commit changed prior Phase-3 tracked source")
+    _validate_phase3_change_set(changes)
     old_source = gate_inputs.get("source", {})
-    if set(row[1] for row in parsed_changes) != PHASE3_ADDED_PATHS:
-        raise Phase4Error("Phase 4 runner/test additions differ from the predeclared boundary")
     current_source = gate_runner.source_fingerprint(current_nax)
     if current_source["files"] != old_source.get("files", -1) + len(PHASE3_ADDED_PATHS):
         raise Phase4Error("tracked dirtygen source count changed beyond Phase-4 additions")
@@ -322,6 +321,17 @@ def _source_fingerprint(inputs: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(source, dict) or not isinstance(source.get("sha256"), str):
         raise Phase4Error("campaign inputs lack the NaxSoftware source fingerprint")
     return source
+
+
+def _validate_phase3_change_set(changes: list[str]) -> None:
+    parsed = [line.split("\t", 1) for line in changes]
+    expected = {path: "A" for path in PHASE3_ADDED_PATHS}
+    expected.update({path: "M" for path in PHASE3_VALIDATOR_FIX_PATHS})
+    actual = {row[1]: row[0] for row in parsed if len(row) == 2}
+    if len(actual) != len(parsed) or actual != expected:
+        raise Phase4Error(
+            "Phase 3 baseline differs outside the Phase-4 additions and "
+            "approved reference-parser-only fix")
 
 
 def _profile_metadata(backend: str, artifact: dict[str, Any]) -> tuple[int | str, int | None]:

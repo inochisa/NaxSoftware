@@ -86,6 +86,23 @@ class RandomPhase4Tests(unittest.TestCase):
         with self.assertRaisesRegex(phase4.Phase4Error, "lack the NaxSoftware"):
             phase4._source_fingerprint({"naxsoftware_source": source})
 
+    def test_phase3_reuse_allows_only_phase4_files_and_reference_parser_fix(self):
+        changes = [f"A\t{path}" for path in phase4.PHASE3_ADDED_PATHS]
+        changes += [f"M\t{path}" for path in phase4.PHASE3_VALIDATOR_FIX_PATHS]
+        phase4._validate_phase3_change_set(changes)
+        with self.assertRaisesRegex(phase4.Phase4Error, "outside the Phase-4"):
+            phase4._validate_phase3_change_set(
+                changes + ["M\tbenchmarks/dirtygen/src/dirtygen_perf.c"])
+        with self.assertRaisesRegex(phase4.Phase4Error, "outside the Phase-4"):
+            phase4._validate_phase3_change_set(
+                [row for row in changes
+                 if "dirtygen_h1_random_report.py" not in row])
+        with self.assertRaisesRegex(phase4.Phase4Error, "outside the Phase-4"):
+            phase4._validate_phase3_change_set(
+                [row.replace("M\t", "A\t")
+                 if "dirtygen_h1_random_report.py" in row else row
+                 for row in changes])
+
     def test_no_tracking_metadata_does_not_invent_epoch_selection(self) -> None:
         self.assertEqual(
             phase4._profile_metadata("no-tracking", {"selection": None}),
