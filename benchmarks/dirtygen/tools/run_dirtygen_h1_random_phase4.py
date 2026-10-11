@@ -28,6 +28,7 @@ import dirtygen_h1_random_trace as trace_check
 import prepare_dirtygen_h1_random_phase2 as phase2
 import run_dirtygen_h1_random_gate as gate_runner
 import run_dirtygen_wp_epoch_gate as old_gate
+import dirtygen_wp_epoch_timing_report as timing
 
 
 SUITE = "h1-random-architecture-reference"
@@ -49,6 +50,13 @@ BACKENDS = phase2.BACKENDS
 MEASURED = 5
 RAW = 6
 REUSE_BACKENDS = ("wp-dirty", "shdlt")
+EXECUTION_LAYOUT_SYMBOLS = (
+    "_start", "dirtygen_perf_guest_entry",
+    "dirtygen_perf_random_timed_start", "dirtygen_perf_guest_random_loop",
+    "dirtygen_perf_guest_random_store", "dirtygen_perf_timed_end",
+    "dirtygen_perf_guest_complete", "dirtygen_random_page_ids", "data_start",
+    "dirty_log_buffers", "tracked_data", "gpt",
+)
 PHASE3_ADDED_PATHS = {
     "benchmarks/dirtygen/tools/run_dirtygen_h1_random_phase4.py",
     "benchmarks/dirtygen/tests/test_dirtygen_h1_random_phase4.py",
@@ -83,6 +91,37 @@ def sha256(path: Path) -> str:
 def digest(document: Any) -> str:
     return hashlib.sha256(json.dumps(document, sort_keys=True,
                     separators=(",", ":")).encode()).hexdigest()
+
+
+def execution_layout_sha256(addresses: dict[str, int]) -> str:
+    """Fingerprint the shared workload and memory map, not profile metadata."""
+    missing = set(EXECUTION_LAYOUT_SYMBOLS) - set(addresses)
+    if missing:
+        raise Phase4Error(f"execution layout lacks symbols: {sorted(missing)}")
+    return digest({name: addresses[name] for name in EXECUTION_LAYOUT_SYMBOLS})
+
+
+def _validate_revalidation_heads(current: dict, tested: dict) -> None:
+    # Offline analysis may advance NaxSoftware; the tested source is separately
+    # hashed from its recorded commit and every executed ELF is hash-checked.
+    if (set(current) != set(tested) or not tested.get("naxsoftware") or
+            not current.get("naxsoftware") or
+            any(current[name] != tested[name]
+                for name in ("vexiiriscv", "spike", "rvls"))):
+        raise Phase4Error("historical/current model HEADs differ")
+
+
+def _committed_source_fingerprint(nax: Path, revision: str) -> dict[str, Any]:
+    """Recompute the tracked dirtygen fingerprint from a commit, not the worktree."""
+    paths = git(nax, "ls-tree", "-r", "--name-only", revision,
+                "--", "benchmarks/dirtygen").splitlines()
+    rows = []
+    for path in paths:
+        content = subprocess.check_output(
+            ("git", "show", f"{revision}:{path}"), cwd=nax)
+        rows.append({"path": path,
+                     "sha256": hashlib.sha256(content).hexdigest()})
+    return {"sha256": digest(rows), "files": len(rows)}
 
 
 def atomic_json(path: Path, document: Any) -> None:
@@ -189,9 +228,103 @@ def _normalize_command(argv: list[str]) -> list[str]:
     return normalized
 
 
+def _validate_stored_epoch_report(document: dict[str, Any], frozen: dict,
+                                  backend: str) -> None:
+    """Recheck normalized, hash-closed report data without rereading console."""
+    if (document.get("schema") not in (
+            "shdlt-h1-random-phase4-report-v1",
+            "shdlt-h1-random-gate-report-v1") or
+            document.get("status") != "PASS" or
+            document.get("trace") != {"status": "NOT_COLLECTED",
+                                      "requested": False, "generated": False,
+                                      "lifecycles": None}):
+        raise Phase4Error("stored epoch report identity/trace contract differs")
+    if document["schema"] == "shdlt-h1-random-phase4-report-v1":
+        if (document.get("timing_scope") != "EPOCH_V2" or
+                document.get("comparison_role") != "FORMAL_EPOCH"):
+            raise Phase4Error("stored phase-4 epoch report scope differs")
+        normalized = document
+    else:
+        normalized = document.get("samples")
+        if (not isinstance(normalized, dict) or
+                normalized.get("status") != "PASS" or
+                normalized.get("timing_scope") != "EPOCH_V2" or
+                normalized.get("backend") != backend):
+            raise Phase4Error("stored phase-3 nested epoch report scope differs")
+    rows = normalized.get("samples")
+    if not isinstance(rows, list) or len(rows) != RAW:
+        raise Phase4Error("stored epoch report must contain six samples")
+    dirty = frozen["oracle"]["distinct_dirty_pages"]
+    bitmap = frozen["bitmap"]
+    not_collected = ("full_pte_template_errors", "register_errors",
+                     "rearm_prestate_errors", "rearm_readback_errors")
+    zero_fields = (
+        "missing", "extra", "duplicates", "idx_before", "idx_reset",
+        "pte_entries_scanned", "invalid_log_entries", "reserved_bit_errors",
+        "index_errors", "initial_pte_errors", "pte_errors", "data_errors",
+        "control_errors", "rearm_function_errors", "timing_errors",
+        "fault_gpa_errors", "fault_sepc_errors", "fault_pte_state_errors",
+        "logger_event_errors",
+    )
+    for ordinal, row in enumerate(rows):
+        if (row.get("sample"), row.get("warmup"), row.get("repetition")) != (
+                ordinal, int(ordinal == 0), max(0, ordinal - 1)):
+            raise Phase4Error("stored epoch sample order/warmup differs")
+        if (row.get("status"), row.get("pattern"), row.get("workload_seed"),
+                row.get("simulation_seed"), row.get("hart_count"),
+                row.get("tracked_pages"), row.get("operations"),
+                row.get("canonical_dirty_pages"), row.get("dirty_pages"),
+                row.get("expected_bitmap0"), row.get("expected_bitmap1"),
+                row.get("canonical_bitmap0"), row.get("canonical_bitmap1"),
+                row.get("rearm_pages"), row.get("hfence_acks"),
+                row.get("reset_acks"), row.get("actual_cause")) != (
+                0, frozen["meta"]["pattern"], frozen["meta"]["workload_seed"],
+                2, 1, 128, 512, dirty, dirty, bitmap[0], bitmap[1],
+                bitmap[0], bitmap[1], dirty, 1, 1, 10):
+            raise Phase4Error(f"stored epoch functional signature differs at sample {ordinal}")
+        if any(row.get(field) != 0 for field in zero_fields):
+            raise Phase4Error(f"stored epoch error/oracle field nonzero at sample {ordinal}")
+        status = row.get("collection_status")
+        if (not isinstance(status, dict) or
+                any(status.get(field) != "NOT_COLLECTED" or
+                    row.get(field) is not None for field in not_collected)):
+            raise Phase4Error("stored epoch NOT_COLLECTED fields are not explicit nulls")
+        timing_row = dict(row)
+        timing_row.pop("collection_status", None)
+        for field in not_collected:
+            timing_row[field] = "NOT_COLLECTED"
+        try:
+            timing._validate_timing(timing_row, "single", [],
+                                    f"stored report sample {ordinal}")
+        except timing.ReportError as error:
+            raise Phase4Error(str(error)) from error
+        if row.get("workload_cycles", 0) <= 0 or row.get("workload_instret", 0) <= 0:
+            raise Phase4Error(f"stored epoch workload counters empty at sample {ordinal}")
+        if backend == "WP_DIRTY":
+            for field in ("wp_faults", "unique_faults", "pte_transitions",
+                          "fault_hfences", "retry_count", "reprotect_pages"):
+                if row.get(field) != dirty:
+                    raise Phase4Error(f"stored WP {field} differs at sample {ordinal}")
+            for field in ("duplicate_faults", "idx_after", "raw_log_entries",
+                          "committed_log_entries"):
+                if row.get(field) != 0:
+                    raise Phase4Error(f"stored WP {field} nonzero at sample {ordinal}")
+        elif backend == "SHDLT":
+            for field in ("idx_after", "raw_log_entries", "committed_log_entries"):
+                if row.get(field) != dirty:
+                    raise Phase4Error(f"stored SHDLT {field} differs at sample {ordinal}")
+            for field in ("wp_faults", "unique_faults", "duplicate_faults",
+                          "pte_transitions", "fault_hfences", "retry_count"):
+                if row.get(field) != 0:
+                    raise Phase4Error(f"stored SHDLT {field} nonzero at sample {ordinal}")
+        else:
+            raise Phase4Error(f"invalid stored epoch backend {backend}")
+
+
 def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                            phase2_artifacts: list[dict], current_heads: dict,
-                           gitlinks: dict) -> tuple[dict, list[dict]]:
+                           gitlinks: dict, *,
+                           reparse_console: bool = True) -> tuple[dict, list[dict]]:
     gate_files = _sha_files(gate_dir, PHASE3_NAMES)
     gate_results = json.loads((gate_dir / "gate-results.json").read_text())
     manifest = json.loads((gate_dir / "manifest.json").read_text())
@@ -219,10 +352,15 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
             raise Phase4Error(f"Phase 3 {component} HEAD differs")
     old_nax_head = gate_inputs.get("heads", {}).get("naxsoftware")
     current_nax = repo / "ext/NaxSoftware"
-    changes = git(current_nax, "diff", "--name-status", old_nax_head, "HEAD").splitlines()
+    comparison_head = "HEAD" if reparse_console else current_heads["naxsoftware"]
+    changes = git(current_nax, "diff", "--name-status", old_nax_head,
+                  comparison_head).splitlines()
     _validate_phase3_change_set(changes)
     old_source = gate_inputs.get("source", {})
-    current_source = gate_runner.source_fingerprint(current_nax)
+    current_source = (gate_runner.source_fingerprint(current_nax)
+                      if reparse_console else
+                      _committed_source_fingerprint(
+                          current_nax, current_heads["naxsoftware"]))
     if current_source["files"] != old_source.get("files", -1) + len(PHASE3_ADDED_PATHS):
         raise Phase4Error("tracked dirtygen source count changed beyond Phase-4 additions")
     phase2_by_key = {(row["pattern"].lower(), row["workload_seed"], row["backend"]): row
@@ -268,12 +406,16 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
         frozen = report.load_input(
             bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences/"
             f"{item['pattern']}-ws2")
-        with console_path.open(errors="replace") as stream:
-            parsed = report.parse_console(stream, reference=False)
-        validated = report.validate_console(
-            parsed, frozen, backend=item["backend"].upper().replace("-", "_"))
-        if validated != stored_report.get("samples"):
-            raise Phase4Error(f"Phase-3 parsed report differs: {key}")
+        if reparse_console:
+            with console_path.open(errors="replace") as stream:
+                parsed = report.parse_console(stream, reference=False)
+            validated = report.validate_console(
+                parsed, frozen, backend=item["backend"].upper().replace("-", "_"))
+            if validated != stored_report.get("samples"):
+                raise Phase4Error(f"Phase-3 parsed report differs: {key}")
+        else:
+            _validate_stored_epoch_report(
+                stored_report, frozen, item["backend"].upper().replace("-", "_"))
         selection = old_gate.Selection("single", "unique", 128, 1,
                                        item["backend"], "", "")
         expected_command = old_gate.command(
@@ -293,7 +435,9 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                "console": str(console_path), "console_sha256": sha256(console_path),
                "trace_status": "NOT_COLLECTED", "metadata": metadata,
                "report_document": stored_report,
-               "layout_sha256": digest(artifact["addresses"])}
+               "layout_sha256": digest(artifact["addresses"]),
+               "execution_layout_sha256": execution_layout_sha256(
+                   artifact["addresses"])}
         reused[key] = row
         gate_rows.append({"source_id": row["source_id"],
                           "metadata_sha256": row["metadata_sha256"],
@@ -462,6 +606,8 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
             "timed_window_sha256": artifact["timed_window_sha256"],
             "sequence_sha256": artifact["sequence_sha256"],
             "layout_sha256": digest(artifact["addresses"]),
+            "execution_layout_sha256": execution_layout_sha256(
+                artifact["addresses"]),
             "selection": artifact["selection"],
             "validation_profile": validation_profile,
             "rearm_impl_id": rearm_impl_id,
@@ -610,6 +756,8 @@ def _reused_result(reused: dict, group: dict, backend: str) -> dict:
     return {"metadata": {**metadata, "reused": True,
                           "phase4_source_id": _source_id(_new_item(group, backend)),
                           "layout_sha256": row["layout_sha256"],
+                          "execution_layout_sha256":
+                              row["execution_layout_sha256"],
                           "simulation_seed": 2,
                           "trace_status": "NOT_COLLECTED",
                           "finished_monotonic_ns": metadata["finished_monotonic_ns"],
@@ -762,15 +910,38 @@ def _all_reused_pairs(groups: list[dict], reused_rows: dict) -> list[dict]:
 
 def _validate_reference(reference: dict, epoch_reports: list[dict]) -> None:
     reference_samples = reference["report"]["samples"]
-    for epoch in epoch_reports:
-        if epoch["metadata"]["pattern"] != reference["metadata"]["pattern"] or \
-                epoch["metadata"]["workload_seed"] != reference["metadata"]["workload_seed"]:
-            continue
+    matching = [epoch for epoch in epoch_reports
+                if epoch["metadata"]["pattern"] == reference["metadata"]["pattern"]
+                and epoch["metadata"]["workload_seed"] ==
+                reference["metadata"]["workload_seed"]]
+    matched_epoch_sources = len(matching)
+    expected_sources = {("E0", backend) for backend in BACKENDS} | \
+                       {("E1", backend) for backend in BACKENDS}
+    actual_sources = {(epoch["metadata"].get("block"),
+                       epoch["metadata"].get("backend")) for epoch in matching}
+    if matched_epoch_sources != 4 or actual_sources != expected_sources:
+        raise Phase4Error(
+            f"NO_TRACKING reference matched sources {sorted(actual_sources)}, "
+            "expected E0/E1 x WP_DIRTY/SHDLT")
+    for epoch in matching:
         for field in ("sequence_sha256", "guest_sha256", "timed_window_sha256",
-                      "layout_sha256", "cpu_config_sha256", "heads", "gitlinks"):
+                      "execution_layout_sha256", "cpu_config_sha256", "gitlinks"):
             if epoch["metadata"][field] != reference["metadata"][field]:
                 raise Phase4Error(f"NO_TRACKING reference execution differs in {field}")
+        epoch_heads = epoch["metadata"].get("heads", {})
+        reference_heads = reference["metadata"].get("heads", {})
+        if any(epoch_heads.get(component) != reference_heads.get(component)
+               for component in ("vexiiriscv", "spike", "rvls")):
+            raise Phase4Error("NO_TRACKING reference execution differs in ISA/model HEAD")
+        if (not epoch["metadata"].get("reused") and
+                epoch_heads.get("naxsoftware") !=
+                reference_heads.get("naxsoftware")):
+            raise Phase4Error("NO_TRACKING reference execution differs in NaxSoftware HEAD")
         rows = epoch["report"]["samples"]
+        if isinstance(rows, dict):
+            rows = rows.get("samples")
+        if not isinstance(rows, list):
+            raise Phase4Error("epoch report sample list is not normalized")
         if len(rows) != len(reference_samples):
             raise Phase4Error("NO_TRACKING/epoch raw sample counts differ")
         for left, right in zip(rows, reference_samples):
@@ -781,6 +952,456 @@ def _validate_reference(reference: dict, epoch_reports: list[dict]) -> None:
                     epoch["metadata"]["sequence_sha256"] !=
                     reference["metadata"]["sequence_sha256"]):
                 raise Phase4Error("NO_TRACKING reference key differs from epoch input")
+
+
+def _validate_stored_reference_report(document: dict[str, Any],
+                                      metadata: dict[str, Any],
+                                      frozen: dict) -> None:
+    if (document.get("schema") != "shdlt-h1-random-phase4-report-v1" or
+            document.get("status") != "PASS" or
+            document.get("timing_scope") != "GUEST_WORKLOAD_ONLY" or
+            document.get("comparison_role") != "REFERENCE_ONLY" or
+            document.get("trace") != {"status": "NOT_COLLECTED",
+                                      "requested": False, "generated": False,
+                                      "lifecycles": None}):
+        raise Phase4Error("stored NO_TRACKING report identity/trace contract differs")
+    if (metadata.get("backend") != "no-tracking" or
+            metadata.get("pattern") != frozen["meta"]["pattern"].lower() or
+            metadata.get("workload_seed") != frozen["meta"]["workload_seed"]):
+        raise Phase4Error("stored NO_TRACKING source identity differs from frozen input")
+    rows = document.get("samples")
+    if not isinstance(rows, list) or len(rows) != RAW:
+        raise Phase4Error("stored NO_TRACKING report must contain six samples")
+    for ordinal, row in enumerate(rows):
+        if (row.get("sample"), row.get("warmup"), row.get("repetition")) != (
+                ordinal, int(ordinal == 0), max(0, ordinal - 1)):
+            raise Phase4Error("stored NO_TRACKING sample order/warmup differs")
+        if (not isinstance(row.get("workload_cycles"), int) or
+                row["workload_cycles"] <= 0 or
+                not isinstance(row.get("workload_instret"), int) or
+                row["workload_instret"] <= 0 or
+                row.get("epoch_cycles") is not None):
+            raise Phase4Error("stored NO_TRACKING workload/reference scope differs")
+
+
+def _evidence_path(root: Path, value: str, label: str) -> Path:
+    path = Path(value).resolve()
+    try:
+        path.relative_to(root.resolve())
+    except ValueError as error:
+        raise Phase4Error(f"{label} escapes the historical campaign directory") from error
+    if not path.is_file():
+        raise Phase4Error(f"{label} is missing: {path}")
+    return path
+
+
+def _verify_existing_source(repo: Path, campaign_root: Path,
+                            execution: dict[str, Any], inputs: dict[str, Any],
+                            artifacts: dict[tuple[str, int, str], dict],
+                            frozen_inputs: dict[tuple[str, int], dict],
+                            host_timeout: int) -> dict[str, Any]:
+    metadata_path = _evidence_path(campaign_root, execution["metadata"],
+                                   "source metadata")
+    if sha256(metadata_path) != execution.get("metadata_sha256"):
+        raise Phase4Error(f"source metadata hash drift: {execution.get('source_id')}")
+    metadata = json.loads(metadata_path.read_text())
+    raw_metadata = metadata
+    if (metadata.get("source_id") != execution.get("source_id") or
+            metadata.get("status") != "passed" or
+            metadata.get("exit_code") != 0 or metadata.get("timed_out") is not False or
+            metadata.get("mode") != "architecture" or
+            metadata.get("trace_mode") != "disabled" or
+            metadata.get("trace_requested") is not False or
+            metadata.get("trace_generated") is not False or
+            metadata.get("trace_status") != "NOT_COLLECTED"):
+        raise Phase4Error(f"source execution/trace metadata is not PASS: {execution.get('source_id')}")
+    report_path = _evidence_path(campaign_root, metadata.get("report", ""),
+                                 "source report")
+    console_path = metadata_path.parent / "console.log"
+    if not console_path.is_file():
+        raise Phase4Error(f"source console is missing: {console_path}")
+    if (sha256(report_path) != metadata.get("report_sha256") or
+            sha256(console_path) != metadata.get("console_sha256")):
+        raise Phase4Error(f"report/console hash drift: {execution.get('source_id')}")
+    document = json.loads(report_path.read_text())
+    if document.get("source_id") != metadata.get("source_id"):
+        raise Phase4Error("source report and metadata identities differ")
+
+    pattern = metadata.get("pattern")
+    seed = metadata.get("workload_seed")
+    backend = metadata.get("backend")
+    if backend == "no-tracking":
+        key = (pattern, seed, backend)
+        item = {"pattern": pattern, "workload_seed": seed, "backend": backend}
+    else:
+        key = (metadata.get("block"), pattern, seed, backend)
+        item = {"block": metadata.get("block"), "pattern": pattern,
+                "workload_seed": seed, "backend": backend,
+                "mode": "architecture", "trace_mode": "disabled"}
+    try:
+        artifact = artifacts[(pattern, seed, backend)]
+        frozen = frozen_inputs[(pattern, seed)]
+    except KeyError as error:
+        raise Phase4Error(f"unexpected source key: {key}") from error
+    if (metadata.get("elf_sha256") != artifact["elf_sha256"] or
+            Path(metadata.get("elf", "")).resolve() != Path(artifact["elf"]).resolve() or
+            metadata.get("guest_sha256") != artifact["guest_sha256"] or
+            metadata.get("timed_window_sha256") != artifact["timed_window_sha256"] or
+            metadata.get("sequence_sha256") != artifact["sequence_sha256"] or
+            metadata.get("layout_sha256") != digest(artifact["addresses"])):
+        raise Phase4Error(f"ELF/guest/window/full-layout provenance differs: {key}")
+    execution_layout = execution_layout_sha256(artifact["addresses"])
+    if (metadata.get("execution_layout_sha256") is not None and
+            metadata["execution_layout_sha256"] != execution_layout):
+        raise Phase4Error(f"shared execution-layout provenance differs: {key}")
+    metadata = {**metadata, "execution_layout_sha256": execution_layout}
+    if (metadata.get("heads") != inputs["heads"] or
+            metadata.get("gitlinks") != inputs["gitlinks"] or
+            metadata.get("source_sha256") != inputs["source"]["sha256"] or
+            metadata.get("simulation_seed") != 2 or
+            metadata.get("host_timeout_seconds") != host_timeout or
+            metadata.get("cpu_config_sha256") != digest(
+                {"cmd": metadata["command"][4:
+                      metadata["command"].index("--load-elf")],
+                 "ready": "1.01", "latency": 0, "seed": 2}) or
+            metadata.get("command_sha256") != digest(metadata.get("command"))):
+        raise Phase4Error(f"source command/config/input fingerprint differs: {key}")
+    selection = old_gate.Selection("single", "unique", 128, 1,
+                                   backend, "", "")
+    expected_name = "h1-random-phase4-" + metadata["source_id"].lower().replace(":", "-")
+    expected_command = old_gate.command(
+        repo, selection, "architecture", expected_name,
+        Path(artifact["elf"]), "disabled")
+    if _normalize_command(metadata["command"]) != \
+            _normalize_command(expected_command):
+        raise Phase4Error(f"source command differs from frozen campaign contract: {key}")
+    validation_profile, rearm_impl_id = _profile_metadata(backend, artifact)
+    if (metadata.get("selection") != artifact.get("selection") or
+            metadata.get("validation_profile") != validation_profile or
+            metadata.get("rearm_impl_id") != rearm_impl_id):
+        raise Phase4Error(f"source ELF selection identity differs: {key}")
+    if not metadata.get("started_monotonic_ns") or not metadata.get("finished_monotonic_ns") or \
+            metadata["finished_monotonic_ns"] <= metadata["started_monotonic_ns"]:
+        raise Phase4Error(f"source execution interval is invalid: {key}")
+    if backend == "no-tracking":
+        _validate_stored_reference_report(document, metadata, frozen)
+    else:
+        _validate_stored_epoch_report(
+            document, frozen, backend.upper().replace("-", "_"))
+    return {"key": key, "metadata": metadata, "report": document,
+            "raw_metadata": raw_metadata,
+            "metadata_path": str(metadata_path),
+            "metadata_sha256": sha256(metadata_path),
+            "report_sha256": sha256(report_path),
+            "console_sha256": sha256(console_path)}
+
+
+def revalidate_existing(repo: Path, source_output: Path, output: Path,
+                        phase2_dir: Path | None = None,
+                        phase3_dir: Path | None = None) -> dict[str, Any]:
+    """Close a completed Phase-4 run offline after a validator-only correction."""
+    repo = repo.resolve()
+    nax = repo / "ext/NaxSoftware"
+    bench = nax / "benchmarks/dirtygen"
+    phase_root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
+    source_output = source_output.resolve()
+    output = output.resolve()
+    if output.exists():
+        raise Phase4Error(f"refusing to overwrite corrected closure {output}")
+    if not source_output.is_dir() or source_output == output:
+        raise Phase4Error("historical campaign directory is missing or aliases output")
+    phase2_dir = (phase2_dir or phase_root / "phase2-final-v10").resolve()
+    phase3_dir = (phase3_dir or phase_root / "phase3-functional-gate-rerun1").resolve()
+    source_results_path = source_output / "results.json"
+    source_inputs_path = source_output / "inputs.json"
+    source_manifest_path = source_output / "campaign/manifest.json"
+    for path in (source_results_path, source_inputs_path, source_manifest_path,
+                 source_output / "input-matrix.json"):
+        if not path.is_file():
+            raise Phase4Error(f"historical campaign evidence missing: {path}")
+    source_results = json.loads(source_results_path.read_text())
+    inputs = json.loads(source_inputs_path.read_text())
+    manifest = json.loads(source_manifest_path.read_text())
+    input_matrix = json.loads((source_output / "input-matrix.json").read_text())
+    original_failure = "NO_TRACKING reference execution differs in layout_sha256"
+    if (source_results.get("status") != "FAIL" or
+            source_results.get("failure") != original_failure or
+            manifest.get("status") != "FAIL" or
+            manifest.get("failure") != original_failure):
+        raise Phase4Error("historical Phase-4 campaign is not the known validator-only failure")
+    if (manifest.get("inputs_sha256") != sha256(source_inputs_path) or
+            inputs.get("suite") != SUITE or manifest.get("suite") != SUITE):
+        raise Phase4Error("historical Phase-4 inputs/manifest do not close")
+
+    heads = inputs.get("heads", {})
+    gitlinks = inputs.get("gitlinks", {})
+    current_heads = {"vexiiriscv": git(repo, "rev-parse", "HEAD"),
+                     "naxsoftware": git(nax, "rev-parse", "HEAD"),
+                     "spike": git(repo / "ext/riscv-isa-sim", "rev-parse", "HEAD"),
+                     "rvls": git(repo / "ext/rvls", "rev-parse", "HEAD")}
+    _validate_revalidation_heads(current_heads, heads)
+    if manifest.get("heads") != heads:
+        raise Phase4Error("historical repository HEADs differ between records")
+    if (gate_runner.indexed_gitlinks(repo) != gitlinks or
+            manifest.get("gitlinks") != gitlinks):
+        raise Phase4Error("historical/current top-level gitlinks differ")
+    top_index = git(repo, "ls-files", "-s", "ext/NaxSoftware",
+                    "ext/riscv-isa-sim", "ext/rvls")
+    if inputs.get("top_index_gitlinks") != top_index:
+        raise Phase4Error("historical top-level gitlink index text differs")
+    committed_source = _committed_source_fingerprint(nax, heads["naxsoftware"])
+    if committed_source != inputs.get("source"):
+        raise Phase4Error("historical tracked source fingerprint does not match tested HEAD")
+
+    phase2_provenance, artifact_rows, _ = _verify_phase2(bench, phase2_dir)
+    if phase2_provenance != inputs.get("phase2"):
+        raise Phase4Error("Phase-2 frozen inputs differ from Phase-4 recorded provenance")
+    phase3_provenance, reused_list = _phase3_reused_sources(
+        repo, bench, phase3_dir, artifact_rows, heads, gitlinks,
+        reparse_console=False)
+    if phase3_provenance != inputs.get("phase3_gate"):
+        raise Phase4Error("Phase-3 gate inputs differ from Phase-4 recorded provenance")
+    reused = {(row["metadata"]["pattern"], 2,
+               row["metadata"]["backend"]): row for row in reused_list}
+
+    if (manifest.get("e0_barrier") != "PASS" or
+            manifest.get("e1_barrier") != "PASS" or
+            manifest.get("e0_pair_groups") != 9 or
+            manifest.get("e1_pair_groups") != 9 or
+            manifest.get("e0_reused_groups") != 3 or
+            len(manifest.get("pair_groups", [])) != 15 or
+            len(manifest.get("executed_sources", [])) != 39 or
+            len(manifest.get("sources", [])) != 36):
+        raise Phase4Error("historical Phase-4 source/pair/barrier counts are incomplete")
+    expected_schedule = dry_run()
+    params = input_matrix.get("parameters", {})
+    if (params.get("simulation_seed") != 2 or params.get("workload_seeds") != list(SEEDS) or
+            params.get("warmups") != 1 or params.get("measured_repetitions") != 5 or
+            params.get("trace") != "disabled" or params.get("cycle_limit") != 2_000_000_000 or
+            params.get("hart_count") != 1 or params.get("tracked_pages") != 128 or
+            params.get("operations") != 512 or
+            params.get("dbus_ready_factor") != "1.01" or
+            params.get("memory_latency") != 0 or
+            input_matrix.get("schema") != "shdlt-h1-random-phase4-input-matrix-v1" or
+            params.get("host_timeout_seconds") != manifest.get("host_timeout_seconds") or
+            params.get("jobs") != manifest.get("jobs")):
+        raise Phase4Error("historical Phase-4 execution configuration differs")
+    expected_sequences = {}
+    frozen_inputs = {}
+    for pattern in PATTERNS:
+        for seed in SEEDS:
+            frozen = report.load_input(
+                phase_root / "phase1-sequences" / f"{pattern}-ws{seed}")
+            frozen_inputs[(pattern, seed)] = frozen
+            expected_sequences[(pattern, seed)] = frozen
+    artifact_map = _artifact_index(artifact_rows)
+    recorded_artifacts = input_matrix.get("artifacts", [])
+    if len(recorded_artifacts) != len(artifact_rows):
+        raise Phase4Error("historical input matrix artifact list is incomplete")
+    for row in artifact_rows:
+        key = (row["pattern"].lower(), row["workload_seed"], row["backend"])
+        recorded = next((item for item in recorded_artifacts
+                         if (item["pattern"].lower(), item["workload_seed"],
+                             item["backend"]) == key), None)
+        if recorded != row:
+            raise Phase4Error(f"historical input matrix artifact drift: {key}")
+    for (pattern, seed), frozen in expected_sequences.items():
+        sequence = input_matrix.get("sequences", {}).get(f"{pattern}:ws{seed}")
+        if (not sequence or sequence.get("sequence_sha256") !=
+                frozen["sequence_sha256"] or sequence.get("offline_oracle") !=
+                frozen["oracle"]):
+            raise Phase4Error(f"historical sequence/oracle drift: {pattern} ws{seed}")
+
+    expected_epoch = {}
+    reused_keys = set()
+    for block in ("E0", "E1"):
+        for group in phase4_groups(block):
+            for backend in BACKENDS:
+                key = (block, group["pattern"], group["workload_seed"], backend)
+                if block == "E0" and group["workload_seed"] == 2:
+                    reused_keys.add((group["pattern"], 2, backend))
+                else:
+                    expected_epoch[key] = None
+    expected_reference_ids = {
+        f"REFERENCE:{pattern}:ws{seed}" for pattern in PATTERNS for seed in SEEDS}
+    expected_fresh_ids = {
+        f"{block}:{pattern}:ws{seed}:{backend}"
+        for block in ("E0", "E1") for pattern in PATTERNS for seed in SEEDS
+        for backend in BACKENDS
+        if not (block == "E0" and seed == 2)}
+    expected_reused_ids = {
+        f"E0:{pattern}:ws2:{backend}"
+        for pattern in PATTERNS for backend in BACKENDS}
+    execution_rows = manifest["executed_sources"]
+    execution_by_id = {row.get("source_id"): row for row in execution_rows}
+    if len(execution_by_id) != len(execution_rows) or \
+            set(execution_by_id) != expected_fresh_ids | expected_reference_ids:
+        raise Phase4Error("historical executed-source identity set is incomplete/duplicated")
+    fresh_manifest = {row.get("source_id"): row for row in manifest["sources"]
+                      if row.get("metadata")}
+    reused_manifest = {row.get("source_id") for row in manifest["sources"]
+                       if row.get("reused")}
+    if (set(fresh_manifest) != expected_fresh_ids or
+            reused_manifest != expected_reused_ids):
+        raise Phase4Error("historical campaign source ledger identity set differs")
+
+    epoch_results: dict[tuple[str, str, int, str], dict] = {}
+    reference_results: dict[tuple[str, int], dict] = {}
+    for source_id, execution in execution_by_id.items():
+        result = _verify_existing_source(repo, source_output, execution,
+                                         inputs, artifact_map, frozen_inputs,
+                                         manifest["host_timeout_seconds"])
+        metadata = result["metadata"]
+        if (source_id in fresh_manifest and
+                fresh_manifest[source_id].get("metadata") != result["raw_metadata"]):
+            raise Phase4Error(f"manifest embedded metadata differs: {source_id}")
+        if metadata.get("backend") == "no-tracking":
+            key = (metadata["pattern"], metadata["workload_seed"])
+            if key in reference_results:
+                raise Phase4Error(f"duplicate reference source: {key}")
+            reference_results[key] = result
+        else:
+            key = (metadata["block"], metadata["pattern"],
+                   metadata["workload_seed"], metadata["backend"])
+            if key not in expected_epoch or key in epoch_results:
+                raise Phase4Error(f"unexpected/duplicate architecture source: {key}")
+            epoch_results[key] = result
+    if set(epoch_results) != set(expected_epoch) or \
+            set(reference_results) != {(pattern, seed) for pattern in PATTERNS
+                                       for seed in SEEDS}:
+        raise Phase4Error("historical source result set does not close")
+
+    for (pattern, seed, backend), reused_row in reused.items():
+        key = ("E0", pattern, seed, backend)
+        if key in epoch_results or seed != 2:
+            raise Phase4Error(f"duplicate/unexpected reused source: {key}")
+        artifact = artifact_map[(pattern, seed, backend)]
+        metadata = reused_row["metadata"]
+        if (metadata.get("status") != "passed" or
+                metadata.get("elf_sha256") != artifact["elf_sha256"] or
+                metadata.get("guest_sha256") != artifact["guest_sha256"] or
+                metadata.get("timed_window_sha256") != artifact["timed_window_sha256"] or
+                metadata.get("sequence_sha256") != artifact["sequence_sha256"]):
+            raise Phase4Error(f"reused Phase-3 source identity differs: {key}")
+        group = next(group for group in phase4_groups("E0")
+                     if group["pattern"] == pattern and group["workload_seed"] == seed)
+        epoch_results[key] = _reused_result(reused, group, backend)
+    if len(epoch_results) != 36:
+        raise Phase4Error("architecture sources do not close to 36")
+
+    expected_groups = {(block, pattern, seed): next(
+        group for group in phase4_groups(block)
+        if group["pattern"] == pattern and group["workload_seed"] == seed)
+        for block in ("E0", "E1") for pattern in PATTERNS for seed in SEEDS}
+    stored_pairs = {}
+    for stored in manifest["pair_groups"]:
+        group = stored.get("group", {})
+        key = (group.get("block"), group.get("pattern"), group.get("workload_seed"))
+        if key not in expected_groups or key in stored_pairs or \
+                stored.get("status") != "PASS" or stored.get("measured_pair_count") != 5:
+            raise Phase4Error(f"historical pair group identity/status differs: {key}")
+        stored_pairs[key] = stored
+    expected_stored_pairs = set(expected_groups) - {
+        ("E0", pattern, 2) for pattern in PATTERNS}
+    if set(stored_pairs) != expected_stored_pairs:
+        raise Phase4Error("historical pair-group closure is incomplete")
+
+    pair_closure = []
+    for key, group in expected_groups.items():
+        first = epoch_results[(group["block"], group["pattern"],
+                               group["workload_seed"], group["backend_order"][0])]
+        second = epoch_results[(group["block"], group["pattern"],
+                                group["workload_seed"], group["backend_order"][1])]
+        pair = verify_backend_pair(group, first, second)
+        if key in stored_pairs and pair != stored_pairs[key]:
+            raise Phase4Error(f"stored pair closure differs when recomputed: {key}")
+        pair_closure.append(pair)
+    if (len(pair_closure) != 18 or
+            sum(item["measured_pair_count"] for item in pair_closure) != 90):
+        raise Phase4Error("corrected backend pair closure is not 18 groups/90 repetitions")
+
+    for (pattern, seed), reference_result in reference_results.items():
+        matched = [value for value in epoch_results.values()
+                   if value["metadata"]["pattern"] == pattern and
+                   value["metadata"]["workload_seed"] == seed]
+        _validate_reference(reference_result, matched)
+    if len(reference_results) != 9:
+        raise Phase4Error("NO_TRACKING reference count does not close to nine")
+
+    output.mkdir(parents=True)
+    output_inputs = {
+        "schema": "shdlt-h1-random-phase4-corrected-closure-inputs-v1",
+        "validation_method": "OFFLINE_REVALIDATION",
+        "simulations_executed": 0,
+        "original_campaign": str(source_output),
+        "original_campaign_status": "FAIL_PRESERVED",
+        "original_failure": original_failure,
+        "original_inputs_sha256": sha256(source_inputs_path),
+        "original_manifest_sha256": sha256(source_manifest_path),
+        "original_results_sha256": sha256(source_results_path),
+        "heads": heads, "gitlinks": gitlinks,
+        "analysis_heads": current_heads,
+        "committed_source_fingerprint": committed_source,
+        "phase2": phase2_provenance, "phase3_gate": phase3_provenance,
+        "execution_layout_symbols": list(EXECUTION_LAYOUT_SYMBOLS),
+        "campaign_tool_sha256": sha256(Path(__file__)),
+        "phase4_source_count": len(execution_rows),
+    }
+    atomic_json(output / "inputs.json", output_inputs)
+    reference_doc = {
+        "schema": "shdlt-h1-random-reference-results-v1",
+        "status": "PASS", "source_count": 9,
+        "raw_samples": 54, "measured_samples": 45,
+        "timing_scope": "GUEST_WORKLOAD_ONLY",
+        "comparison_role": "REFERENCE_ONLY",
+        "sources": [{"source_id": value["metadata"]["source_id"],
+                     "metadata_sha256": value["metadata_sha256"],
+                     "report_sha256": value["report_sha256"],
+                     "console_sha256": value["console_sha256"],
+                     "execution_layout_sha256":
+                         value["metadata"]["execution_layout_sha256"]}
+                    for _, value in sorted(reference_results.items())]}
+    atomic_json(output / "reference/reference-results.json", reference_doc)
+    pair_doc = {"schema": "shdlt-h1-random-phase4-pair-closure-v1",
+                "status": "PASS", "groups": pair_closure,
+                "group_count": 18, "measured_pair_count": 90,
+                "performance_metrics": "NOT_ANALYZED_IN_PHASE4"}
+    atomic_json(output / "campaign/pair-closure.json", pair_doc)
+    review_lines = [
+        "# Phase 4 Corrected Offline Closure", "",
+        "Status: PASS (offline evidence closure; no simulation was run).", "",
+        "The original Phase-4 campaign remains FAIL in its original directory. Its failure was the cross-profile comparison of the full ELF symbol-address hash. The random-input descriptor is profile metadata placed after profile-dependent `.text`; it moved while the guest code, timed window, workload input, page/data layout, PTE layout and executable symbols used for the tested path stayed identical.",
+        "The corrected validator retains the full address hash for artifact identity and compares a separately named execution-layout hash over shared runtime/workload symbols. It also requires every NO_TRACKING reference to match exactly four sources: E0/E1 × WP_DIRTY/SHDLT. Phase-3 reused reports were hash-checked and their stored normalized samples checked without reparsing consoles.",
+        "", "- Architecture closure: 36 sources, 216 raw samples, 180 measured samples, 18 backend groups and 90 measured WP/SHDLT pairs.",
+        "- Fresh Phase-4 sources: 30 epoch sources plus 9 NO_TRACKING references; six E0 seed-2 epoch sources were reused from the passing Phase-3 gate.",
+        "- NO_TRACKING remains `GUEST_WORKLOAD_ONLY / REFERENCE_ONLY`: 9 sources, 54 raw and 45 measured samples.",
+        "- Primary trace collection: disabled / NOT_COLLECTED; this closure does not claim physical lifecycle evidence.",
+        "- Timing and functional checks were performed against hash-closed stored reports; consoles were hash-verified but not reparsed.",
+        "- No TestBench/RVLS process, ELF build, or new measurement was launched.",
+        "", "Next stop: `H1_RANDOM_COMPARISON_READY`.", ""]
+    review_path = output / "PHASE4_CORRECTED_REVIEW.md"
+    review_path.write_text("\n".join(review_lines))
+    verdict = {
+        "schema": "shdlt-h1-random-phase4-corrected-closure-results-v1",
+        "status": "PASS", "validation_method": "OFFLINE_REVALIDATION",
+        "simulations_executed": 0,
+        "original_campaign_status": "FAIL_PRESERVED",
+        "original_failure": original_failure,
+        "architecture_sources": 36, "architecture_raw_samples": 216,
+        "architecture_measured_samples": 180, "backend_groups": 18,
+        "measured_backend_pairs": 90,
+        "phase4_fresh_epoch_sources": 30, "reused_phase3_epoch_sources": 6,
+        "reference_sources": 9, "reference_raw_samples": 54,
+        "reference_measured_samples": 45,
+        "trace_status": "NOT_COLLECTED", "console_reparsed": False,
+        "timing_contract": "PASS", "functional_oracles": "PASS",
+        "next_stop": "H1_RANDOM_COMPARISON_READY",
+    }
+    verdict["output_sha256"] = {
+        str(path.relative_to(output)): sha256(path)
+        for path in sorted(output.rglob("*")) if path.is_file()}
+    atomic_json(output / "results.json", verdict)
+    return verdict
 
 
 def run(repo: Path, output: Path, host_timeout: int = 14400,
@@ -1027,6 +1648,8 @@ def main(argv: list[str] | None = None) -> int:
     parser_cli.add_argument("--phase2", type=Path)
     parser_cli.add_argument("--phase3", type=Path)
     parser_cli.add_argument("--output", type=Path)
+    parser_cli.add_argument("--revalidate-existing", type=Path,
+                            help="offline-close a known Phase-4 layout-validator failure")
     parser_cli.add_argument("--host-timeout-seconds", type=int, default=14400)
     parser_cli.add_argument("--jobs", type=int, choices=(1, 2), default=2)
     parser_cli.add_argument("--dry-run", action="store_true")
@@ -1037,6 +1660,20 @@ def main(argv: list[str] | None = None) -> int:
     repo = args.repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
+    if args.revalidate_existing:
+        output = (args.output or root /
+                  "phase4-architecture-reference-20261010-corrected-closure-20261011")
+        try:
+            result = revalidate_existing(
+                repo, args.revalidate_existing, output, args.phase2, args.phase3)
+            print(json.dumps(result, indent=2, sort_keys=True))
+            return 0
+        except (Phase4Error, static.AuditError, report.RandomReportError,
+                OSError, json.JSONDecodeError, subprocess.CalledProcessError,
+                ValueError, KeyError) as error:
+            print(f"H1 random Phase 4 offline revalidation: FAIL: {error}",
+                  file=sys.stderr)
+            return 1
     output = (args.output or root / "phase4-architecture-reference-20261010")
     try:
         return run(repo, output, args.host_timeout_seconds, args.jobs,

@@ -36,6 +36,7 @@ def result_for(group: dict, backend: str, start: int, finish: int) -> dict:
                 "workload_seed": group["workload_seed"],
                 "sequence_sha256": "sequence", "guest_sha256": "guest",
                 "timed_window_sha256": "window", "layout_sha256": "layout",
+                "execution_layout_sha256": "execution-layout",
                 "cpu_config_sha256": "cpu", "heads": {"naxsoftware": "head"},
                 "gitlinks": {"ext/NaxSoftware": "gitlink"},
                 "source_sha256": "source", "simulation_seed": 2,
@@ -48,6 +49,34 @@ def result_for(group: dict, backend: str, start: int, finish: int) -> dict:
 
 
 class RandomPhase4Tests(unittest.TestCase):
+    def test_offline_analysis_head_does_not_replace_tested_head(self):
+        tested = {"naxsoftware": "tested", "vexiiriscv": "rtl",
+                  "spike": "spike", "rvls": "rvls"}
+        phase4._validate_revalidation_heads(
+            dict(tested, naxsoftware="analysis"), tested)
+        for component in ("vexiiriscv", "spike", "rvls"):
+            with self.assertRaisesRegex(phase4.Phase4Error, "model HEADs"):
+                phase4._validate_revalidation_heads(
+                    {**tested, component: "drift"}, tested)
+        with self.assertRaises(phase4.Phase4Error):
+            phase4._validate_revalidation_heads(
+                dict(tested, naxsoftware=""), tested)
+
+    def test_execution_layout_excludes_profile_descriptor_address(self):
+        addresses = {name: index * 0x1000
+                     for index, name in enumerate(
+                         phase4.EXECUTION_LAYOUT_SYMBOLS, start=1)}
+        addresses["dirtygen_random_input"] = 0x80003640
+        reference_addresses = dict(addresses,
+                                   dirtygen_random_input=0x80002b80)
+        self.assertEqual(phase4.execution_layout_sha256(addresses),
+                         phase4.execution_layout_sha256(reference_addresses))
+        reference_addresses["dirtygen_random_page_ids"] += 0x1000
+        self.assertNotEqual(phase4.execution_layout_sha256(addresses),
+                            phase4.execution_layout_sha256(reference_addresses))
+        with self.assertRaisesRegex(phase4.Phase4Error, "lacks symbols"):
+            phase4.execution_layout_sha256({"_start": 0})
+
     def test_schedule_closes_counts_and_reuse(self) -> None:
         schedule = phase4.dry_run()
         self.assertEqual(schedule["architecture_sources"], 36)
@@ -185,6 +214,7 @@ class RandomPhase4Tests(unittest.TestCase):
                     "started_monotonic_ns": 10, "finished_monotonic_ns": 20}
         reused = {("uniform_random", 2, "wp-dirty"): {
             "metadata": metadata, "layout_sha256": "layout",
+            "execution_layout_sha256": "execution-layout",
             "report_document": {"samples": {"samples": normalized_samples()}}}}
         result = phase4._reused_result(reused, group, "wp-dirty")
         self.assertEqual(result["metadata"]["simulation_seed"], 2)
@@ -197,26 +227,76 @@ class RandomPhase4Tests(unittest.TestCase):
                                    "guest_sha256": "guest",
                                    "timed_window_sha256": "window",
                                    "layout_sha256": "layout",
+                                   "execution_layout_sha256": "execution-layout",
                                    "cpu_config_sha256": "cpu",
                                    "heads": {"naxsoftware": "head"},
                                    "gitlinks": {"ext/NaxSoftware": "gitlink"}},
                      "report": {"samples": [
                          {"sample": i, "warmup": 1 if i == 0 else 0,
                           "repetition": max(i - 1, 0)} for i in range(6)]}}
-        epoch = {"metadata": {"pattern": "uniform_random",
-                              "workload_seed": 2,
-                              "sequence_sha256": "sequence",
-                              "guest_sha256": "guest",
-                              "timed_window_sha256": "window",
-                              "layout_sha256": "layout",
-                              "cpu_config_sha256": "cpu",
-                              "heads": {"naxsoftware": "head"},
-                              "gitlinks": {"ext/NaxSoftware": "gitlink"}},
-                 "report": {"samples": reference["report"]["samples"]}}
-        phase4._validate_reference(reference, [epoch])
-        epoch["metadata"]["sequence_sha256"] = "drift"
+        epochs = []
+        for index, (block, backend) in enumerate((
+                ("E0", "wp-dirty"), ("E0", "shdlt"),
+                ("E1", "wp-dirty"), ("E1", "shdlt"))):
+            epoch = {"metadata": {"pattern": "uniform_random",
+                                  "workload_seed": 2,
+                                  "block": block, "backend": backend,
+                                  "sequence_sha256": "sequence",
+                                  "guest_sha256": "guest",
+                                  "timed_window_sha256": "window",
+                                  "layout_sha256": f"profile-specific-{index}",
+                                  "execution_layout_sha256": "execution-layout",
+                                  "cpu_config_sha256": "cpu",
+                                  "heads": {"naxsoftware": "head",
+                                            "vexiiriscv": "rtl",
+                                            "spike": "spike",
+                                            "rvls": "rvls"},
+                                  "gitlinks": {"ext/NaxSoftware": "gitlink"},
+                                  "reused": index == 0},
+                     "report": {"samples": reference["report"]["samples"]}}
+            epochs.append(epoch)
+        reference["metadata"]["heads"].update(
+            vexiiriscv="rtl", spike="spike", rvls="rvls")
+        phase4._validate_reference(reference, epochs)
+        epochs[0]["metadata"]["sequence_sha256"] = "drift"
         with self.assertRaisesRegex(phase4.Phase4Error, "execution differs"):
-            phase4._validate_reference(reference, [epoch])
+            phase4._validate_reference(reference, epochs)
+        epochs[0]["metadata"]["sequence_sha256"] = "sequence"
+        epochs[0]["metadata"]["execution_layout_sha256"] = "drift"
+        with self.assertRaisesRegex(phase4.Phase4Error, "execution differs"):
+            phase4._validate_reference(reference, epochs)
+
+    def test_reference_requires_all_e0_e1_backend_sources(self):
+        reference = {"metadata": {"pattern": "uniform_random",
+                                   "workload_seed": 2,
+                                   "sequence_sha256": "sequence",
+                                   "guest_sha256": "guest",
+                                   "timed_window_sha256": "window",
+                                   "execution_layout_sha256": "execution-layout",
+                                   "cpu_config_sha256": "cpu",
+                                   "heads": {"vexiiriscv": "rtl",
+                                             "spike": "spike", "rvls": "rvls",
+                                             "naxsoftware": "head"},
+                                   "gitlinks": {"ext/NaxSoftware": "gitlink"}},
+                     "report": {"samples": [
+                         {"sample": i, "warmup": int(i == 0),
+                          "repetition": max(i - 1, 0)} for i in range(6)]}}
+        with self.assertRaisesRegex(phase4.Phase4Error, "expected E0/E1"):
+            phase4._validate_reference(reference, [])
+
+    def test_reference_rejects_duplicate_epoch_slot(self):
+        reference = {"metadata": {"pattern": "uniform_random",
+                                   "workload_seed": 2},
+                     "report": {"samples": []}}
+        epochs = [{"metadata": {"pattern": "uniform_random",
+                                 "workload_seed": 2,
+                                 "block": block, "backend": backend}}
+                  for block, backend in (("E0", "wp-dirty"),
+                                         ("E0", "wp-dirty"),
+                                         ("E1", "wp-dirty"),
+                                         ("E1", "shdlt"))]
+        with self.assertRaisesRegex(phase4.Phase4Error, "expected E0/E1"):
+            phase4._validate_reference(reference, epochs)
 
     def test_fail_fast_stops_new_groups_and_drains_inflight_group(self) -> None:
         groups = [
