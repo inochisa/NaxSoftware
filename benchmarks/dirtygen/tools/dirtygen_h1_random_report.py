@@ -48,7 +48,8 @@ REFERENCE_BEGIN_FIELDS = ("abi", "timing_scope", "comparison_role",
                           *REFERENCE_INPUT_FIELDS, "configs", "samples")
 REFERENCE_SAMPLE_FIELDS = insert_after(perf.SAMPLE_FIELDS, "operations",
                                        REFERENCE_INPUT_FIELDS)
-END_FIELDS = ("samples", "failures", "status")
+EPOCH_END_FIELDS = ("samples", "failures", "status")
+REFERENCE_END_FIELDS = ("configs", "samples", "failures", "status")
 
 
 def load_input(input_dir: Path) -> dict[str, Any]:
@@ -76,7 +77,7 @@ def parse_console(stream: TextIO, *, reference: bool) -> dict[str, Any]:
     schema = {
         "BEGIN": REFERENCE_BEGIN_FIELDS if reference else EPOCH_BEGIN_FIELDS,
         "SAMPLE": REFERENCE_SAMPLE_FIELDS if reference else EPOCH_SAMPLE_FIELDS,
-        "END": END_FIELDS,
+        "END": REFERENCE_END_FIELDS if reference else EPOCH_END_FIELDS,
     }
     result: dict[str, Any] = {"begin": None, "samples": [], "end": None}
     for raw in stream:
@@ -131,7 +132,10 @@ def validate_console(document: dict[str, Any], frozen: dict[str, Any],
                      reference: bool = False) -> dict[str, Any]:
     begin, rows, end = document["begin"], document["samples"], document["end"]
     meta = frozen["meta"]
-    if len(rows) != 6 or end != {"samples": 6, "failures": 0, "status": 0}:
+    expected_end = ({"configs": 1, "samples": 6, "failures": 0, "status": 0}
+                    if reference else
+                    {"samples": 6, "failures": 0, "status": 0})
+    if len(rows) != 6 or end != expected_end:
         raise RandomReportError("sample count/end status differs")
     _validate_identity(begin, frozen, reference=reference)
     if reference:

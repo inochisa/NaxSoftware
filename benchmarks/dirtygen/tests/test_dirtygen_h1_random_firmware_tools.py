@@ -104,7 +104,8 @@ def reference_document(frozen):
         identity(row, frozen, reference=True)
         rows.append(row)
     return {"begin": begin, "samples": rows,
-            "end": {"samples": 6, "failures": 0, "status": 0}}
+            "end": {"configs": 1, "samples": 6, "failures": 0,
+                    "status": 0}}
 
 
 def render(document, reference=False):
@@ -146,6 +147,33 @@ class RandomFirmwareToolsTests(unittest.TestCase):
         document["samples"][0]["epoch_cycles"] = 0
         with self.assertRaises(report.RandomReportError):
             report.validate_console(document, self.frozen, reference=True)
+
+    def test_reference_end_requires_config_count_and_exact_order(self):
+        document = reference_document(self.frozen)
+        rendered = render(document, True)
+        parsed = report.parse_console(io.StringIO(rendered), reference=True)
+        self.assertEqual(parsed["end"],
+                         {"configs": 1, "samples": 6, "failures": 0,
+                          "status": 0})
+        report.validate_console(parsed, self.frozen, reference=True)
+
+        missing_configs = rendered.replace("END configs=0x1 ", "END ")
+        with self.assertRaisesRegex(report.RandomReportError,
+                                    "END field set/order differs"):
+            report.parse_console(io.StringIO(missing_configs), reference=True)
+
+        wrong_order = rendered.replace(
+            "END configs=0x1 samples=0x6 failures=0x0 status=0x0",
+            "END samples=0x6 configs=0x1 failures=0x0 status=0x0")
+        with self.assertRaisesRegex(report.RandomReportError,
+                                    "END field set/order differs"):
+            report.parse_console(io.StringIO(wrong_order), reference=True)
+
+        wrong_count = copy.deepcopy(parsed)
+        wrong_count["end"]["configs"] = 2
+        with self.assertRaisesRegex(report.RandomReportError,
+                                    "sample count/end status differs"):
+            report.validate_console(wrong_count, self.frozen, reference=True)
 
     def test_missing_or_extra_field_rejected(self):
         document = epoch_document(self.frozen)
