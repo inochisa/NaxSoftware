@@ -622,3 +622,49 @@ These runs are correctness validation, not a complete performance recollection.
 See [the Spike minimal regressions](tests/isa/spike/README.md) for the independent
 12-case existing-Spike check. Current RVLS source integration remains unverified;
 all Phase-2 RTL validation uses `--no-rvls-check`, including runs retaining trace.
+
+## H1 random-page and burst measurement
+
+The random workload targets share one guest loop: read a frozen page ID,
+calculate its address, and execute an aligned 64-bit store of `i + 1` at offset
+zero. The fixed matrix uses one hart, 128 tracked 4 KiB pages, 512 stores,
+workload seeds 2/17/101 and simulation seed 2. `UNIFORM_RANDOM` samples pages
+independently with replacement. `ROUND_ROBIN_BURST` rotates pages from zero;
+`RANDOM_BURST` samples each new segment from every page except the previous one.
+Both burst modes draw a fresh integer length in [1,8] and truncate the final
+segment. Page switches do not end the dirty epoch.
+
+`perf-wp-random-epoch` selects measurement WP_DIRTY or SHDLT with optimized
+common rearm; `perf-wp-random-no-tracking` uses the same guest and sequence as a
+`GUEST_WORKLOAD_ONLY / REFERENCE_ONLY` reference. The host generator is SplitMix64
+with rejection sampling; saved arrays and independently derived oracles live
+under `build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences/`.
+
+The recorded architecture matrix has 36 sources and 90 measured WP/SHDLT pairs.
+Six compatible E0/seed-2 architecture sources are reused from the 12-process
+architecture/RVLS gate; nine NO_TRACKING sources provide 45 original measured
+reference observations. RVLS timings do not enter the architecture comparison.
+Reference reuse across blocks does not create new random inputs or samples.
+
+Run the directly related offline regressions from this directory:
+
+```sh
+make test-h1-random-tools
+```
+
+The stored Phase-4 execution-layout validator correction has a separate PASS
+closure and preserves the original failed manifest. Analyze that closure without
+simulation, console replay or ELF rebuilding, using a fresh output directory:
+
+```sh
+python3 tools/analyze_dirtygen_h1_random_phase5.py \
+  --output build/wp-dirty/h1-random-burst-v1-20261010/comparison-new
+```
+
+The comparison checks report/ELF/sequence hashes, the execution contract, paired
+functional signatures and Timing Contract v2. It computes differences and ratios
+per repetition before reporting E0, E1, combined and three-seed descriptive
+statistics. `summary.json` and CSV/JSON samples remain generated artifacts.
+UNIFORM_RANDOM requested-burst counts are `null/NOT_APPLICABLE`; actual same-page
+runs may exceed one access. Uncollected physical diagnostics remain
+`null/NOT_COLLECTED`.

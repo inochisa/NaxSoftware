@@ -757,7 +757,9 @@ test-no-tracking-tools:
 test-h1-random-tools:
 	python3 -m unittest -v tests.test_dirtygen_h1_random_sequences \
 		tests.test_dirtygen_h1_random_firmware_tools \
-		tests.test_dirtygen_h1_random_gate
+		tests.test_dirtygen_h1_random_gate \
+		tests.test_dirtygen_h1_random_phase4 \
+		tests.test_dirtygen_h1_random_phase5
 
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \
