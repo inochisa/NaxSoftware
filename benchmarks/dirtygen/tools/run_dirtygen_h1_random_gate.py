@@ -26,6 +26,7 @@ PATTERNS = phase2.PATTERNS
 BACKENDS = phase2.BACKENDS
 MODES = ("architecture", "rvls")
 SUITE = "h1-random-functional-gate"
+PTW_TLB_SUITE = "h1-random-functional-gate-implicit-ptw-tlb"
 RUNS = 6
 PHASE2_NAMES = ("phase2-results.json", "phase2-artifacts.json",
                 "phase2-inputs.json", "phase2-static-audit.json")
@@ -52,12 +53,17 @@ def schedule() -> list[dict[str, Any]]:
             for pattern in PATTERNS for mode in MODES for backend in BACKENDS]
 
 
-def dry_run() -> dict[str, Any]:
-    return {"schema": "shdlt-h1-random-functional-gate-schedule-v1",
-            "suite": SUITE, "processes": 12, "raw_samples": 72,
+def dry_run(with_implicit_ptw_tlb: bool = False) -> dict[str, Any]:
+    suite = PTW_TLB_SUITE if with_implicit_ptw_tlb else SUITE
+    result = {"schema": "shdlt-h1-random-functional-gate-schedule-v1",
+            "suite": suite, "processes": 12, "raw_samples": 72,
             "measured_samples": 60, "mode_pairs": 6,
             "backend_pairs": 6, "serial": True,
             "selections": schedule()}
+    if with_implicit_ptw_tlb:
+        result["with_implicit_ptw_tlb"] = True
+        result["cpu_option"] = "--with-implicit-ptw-tlb"
+    return result
 
 
 def git(path: Path, *args: str) -> str:
@@ -87,7 +93,8 @@ def indexed_gitlinks(repo: Path) -> dict[str, str]:
     return result
 
 
-def freeze_inputs(repo: Path, output: Path, phase2_dir: Path) -> tuple[dict, dict]:
+def freeze_inputs(repo: Path, output: Path, phase2_dir: Path,
+                  with_implicit_ptw_tlb: bool = False) -> tuple[dict, dict]:
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     phase2_files = {}
     for name in PHASE2_NAMES:
@@ -131,8 +138,11 @@ def freeze_inputs(repo: Path, output: Path, phase2_dir: Path) -> tuple[dict, dic
              "naxsoftware": git(repo / "ext/NaxSoftware", "rev-parse", "HEAD"),
              "spike": git(repo / "ext/riscv-isa-sim", "rev-parse", "HEAD"),
              "rvls": git(repo / "ext/rvls", "rev-parse", "HEAD")}
+    spinal_flags = os.environ.get("SPINAL_VERILATOR_FLAGS")
+    makeflags = os.environ.get("MAKEFLAGS")
     provenance = {"schema": "shdlt-h1-random-gate-inputs-v1",
-                  "suite": SUITE, "phase2_files": phase2_files,
+                  "suite": (PTW_TLB_SUITE if with_implicit_ptw_tlb else SUITE),
+                  "phase2_files": phase2_files,
                   "protected": protected,
                   "heads": heads, "gitlinks": indexed_gitlinks(repo),
                   "source": source_fingerprint(repo / "ext/NaxSoftware"),
@@ -152,6 +162,11 @@ def freeze_inputs(repo: Path, output: Path, phase2_dir: Path) -> tuple[dict, dic
                                  "cycle_limit": 2_000_000_000,
                                  "warmup": 1, "measured": 5},
                   "artifacts": artifacts}
+    if with_implicit_ptw_tlb:
+        provenance.update(with_implicit_ptw_tlb=True,
+                          cpu_option="--with-implicit-ptw-tlb",
+                          spinal_verilator_flags=spinal_flags,
+                          makeflags=makeflags)
     old_gate.atomic_json(output / "inputs.json", provenance)
     old_gate.atomic_json(output / "artifact-manifest.json", artifacts)
     return provenance, artifacts
@@ -171,12 +186,17 @@ def assert_unchanged(repo: Path, inputs: dict[str, Any], artifact: dict[str, Any
 
 
 def command(repo: Path, artifact: dict[str, Any], mode: str,
-            name: str) -> list[str]:
+            name: str, with_implicit_ptw_tlb: bool = False) -> list[str]:
     compatible = old_gate.Selection("single", "unique", 128, 1,
                                      artifact["backend"], "", "")
-    return old_gate.command(
+    argv = old_gate.command(
         repo, compatible, mode, name, Path(artifact["elf"]),
         "disabled" if mode == "architecture" else "required")
+    if with_implicit_ptw_tlb:
+        if "--with-implicit-ptw-tlb" in argv:
+            raise GateError("PTW TLB option is duplicated")
+        argv.insert(argv.index("--load-elf"), "--with-implicit-ptw-tlb")
+    return argv
 
 
 def shared_signature(document: dict[str, Any]) -> list[dict[str, Any]]:
@@ -231,13 +251,19 @@ def run_one(repo: Path, output: Path, item: dict, artifact: dict,
         raise GateError(f"refusing to overwrite {folder}")
     folder.mkdir(parents=True)
     name = f"h1-random-gate-{key}"
-    argv = command(repo, artifact, mode, name)
+    with_ptw_tlb = inputs.get("with_implicit_ptw_tlb") is True
+    if with_ptw_tlb and (
+            os.environ.get("SPINAL_VERILATOR_FLAGS") !=
+            inputs.get("spinal_verilator_flags") or
+            os.environ.get("MAKEFLAGS") != inputs.get("makeflags")):
+        raise GateError("Verilator/compiler parallelism environment drift")
+    argv = command(repo, artifact, mode, name, with_ptw_tlb)
     env = dict(os.environ)
     env["MILL_OUTPUT_DIR"] = str(output / "mill-out")
     env["SPINALSIM_WORKSPACE"] = str(output / "workspace")
     console = folder / "console.log"
     metadata = {"schema": "shdlt-h1-random-gate-source-v1",
-                "status": "running", "suite": SUITE, "ordinal": ordinal,
+                "status": "running", "suite": inputs["suite"], "ordinal": ordinal,
                 **item, "name": name, "elf": artifact["elf"],
                 "elf_sha256": artifact["elf_sha256"],
                 "guest_sha256": artifact["guest_sha256"],
@@ -253,6 +279,11 @@ def run_one(repo: Path, output: Path, item: dict, artifact: dict,
                 "host_timeout_seconds": timeout,
                 "started_at": datetime.now(timezone.utc).isoformat(),
                 "started_monotonic_ns": time.monotonic_ns()}
+    if with_ptw_tlb:
+        metadata.update(with_implicit_ptw_tlb=True,
+                        spinal_verilator_flags=inputs.get(
+                            "spinal_verilator_flags"),
+                        makeflags=inputs.get("makeflags"))
     old_gate.atomic_json(folder / "metadata.json", metadata)
     try:
         with console.open("wb") as stream:
@@ -318,11 +349,12 @@ def run(args: argparse.Namespace) -> int:
     if args.host_timeout_seconds <= 0:
         raise GateError("host timeout must be positive")
     output.mkdir(parents=True)
-    manifest = {**dry_run(), "status": "initializing", "sources": [],
+    manifest = {**dry_run(args.with_implicit_ptw_tlb), "status": "initializing", "sources": [],
                 "host_timeout_seconds": args.host_timeout_seconds}
     old_gate.atomic_json(output / "manifest.json", manifest)
     try:
-        inputs, artifacts = freeze_inputs(repo, output, args.phase2.resolve())
+        inputs, artifacts = freeze_inputs(repo, output, args.phase2.resolve(),
+                                          args.with_implicit_ptw_tlb)
         manifest.update(status="running", inputs_sha256=sha256(output / "inputs.json"),
                         artifact_manifest_sha256=sha256(output / "artifact-manifest.json"))
         old_gate.atomic_json(output / "manifest.json", manifest)
@@ -355,6 +387,8 @@ def run(args: argparse.Namespace) -> int:
                    "attribution_errors": 0, "open_lifecycles": 0,
                    "final_drain_residue": 0,
                    "next_stop": "H1_RANDOM_CAMPAIGN_READY"}
+        if args.with_implicit_ptw_tlb:
+            verdict.update(suite=inputs["suite"], with_implicit_ptw_tlb=True)
         old_gate.atomic_json(output / "gate-results.json", verdict)
         manifest.update(status="PASS", gate_results_sha256=sha256(
             output / "gate-results.json"))
@@ -379,10 +413,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--phase2", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--host-timeout-seconds", type=int, default=14400)
+    parser.add_argument("--with-implicit-ptw-tlb", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if args.dry_run:
-        print(json.dumps(dry_run(), indent=2, sort_keys=True))
+        print(json.dumps(dry_run(args.with_implicit_ptw_tlb), indent=2, sort_keys=True))
         return 0
     try:
         return run(args)

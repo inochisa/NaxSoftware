@@ -63,6 +63,32 @@ class RandomGateTests(unittest.TestCase):
             for backend in ("wp-dirty", "shdlt")])
         self.assertEqual(gate.dry_run()["measured_samples"], 60)
 
+    def test_tlb_suite_is_separately_identified_without_changing_matrix(self):
+        legacy = gate.dry_run()
+        tlb = gate.dry_run(with_implicit_ptw_tlb=True)
+        self.assertEqual(legacy["suite"], gate.SUITE)
+        self.assertNotIn("with_implicit_ptw_tlb", legacy)
+        self.assertEqual(tlb["suite"], gate.PTW_TLB_SUITE)
+        self.assertTrue(tlb["with_implicit_ptw_tlb"])
+        self.assertEqual(tlb["cpu_option"], "--with-implicit-ptw-tlb")
+        self.assertEqual((tlb["processes"], tlb["raw_samples"],
+                          tlb["measured_samples"]), (12, 72, 60))
+        self.assertEqual(tlb["selections"], gate.schedule())
+
+    def test_command_adds_ptw_tlb_once_before_elf(self):
+        artifact = {"backend": "wp-dirty", "elf": "/frozen/test.elf"}
+        base = ["mill", "--no-server", "Test[]", "runMain", "TestBench",
+                "--xlen", "64", "--load-elf", "/frozen/test.elf"]
+        with patch.object(gate.old_gate, "command", return_value=list(base)):
+            argv = gate.command(Path("."), artifact, "architecture", "test", True)
+        self.assertEqual(argv.count("--with-implicit-ptw-tlb"), 1)
+        self.assertLess(argv.index("--with-implicit-ptw-tlb"),
+                        argv.index("--load-elf"))
+        with patch.object(gate.old_gate, "command",
+                          return_value=list(base) + ["--with-implicit-ptw-tlb"]):
+            with self.assertRaisesRegex(gate.GateError, "duplicated"):
+                gate.command(Path("."), artifact, "architecture", "test", True)
+
     def test_retired_store_count_and_interval(self):
         self.assertEqual(trace.retired_stores(fixture_trace().splitlines(),
                                               LAYOUT), [512] * 6)

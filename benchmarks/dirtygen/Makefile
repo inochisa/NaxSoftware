@@ -759,7 +759,8 @@ test-h1-random-tools:
 		tests.test_dirtygen_h1_random_firmware_tools \
 		tests.test_dirtygen_h1_random_gate \
 		tests.test_dirtygen_h1_random_phase4 \
-		tests.test_dirtygen_h1_random_phase5
+		tests.test_dirtygen_h1_random_phase5 \
+		tests.test_dirtygen_h1_random_ptw_tlb
 
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \

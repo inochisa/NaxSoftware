@@ -88,6 +88,40 @@ class RandomPhase4Tests(unittest.TestCase):
         self.assertEqual(schedule["reference_sources"], 9)
         self.assertEqual(schedule["new_processes"], 39)
 
+    def test_tlb_schedule_isolated_and_reuses_only_its_own_gate(self):
+        schedule = phase4.dry_run(with_implicit_ptw_tlb=True)
+        self.assertEqual(schedule["suite"], phase4.PTW_TLB_SUITE)
+        self.assertTrue(schedule["with_implicit_ptw_tlb"])
+        self.assertEqual(schedule["cpu_option"], "--with-implicit-ptw-tlb")
+        self.assertEqual((schedule["reused_gate_sources"],
+                          schedule["new_architecture_processes"],
+                          schedule["reference_sources"],
+                          schedule["new_processes"]), (6, 30, 9, 39))
+        self.assertEqual(schedule["architecture_raw_samples"], 216)
+        self.assertEqual(schedule["backend_pairings"], 90)
+        self.assertNotIn("with_implicit_ptw_tlb", phase4.dry_run())
+
+    def test_execution_scheduler_only_skips_complete_declared_reuse_group(self):
+        groups = [
+            {"block": "E0", "pattern": "uniform_random",
+             "workload_seed": 2, "backend_order": ["wp-dirty", "shdlt"]},
+            {"block": "E0", "pattern": "random_burst",
+             "workload_seed": 2, "backend_order": ["wp-dirty", "shdlt"]},
+        ]
+        launched = []
+
+        def fake_pair(_repo, _bench, _output, group, *_args):
+            launched.append(group["pattern"])
+            return {"pair": {"group": group}, "results": []}
+
+        with patch.object(phase4, "_run_pair", side_effect=fake_pair):
+            completed, failure = phase4._execute_pair_groups(
+                Path("."), Path("."), Path("."), groups, {}, {}, {}, 1, 1,
+                reusable_groups={("uniform_random", 2)})
+        self.assertIsNone(failure)
+        self.assertEqual(launched, ["random_burst"])
+        self.assertEqual(len(completed), 1)
+
     def test_e0_e1_backend_order_and_block_barriers(self) -> None:
         e0 = phase4.phase4_groups("E0")
         e1 = phase4.phase4_groups("E1")

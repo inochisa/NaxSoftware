@@ -32,6 +32,9 @@ import dirtygen_wp_epoch_timing_report as timing
 
 
 SUITE = "h1-random-architecture-reference"
+PTW_TLB_SUITE = "h1-random-architecture-reference-implicit-ptw-tlb"
+PTW_TLB_ROOT_RELATIVE = Path(
+    "build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018")
 PHASE2_RELATIVE = Path(
     "build/wp-dirty/h1-random-burst-v1-20261010/phase2-final-v10")
 PHASE3_RELATIVE = Path(
@@ -153,24 +156,34 @@ def reference_schedule() -> list[dict[str, Any]]:
             for pattern in PATTERNS for seed in SEEDS]
 
 
-def dry_run() -> dict[str, Any]:
+def dry_run(with_implicit_ptw_tlb: bool = False) -> dict[str, Any]:
     blocks = {block: phase4_groups(block) for block in ("E0", "E1")}
     all_arch = [group for block in blocks.values() for group in block]
     reused = [{"block": "E0", "pattern": pattern, "workload_seed": 2,
                "backend": backend}
               for pattern in PATTERNS for backend in REUSE_BACKENDS]
-    return {"schema": "shdlt-h1-random-phase4-schedule-v1",
-            "suite": SUITE, "architecture_sources": 36,
+    # Both suites may reuse only the six seed-2/E0 architecture sources from
+    # their own matching functional gate.  TLB and non-TLB evidence never mix.
+    reused_count = 6
+    architecture_processes = 36 - reused_count
+    reference_processes = 9
+    result = {"schema": "shdlt-h1-random-phase4-schedule-v1",
+            "suite": PTW_TLB_SUITE if with_implicit_ptw_tlb else SUITE,
+            "architecture_sources": 36,
             "architecture_groups": 18, "architecture_raw_samples": 216,
             "architecture_measured_samples": 180,
-            "backend_pairings": 90, "reused_gate_sources": 6,
-            "new_architecture_processes": 30,
+            "backend_pairings": 90, "reused_gate_sources": reused_count,
+            "new_architecture_processes": architecture_processes,
             "reference_sources": 9, "reference_raw_samples": 54,
             "reference_measured_samples": 45,
-            "new_processes": 39, "jobs": 2,
+            "new_processes": architecture_processes + reference_processes, "jobs": 2,
             "e0_groups": blocks["E0"], "e1_groups": blocks["E1"],
             "reused_sources": reused, "reference": reference_schedule(),
             "simulation_executed": False}
+    if with_implicit_ptw_tlb:
+        result.update(with_implicit_ptw_tlb=True,
+                      cpu_option="--with-implicit-ptw-tlb")
+    return result
 
 
 def _sha_files(root: Path, names: tuple[str, ...]) -> dict[str, str]:
@@ -324,11 +337,14 @@ def _validate_stored_epoch_report(document: dict[str, Any], frozen: dict,
 def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                            phase2_artifacts: list[dict], current_heads: dict,
                            gitlinks: dict, *,
-                           reparse_console: bool = True) -> tuple[dict, list[dict]]:
+                           reparse_console: bool = True,
+                           phase2_dir: Path | None = None,
+                           with_implicit_ptw_tlb: bool = False) -> tuple[dict, list[dict]]:
     gate_files = _sha_files(gate_dir, PHASE3_NAMES)
     gate_results = json.loads((gate_dir / "gate-results.json").read_text())
     manifest = json.loads((gate_dir / "manifest.json").read_text())
     gate_inputs = json.loads((gate_dir / "inputs.json").read_text())
+    expected_suite = PTW_TLB_SUITE if with_implicit_ptw_tlb else None
     if (gate_results.get("status") != "PASS" or
             gate_results.get("processes") != 12 or
             gate_results.get("raw_samples") != 72 or
@@ -337,13 +353,24 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
             gate_results.get("backend_pairs") != 6 or
             manifest.get("status") != "PASS" or len(manifest.get("sources", [])) != 12):
         raise Phase4Error("Phase 3 functional gate is not a closed PASS")
+    if with_implicit_ptw_tlb:
+        if (gate_inputs.get("suite") != expected_suite or
+                gate_inputs.get("with_implicit_ptw_tlb") is not True or
+                gate_results.get("suite") != expected_suite or
+                gate_results.get("with_implicit_ptw_tlb") is not True or
+                manifest.get("suite") != expected_suite or
+                manifest.get("with_implicit_ptw_tlb") is not True):
+            raise Phase4Error("Phase 3 gate is not the matching PTW-TLB suite")
+    elif gate_inputs.get("with_implicit_ptw_tlb") is True:
+        raise Phase4Error("non-TLB campaign cannot consume a PTW-TLB gate")
     if (manifest.get("inputs_sha256") != sha256(gate_dir / "inputs.json") or
             manifest.get("artifact_manifest_sha256") !=
             sha256(gate_dir / "artifact-manifest.json") or
             manifest.get("gate_results_sha256") != sha256(gate_dir / "gate-results.json")):
         raise Phase4Error("Phase 3 manifest hashes do not close")
+    phase2_dir = (phase2_dir or gate_dir.parent / "phase2-final-v10").resolve()
     for name, expected in gate_inputs.get("phase2_files", {}).items():
-        if sha256(gate_dir.parent / "phase2-final-v10" / name) != expected:
+        if sha256(phase2_dir / name) != expected:
             raise Phase4Error(f"Phase 3 Phase-2 input hash drift: {name}")
     if gate_inputs.get("gitlinks") != gitlinks:
         raise Phase4Error("Phase 3 top-level gitlinks differ")
@@ -352,17 +379,32 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
             raise Phase4Error(f"Phase 3 {component} HEAD differs")
     old_nax_head = gate_inputs.get("heads", {}).get("naxsoftware")
     current_nax = repo / "ext/NaxSoftware"
-    comparison_head = "HEAD" if reparse_console else current_heads["naxsoftware"]
-    changes = git(current_nax, "diff", "--name-status", old_nax_head,
-                  comparison_head).splitlines()
-    _validate_phase3_change_set(changes)
     old_source = gate_inputs.get("source", {})
-    current_source = (gate_runner.source_fingerprint(current_nax)
-                      if reparse_console else
-                      _committed_source_fingerprint(
-                          current_nax, current_heads["naxsoftware"]))
-    if current_source["files"] != old_source.get("files", -1) + len(PHASE3_ADDED_PATHS):
-        raise Phase4Error("tracked dirtygen source count changed beyond Phase-4 additions")
+    if with_implicit_ptw_tlb:
+        # The TLB gate is produced from this exact committed runner/firmware
+        # tree.  A source or HEAD drift invalidates reuse, so the caller can
+        # execute the complete architecture matrix instead.
+        if old_nax_head != current_heads["naxsoftware"]:
+            raise Phase4Error("PTW-TLB gate and campaign NaxSoftware HEAD differ")
+        current_source = _committed_source_fingerprint(
+            current_nax, current_heads["naxsoftware"])
+        if current_source != old_source:
+            raise Phase4Error("PTW-TLB gate source fingerprint differs")
+        if (gate_inputs.get("spinal_verilator_flags") !=
+                os.environ.get("SPINAL_VERILATOR_FLAGS") or
+                gate_inputs.get("makeflags") != os.environ.get("MAKEFLAGS")):
+            raise Phase4Error("PTW-TLB gate host parallelism configuration differs")
+    else:
+        comparison_head = "HEAD" if reparse_console else current_heads["naxsoftware"]
+        changes = git(current_nax, "diff", "--name-status", old_nax_head,
+                      comparison_head).splitlines()
+        _validate_phase3_change_set(changes)
+        current_source = (gate_runner.source_fingerprint(current_nax)
+                          if reparse_console else
+                          _committed_source_fingerprint(
+                              current_nax, current_heads["naxsoftware"]))
+        if current_source["files"] != old_source.get("files", -1) + len(PHASE3_ADDED_PATHS):
+            raise Phase4Error("tracked dirtygen source count changed beyond Phase-4 additions")
     phase2_by_key = {(row["pattern"].lower(), row["workload_seed"], row["backend"]): row
                      for row in phase2_artifacts}
     reused: dict[tuple[str, int, str], dict] = {}
@@ -385,6 +427,8 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                 item.get("guest_sha256") != artifact["guest_sha256"] or \
                 item.get("timed_window_sha256") != artifact["timed_window_sha256"] or \
                 item.get("sequence_sha256") != artifact["sequence_sha256"]:
+            if with_implicit_ptw_tlb:
+                continue
             raise Phase4Error(f"Phase-3 reusable artifact differs: {key}")
         source_dir = gate_dir / "runs" / (
             f"{int(item['ordinal']):02d}-{item['pattern']}-architecture-{item['backend']}")
@@ -416,17 +460,32 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
         else:
             _validate_stored_epoch_report(
                 stored_report, frozen, item["backend"].upper().replace("-", "_"))
+        if with_implicit_ptw_tlb and (
+                metadata.get("with_implicit_ptw_tlb") is not True or
+                metadata.get("spinal_verilator_flags") !=
+                gate_inputs.get("spinal_verilator_flags") or
+                metadata.get("makeflags") != gate_inputs.get("makeflags")):
+            continue
         selection = old_gate.Selection("single", "unique", 128, 1,
                                        item["backend"], "", "")
         expected_command = old_gate.command(
             repo, selection, "architecture", "phase4-command-equivalence",
             Path(artifact["elf"]), "disabled")
+        if with_implicit_ptw_tlb:
+            expected_command.insert(expected_command.index("--load-elf"),
+                                    "--with-implicit-ptw-tlb")
         if _normalize_command(metadata["command"]) != _normalize_command(expected_command):
+            if with_implicit_ptw_tlb:
+                continue
             raise Phase4Error(f"Phase-3 execution command differs: {key}")
         if metadata.get("cpu_config_sha256") != gate_runner.digest(
                 {"cmd": expected_command[4:expected_command.index("--load-elf")],
                  "ready": "1.01", "latency": 0, "seed": 2}):
+            if with_implicit_ptw_tlb:
+                continue
             raise Phase4Error(f"Phase-3 CPU config fingerprint differs: {key}")
+        if with_implicit_ptw_tlb and metadata.get("suite") != expected_suite:
+            continue
         row = {"source_id": f"E0:{item['pattern']}:ws2:{item['backend']}",
                "status": "passed", "reused": True,
                "reused_from": str(metadata_path),
@@ -445,14 +504,22 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                           "console_sha256": row["console_sha256"]})
     expected_reuse = {(pattern, 2, backend) for pattern in PATTERNS
                       for backend in REUSE_BACKENDS}
-    if set(reused) != expected_reuse:
+    if not set(reused).issubset(expected_reuse):
+        raise Phase4Error(f"Phase-3 reusable source set contains unexpected keys: {set(reused)}")
+    if not with_implicit_ptw_tlb and set(reused) != expected_reuse:
         raise Phase4Error(f"Phase-3 reuse set incomplete: {set(reused)}")
-    return ({"files": gate_files, "inputs_sha256": sha256(gate_dir / "inputs.json"),
+    provenance = {"files": gate_files, "inputs_sha256": sha256(gate_dir / "inputs.json"),
              "manifest_sha256": sha256(gate_dir / "manifest.json"),
              "gate_results_sha256": sha256(gate_dir / "gate-results.json"),
              "source_sha256": old_source.get("sha256"),
              "naxsoftware_tested_head": old_nax_head,
-             "reused_sources": gate_rows}, list(reused.values()))
+             "reused_sources": gate_rows}
+    if with_implicit_ptw_tlb:
+        provenance.update(with_implicit_ptw_tlb=True, suite=expected_suite,
+                          spinal_verilator_flags=gate_inputs.get(
+                              "spinal_verilator_flags"),
+                          makeflags=gate_inputs.get("makeflags"))
+    return provenance, list(reused.values())
 
 
 def _artifact_index(artifacts: list[dict]) -> dict[tuple[str, int, str], dict]:
@@ -586,6 +653,11 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
     mode = "architecture"
     argv = old_gate.command(repo, selection, mode, name, Path(artifact["elf"]),
                             trace_mode)
+    with_ptw_tlb = inputs.get("with_implicit_ptw_tlb") is True
+    if with_ptw_tlb:
+        if "--with-implicit-ptw-tlb" in argv:
+            raise Phase4Error("PTW TLB CPU option is duplicated")
+        argv.insert(argv.index("--load-elf"), "--with-implicit-ptw-tlb")
     if diagnostic:
         workspace_key = "diagnostics"
     elif item["backend"] == "no-tracking":
@@ -597,7 +669,8 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
     env["SPINALSIM_WORKSPACE"] = str(output / "workspace" / workspace_key)
     console_path = folder / "console.log"
     meta = {"schema": "shdlt-h1-random-phase4-source-v1",
-            "source_id": source_id, "status": "running", "suite": SUITE,
+            "source_id": source_id, "status": "running",
+            "suite": inputs.get("suite", SUITE),
             **item, "trace_mode": trace_mode,
             "trace_requested": trace_mode == "required",
             "trace_generated": False, "elf": str(artifact["elf"]),
@@ -620,10 +693,14 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
             "mill_output_dir": env["MILL_OUTPUT_DIR"],
             "spinalsim_workspace": env["SPINALSIM_WORKSPACE"],
             "spinal_verilator_flags": env.get("SPINAL_VERILATOR_FLAGS"),
+            "makeflags": env.get("MAKEFLAGS"),
             "host_timeout_seconds": timeout,
             "simulation_seed": 2, "workload_seed": item["workload_seed"],
             "started_at": datetime.now(timezone.utc).isoformat(),
             "started_monotonic_ns": time.monotonic_ns()}
+    if with_ptw_tlb:
+        meta.update(with_implicit_ptw_tlb=True,
+                    makeflags=env.get("MAKEFLAGS"))
     atomic_json(folder / "metadata.json", meta)
     raw_trace = Path(env["SPINALSIM_WORKSPACE"]) / "TestBenchDut" / name / "tracer.log"
     try:
@@ -834,7 +911,10 @@ def _run_references(repo: Path, bench: Path, output: Path,
 def _execute_pair_groups(repo: Path, bench: Path, output: Path,
                          groups: list[dict], artifacts: dict,
                          frozen_inputs: dict, inputs: dict,
-                         timeout: int, jobs: int) -> tuple[list[dict], PairFailure | None]:
+                         timeout: int, jobs: int,
+                         reuse_seed2: bool = True,
+                         reusable_groups: set[tuple[str, int]] | None = None
+                         ) -> tuple[list[dict], PairFailure | None]:
     completed: list[dict] = []
     first_failure: PairFailure | None = None
     pending = iter(groups)
@@ -847,8 +927,13 @@ def _execute_pair_groups(repo: Path, bench: Path, output: Path,
                     group = next(pending)
                 except StopIteration:
                     return
-                # The three seed-2 E0 groups are fully satisfied by Phase-3 sources.
-                if group["block"] == "E0" and group["workload_seed"] == 2:
+                # Reuse only when the tested model configuration is identical.
+                reuse_group = (
+                    (group["pattern"], group["workload_seed"]) in reusable_groups
+                    if reusable_groups is not None else
+                    reuse_seed2 and group["block"] == "E0" and
+                    group["workload_seed"] == 2)
+                if reuse_group and group["block"] == "E0":
                     continue
                 future = executor.submit(
                     _run_pair, repo, bench, output, group, artifacts,
@@ -1406,13 +1491,18 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
 
 def run(repo: Path, output: Path, host_timeout: int = 14400,
         jobs: int = 2, phase2_dir: Path | None = None,
-        phase3_dir: Path | None = None) -> int:
+        phase3_dir: Path | None = None,
+        with_implicit_ptw_tlb: bool = False) -> int:
     repo = repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     nax = repo / "ext/NaxSoftware"
     phase0_root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
     phase2_dir = (phase2_dir or phase0_root / "phase2-final-v10").resolve()
-    phase3_dir = (phase3_dir or phase0_root / "phase3-functional-gate-rerun1").resolve()
+    if phase3_dir is None:
+        phase3_dir = ((bench / PTW_TLB_ROOT_RELATIVE / "phase3-functional-gate")
+                      if with_implicit_ptw_tlb else
+                      phase0_root / "phase3-functional-gate-rerun1")
+    phase3_dir = phase3_dir.resolve()
     output = output.resolve()
     if output.exists():
         raise Phase4Error(f"refusing to overwrite {output}")
@@ -1429,9 +1519,15 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
     phase2_provenance, artifact_rows, phase2_inputs = _verify_phase2(
         bench, phase2_dir)
     phase3_provenance, reused_list = _phase3_reused_sources(
-        repo, bench, phase3_dir, artifact_rows, heads, gitlinks)
+        repo, bench, phase3_dir, artifact_rows, heads, gitlinks,
+        phase2_dir=phase2_dir,
+        with_implicit_ptw_tlb=with_implicit_ptw_tlb)
     reused = {(row["metadata"]["pattern"], 2, row["metadata"]["backend"]): row
               for row in reused_list}
+    if with_implicit_ptw_tlb and len(reused) not in (0, 6):
+        # Reuse is all-or-nothing at the three E0/seed-2 pair level, ensuring
+        # no backend pair contains one gate source and one new source.
+        reused = {}
     source = gate_runner.source_fingerprint(nax)
     expected_sequences = {}
     frozen_inputs = {}
@@ -1480,31 +1576,47 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
         "sequences": expected_sequences,
         "artifacts": artifact_rows,
     })
+    suite = PTW_TLB_SUITE if with_implicit_ptw_tlb else SUITE
+    spinal_flags = os.environ.get("SPINAL_VERILATOR_FLAGS")
+    makeflags = os.environ.get("MAKEFLAGS")
+    if with_implicit_ptw_tlb and (
+            spinal_flags != phase3_provenance.get("spinal_verilator_flags") or
+            makeflags != phase3_provenance.get("makeflags")):
+        raise Phase4Error("PTW-TLB gate and campaign host parallelism differ")
     inputs = {"schema": "shdlt-h1-random-phase4-inputs-v1",
-              "suite": SUITE, "heads": heads, "gitlinks": gitlinks,
+              "suite": suite,
+              "heads": heads, "gitlinks": gitlinks,
               "source": source,
               "phase2": phase2_provenance, "phase3_gate": phase3_provenance,
               "top_index_gitlinks": git(repo, "ls-files", "-s", "ext/NaxSoftware",
                                          "ext/riscv-isa-sim", "ext/rvls"),
               "host": {"platform": platform.platform(),
                        "python": platform.python_version()},
-              "spinal_verilator_flags": os.environ.get("SPINAL_VERILATOR_FLAGS"),
-              "schedule": dry_run(), "output": str(output)}
+              "spinal_verilator_flags": spinal_flags,
+              "schedule": dry_run(with_implicit_ptw_tlb), "output": str(output)}
+    if with_implicit_ptw_tlb:
+        inputs.update(with_implicit_ptw_tlb=True,
+                      cpu_option="--with-implicit-ptw-tlb",
+                      makeflags=makeflags)
     atomic_json(output / "inputs.json", inputs)
     input_hash = sha256(output / "inputs.json")
     groups = phase4_groups("E0") + phase4_groups("E1")
+    reused_count = len(reused)
+    new_architecture_processes = 36 - reused_count
     initial_manifest = {"schema": "shdlt-h1-random-phase4-campaign-v1",
-                        "status": "INITIALIZING", "suite": SUITE,
+                        "status": "INITIALIZING", "suite": suite,
                         "inputs_sha256": input_hash, "source_sha256": source["sha256"],
                         "heads": heads, "gitlinks": gitlinks,
                         "host_timeout_seconds": host_timeout, "jobs": jobs,
                         "trace_mode": "disabled", "e0_barrier": "pending",
                         "e1_barrier": "pending", "sources": [],
                         "expected_architecture_sources": 36,
-                        "phase4_architecture_processes": 30,
-                        "reused_phase3_sources": 6,
+                        "phase4_architecture_processes": new_architecture_processes,
+                        "reused_phase3_sources": reused_count,
                         "reference_sources": 9,
                         "started_at": datetime.now(timezone.utc).isoformat()}
+    if with_implicit_ptw_tlb:
+        initial_manifest["with_implicit_ptw_tlb"] = True
     manifest_path = output / "campaign/manifest.json"
     atomic_json(manifest_path, initial_manifest)
     manifest = ManifestState(manifest_path, initial_manifest)
@@ -1512,6 +1624,10 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
         for block in ("E0", "E1"):
             manifest.update(status=f"RUNNING_{block}", current_block=block)
             selected_groups = phase4_groups(block)
+            reusable_groups = {
+                (pattern, 2) for pattern in PATTERNS
+                if all((pattern, 2, backend) in reused for backend in REUSE_BACKENDS)
+            }
             if block == "E0":
                 reused_pairs = _all_reused_pairs(selected_groups, reused)
                 for pair in reused_pairs:
@@ -1523,7 +1639,9 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
                 manifest.update(e0_reused_groups=len(reused_pairs))
             executed, failure = _execute_pair_groups(
                 repo, bench, output, selected_groups, artifacts, frozen_inputs,
-                inputs, host_timeout, jobs)
+                inputs, host_timeout, jobs,
+                reuse_seed2=bool(reusable_groups),
+                reusable_groups=reusable_groups)
             for row in executed:
                 manifest.document["sources"].extend([
                     {"source_id": _source_id(value["metadata"]),
@@ -1581,7 +1699,9 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
         atomic_json(output / "reference/reference-results.json", reference_doc)
         pair_closure = list(manifest.document.get("pair_groups", []))
         for group in phase4_groups("E0"):
-            if group["workload_seed"] == 2:
+            if group["workload_seed"] == 2 and all(
+                    (group["pattern"], 2, backend) in reused
+                    for backend in group["backend_order"]):
                 pair_closure.append(next(
                     pair for pair in _all_reused_pairs([group], reused)))
         if len(pair_closure) != 18 or sum(row["measured_pair_count"] for row in pair_closure) != 90:
@@ -1594,32 +1714,37 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
         manifest.refresh_sources(output)
         verdict = {"schema": "shdlt-h1-random-phase4-results-v1",
                    "status": "PASS", "architecture_sources": 36,
-                   "reused_gate_architecture_sources": 6,
-                   "new_architecture_processes": 30,
+                   "reused_gate_architecture_sources": reused_count,
+                   "new_architecture_processes": new_architecture_processes,
                    "architecture_raw_samples": 216,
                    "architecture_measured_samples": 180,
                    "backend_pairings": 90,
                    "reference_sources": 9, "reference_raw_samples": 54,
                    "reference_measured_samples": 45,
-                   "phase4_new_processes": 39,
+                   "phase4_new_processes": new_architecture_processes + 9,
                    "gate_processes_historically": 12,
-                   "unique_gate_plus_phase4_processes": 51,
+                   "unique_gate_plus_phase4_processes":
+                       12 + new_architecture_processes + 9,
                    "primary_trace_sources": 0,
                    "reused_rvls_samples": 0,
                    "next_stop": "H1_RANDOM_COMPARISON_READY"}
+        if with_implicit_ptw_tlb:
+            verdict.update(suite=suite, with_implicit_ptw_tlb=True)
         atomic_json(output / "results.json", verdict)
         lines = ["# H1 Random Architecture and NO_TRACKING Phase 4",
                  "", "Status: PASS.", "",
                  "- Architecture: 36 unique sources, 216 raw, 180 measured, 90 WP/SHDLT repetition pairs.",
-                 "- Reused only the six Phase-3 E0 architecture sources after artifact, command, CPU, trace, source and report verification; 30 additional architecture processes were launched.",
+                 f"- Reused {reused_count} matching Phase-3 E0 architecture sources; launched {new_architecture_processes} additional architecture processes.",
                  "- NO_TRACKING: 9 fresh reference processes, 54 raw, 45 measured; guest-workload-only and reference-only.",
-                 "- Phase-4 newly launched total: 39 processes. Including the 12 historical gate processes: 51 unique fresh processes.",
+                 f"- Phase-4 newly launched total: {new_architecture_processes + 9} processes. Including the 12 gate processes: {21 + new_architecture_processes} unique fresh processes.",
                  "- Main architecture and references collected no trace. No RVLS timing was reused.",
                  "- Pair closure verifies the common functional signature; performance statistics are reserved for Phase 5.",
                  "", f"NaxSoftware tested HEAD: `{heads['naxsoftware']}`.",
                  f"Phase-3 gate results SHA-256: `{phase3_provenance['gate_results_sha256']}`.",
                  f"Phase-4 input SHA-256: `{input_hash}`.",
                  "", "Next stop: `H1_RANDOM_COMPARISON_READY`."]
+        if with_implicit_ptw_tlb:
+            lines.insert(5, "- Shadow implicit PTW TLB enabled with `--with-implicit-ptw-tlb`.")
         (output / "PHASE4_REVIEW.md").write_text("\n".join(lines) + "\n")
         output_hashes = {str(path.relative_to(output)): sha256(path)
                          for path in output.rglob("*") if path.is_file()}
@@ -1652,10 +1777,12 @@ def main(argv: list[str] | None = None) -> int:
                             help="offline-close a known Phase-4 layout-validator failure")
     parser_cli.add_argument("--host-timeout-seconds", type=int, default=14400)
     parser_cli.add_argument("--jobs", type=int, choices=(1, 2), default=2)
+    parser_cli.add_argument("--with-implicit-ptw-tlb", action="store_true")
     parser_cli.add_argument("--dry-run", action="store_true")
     args = parser_cli.parse_args(argv)
     if args.dry_run:
-        print(json.dumps(dry_run(), indent=2, sort_keys=True))
+        print(json.dumps(dry_run(args.with_implicit_ptw_tlb), indent=2,
+                         sort_keys=True))
         return 0
     repo = args.repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
@@ -1674,10 +1801,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"H1 random Phase 4 offline revalidation: FAIL: {error}",
                   file=sys.stderr)
             return 1
-    output = (args.output or root / "phase4-architecture-reference-20261010")
+    default_output = ((bench / PTW_TLB_ROOT_RELATIVE /
+                       "phase4-architecture-reference")
+                      if args.with_implicit_ptw_tlb else
+                      root / "phase4-architecture-reference-20261010")
+    output = args.output or default_output
     try:
         return run(repo, output, args.host_timeout_seconds, args.jobs,
-                   args.phase2, args.phase3)
+                   args.phase2, args.phase3, args.with_implicit_ptw_tlb)
     except (Phase4Error, static.AuditError, report.RandomReportError,
             OSError, json.JSONDecodeError, subprocess.CalledProcessError,
             ValueError, KeyError) as error:
