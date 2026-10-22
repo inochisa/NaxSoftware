@@ -167,6 +167,30 @@ class RandomPhase4Tests(unittest.TestCase):
             phase4._validate_phase3_change_set(
                 [row.replace("M\t", "A\t")
                  if "dirtygen_h1_random_report.py" in row else row
+                for row in changes])
+
+    def test_phase3_evidence_list_matches_gate_output_contract(self):
+        self.assertEqual(set(phase4.PHASE3_NAMES), {
+            "inputs.json", "artifact-manifest.json", "manifest.json",
+            "gate-results.json"})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in phase4.PHASE3_NAMES:
+                (root / name).write_text("{}\n")
+            self.assertEqual(set(phase4._sha_files(root, phase4.PHASE3_NAMES)),
+                             set(phase4.PHASE3_NAMES))
+
+    def test_tlb_gate_reuse_allows_only_phase4_runner_fix(self):
+        changes = [f"M\t{path}"
+                   for path in phase4.PTW_TLB_PHASE4_FIX_PATHS]
+        phase4._validate_tlb_phase4_fix_change_set(changes)
+        with self.assertRaisesRegex(phase4.Phase4Error, "only permits"):
+            phase4._validate_tlb_phase4_fix_change_set(
+                changes + ["M\tbenchmarks/dirtygen/src/dirtygen_perf.c"])
+        with self.assertRaisesRegex(phase4.Phase4Error, "only permits"):
+            phase4._validate_tlb_phase4_fix_change_set(
+                [row.replace("M\t", "A\t")
+                 if "run_dirtygen_h1_random_phase4.py" in row else row
                  for row in changes])
 
     def test_no_tracking_metadata_does_not_invent_epoch_selection(self) -> None:

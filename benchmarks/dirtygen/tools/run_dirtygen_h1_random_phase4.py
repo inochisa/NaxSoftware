@@ -46,7 +46,7 @@ PHASE2_NAMES = ("phase2-results.json", "phase2-artifacts.json",
                 "phase2-inputs.json", "phase2-static-audit.json",
                 "phase2-runner-dry-run.json")
 PHASE3_NAMES = ("inputs.json", "artifact-manifest.json", "manifest.json",
-                "gate-results.json", "mode-pairs.json")
+                "gate-results.json")
 PATTERNS = phase2.PATTERNS
 SEEDS = phase2.SEEDS
 BACKENDS = phase2.BACKENDS
@@ -67,6 +67,10 @@ PHASE3_ADDED_PATHS = {
 PHASE3_VALIDATOR_FIX_PATHS = {
     "benchmarks/dirtygen/tools/dirtygen_h1_random_report.py",
     "benchmarks/dirtygen/tests/test_dirtygen_h1_random_firmware_tools.py",
+}
+PTW_TLB_PHASE4_FIX_PATHS = {
+    "benchmarks/dirtygen/tools/run_dirtygen_h1_random_phase4.py",
+    "benchmarks/dirtygen/tests/test_dirtygen_h1_random_phase4.py",
 }
 
 
@@ -387,15 +391,18 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
     current_nax = repo / "ext/NaxSoftware"
     old_source = gate_inputs.get("source", {})
     if with_implicit_ptw_tlb:
-        # The TLB gate is produced from this exact committed runner/firmware
-        # tree.  A source or HEAD drift invalidates reuse, so the caller can
-        # execute the complete architecture matrix instead.
+        # Phase-4 runner-only corrections do not invalidate the gate's frozen
+        # firmware evidence.  Permit only this runner and its tests to differ,
+        # while proving the gate fingerprint against its exact tested commit.
         if old_nax_head != current_heads["naxsoftware"]:
-            raise Phase4Error("PTW-TLB gate and campaign NaxSoftware HEAD differ")
+            changes = git(current_nax, "diff", "--name-status", old_nax_head,
+                          current_heads["naxsoftware"]).splitlines()
+            _validate_tlb_phase4_fix_change_set(changes)
+        if _committed_source_fingerprint(current_nax, old_nax_head) != old_source:
+            raise Phase4Error(
+                "PTW-TLB gate source fingerprint differs from tested HEAD")
         current_source = _committed_source_fingerprint(
             current_nax, current_heads["naxsoftware"])
-        if current_source != old_source:
-            raise Phase4Error("PTW-TLB gate source fingerprint differs")
         if (gate_inputs.get("spinal_verilator_flags") !=
                 os.environ.get("SPINAL_VERILATOR_FLAGS") or
                 gate_inputs.get("makeflags") != os.environ.get("MAKEFLAGS")):
@@ -544,6 +551,16 @@ def _validate_phase3_change_set(changes: list[str]) -> None:
         raise Phase4Error(
             "Phase 3 baseline differs outside the Phase-4 additions and "
             "approved reference-parser-only fix")
+
+
+def _validate_tlb_phase4_fix_change_set(changes: list[str]) -> None:
+    parsed = [line.split("\t", 1) for line in changes]
+    expected = {path: "M" for path in PTW_TLB_PHASE4_FIX_PATHS}
+    actual = {row[1]: row[0] for row in parsed if len(row) == 2}
+    if len(actual) != len(parsed) or actual != expected:
+        raise Phase4Error(
+            "PTW-TLB gate reuse only permits the Phase-4 runner and its test "
+            "to change after the gate")
 
 
 def _profile_metadata(backend: str, artifact: dict[str, Any]) -> tuple[int | str, int | None]:
