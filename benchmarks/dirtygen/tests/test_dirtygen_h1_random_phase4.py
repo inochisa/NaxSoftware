@@ -93,6 +93,9 @@ class RandomPhase4Tests(unittest.TestCase):
         self.assertEqual(schedule["suite"], phase4.PTW_TLB_SUITE)
         self.assertTrue(schedule["with_implicit_ptw_tlb"])
         self.assertEqual(schedule["cpu_option"], "--with-implicit-ptw-tlb")
+        self.assertEqual(schedule["fail_after_simulation_steps"], 20_000_000_000)
+        self.assertEqual(schedule["clock_period_simulation_steps"], 10)
+        self.assertEqual(schedule["effective_dut_cycle_limit"], 2_000_000_000)
         self.assertEqual((schedule["reused_gate_sources"],
                           schedule["new_architecture_processes"],
                           schedule["reference_sources"],

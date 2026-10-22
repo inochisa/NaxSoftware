@@ -73,21 +73,36 @@ class RandomGateTests(unittest.TestCase):
         self.assertEqual(tlb["cpu_option"], "--with-implicit-ptw-tlb")
         self.assertEqual((tlb["processes"], tlb["raw_samples"],
                           tlb["measured_samples"]), (12, 72, 60))
+        self.assertEqual(tlb["fail_after_simulation_steps"], 20_000_000_000)
+        self.assertEqual(tlb["clock_period_simulation_steps"], 10)
+        self.assertEqual(tlb["effective_dut_cycle_limit"], 2_000_000_000)
         self.assertEqual(tlb["selections"], gate.schedule())
 
     def test_command_adds_ptw_tlb_once_before_elf(self):
         artifact = {"backend": "wp-dirty", "elf": "/frozen/test.elf"}
         base = ["mill", "--no-server", "Test[]", "runMain", "TestBench",
-                "--xlen", "64", "--load-elf", "/frozen/test.elf"]
+                "--xlen", "64", "--fail-after", "2000000000",
+                "--load-elf", "/frozen/test.elf"]
         with patch.object(gate.old_gate, "command", return_value=list(base)):
             argv = gate.command(Path("."), artifact, "architecture", "test", True)
         self.assertEqual(argv.count("--with-implicit-ptw-tlb"), 1)
         self.assertLess(argv.index("--with-implicit-ptw-tlb"),
                         argv.index("--load-elf"))
+        self.assertEqual(argv[argv.index("--fail-after") + 1],
+                         str(gate.PTW_TLB_FAIL_AFTER_SIM_STEPS))
         with patch.object(gate.old_gate, "command",
                           return_value=list(base) + ["--with-implicit-ptw-tlb"]):
             with self.assertRaisesRegex(gate.GateError, "duplicated"):
                 gate.command(Path("."), artifact, "architecture", "test", True)
+
+    def test_legacy_gate_watchdog_is_unchanged(self):
+        artifact = {"backend": "wp-dirty", "elf": "/frozen/test.elf"}
+        base = ["mill", "--no-server", "Test[]", "runMain", "TestBench",
+                "--xlen", "64", "--fail-after", "2000000000",
+                "--load-elf", "/frozen/test.elf"]
+        with patch.object(gate.old_gate, "command", return_value=list(base)):
+            argv = gate.command(Path("."), artifact, "architecture", "test", False)
+        self.assertEqual(argv[argv.index("--fail-after") + 1], "2000000000")
 
     def test_retired_store_count_and_interval(self):
         self.assertEqual(trace.retired_stores(fixture_trace().splitlines(),

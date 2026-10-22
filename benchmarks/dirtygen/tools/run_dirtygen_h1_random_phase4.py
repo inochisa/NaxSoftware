@@ -182,7 +182,13 @@ def dry_run(with_implicit_ptw_tlb: bool = False) -> dict[str, Any]:
             "simulation_executed": False}
     if with_implicit_ptw_tlb:
         result.update(with_implicit_ptw_tlb=True,
-                      cpu_option="--with-implicit-ptw-tlb")
+                      cpu_option="--with-implicit-ptw-tlb",
+                      fail_after_simulation_steps=(
+                          gate_runner.PTW_TLB_FAIL_AFTER_SIM_STEPS),
+                      clock_period_simulation_steps=(
+                          gate_runner.TESTBENCH_CLOCK_PERIOD_SIM_STEPS),
+                      effective_dut_cycle_limit=(
+                          gate_runner.PTW_TLB_EFFECTIVE_CYCLE_LIMIT))
     return result
 
 
@@ -466,14 +472,9 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                 gate_inputs.get("spinal_verilator_flags") or
                 metadata.get("makeflags") != gate_inputs.get("makeflags")):
             continue
-        selection = old_gate.Selection("single", "unique", 128, 1,
-                                       item["backend"], "", "")
-        expected_command = old_gate.command(
-            repo, selection, "architecture", "phase4-command-equivalence",
-            Path(artifact["elf"]), "disabled")
-        if with_implicit_ptw_tlb:
-            expected_command.insert(expected_command.index("--load-elf"),
-                                    "--with-implicit-ptw-tlb")
+        expected_command = gate_runner.command(
+            repo, artifact, "architecture", "phase4-command-equivalence",
+            with_implicit_ptw_tlb)
         if _normalize_command(metadata["command"]) != _normalize_command(expected_command):
             if with_implicit_ptw_tlb:
                 continue
@@ -645,19 +646,12 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
     name = "h1-random-phase4-" + source_id.lower().replace(":", "-")
     if diagnostic:
         name += "-trace-diagnostic"
-    backend_for_command = item["backend"]
-    selection = old_gate.Selection("single", "unique", 128, 1,
-                                   backend_for_command, "", "")
     validation_profile, rearm_impl_id = _profile_metadata(
-        backend_for_command, artifact)
+        item["backend"], artifact)
     mode = "architecture"
-    argv = old_gate.command(repo, selection, mode, name, Path(artifact["elf"]),
-                            trace_mode)
     with_ptw_tlb = inputs.get("with_implicit_ptw_tlb") is True
-    if with_ptw_tlb:
-        if "--with-implicit-ptw-tlb" in argv:
-            raise Phase4Error("PTW TLB CPU option is duplicated")
-        argv.insert(argv.index("--load-elf"), "--with-implicit-ptw-tlb")
+    argv = gate_runner.command(repo, artifact, mode, name, with_ptw_tlb,
+                               trace_mode)
     if diagnostic:
         workspace_key = "diagnostics"
     elif item["backend"] == "no-tracking":
@@ -700,6 +694,12 @@ def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
             "started_monotonic_ns": time.monotonic_ns()}
     if with_ptw_tlb:
         meta.update(with_implicit_ptw_tlb=True,
+                    fail_after_simulation_steps=(
+                        gate_runner.PTW_TLB_FAIL_AFTER_SIM_STEPS),
+                    clock_period_simulation_steps=(
+                        gate_runner.TESTBENCH_CLOCK_PERIOD_SIM_STEPS),
+                    effective_dut_cycle_limit=(
+                        gate_runner.PTW_TLB_EFFECTIVE_CYCLE_LIMIT),
                     makeflags=env.get("MAKEFLAGS"))
     atomic_json(folder / "metadata.json", meta)
     raw_trace = Path(env["SPINALSIM_WORKSPACE"]) / "TestBenchDut" / name / "tracer.log"
@@ -1151,12 +1151,11 @@ def _verify_existing_source(repo: Path, campaign_root: Path,
                  "ready": "1.01", "latency": 0, "seed": 2}) or
             metadata.get("command_sha256") != digest(metadata.get("command"))):
         raise Phase4Error(f"source command/config/input fingerprint differs: {key}")
-    selection = old_gate.Selection("single", "unique", 128, 1,
-                                   backend, "", "")
     expected_name = "h1-random-phase4-" + metadata["source_id"].lower().replace(":", "-")
-    expected_command = old_gate.command(
-        repo, selection, "architecture", expected_name,
-        Path(artifact["elf"]), "disabled")
+    expected_command = gate_runner.command(
+        repo, artifact, "architecture", expected_name,
+        inputs.get("with_implicit_ptw_tlb") is True,
+        metadata.get("trace_mode", "disabled"))
     if _normalize_command(metadata["command"]) != \
             _normalize_command(expected_command):
         raise Phase4Error(f"source command differs from frozen campaign contract: {key}")
@@ -1562,7 +1561,7 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
     (output / "gate").mkdir()
     atomic_json(output / "gate/gate-results.json",
                 json.loads((phase3_dir / "gate-results.json").read_text()))
-    atomic_json(output / "input-matrix.json", {
+    input_matrix = {
         "schema": "shdlt-h1-random-phase4-input-matrix-v1",
         "parameters": {"hart_count": 1, "tracked_pages": 128,
                        "operations": 512, "page_size": 4096,
@@ -1575,7 +1574,7 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
                        "cycle_limit": 2_000_000_000},
         "sequences": expected_sequences,
         "artifacts": artifact_rows,
-    })
+    }
     suite = PTW_TLB_SUITE if with_implicit_ptw_tlb else SUITE
     spinal_flags = os.environ.get("SPINAL_VERILATOR_FLAGS")
     makeflags = os.environ.get("MAKEFLAGS")
@@ -1595,9 +1594,17 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
               "spinal_verilator_flags": spinal_flags,
               "schedule": dry_run(with_implicit_ptw_tlb), "output": str(output)}
     if with_implicit_ptw_tlb:
+        input_matrix["parameters"].update(
+            fail_after_simulation_steps=(
+                gate_runner.PTW_TLB_FAIL_AFTER_SIM_STEPS),
+            clock_period_simulation_steps=(
+                gate_runner.TESTBENCH_CLOCK_PERIOD_SIM_STEPS),
+            effective_dut_cycle_limit=(
+                gate_runner.PTW_TLB_EFFECTIVE_CYCLE_LIMIT))
         inputs.update(with_implicit_ptw_tlb=True,
                       cpu_option="--with-implicit-ptw-tlb",
                       makeflags=makeflags)
+    atomic_json(output / "input-matrix.json", input_matrix)
     atomic_json(output / "inputs.json", inputs)
     input_hash = sha256(output / "inputs.json")
     groups = phase4_groups("E0") + phase4_groups("E1")

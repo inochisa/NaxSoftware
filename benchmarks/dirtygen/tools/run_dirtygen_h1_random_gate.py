@@ -27,6 +27,10 @@ BACKENDS = phase2.BACKENDS
 MODES = ("architecture", "rvls")
 SUITE = "h1-random-functional-gate"
 PTW_TLB_SUITE = "h1-random-functional-gate-implicit-ptw-tlb"
+PTW_TLB_FAIL_AFTER_SIM_STEPS = 20_000_000_000
+TESTBENCH_CLOCK_PERIOD_SIM_STEPS = 10
+PTW_TLB_EFFECTIVE_CYCLE_LIMIT = (
+    PTW_TLB_FAIL_AFTER_SIM_STEPS // TESTBENCH_CLOCK_PERIOD_SIM_STEPS)
 RUNS = 6
 PHASE2_NAMES = ("phase2-results.json", "phase2-artifacts.json",
                 "phase2-inputs.json", "phase2-static-audit.json")
@@ -63,6 +67,9 @@ def dry_run(with_implicit_ptw_tlb: bool = False) -> dict[str, Any]:
     if with_implicit_ptw_tlb:
         result["with_implicit_ptw_tlb"] = True
         result["cpu_option"] = "--with-implicit-ptw-tlb"
+        result["fail_after_simulation_steps"] = PTW_TLB_FAIL_AFTER_SIM_STEPS
+        result["clock_period_simulation_steps"] = TESTBENCH_CLOCK_PERIOD_SIM_STEPS
+        result["effective_dut_cycle_limit"] = PTW_TLB_EFFECTIVE_CYCLE_LIMIT
     return result
 
 
@@ -163,6 +170,10 @@ def freeze_inputs(repo: Path, output: Path, phase2_dir: Path,
                                  "warmup": 1, "measured": 5},
                   "artifacts": artifacts}
     if with_implicit_ptw_tlb:
+        provenance["parameters"].update(
+            fail_after_simulation_steps=PTW_TLB_FAIL_AFTER_SIM_STEPS,
+            clock_period_simulation_steps=TESTBENCH_CLOCK_PERIOD_SIM_STEPS,
+            effective_dut_cycle_limit=PTW_TLB_EFFECTIVE_CYCLE_LIMIT)
         provenance.update(with_implicit_ptw_tlb=True,
                           cpu_option="--with-implicit-ptw-tlb",
                           spinal_verilator_flags=spinal_flags,
@@ -186,16 +197,21 @@ def assert_unchanged(repo: Path, inputs: dict[str, Any], artifact: dict[str, Any
 
 
 def command(repo: Path, artifact: dict[str, Any], mode: str,
-            name: str, with_implicit_ptw_tlb: bool = False) -> list[str]:
+            name: str, with_implicit_ptw_tlb: bool = False,
+            trace_mode: str | None = None) -> list[str]:
     compatible = old_gate.Selection("single", "unique", 128, 1,
                                      artifact["backend"], "", "")
     argv = old_gate.command(
         repo, compatible, mode, name, Path(artifact["elf"]),
-        "disabled" if mode == "architecture" else "required")
+        trace_mode or ("disabled" if mode == "architecture" else "required"))
     if with_implicit_ptw_tlb:
         if "--with-implicit-ptw-tlb" in argv:
             raise GateError("PTW TLB option is duplicated")
         argv.insert(argv.index("--load-elf"), "--with-implicit-ptw-tlb")
+        if argv.count("--fail-after") != 1:
+            raise GateError("PTW-TLB command must have exactly one fail-after")
+        argv[argv.index("--fail-after") + 1] = str(
+            PTW_TLB_FAIL_AFTER_SIM_STEPS)
     return argv
 
 
@@ -281,6 +297,9 @@ def run_one(repo: Path, output: Path, item: dict, artifact: dict,
                 "started_monotonic_ns": time.monotonic_ns()}
     if with_ptw_tlb:
         metadata.update(with_implicit_ptw_tlb=True,
+                        fail_after_simulation_steps=PTW_TLB_FAIL_AFTER_SIM_STEPS,
+                        clock_period_simulation_steps=TESTBENCH_CLOCK_PERIOD_SIM_STEPS,
+                        effective_dut_cycle_limit=PTW_TLB_EFFECTIVE_CYCLE_LIMIT,
                         spinal_verilator_flags=inputs.get(
                             "spinal_verilator_flags"),
                         makeflags=inputs.get("makeflags"))
