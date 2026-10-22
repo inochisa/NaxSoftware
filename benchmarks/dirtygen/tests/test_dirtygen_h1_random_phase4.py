@@ -193,6 +193,27 @@ class RandomPhase4Tests(unittest.TestCase):
                  if "run_dirtygen_h1_random_phase4.py" in row else row
                  for row in changes])
 
+    def test_tlb_gate_suite_is_distinct_from_architecture_campaign_suite(self):
+        gate_suite = phase4.gate_runner.PTW_TLB_SUITE
+        self.assertNotEqual(gate_suite, phase4.PTW_TLB_SUITE)
+        inputs = {"suite": gate_suite, "with_implicit_ptw_tlb": True}
+        results = dict(inputs)
+        manifest = dict(inputs)
+        self.assertEqual(
+            phase4._validate_phase3_gate_identity(
+                inputs, results, manifest, True), gate_suite)
+        wrong = dict(inputs, suite=phase4.PTW_TLB_SUITE)
+        with self.assertRaisesRegex(phase4.Phase4Error, "matching PTW-TLB"):
+            phase4._validate_phase3_gate_identity(
+                wrong, results, manifest, True)
+        with self.assertRaisesRegex(phase4.Phase4Error, "matching PTW-TLB"):
+            phase4._validate_phase3_gate_identity(
+                inputs, results, dict(manifest, with_implicit_ptw_tlb=False), True)
+        self.assertIsNone(phase4._validate_phase3_gate_identity(
+            {"with_implicit_ptw_tlb": False}, {}, {}, False))
+        with self.assertRaisesRegex(phase4.Phase4Error, "non-TLB campaign"):
+            phase4._validate_phase3_gate_identity(inputs, results, manifest, False)
+
     def test_no_tracking_metadata_does_not_invent_epoch_selection(self) -> None:
         self.assertEqual(
             phase4._profile_metadata("no-tracking", {"selection": None}),

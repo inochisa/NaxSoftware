@@ -354,7 +354,8 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
     gate_results = json.loads((gate_dir / "gate-results.json").read_text())
     manifest = json.loads((gate_dir / "manifest.json").read_text())
     gate_inputs = json.loads((gate_dir / "inputs.json").read_text())
-    expected_suite = PTW_TLB_SUITE if with_implicit_ptw_tlb else None
+    expected_gate_suite = _validate_phase3_gate_identity(
+        gate_inputs, gate_results, manifest, with_implicit_ptw_tlb)
     if (gate_results.get("status") != "PASS" or
             gate_results.get("processes") != 12 or
             gate_results.get("raw_samples") != 72 or
@@ -363,16 +364,6 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
             gate_results.get("backend_pairs") != 6 or
             manifest.get("status") != "PASS" or len(manifest.get("sources", [])) != 12):
         raise Phase4Error("Phase 3 functional gate is not a closed PASS")
-    if with_implicit_ptw_tlb:
-        if (gate_inputs.get("suite") != expected_suite or
-                gate_inputs.get("with_implicit_ptw_tlb") is not True or
-                gate_results.get("suite") != expected_suite or
-                gate_results.get("with_implicit_ptw_tlb") is not True or
-                manifest.get("suite") != expected_suite or
-                manifest.get("with_implicit_ptw_tlb") is not True):
-            raise Phase4Error("Phase 3 gate is not the matching PTW-TLB suite")
-    elif gate_inputs.get("with_implicit_ptw_tlb") is True:
-        raise Phase4Error("non-TLB campaign cannot consume a PTW-TLB gate")
     if (manifest.get("inputs_sha256") != sha256(gate_dir / "inputs.json") or
             manifest.get("artifact_manifest_sha256") !=
             sha256(gate_dir / "artifact-manifest.json") or
@@ -492,7 +483,7 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
             if with_implicit_ptw_tlb:
                 continue
             raise Phase4Error(f"Phase-3 CPU config fingerprint differs: {key}")
-        if with_implicit_ptw_tlb and metadata.get("suite") != expected_suite:
+        if with_implicit_ptw_tlb and metadata.get("suite") != expected_gate_suite:
             continue
         row = {"source_id": f"E0:{item['pattern']}:ws2:{item['backend']}",
                "status": "passed", "reused": True,
@@ -523,7 +514,8 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
              "naxsoftware_tested_head": old_nax_head,
              "reused_sources": gate_rows}
     if with_implicit_ptw_tlb:
-        provenance.update(with_implicit_ptw_tlb=True, suite=expected_suite,
+        provenance.update(with_implicit_ptw_tlb=True,
+                          suite=expected_gate_suite,
                           spinal_verilator_flags=gate_inputs.get(
                               "spinal_verilator_flags"),
                           makeflags=gate_inputs.get("makeflags"))
@@ -561,6 +553,24 @@ def _validate_tlb_phase4_fix_change_set(changes: list[str]) -> None:
         raise Phase4Error(
             "PTW-TLB gate reuse only permits the Phase-4 runner and its test "
             "to change after the gate")
+
+
+def _validate_phase3_gate_identity(gate_inputs: dict, gate_results: dict,
+                                   manifest: dict,
+                                   with_implicit_ptw_tlb: bool) -> str | None:
+    if not with_implicit_ptw_tlb:
+        if gate_inputs.get("with_implicit_ptw_tlb") is True:
+            raise Phase4Error("non-TLB campaign cannot consume a PTW-TLB gate")
+        return None
+    expected_gate_suite = gate_runner.PTW_TLB_SUITE
+    if (gate_inputs.get("suite") != expected_gate_suite or
+            gate_inputs.get("with_implicit_ptw_tlb") is not True or
+            gate_results.get("suite") != expected_gate_suite or
+            gate_results.get("with_implicit_ptw_tlb") is not True or
+            manifest.get("suite") != expected_gate_suite or
+            manifest.get("with_implicit_ptw_tlb") is not True):
+        raise Phase4Error("Phase 3 gate is not the matching PTW-TLB suite")
+    return expected_gate_suite
 
 
 def _profile_metadata(backend: str, artifact: dict[str, Any]) -> tuple[int | str, int | None]:
