@@ -19,10 +19,20 @@ import run_dirtygen_h1_random_phase4 as phase4
 
 SCHEMA = "shdlt-h1-random-implicit-ptw-tlb-comparison-v1"
 TLB_ROOT = Path("build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018")
+DEFAULT_TLB_CAMPAIGN = Path("phase4-architecture-reference")
+DEFAULT_TLB_GATE = Path("phase3-functional-gate")
 OLD_ROOT = Path("build/wp-dirty/h1-random-burst-v1-20261010/phase6-final-audit-20261011")
 OLD_PAIRED = Path("comparison/comparison/paired-samples.json")
 OLD_RESULTS = Path("final-results.json")
 TLB_FLAG = "--with-implicit-ptw-tlb"
+KNOWN_REUSED_REFERENCE_FAILURE = (
+    "NO_TRACKING reference matched sources [('E1', 'shdlt'), ('E1', 'wp-dirty')], "
+    "expected E0/E1 x WP_DIRTY/SHDLT")
+EXPECTED_REUSED_GATE_SOURCE_IDS = {
+    f"E0:{pattern}:ws2:{backend}"
+    for pattern in ("uniform_random", "round_robin_burst", "random_burst")
+    for backend in ("wp-dirty", "shdlt")
+}
 
 CYCLE_FIELDS = (
     "workload_cycles", "quiesce_cycles", "discover_cycles",
@@ -90,6 +100,58 @@ def ratio(numerator: int | float | None,
     return numerator / denominator
 
 
+def _normalize_profile_command(command: list[str], expect_tlb: bool,
+                               label: str) -> tuple[list[str], int]:
+    """Remove only the TLB switch and fail-after safety limit for profile comparison."""
+    if command.count(TLB_FLAG) != (1 if expect_tlb else 0):
+        raise TlbAnalysisError(f"{label} has an unexpected implicit-PTW-TLB switch")
+    normalized: list[str] = []
+    fail_after: int | None = None
+    index = 0
+    while index < len(command):
+        value = command[index]
+        if value == TLB_FLAG:
+            index += 1
+            continue
+        if value == "--fail-after":
+            if fail_after is not None or index + 1 >= len(command):
+                raise TlbAnalysisError(f"{label} has malformed --fail-after")
+            try:
+                fail_after = int(command[index + 1])
+            except ValueError as error:
+                raise TlbAnalysisError(f"{label} has nonnumeric --fail-after") from error
+            if fail_after <= 0:
+                raise TlbAnalysisError(f"{label} has invalid --fail-after")
+            index += 2
+            continue
+        if value in ("--load-elf", "--name"):
+            if index + 1 >= len(command):
+                raise TlbAnalysisError(f"{label} has incomplete {value}")
+            normalized.extend((value, "<artifact>" if value == "--load-elf"
+                               else "<run-name>"))
+            index += 2
+            continue
+        normalized.append(value)
+        index += 1
+    if fail_after is None:
+        raise TlbAnalysisError(f"{label} lacks --fail-after")
+    return normalized, fail_after
+
+
+def validate_profile_command_pair(tlb_command: list[str],
+                                  baseline_command: list[str],
+                                  label: str) -> tuple[int, int]:
+    tlb_normalized, tlb_limit = _normalize_profile_command(
+        tlb_command, True, f"TLB {label}")
+    baseline_normalized, baseline_limit = _normalize_profile_command(
+        baseline_command, False, f"baseline {label}")
+    if tlb_normalized != baseline_normalized:
+        raise TlbAnalysisError(f"CPU/execution command differs beyond TLB switch and timeout: {label}")
+    if tlb_limit < baseline_limit:
+        raise TlbAnalysisError(f"TLB --fail-after is shorter than baseline: {label}")
+    return baseline_limit, tlb_limit
+
+
 def inclusive_quantile(values: list[float], probability: float) -> float | None:
     if not values:
         return None
@@ -135,7 +197,7 @@ def validate_timing(row: dict[str, Any]) -> None:
         raise TlbAnalysisError("epoch != workload + pause")
 
 
-def samples_from(document: dict[str, Any] | list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _ordered_sample_rows(document: dict[str, Any] | list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = document if isinstance(document, list) else document.get("samples")
     if isinstance(rows, dict):
         rows = rows.get("samples")
@@ -145,7 +207,29 @@ def samples_from(document: dict[str, Any] | list[dict[str, Any]]) -> list[dict[s
         if (row.get("sample"), row.get("warmup"), row.get("repetition")) != (
                 index, int(index == 0), max(0, index - 1)):
             raise TlbAnalysisError("sample/warmup/repetition order differs")
+    return rows
+
+
+def samples_from(document: dict[str, Any] | list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows = _ordered_sample_rows(document)
+    for row in rows:
         validate_timing(row)
+    return rows
+
+
+def reference_samples_from(document: dict[str, Any] | list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate NO_TRACKING workload-only rows without inventing epoch timing."""
+    rows = _ordered_sample_rows(document)
+    for row in rows:
+        for field in ("workload_cycles", "workload_instret"):
+            if type(row.get(field)) is not int or row[field] < 0:
+                raise TlbAnalysisError(f"invalid reference timing field {field}")
+        if row.get("pause_cycles") is not None or row.get("epoch_cycles") is not None:
+            raise TlbAnalysisError("NO_TRACKING reference must not contain pause/epoch timing")
+        status = row.get("collection_status", {})
+        for field in ("pause_cycles", "epoch_cycles"):
+            if status and status.get(field) != "NOT_APPLICABLE":
+                raise TlbAnalysisError("NO_TRACKING pause/epoch status is not NOT_APPLICABLE")
     return rows
 
 
@@ -334,12 +418,75 @@ def _read_baseline(bench: Path) -> tuple[dict, dict, dict, dict, dict]:
     return final, comparison_inputs, paired, epoch, references
 
 
+def _validate_corrected_closure_documents(original_manifest: dict,
+                                          original_results: dict,
+                                          closure_inputs: dict,
+                                          closure_results: dict) -> None:
+    """Accept only the known reference-closure validator failure, then its offline fix."""
+    if (original_manifest.get("status") != "FAIL" or
+            original_results.get("status") != "FAIL" or
+            original_manifest.get("failure") != KNOWN_REUSED_REFERENCE_FAILURE or
+            original_results.get("failure") != KNOWN_REUSED_REFERENCE_FAILURE or
+            closure_inputs.get("original_campaign_status") != "FAIL_PRESERVED" or
+            closure_inputs.get("original_failure") != KNOWN_REUSED_REFERENCE_FAILURE):
+        raise TlbAnalysisError("original TLB campaign failure is not the known reuse-closure defect")
+    if (closure_results.get("status") != "PASS" or
+            closure_results.get("validation_method") != "OFFLINE_REVALIDATION" or
+            closure_results.get("simulations_executed") != 0 or
+            closure_results.get("original_campaign_status") != "FAIL_PRESERVED" or
+            closure_results.get("architecture_sources") != 36 or
+            closure_results.get("architecture_raw_samples") != 216 or
+            closure_results.get("architecture_measured_samples") != 180 or
+            closure_results.get("backend_groups") != 18 or
+            closure_results.get("measured_backend_pairs") != 90 or
+            closure_results.get("phase4_fresh_epoch_sources") != 30 or
+            closure_results.get("reused_phase3_epoch_sources") != 6 or
+            closure_results.get("reference_sources") != 9 or
+            closure_results.get("reference_raw_samples") != 54 or
+            closure_results.get("reference_measured_samples") != 45):
+        raise TlbAnalysisError("offline corrected closure is not a complete 36-source PASS")
+
+
+def _validate_gate_campaign_provenance(inputs: dict, gate_inputs: dict,
+                                       manifest: dict) -> bool:
+    """Return whether the six validated E0 sources were reused across Nax HEADs."""
+    if inputs.get("gitlinks") != gate_inputs.get("gitlinks"):
+        raise TlbAnalysisError("gate and campaign gitlinks differ")
+    for component in ("vexiiriscv", "spike", "rvls"):
+        if inputs.get("heads", {}).get(component) != gate_inputs.get(
+                "heads", {}).get(component):
+            raise TlbAnalysisError(f"gate/campaign {component} HEAD differs")
+    gate_ref = inputs.get("phase3_gate", {})
+    reused = gate_ref.get("reused_sources", [])
+    campaign_nax_head = inputs.get("heads", {}).get("naxsoftware")
+    gate_nax_head = gate_inputs.get("heads", {}).get("naxsoftware")
+    campaign_source = inputs.get("source")
+    gate_source = gate_inputs.get("source")
+    provenance_differs = campaign_nax_head != gate_nax_head or \
+        campaign_source != gate_source
+    if not provenance_differs:
+        return False
+    ids = [row.get("source_id") for row in reused]
+    if (manifest.get("reused_phase3_sources") != 6 or
+            len(reused) != 6 or set(ids) != EXPECTED_REUSED_GATE_SOURCE_IDS or
+            len(set(ids)) != 6 or
+            any(not all(isinstance(row.get(field), str) and row[field]
+                        for field in ("metadata_sha256", "report_sha256",
+                                      "console_sha256")) for row in reused)):
+        raise TlbAnalysisError(
+            "NaxSoftware gate provenance differs without the exact six-source reuse closure")
+    return True
+
+
 def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
                        expected_model_heads: dict[str, str],
-                       expected_gitlinks: dict[str, str]) -> tuple[
+                       expected_gitlinks: dict[str, str],
+                       campaign_override: Path | None = None,
+                       closure_override: Path | None = None,
+                       gate_override: Path | None = None) -> tuple[
                            dict, dict, dict, dict, dict, dict]:
-    gate_dir = root / "phase3-functional-gate"
-    campaign_dir = root / "phase4-architecture-reference"
+    gate_dir = gate_override or root / DEFAULT_TLB_GATE
+    campaign_dir = campaign_override or root / DEFAULT_TLB_CAMPAIGN
     phase2_dir = bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase2-final-v10"
     gate_inputs_path = gate_dir / "inputs.json"
     gate_manifest_path = gate_dir / "manifest.json"
@@ -379,19 +526,62 @@ def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
     if gate_inputs.get("gitlinks") != expected_gitlinks:
         raise TlbAnalysisError("shadow-TLB gate gitlinks differ from historical baseline")
     for component, expected in expected_model_heads.items():
+        if component == "naxsoftware":
+            # Phase 4 may reuse the six seed-2/E0 sources from its separately
+            # validated Phase-3 gate; their executable/artifact identity is
+            # checked below against both the gate manifest and frozen baseline.
+            continue
         if gate_inputs.get("heads", {}).get(component) != expected:
             raise TlbAnalysisError(f"shadow-TLB gate {component} HEAD differs")
 
     inputs_path = campaign_dir / "inputs.json"
     manifest_path = campaign_dir / "campaign/manifest.json"
     results_path = campaign_dir / "results.json"
-    pair_path = campaign_dir / "campaign/pair-closure.json"
-    references_path = campaign_dir / "reference/reference-results.json"
+    raw_pair_path = campaign_dir / "campaign/pair-closure.json"
+    raw_references_path = campaign_dir / "reference/reference-results.json"
     inputs = read_json(inputs_path)
     manifest = read_json(manifest_path)
-    results = read_json(results_path)
-    pair_closure = read_json(pair_path)
-    reference_document = read_json(references_path)
+    raw_results = read_json(results_path)
+    if manifest.get("inputs_sha256") != sha256(inputs_path):
+        raise TlbAnalysisError("raw TLB campaign inputs hash differs from manifest")
+    closure_inputs = closure_results = None
+    if closure_override is not None:
+        closure_inputs_path = closure_override / "inputs.json"
+        closure_results_path = closure_override / "results.json"
+        pair_path = closure_override / "campaign/pair-closure.json"
+        references_path = closure_override / "reference/reference-results.json"
+        closure_inputs = read_json(closure_inputs_path)
+        closure_results = read_json(closure_results_path)
+        if Path(closure_inputs.get("original_campaign", "")).resolve() != campaign_dir.resolve():
+            raise TlbAnalysisError("corrected closure points at a different raw campaign")
+        for field, path in (("original_inputs_sha256", inputs_path),
+                            ("original_manifest_sha256", manifest_path),
+                            ("original_results_sha256", results_path)):
+            check_hash(path, closure_inputs.get(field), f"corrected closure {field}")
+        for name, expected in closure_results.get("output_sha256", {}).items():
+            check_hash(closure_override / name, expected,
+                       f"corrected closure {name}")
+        if closure_results.get("output_sha256", {}).get("inputs.json") != \
+                sha256(closure_inputs_path):
+            raise TlbAnalysisError("corrected closure inputs hash is not recorded")
+        _validate_corrected_closure_documents(
+            manifest, raw_results, closure_inputs, closure_results)
+        if closure_inputs.get("with_implicit_ptw_tlb") is not True or \
+                closure_inputs.get("validation_method") != "OFFLINE_REVALIDATION" or \
+                closure_inputs.get("simulations_executed") != 0:
+            raise TlbAnalysisError("corrected closure provenance is not offline TLB validation")
+        if closure_inputs.get("phase3_gate", {}).get("files") != \
+                inputs.get("phase3_gate", {}).get("files"):
+            raise TlbAnalysisError("corrected closure and raw campaign cite different gates")
+        pair_closure = read_json(pair_path)
+        reference_document = read_json(references_path)
+        results = closure_results
+    else:
+        pair_path = raw_pair_path
+        references_path = raw_references_path
+        pair_closure = read_json(pair_path)
+        reference_document = read_json(references_path)
+        results = raw_results
     if (inputs.get("with_implicit_ptw_tlb") is not True or
             inputs.get("cpu_option") != TLB_FLAG or
             inputs.get("suite") != "h1-random-architecture-reference-implicit-ptw-tlb" or
@@ -400,7 +590,8 @@ def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
             results.get("architecture_sources") != 36 or
             results.get("architecture_raw_samples") != 216 or
             results.get("architecture_measured_samples") != 180 or
-            results.get("backend_pairings") != 90 or
+            results.get("backend_pairings",
+                        results.get("measured_backend_pairs")) != 90 or
             results.get("reference_sources") != 9 or
             results.get("reference_raw_samples") != 54 or
             results.get("reference_measured_samples") != 45 or
@@ -410,31 +601,38 @@ def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
             reference_document.get("status") != "PASS" or
             reference_document.get("comparison_role") != "REFERENCE_ONLY"):
         raise TlbAnalysisError("shadow-PTW-TLB campaign is not a closed 36-source PASS")
-    if (manifest.get("status") != "PASS" or
+    expected_raw_status = "FAIL" if closure_override is not None else "PASS"
+    if (manifest.get("status") != expected_raw_status or
             manifest.get("inputs_sha256") != sha256(inputs_path) or
-            manifest.get("results_sha256") != sha256(results_path) or
-            manifest.get("pair_closure_sha256") != sha256(pair_path) or
-            manifest.get("reference_results_sha256") != sha256(references_path) or
+            (closure_override is None and
+             (manifest.get("results_sha256") != sha256(results_path) or
+              manifest.get("pair_closure_sha256") != sha256(pair_path) or
+              manifest.get("reference_results_sha256") != sha256(references_path))) or
             manifest.get("e0_barrier") != "PASS" or
             manifest.get("e1_barrier") != "PASS"):
-        raise TlbAnalysisError("shadow-PTW-TLB campaign manifest does not close")
-    for name, expected in results.get("output_sha256", {}).items():
-        if name != "results.json":
-            check_hash(campaign_dir / name, expected,
-                       f"shadow-PTW-TLB campaign {name}")
+        raise TlbAnalysisError("shadow-PTW-TLB raw campaign manifest does not close")
+    if closure_override is None:
+        for name, expected in results.get("output_sha256", {}).items():
+            if name != "results.json":
+                check_hash(campaign_dir / name, expected,
+                           f"shadow-PTW-TLB campaign {name}")
+    elif manifest.get("failure") != KNOWN_REUSED_REFERENCE_FAILURE or \
+            raw_results.get("failure") != KNOWN_REUSED_REFERENCE_FAILURE:
+        raise TlbAnalysisError("raw campaign failure reason differs from preserved defect")
+    if (closure_override is not None and
+            (pair_closure.get("status") != "PASS" or
+             closure_results.get("output_sha256", {}).get(
+                 "campaign/pair-closure.json") != sha256(closure_override /
+                                                          "campaign/pair-closure.json") or
+             closure_results.get("output_sha256", {}).get(
+                 "reference/reference-results.json") != sha256(closure_override /
+                                                                 "reference/reference-results.json"))):
+        raise TlbAnalysisError("corrected pair/reference closure hashes differ")
     if inputs.get("heads") != manifest.get("heads") or \
             inputs.get("gitlinks") != manifest.get("gitlinks"):
         raise TlbAnalysisError("campaign input/manifest provenance differs")
-    if inputs.get("heads", {}).get("naxsoftware") != gate_inputs.get(
-            "heads", {}).get("naxsoftware") or \
-            inputs.get("source") != gate_inputs.get("source"):
-        raise TlbAnalysisError("gate and campaign tested NaxSoftware source differs")
-    if inputs.get("gitlinks") != gate_inputs.get("gitlinks"):
-        raise TlbAnalysisError("gate and campaign gitlinks differ")
-    for component in ("vexiiriscv", "spike", "rvls"):
-        if inputs.get("heads", {}).get(component) != gate_inputs.get(
-                "heads", {}).get(component):
-            raise TlbAnalysisError(f"gate/campaign {component} HEAD differs")
+    reused_gate_provenance = _validate_gate_campaign_provenance(
+        inputs, gate_inputs, manifest)
     if inputs.get("spinal_verilator_flags") != gate_inputs.get(
             "spinal_verilator_flags") or inputs.get("makeflags") != gate_inputs.get(
                 "makeflags"):
@@ -442,9 +640,7 @@ def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
     if (gate_inputs.get("spinal_verilator_flags") != "--threads 4" or
             gate_inputs.get("makeflags") != "-j4"):
         raise TlbAnalysisError("recorded simulator/build parallelism differs from requested setup")
-    if inputs.get("heads", {}).get("naxsoftware") != phase4.git(
-            repo / "ext/NaxSoftware", "rev-parse", "HEAD"):
-        raise TlbAnalysisError("current NaxSoftware HEAD differs from TLB campaign")
+    analysis_head = phase4.git(repo / "ext/NaxSoftware", "rev-parse", "HEAD")
     if phase4.gate_runner.indexed_gitlinks(repo) != expected_gitlinks:
         raise TlbAnalysisError("current indexed gitlinks differ from frozen inputs")
     source = phase4._committed_source_fingerprint(
@@ -461,6 +657,13 @@ def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
         "gate_results": gate_results, "gate_artifacts": gate_artifacts,
         "phase2_artifacts": phase2_artifacts,
         "gate_dir": gate_dir, "campaign_dir": campaign_dir,
+        "closure_dir": closure_override,
+        "closure_inputs": closure_inputs,
+        "raw_results": raw_results,
+        "reused_gate_provenance_differs": reused_gate_provenance,
+        "analysis_head": analysis_head,
+        "raw_pair_path": raw_pair_path,
+        "raw_references_path": raw_references_path,
     }
 
 
@@ -678,6 +881,21 @@ def _write_report(path: Path, inputs: dict, summary: dict,
         "",
         "## Gate and campaign closure",
         "",
+        (f"- Raw Phase-4 campaign status is preserved as `"
+         f"{results['original_campaign_status']}`. Its only recorded failure was the "
+         "reference-closure validator omitting six reused E0 sources; the corrected "
+         f"offline closure is `{results['closure_validation_method']}` with "
+         f"{results['simulations_executed_for_revalidation']} simulations executed."),
+        (f"- The matching Phase-3 gate used NaxSoftware HEAD "
+         f"`{inputs['phase3_gate_naxsoftware_head']}`; its source fingerprint "
+         f"{'differs from' if inputs['phase3_gate_naxsoftware_source_differs'] else 'matches'} "
+         "the Phase-4 tested source. The six reused E0/seed-2 source artifacts are "
+         "independently checked against gate metadata and the frozen no-TLB ELF contract."),
+        (f"- `--fail-after` was {inputs['execution_guard_limits']['baseline'][0]} cycles "
+         "for the frozen no-TLB runs and "
+         f"{inputs['execution_guard_limits']['with_implicit_ptw_tlb'][0]} cycles "
+         "for the TLB runs. This is a run-stop safety ceiling, not a CPU timing knob; "
+         "all reports completed successfully and no cycle estimate is inferred from it."),
         f"- Matching functional gate: {gate['processes']} sources, {gate['raw_samples']} raw / "
         f"{gate['measured_samples']} measured samples; RVLS mismatch, attribution, "
         f"open lifecycle and final-drain residue are all zero.",
@@ -687,7 +905,9 @@ def _write_report(path: Path, inputs: dict, summary: dict,
         f"- Matching TLB gate reuse: {results['reused_gate_sources']} E0/seed-2 sources; "
         f"{results['new_architecture_processes']} additional architecture launches.",
         f"- NO_TRACKING: {results['reference_sources']} guest-runtime-only reference sources; "
-        "reference-only, not a third backend.",
+        f"{results['reference_only_pairings']} derived reference comparisons reuse "
+        f"{results['reference_measured_samples']} measured reference samples; "
+        "reference-only, not a third backend or independent samples.",
         "",
         "## Per-pattern/seed/backend medians",
         "",
@@ -724,8 +944,9 @@ def _write_report(path: Path, inputs: dict, summary: dict,
         "- This campaign is H1 only, uses the same three frozen patterns and three "
         "workload seeds, and does not establish multi-hart or general-random coverage.",
         "",
-        f"NaxSoftware tested HEAD: `{inputs['heads']['naxsoftware']}`.",
-        f"VexiiRiscv HEAD: `{inputs['heads']['vexiiriscv']}`.",
+        f"NaxSoftware tested HEAD: `{inputs['tested_heads']['naxsoftware']}`.",
+        f"NaxSoftware analysis HEAD: `{inputs['analysis_naxsoftware_head']}`.",
+        f"VexiiRiscv HEAD: `{inputs['tested_heads']['vexiiriscv']}`.",
         f"Input SHA-256: `{inputs['input_fingerprint_sha256']}`.",
         f"Historical no-TLB aggregate SHA-256: `{inputs['historical_final_results_sha256']}`.",
         "",
@@ -733,7 +954,10 @@ def _write_report(path: Path, inputs: dict, summary: dict,
     path.write_text("\n".join(lines))
 
 
-def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
+def analyze(repo: Path, root: Path, output: Path,
+            campaign_override: Path | None = None,
+            closure_override: Path | None = None,
+            gate_override: Path | None = None) -> dict[str, Any]:
     repo = repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     root = root.resolve()
@@ -750,7 +974,8 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
     expected_gitlinks = historical_inputs["gitlinks"]
     model_heads = historical_inputs["tested_heads"]
     inputs, manifest, results, pair_closure, references_doc, tlb_prov = \
-        _read_tlb_campaign(repo, bench, root, model_heads, expected_gitlinks)
+        _read_tlb_campaign(repo, bench, root, model_heads, expected_gitlinks,
+                           campaign_override, closure_override, gate_override)
     current = _input_rows(bench)
     gate_dir = tlb_prov["gate_dir"]
     campaign_dir = tlb_prov["campaign_dir"]
@@ -759,6 +984,20 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
         f"{pattern}-ws{seed}") for pattern in phase4.PATTERNS for seed in phase4.SEEDS}
     tlb_epoch, tlb_references = _load_tlb_sources(
         repo, bench, campaign_dir, gate_dir, inputs, manifest, references_doc, frozen)
+    tlb_command_meta = [source["metadata"] for source in tlb_epoch.values()] + [
+        source["metadata"] for source in tlb_references.values()]
+    baseline_command_meta = [source["metadata"] for source in historical_epoch.values()] + [
+        source["metadata"] for source in historical_refs.values()]
+    tlb_fail_after = sorted({
+        _normalize_profile_command(meta["command"], True, "TLB source")[1]
+        for meta in tlb_command_meta})
+    baseline_fail_after = sorted({
+        _normalize_profile_command(meta["command"], False, "baseline source")[1]
+        for meta in baseline_command_meta})
+    if len(tlb_fail_after) != 1 or len(baseline_fail_after) != 1:
+        raise TlbAnalysisError("execution fail-after safety limits vary within a profile")
+    if tlb_fail_after[0] < baseline_fail_after[0]:
+        raise TlbAnalysisError("TLB run-stop safety ceiling is below baseline ceiling")
 
     tlb_rows: dict[tuple, dict] = {}
     old_rows: dict[tuple, dict] = {}
@@ -788,9 +1027,8 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
             raise TlbAnalysisError(f"ELF/workload/layout differs across TLB profiles: {source_key}")
         if meta.get("command") is None or baseline_meta.get("command") is None:
             raise TlbAnalysisError("source command is required for CPU configuration comparison")
-        stripped = [value for value in meta["command"] if value != TLB_FLAG]
-        if stripped != baseline_meta["command"]:
-            raise TlbAnalysisError(f"CPU command differs beyond TLB option: {source_key}")
+        validate_profile_command_pair(meta["command"], baseline_meta["command"],
+                                       str(source_key))
         tlb_config = phase4.digest({
             "cmd": meta["command"][4:meta["command"].index("--load-elf")],
             "ready": "1.01", "latency": 0, "seed": 2})
@@ -836,7 +1074,7 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
             block, pattern, seed, repetition, wp, shdlt, current[(pattern, seed)]))
 
     for (pattern, seed), source in tlb_references.items():
-        ref_samples = samples_from(source["report"]["samples"])
+        ref_samples = reference_samples_from(source["report"]["samples"])
         old_reference = historical_refs[(pattern, seed)]
         old_reference_meta = old_reference["metadata"]
         ref_meta = source["metadata"]
@@ -844,10 +1082,10 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
                 "elf_sha256", "guest_sha256", "timed_window_sha256",
                 "sequence_sha256", "layout_sha256", "execution_layout_sha256")):
             raise TlbAnalysisError("NO_TRACKING artifact/layout differs across TLB profiles")
-        if [value for value in ref_meta["command"] if value != TLB_FLAG] != \
-                old_reference_meta["command"]:
-            raise TlbAnalysisError("NO_TRACKING command differs beyond PTW TLB option")
-        old_ref_samples = samples_from(old_reference["report"]["samples"])
+        validate_profile_command_pair(
+            ref_meta["command"], old_reference_meta["command"],
+            f"NO_TRACKING/{pattern}/ws{seed}")
+        old_ref_samples = reference_samples_from(old_reference["report"]["samples"])
         for index in range(1, 6):
             tlb_ref, old_ref = ref_samples[index], old_ref_samples[index]
             if (tlb_ref.get("operations"), tlb_ref.get("status"),
@@ -903,9 +1141,12 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
                         "pause_cycles": None, "epoch_cycles": None,
                         "collection_status": {"pause_cycles": "NOT_APPLICABLE",
                                               "epoch_cycles": "NOT_APPLICABLE"}})
-    if (len(within_rows) != 90 or len(reference_rows) != 90 or
+    if (len(within_rows) != 90 or len(reference_rows) != 180 or
             len(reference_profile_rows) != 45):
-        raise TlbAnalysisError("formal/reference pairing count differs")
+        raise TlbAnalysisError(
+            f"formal/reference pairing count differs: within={len(within_rows)}, "
+            f"reference-only={len(reference_rows)}, "
+            f"reference-profile={len(reference_profile_rows)}")
 
     # Add exact identifiers and old-profile fields to each paired backend row.
     for row in backend_rows:
@@ -958,14 +1199,40 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
          "speedup_without_over_with", "workload_instret"))
 
     gate_result = tlb_prov["gate_results"]
+    gate_inputs = tlb_prov["gate_inputs"]
+    closure_dir = tlb_prov["closure_dir"]
+    closure_inputs = tlb_prov["closure_inputs"]
+    raw_results = tlb_prov["raw_results"]
+    pair_closure_path = (closure_dir / "campaign/pair-closure.json"
+                         if closure_dir is not None else
+                         campaign_dir / "campaign/pair-closure.json")
+    reference_results_path = (closure_dir / "reference/reference-results.json"
+                              if closure_dir is not None else
+                              campaign_dir / "reference/reference-results.json")
     input_doc = {
         "schema": SCHEMA + "-inputs", "suite": "h1-random-architecture-reference-implicit-ptw-tlb",
         "with_implicit_ptw_tlb": True, "cpu_option": TLB_FLAG,
         "simulator_model_threads": 4, "cxx_build_jobs": 4,
         "dut_cycle_metrics_only": True,
         "ptw_tlb_cycles": "NOT_COLLECTED",
+        "execution_guard_limits": {
+            "baseline": baseline_fail_after,
+            "with_implicit_ptw_tlb": tlb_fail_after,
+            "comparison_policy": "only the run-stop ceiling may differ; all other command args match",
+        },
         "tested_heads": inputs["heads"], "gitlinks": inputs["gitlinks"],
+        "analysis_naxsoftware_head": tlb_prov["analysis_head"],
+        "analysis_tool_sha256": sha256(Path(__file__).resolve()),
+        "analysis_test_sha256": sha256(
+            bench / "tests/test_dirtygen_h1_random_ptw_tlb.py"),
         "naxsoftware_source": inputs["source"],
+        "phase3_gate_naxsoftware_head": gate_inputs["heads"]["naxsoftware"],
+        "phase3_gate_naxsoftware_source_sha256": gate_inputs["source"]["sha256"],
+        "phase3_gate_naxsoftware_source_differs":
+            gate_inputs["source"] != inputs["source"],
+        "phase3_gate_reused_sources":
+            closure_inputs.get("phase3_gate", {}).get("reused_sources", [])
+            if closure_inputs else inputs.get("phase3_gate", {}).get("reused_sources", []),
         "phase2_artifacts": inputs["phase2"],
         "gate_inputs_sha256": sha256(gate_dir / "inputs.json"),
         "gate_manifest_sha256": sha256(gate_dir / "manifest.json"),
@@ -973,8 +1240,18 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
         "campaign_inputs_sha256": sha256(campaign_dir / "inputs.json"),
         "campaign_manifest_sha256": sha256(campaign_dir / "campaign/manifest.json"),
         "campaign_results_sha256": sha256(campaign_dir / "results.json"),
-        "pair_closure_sha256": sha256(campaign_dir / "campaign/pair-closure.json"),
-        "reference_results_sha256": sha256(campaign_dir / "reference/reference-results.json"),
+        "campaign_raw_status": raw_results.get("status"),
+        "campaign_raw_failure": raw_results.get("failure"),
+        "campaign_analysis_status": results.get("status"),
+        "campaign_validation_method": results.get("validation_method", "DIRECT_CAMPAIGN"),
+        "corrected_closure_inputs_sha256":
+            sha256(closure_dir / "inputs.json") if closure_dir else None,
+        "corrected_closure_results_sha256":
+            sha256(closure_dir / "results.json") if closure_dir else None,
+        "corrected_closure_original_status":
+            closure_inputs.get("original_campaign_status") if closure_inputs else None,
+        "pair_closure_sha256": sha256(pair_closure_path),
+        "reference_results_sha256": sha256(reference_results_path),
         "historical_final_results_sha256": sha256(historical_root / OLD_RESULTS),
         "historical_paired_samples_sha256": sha256(historical_root / OLD_PAIRED),
         "historical_comparison_inputs_sha256": sha256(historical_root / "comparison/inputs.json"),
@@ -982,6 +1259,9 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
         "historical_gitlinks": historical_inputs["gitlinks"],
         "historical_provenance": historical_results,
         "output_root": str(root),
+        "campaign_path": str(campaign_dir),
+        "corrected_closure_path": str(closure_dir) if closure_dir else None,
+        "gate_path": str(gate_dir),
         "host_elapsed_time_comparison": "NOT_PERFORMED",
     }
     input_fingerprint = phase4.digest(input_doc)
@@ -998,8 +1278,18 @@ def analyze(repo: Path, root: Path, output: Path) -> dict[str, Any]:
         "reference_measured_samples": 45,
         "reference_only_pairings": len(reference_rows),
         "reference_profile_pairings": len(reference_profile_rows),
-        "reused_gate_sources": results["reused_gate_architecture_sources"],
-        "new_architecture_processes": results["new_architecture_processes"],
+        "reused_gate_sources": results.get(
+            "reused_gate_architecture_sources",
+            results.get("reused_phase3_epoch_sources", 0)),
+        "new_architecture_processes": results.get(
+            "new_architecture_processes",
+            results.get("phase4_fresh_epoch_sources", 0)),
+        "reused_gate_provenance_differs":
+            tlb_prov["reused_gate_provenance_differs"],
+        "original_campaign_status": raw_results.get("status"),
+        "original_campaign_failure_preserved": raw_results.get("failure"),
+        "closure_validation_method": results.get("validation_method", "DIRECT_CAMPAIGN"),
+        "simulations_executed_for_revalidation": results.get("simulations_executed", None),
         "rvls_mismatches": gate_result["rvls_mismatches"],
         "attribution_errors": gate_result["attribution_errors"],
         "open_lifecycles": gate_result["open_lifecycles"],
@@ -1033,14 +1323,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--root", type=Path,
                         help="PTW-TLB campaign root (defaults to the frozen plan path)")
+    parser.add_argument("--campaign", type=Path,
+                        help="explicit raw campaign directory (for alternate run IDs)")
+    parser.add_argument("--closure", type=Path,
+                        help="offline corrected-closure directory for a preserved validator failure")
+    parser.add_argument("--gate", type=Path,
+                        help="explicit matching Phase-3 functional gate directory")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     root = args.root or bench / TLB_ROOT
     output = args.output or root / "comparison"
+    def resolve_input(path: Path | None) -> Path | None:
+        if path is None:
+            return None
+        return (path if path.is_absolute() else repo / path).resolve()
     try:
-        print(json.dumps(analyze(repo, root, output), indent=2, sort_keys=True))
+        print(json.dumps(analyze(repo, root, output,
+                                 resolve_input(args.campaign),
+                                 resolve_input(args.closure),
+                                 resolve_input(args.gate)),
+                         indent=2, sort_keys=True))
         return 0
     except (TlbAnalysisError, phase4.Phase4Error,
             phase5.Phase5Error, random_report.RandomReportError,

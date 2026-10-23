@@ -57,6 +57,104 @@ def sample(backend: str = "WP_DIRTY", repetition: int = 0) -> dict:
 
 
 class RandomPtwTlbTests(unittest.TestCase):
+    def test_profile_command_allows_only_tlb_flag_and_longer_stop_ceiling(self):
+        baseline = ["mill", "TestBench", "--seed", "2", "--load-elf",
+                    "baseline.elf", "--name", "baseline-run", "--fail-after",
+                    "2000000000"]
+        tlb = ["mill", "TestBench", "--with-implicit-ptw-tlb", "--seed", "2",
+               "--load-elf", "gate-copy.elf", "--name", "gate-run",
+               "--fail-after", "20000000000"]
+        self.assertEqual(compare.validate_profile_command_pair(tlb, baseline, "fixture"),
+                         (2000000000, 20000000000))
+        changed_seed = list(tlb)
+        changed_seed[4] = "3"
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "command differs"):
+            compare.validate_profile_command_pair(changed_seed, baseline, "seed drift")
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "shorter than baseline"):
+            short_tlb = list(tlb)
+            short_tlb[-1] = "100"
+            compare.validate_profile_command_pair(short_tlb, baseline, "short stop ceiling")
+
+    def test_phase3_gate_reuse_allows_only_exact_nax_provenance_divergence(self):
+        ids = sorted(compare.EXPECTED_REUSED_GATE_SOURCE_IDS)
+        inputs = {
+            "gitlinks": {"rvls": "same"},
+            "heads": {"naxsoftware": "phase4", "vexiiriscv": "rtl",
+                      "spike": "spike", "rvls": "rvls"},
+            "source": {"sha256": "phase4-source"},
+            "phase3_gate": {"reused_sources": [
+                {"source_id": source_id, "metadata_sha256": "m",
+                 "report_sha256": "r", "console_sha256": "c"}
+                for source_id in ids]},
+        }
+        gate_inputs = {
+            "gitlinks": {"rvls": "same"},
+            "heads": {"naxsoftware": "phase3", "vexiiriscv": "rtl",
+                      "spike": "spike", "rvls": "rvls"},
+            "source": {"sha256": "phase3-source"},
+        }
+        manifest = {"reused_phase3_sources": 6}
+        self.assertTrue(compare._validate_gate_campaign_provenance(
+            inputs, gate_inputs, manifest))
+        inputs["phase3_gate"]["reused_sources"].pop()
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "exact six-source"):
+            compare._validate_gate_campaign_provenance(inputs, gate_inputs, manifest)
+        inputs["phase3_gate"]["reused_sources"] = [
+            {"source_id": source_id, "metadata_sha256": "m",
+             "report_sha256": "r", "console_sha256": "c"}
+            for source_id in ids]
+        gate_inputs["heads"]["rvls"] = "wrong"
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "rvls HEAD"):
+            compare._validate_gate_campaign_provenance(inputs, gate_inputs, manifest)
+
+    def test_corrected_closure_preserves_known_raw_failure(self):
+        raw_manifest = {"status": "FAIL",
+                        "failure": compare.KNOWN_REUSED_REFERENCE_FAILURE}
+        raw_results = copy.deepcopy(raw_manifest)
+        closure_inputs = {
+            "original_campaign_status": "FAIL_PRESERVED",
+            "original_failure": compare.KNOWN_REUSED_REFERENCE_FAILURE,
+        }
+        closure_results = {
+            "status": "PASS", "validation_method": "OFFLINE_REVALIDATION",
+            "simulations_executed": 0, "original_campaign_status": "FAIL_PRESERVED",
+            "architecture_sources": 36, "architecture_raw_samples": 216,
+            "architecture_measured_samples": 180, "backend_groups": 18,
+            "measured_backend_pairs": 90, "phase4_fresh_epoch_sources": 30,
+            "reused_phase3_epoch_sources": 6, "reference_sources": 9,
+            "reference_raw_samples": 54, "reference_measured_samples": 45,
+        }
+        compare._validate_corrected_closure_documents(
+            raw_manifest, raw_results, closure_inputs, closure_results)
+        self.assertEqual(raw_results["status"], "FAIL")
+
+    def test_corrected_closure_rejects_unrelated_failure_or_simulation(self):
+        raw_manifest = {"status": "FAIL",
+                        "failure": compare.KNOWN_REUSED_REFERENCE_FAILURE}
+        raw_results = copy.deepcopy(raw_manifest)
+        closure_inputs = {
+            "original_campaign_status": "FAIL_PRESERVED",
+            "original_failure": compare.KNOWN_REUSED_REFERENCE_FAILURE,
+        }
+        closure_results = {
+            "status": "PASS", "validation_method": "OFFLINE_REVALIDATION",
+            "simulations_executed": 0, "original_campaign_status": "FAIL_PRESERVED",
+            "architecture_sources": 36, "architecture_raw_samples": 216,
+            "architecture_measured_samples": 180, "backend_groups": 18,
+            "measured_backend_pairs": 90, "phase4_fresh_epoch_sources": 30,
+            "reused_phase3_epoch_sources": 6, "reference_sources": 9,
+            "reference_raw_samples": 54, "reference_measured_samples": 45,
+        }
+        raw_results["failure"] = "different failure"
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "known reuse-closure"):
+            compare._validate_corrected_closure_documents(
+                raw_manifest, raw_results, closure_inputs, closure_results)
+        raw_results["failure"] = compare.KNOWN_REUSED_REFERENCE_FAILURE
+        closure_results["simulations_executed"] = 1
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "offline corrected closure"):
+            compare._validate_corrected_closure_documents(
+                raw_manifest, raw_results, closure_inputs, closure_results)
+
     def test_timing_contract_and_statistics(self):
         row = sample()
         compare.validate_timing(row)
@@ -66,6 +164,17 @@ class RandomPtwTlbTests(unittest.TestCase):
         row["epoch_cycles"] += 1
         with self.assertRaisesRegex(compare.TlbAnalysisError, "epoch"):
             compare.validate_timing(row)
+
+    def test_reference_sample_validation_keeps_epoch_fields_not_applicable(self):
+        rows = [{"sample": index, "warmup": int(index == 0),
+                 "repetition": max(0, index - 1), "workload_cycles": 100 + index,
+                 "workload_instret": 50 + index, "pause_cycles": None,
+                 "epoch_cycles": None}
+                for index in range(6)]
+        self.assertEqual(len(compare.reference_samples_from(rows)), 6)
+        rows[2]["epoch_cycles"] = 0
+        with self.assertRaisesRegex(compare.TlbAnalysisError, "not contain pause/epoch"):
+            compare.reference_samples_from(rows)
 
     def test_warmup_and_duplicate_or_missing_source_rejected(self):
         series = {("E0", "uniform_random", 2, "wp-dirty"): {}}
