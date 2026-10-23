@@ -302,6 +302,47 @@ class RandomPhase4Tests(unittest.TestCase):
         self.assertEqual(result["metadata"]["simulation_seed"], 2)
         self.assertEqual(result["metadata"]["trace_status"], "NOT_COLLECTED")
 
+    def test_reference_closure_includes_reused_e0_gate_sources(self) -> None:
+        samples = [{"sample": i, "warmup": int(i == 0),
+                    "repetition": max(i - 1, 0)} for i in range(6)]
+        shared = {"pattern": "uniform_random", "workload_seed": 2,
+                  "sequence_sha256": "sequence", "guest_sha256": "guest",
+                  "timed_window_sha256": "window",
+                  "execution_layout_sha256": "execution-layout",
+                  "cpu_config_sha256": "cpu",
+                  "heads": {"naxsoftware": "head", "vexiiriscv": "rtl",
+                            "spike": "spike", "rvls": "rvls"},
+                  "gitlinks": {"ext/NaxSoftware": "gitlink"}}
+        reference = {"metadata": dict(shared), "report": {"samples": samples}}
+        epoch_sources = [
+            {"metadata": {**shared, "block": "E1", "backend": backend},
+             "report": {"samples": samples}}
+            for backend in ("wp-dirty", "shdlt")]
+        reused = {}
+        for backend in ("wp-dirty", "shdlt"):
+            metadata = {**shared, "block": "E0", "backend": backend,
+                        "started_monotonic_ns": 10,
+                        "finished_monotonic_ns": 20}
+            reused[("uniform_random", 2, backend)] = {
+                "metadata": metadata, "layout_sha256": "layout",
+                "execution_layout_sha256": "execution-layout",
+                "report_document": {"samples": samples}}
+
+        closed_sources = phase4._include_reused_epoch_sources(epoch_sources,
+                                                              reused)
+        self.assertEqual(len(closed_sources), 4)
+        self.assertEqual(
+            {(row["metadata"]["block"], row["metadata"]["backend"])
+             for row in closed_sources},
+            {(block, backend) for block in ("E0", "E1")
+             for backend in ("wp-dirty", "shdlt")})
+        phase4._validate_reference(reference, closed_sources)
+
+        with self.assertRaisesRegex(phase4.Phase4Error,
+                                    "duplicate reused architecture source"):
+            phase4._include_reused_epoch_sources(
+                [*epoch_sources, closed_sources[-1]], reused)
+
     def test_normalized_reference_pairs_by_sequence_and_repetition(self) -> None:
         reference = {"metadata": {"pattern": "uniform_random",
                                    "workload_seed": 2,

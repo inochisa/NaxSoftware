@@ -869,6 +869,36 @@ def _reused_result(reused: dict, group: dict, backend: str) -> dict:
             "report": row["report_document"], "reused": row}
 
 
+def _include_reused_epoch_sources(epoch_sources: list[dict], reused: dict
+                                  ) -> list[dict]:
+    """Include verified Phase-3 rows when closing Phase-4 references.
+
+    Reused rows are intentionally not copied into the fresh-source manifest
+    ledger.  Reference compatibility still needs to compare them, however,
+    otherwise a seed-2 reference appears to match only E1.
+    """
+    result = list(epoch_sources)
+    seen = {(row["metadata"].get("block"), row["metadata"].get("pattern"),
+             row["metadata"].get("workload_seed"),
+             row["metadata"].get("backend")) for row in result}
+    for group in phase4_groups("E0"):
+        if group["workload_seed"] != 2:
+            continue
+        for backend in BACKENDS:
+            key = (group["pattern"], group["workload_seed"], backend)
+            if key not in reused:
+                continue
+            row = _reused_result(reused, group, backend)
+            metadata = row["metadata"]
+            slot = (metadata.get("block"), metadata.get("pattern"),
+                    metadata.get("workload_seed"), metadata.get("backend"))
+            if slot in seen:
+                raise Phase4Error(f"duplicate reused architecture source: {slot}")
+            result.append(row)
+            seen.add(slot)
+    return result
+
+
 def _run_pair(repo: Path, bench: Path, output: Path, group: dict,
               artifacts: dict, frozen_inputs: dict, inputs: dict,
               timeout: int) -> dict:
@@ -1209,7 +1239,8 @@ def _verify_existing_source(repo: Path, campaign_root: Path,
 
 def revalidate_existing(repo: Path, source_output: Path, output: Path,
                         phase2_dir: Path | None = None,
-                        phase3_dir: Path | None = None) -> dict[str, Any]:
+                        phase3_dir: Path | None = None,
+                        with_implicit_ptw_tlb: bool = False) -> dict[str, Any]:
     """Close a completed Phase-4 run offline after a validator-only correction."""
     repo = repo.resolve()
     nax = repo / "ext/NaxSoftware"
@@ -1222,7 +1253,10 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
     if not source_output.is_dir() or source_output == output:
         raise Phase4Error("historical campaign directory is missing or aliases output")
     phase2_dir = (phase2_dir or phase_root / "phase2-final-v10").resolve()
-    phase3_dir = (phase3_dir or phase_root / "phase3-functional-gate-rerun1").resolve()
+    phase3_dir = (phase3_dir or (
+        bench / PTW_TLB_ROOT_RELATIVE / "phase3-functional-gate"
+        if with_implicit_ptw_tlb else
+        phase_root / "phase3-functional-gate-rerun1")).resolve()
     source_results_path = source_output / "results.json"
     source_inputs_path = source_output / "inputs.json"
     source_manifest_path = source_output / "campaign/manifest.json"
@@ -1234,14 +1268,22 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
     inputs = json.loads(source_inputs_path.read_text())
     manifest = json.loads(source_manifest_path.read_text())
     input_matrix = json.loads((source_output / "input-matrix.json").read_text())
-    original_failure = "NO_TRACKING reference execution differs in layout_sha256"
+    if inputs.get("with_implicit_ptw_tlb") is not with_implicit_ptw_tlb:
+        raise Phase4Error("requested revalidation mode differs from campaign inputs")
+    original_failure = (
+        "NO_TRACKING reference matched sources [('E1', 'shdlt'), "
+        "('E1', 'wp-dirty')], expected E0/E1 x WP_DIRTY/SHDLT"
+        if with_implicit_ptw_tlb else
+        "NO_TRACKING reference execution differs in layout_sha256")
     if (source_results.get("status") != "FAIL" or
             source_results.get("failure") != original_failure or
             manifest.get("status") != "FAIL" or
             manifest.get("failure") != original_failure):
         raise Phase4Error("historical Phase-4 campaign is not the known validator-only failure")
+    expected_suite = PTW_TLB_SUITE if with_implicit_ptw_tlb else SUITE
     if (manifest.get("inputs_sha256") != sha256(source_inputs_path) or
-            inputs.get("suite") != SUITE or manifest.get("suite") != SUITE):
+            inputs.get("suite") != expected_suite or
+            manifest.get("suite") != expected_suite):
         raise Phase4Error("historical Phase-4 inputs/manifest do not close")
 
     heads = inputs.get("heads", {})
@@ -1269,7 +1311,8 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
         raise Phase4Error("Phase-2 frozen inputs differ from Phase-4 recorded provenance")
     phase3_provenance, reused_list = _phase3_reused_sources(
         repo, bench, phase3_dir, artifact_rows, heads, gitlinks,
-        reparse_console=False)
+        reparse_console=False, phase2_dir=phase2_dir,
+        with_implicit_ptw_tlb=with_implicit_ptw_tlb)
     if phase3_provenance != inputs.get("phase3_gate"):
         raise Phase4Error("Phase-3 gate inputs differ from Phase-4 recorded provenance")
     reused = {(row["metadata"]["pattern"], 2,
@@ -1297,6 +1340,15 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
             params.get("host_timeout_seconds") != manifest.get("host_timeout_seconds") or
             params.get("jobs") != manifest.get("jobs")):
         raise Phase4Error("historical Phase-4 execution configuration differs")
+    if with_implicit_ptw_tlb and (
+            inputs.get("with_implicit_ptw_tlb") is not True or
+            params.get("effective_dut_cycle_limit") != 2_000_000_000 or
+            params.get("fail_after_simulation_steps") != 20_000_000_000 or
+            params.get("clock_period_simulation_steps") != 10 or
+            inputs.get("spinal_verilator_flags") !=
+            phase3_provenance.get("spinal_verilator_flags") or
+            inputs.get("makeflags") != phase3_provenance.get("makeflags")):
+        raise Phase4Error("historical PTW-TLB simulation contract differs")
     expected_sequences = {}
     frozen_inputs = {}
     for pattern in PATTERNS:
@@ -1458,6 +1510,11 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
         "campaign_tool_sha256": sha256(Path(__file__)),
         "phase4_source_count": len(execution_rows),
     }
+    if with_implicit_ptw_tlb:
+        output_inputs.update(with_implicit_ptw_tlb=True, suite=PTW_TLB_SUITE,
+                             spinal_verilator_flags=inputs.get(
+                                 "spinal_verilator_flags"),
+                             makeflags=inputs.get("makeflags"))
     atomic_json(output / "inputs.json", output_inputs)
     reference_doc = {
         "schema": "shdlt-h1-random-reference-results-v1",
@@ -1481,8 +1538,15 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
     review_lines = [
         "# Phase 4 Corrected Offline Closure", "",
         "Status: PASS (offline evidence closure; no simulation was run).", "",
-        "The original Phase-4 campaign remains FAIL in its original directory. Its failure was the cross-profile comparison of the full ELF symbol-address hash. The random-input descriptor is profile metadata placed after profile-dependent `.text`; it moved while the guest code, timed window, workload input, page/data layout, PTE layout and executable symbols used for the tested path stayed identical.",
-        "The corrected validator retains the full address hash for artifact identity and compares a separately named execution-layout hash over shared runtime/workload symbols. It also requires every NO_TRACKING reference to match exactly four sources: E0/E1 × WP_DIRTY/SHDLT. Phase-3 reused reports were hash-checked and their stored normalized samples checked without reparsing consoles.",
+        ("The original Phase-4 campaign remains FAIL in its original directory. "
+         "Its final failure was a validator omission: E0 seed-2 architecture "
+         "sources had been explicitly reused from the passing Phase-3 gate and "
+         "recorded as reused ledger rows without embedding fresh-source metadata. "
+         "The NO_TRACKING matcher therefore saw only the two E1 rows. The TLB "
+         "campaign's phase-3 provenance and all six reused source artifacts were "
+         "hash-checked; their stored reports were included in this offline closure." if with_implicit_ptw_tlb else
+         "The original Phase-4 campaign remains FAIL in its original directory. Its failure was the cross-profile comparison of the full ELF symbol-address hash. The random-input descriptor is profile metadata placed after profile-dependent `.text`; it moved while the guest code, timed window, workload input, page/data layout, PTE layout and executable symbols used for the tested path stayed identical. The corrected validator retains the full address hash for artifact identity and compares a separately named execution-layout hash over shared runtime/workload symbols. Phase-3 reused reports were hash-checked and their stored normalized samples checked without reparsing consoles."),
+        "The corrected validator requires every NO_TRACKING reference to match exactly four sources: E0/E1 × WP_DIRTY/SHDLT, including reused E0 rows.",
         "", "- Architecture closure: 36 sources, 216 raw samples, 180 measured samples, 18 backend groups and 90 measured WP/SHDLT pairs.",
         "- Fresh Phase-4 sources: 30 epoch sources plus 9 NO_TRACKING references; six E0 seed-2 epoch sources were reused from the passing Phase-3 gate.",
         "- NO_TRACKING remains `GUEST_WORKLOAD_ONLY / REFERENCE_ONLY`: 9 sources, 54 raw and 45 measured samples.",
@@ -1508,6 +1572,8 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
         "timing_contract": "PASS", "functional_oracles": "PASS",
         "next_stop": "H1_RANDOM_COMPARISON_READY",
     }
+    if with_implicit_ptw_tlb:
+        verdict.update(with_implicit_ptw_tlb=True, suite=PTW_TLB_SUITE)
     verdict["output_sha256"] = {
         str(path.relative_to(output)): sha256(path)
         for path in sorted(output.rglob("*")) if path.is_file()}
@@ -1717,6 +1783,7 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
                 report_path = Path(metadata["report"])
                 epoch_sources.append({"metadata": metadata,
                                       "report": json.loads(report_path.read_text())})
+        epoch_sources = _include_reused_epoch_sources(epoch_sources, reused)
         for reference in references:
             reference_metadata = reference["metadata"]
             matching_epochs = [entry for entry in epoch_sources
@@ -1826,7 +1893,8 @@ def main(argv: list[str] | None = None) -> int:
                   "phase4-architecture-reference-20261010-corrected-closure-20261011")
         try:
             result = revalidate_existing(
-                repo, args.revalidate_existing, output, args.phase2, args.phase3)
+                repo, args.revalidate_existing, output, args.phase2, args.phase3,
+                args.with_implicit_ptw_tlb)
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0
         except (Phase4Error, static.AuditError, report.RandomReportError,
