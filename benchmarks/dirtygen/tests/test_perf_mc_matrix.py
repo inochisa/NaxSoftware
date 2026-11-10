@@ -1,9 +1,7 @@
 import json
-import io
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 
@@ -78,14 +76,6 @@ class Phase3CampaignTest(unittest.TestCase):
                         row.workload == "private-strong"]
             self.assertEqual(selected, list(order))
 
-    def test_dry_run_does_not_create_output(self):
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "missing"
-            with redirect_stdout(io.StringIO()):
-                status = phase3.main(["--phase", "rvls-gate", "--limit", "1",
-                                      "--output-root", str(output), "--dry-run"])
-            self.assertEqual(status, 0)
-            self.assertFalse(output.exists())
 
     def test_gate_pair_rejects_cycle_difference(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -110,16 +100,6 @@ class Phase3CampaignTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "DUT-cycle mismatch"):
                 phase3.gate_pair_document(arch, rvls, selection)
 
-    def test_rejects_unsafe_experiment_identifier(self):
-        with self.assertRaises(SystemExit):
-            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                phase3.parse_args(["--experiment-id", "../escape"])
-
-    def test_rejects_unsafe_parallelism(self):
-        for jobs in (0, 17):
-            with self.assertRaises(SystemExit):
-                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                    phase3.parse_args(["--jobs", str(jobs)])
 
     def test_orchestrator_upgrade_rejects_non_runner_source(self):
         previous = {

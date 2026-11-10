@@ -1,13 +1,9 @@
-"""Shared parallel launch and isolated Mill/Spinal workspaces."""
+"""Bounded parallel dispatch; commands and workspaces are supplied by the caller."""
 
 import concurrent.futures
-import os
-import subprocess
 import threading
 import time
-from pathlib import Path
 from typing import Any, Callable
-
 
 
 def run_dynamic_batch(batch: list[Any], maximum_jobs: int,
@@ -41,30 +37,3 @@ def run_dynamic_batch(batch: list[Any], maximum_jobs: int,
                         on_error(item, error)
             elif not stop.is_set() and next_index < len(batch):
                 time.sleep(poll_seconds)
-
-
-def group_environment(repo: Path, root: Path, config: Any,
-                      clone_lock: threading.Lock) -> dict[str, str]:
-    """Give every concurrently executable config private Sim and Mill state."""
-    from tools.campaigns.perf import now, write_metadata
-
-    environment = os.environ.copy()
-    environment["SPINALSIM_WORKSPACE"] = str(
-        root / "parallel-workspaces" / config.slug)
-    clone_parent = root / "parallel-mill-out-v1"
-    clone = clone_parent / config.slug
-    marker = clone / ".phase4-reflink-complete.json"
-    with clone_lock:
-        clone_parent.mkdir(parents=True, exist_ok=True)
-        if clone.exists() and not marker.is_file():
-            raise RuntimeError(f"incomplete Mill output clone: {clone}")
-        if not clone.exists():
-            source = repo / "out"
-            if not (source / "mill-launcher").is_dir():
-                raise RuntimeError("cannot clone an incomplete Mill output cache")
-            subprocess.run(["cp", "-a", "--reflink=always", str(source), str(clone)],
-                           cwd=repo, check=True)
-            write_metadata(marker, {"schema": "shdlt-phase4-mill-reflink-v1",
-                                    "created_at": now(), "source": str(source)})
-    environment["MILL_OUTPUT_DIR"] = str(clone)
-    return environment

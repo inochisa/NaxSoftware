@@ -1,6 +1,6 @@
 # 独立阶段的数据接口
 
-`single.yaml`和`pair.yaml`是交接格式样例，不是可直接运行的已验证实验：输入ELF、完整CPU配置和运行目录必须由用户提供。阶段1只读取数据，不解释命令或执行任何阶段。执行器、独立解析和文件清单CLI将在后续阶段实现；旧runner尚不接受此格式。
+`single.yaml`和`pair.yaml`是交接格式样例，不是可直接运行的已验证实验：输入ELF、完整CPU配置和运行目录必须由用户提供。独立执行器、解析入口和文件清单工具分别消费对应节；旧runner执行入口已退役，不再接受运行请求。
 
 每个顶层节由对应工具单独选择，不隐式调用另一个节。也可将各节分别存为独立YAML文件。`tools.shared.input_files.read(path)`只读取mapping，不生成计划、不计算hash、不判断实验PASS。
 
@@ -16,7 +16,7 @@
 
 `execution.jobs`限制同时运行的group数。blocks依次执行，block内groups可并行，每组tasks按列表顺序串行。只支持这一层次，不支持任意DAG。任务数量从列表得到，不另存预期总数。
 
-任务提供id、argv、cwd、env、timeout_seconds和独立output目录。输出已存在则停止，不能自动覆盖；任务非零退出/超时后停止新发射，在途任务收尾。暂停只停止新发射，包括组内下一task。恢复方式由后续执行器阶段实现，不从历史目录猜测。
+任务提供id、argv、cwd、env、timeout_seconds和独立output目录。输出已存在则停止，不能自动覆盖；任务非零退出/超时后停止新发射，在途任务收尾。暂停只停止新发射，包括组内下一task。恢复使用下述显式resume，不从历史目录猜测。
 
 每个任务写execution.json及console.log。execution.json仅记录：task_id、实际argv/cwd/env覆盖、started_at、ended_at、exit_code（无法取得则null）、timed_out、interrupted、console路径。不记录功能PASS、hash或解析结果。不能把退出0当作固件正确。
 
@@ -54,7 +54,7 @@ python3 -m tools.audits.files verify --manifest /path/to/workspace/output/files.
 
 生成失败不会因输入缺失留下清单；写文件本身若被中断可能留下不完整文件，下一次仍拒绝覆盖，由用户检查处理。输入文件须在静止状态下核验；工具不提供运行中快照或锁定。
 
-## 独立执行入口（阶段3迁移中）
+## 独立执行入口（阶段3）
 
 ```sh
 python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/workspace --output /path/to/run-state
@@ -66,7 +66,7 @@ python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/wor
 
 任务超时会终止其进程组并记录失败，不重试；其他在途任务自然结束。非零退出、启动失败或control损坏同样停止新发射。completed只表示全部任务退出0，paused表示尚有任务未发射，failed表示执行失败。不存在功能PASS、自动trace、parser调用或hash计算。
 
-当前只有假进程测试通过，尚未迁移旧campaign/ISA入口；不能把新入口存在等同于阶段3全范围闭合。旧工具中的实验特例与自动诊断逻辑仍待移除，不应与此入口串联成自动总控。
+验证使用短小假进程，不启动实际实验。旧campaign、ISA及preflight总控入口现已停止执行，直接调用会报退役提示；它们不转发到新入口，也不会自动诊断或重试。仍被离线分析器使用的历史数据结构、命令描述和检查函数保留为导入接口，后续解析/分析迁移单独处理。执行计划不调用这些旧模块，不按suite扩展隐藏矩阵。缓存复制、构建、仿真如有需要，须逐项写入用户命令数据。
 
 ## 独立console解析入口（阶段4迁移中）
 

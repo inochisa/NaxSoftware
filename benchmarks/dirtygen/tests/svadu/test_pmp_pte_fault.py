@@ -2,14 +2,10 @@
 
 from pathlib import Path
 import sys
-import tempfile
 import unittest
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.isa.svadu_pmp_pte_fault import (  # noqa: E402
-    APP, EXPECTED_SPIKE, parse_symbols, run, validate_trace,
-)
+from tools.isa.svadu_pmp_pte_fault import APP, parse_symbols, validate_trace
 
 
 SYMBOLS = {"_start": 0x80000000, "guest_code_page": 0x80001000,
@@ -28,20 +24,6 @@ class PmpPteFaultOracleTest(unittest.TestCase):
     def test_fixture_path_resolves_from_current_tree(self) -> None:
         self.assertTrue((APP / "makefile").is_file())
 
-    def test_rejects_wrong_expected_rvls_head_before_creating_output(self) -> None:
-        def head(path: Path) -> str:
-            if path.name == "riscv-isa-sim":
-                return EXPECTED_SPIKE
-            if path.name == "rvls":
-                return "a" * 40
-            return "b" * 40
-
-        with tempfile.TemporaryDirectory() as directory, patch(
-                "tools.isa.svadu_pmp_pte_fault.git_head", side_effect=head):
-            output = Path(directory) / "run"
-            with self.assertRaisesRegex(ValueError, "Svadu Spike/RVLS heads"):
-                run(output, 1, "c" * 40)
-            self.assertFalse(output.exists())
 
     def test_accepts_error_only_lifecycle(self) -> None:
         events = (

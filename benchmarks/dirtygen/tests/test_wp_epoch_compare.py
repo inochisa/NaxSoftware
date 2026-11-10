@@ -16,7 +16,6 @@ sys.path.insert(0, str(TOOLS))
 
 from tools.analysis import wp_epoch_compare as compare
 from tools.reporting import wp_epoch_timing as timing
-from tools.campaigns import wp_epoch_control as control
 from tools.campaigns import wp_epoch as campaign
 from test_wp_epoch_timing import encode, v2_document
 
@@ -349,27 +348,6 @@ class CampaignScheduleTest(unittest.TestCase):
             with self.assertRaises(campaign.CampaignError):
                 campaign.validate_launch_control(broken, "test", 4)
 
-    def test_launch_control_cli_pauses_and_resumes_atomically(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            campaign.gate.atomic_json(root / "manifest.json", {
-                "schema": campaign.SCHEMA, "status": "running",
-                "experiment_id": "test", "jobs": 4})
-            campaign.gate.atomic_json(root / "launch-control.json",
-                campaign.launch_control_document("test", 4, 4))
-            with mock.patch("builtins.print"):
-                self.assertEqual(control.main(
-                    ["--output", str(root), "--pause"]), 0)
-                self.assertEqual(control.main(
-                    ["--output", str(root), "--jobs", "2"]), 0)
-            document = json.loads((root / "launch-control.json").read_text())
-            self.assertEqual((document["desired_jobs"], document["generation"]),
-                             (2, 2))
-            manifest = json.loads((root / "manifest.json").read_text())
-            manifest["status"] = "passed"
-            campaign.gate.atomic_json(root / "manifest.json", manifest)
-            with self.assertRaisesRegex(RuntimeError, "completed"):
-                control.main(["--output", str(root), "--pause"])
 
     def test_resume_rejects_running_failed_and_fingerprint_drift(self) -> None:
         pairs = campaign.pair_schedule("canary")
@@ -427,125 +405,6 @@ class CampaignScheduleTest(unittest.TestCase):
             selection, "architecture", "required", 7200))
         self.assertNotEqual(base, campaign.phase8.configuration_fingerprint(
             selection, "architecture", "disabled", 7201))
-
-    def test_diagnostic_target_is_failed_or_later_backend(self) -> None:
-        pair = campaign.pair_schedule("canary")[0]
-        self.assertEqual(campaign._diagnostic_target(pair, {"sources": []}),
-                         "wp-dirty")
-        self.assertEqual(campaign._diagnostic_target(pair, {"sources": [
-            {"status": "passed", "backend": "wp-dirty"}]}), "shdlt")
-        self.assertEqual(campaign._diagnostic_target(pair, {"sources": [
-            {"status": "passed", "backend": "wp-dirty"},
-            {"status": "passed", "backend": "shdlt"}]}), "shdlt")
-
-    def test_first_primary_failure_gets_exactly_one_traced_replay(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            output = root / "campaign"
-            nt = root / "no-tracking.json"; nt.write_text("{}")
-            pair = campaign.pair_schedule("canary")[0]
-            artifacts = {pair.config.key: {
-                "profile": "single", "workload": "unique",
-                "hart_count": 1, "value": 1, "layout": {},
-                "workload_sha256": "w", "timed_window_sha256": "t",
-                "wp-dirty": {"elf": "wp", "sha256": "a"},
-                "shdlt": {"elf": "sh", "sha256": "b"}}}
-            provenance = {"heads": {}, "gitlinks": {}, "host": {},
-                          "source": {"digest": "source"}}
-            calls = []
-
-            def fake_run(*args, **kwargs):
-                calls.append((args[10], kwargs.get("diagnostic", False)))
-                if len(calls) == 1:
-                    raise campaign.SourceError("primary failure", {
-                        "status": "failed", "backend": "wp-dirty"})
-                return {"metadata": {"status": "passed",
-                                     "trace_requested": True}, "report": {}}
-
-            with mock.patch.object(campaign.phase8, "build_matrix"), \
-                 mock.patch.object(campaign.phase8, "freeze_artifacts",
-                                   return_value=artifacts), \
-                 mock.patch.object(campaign.provenance_tools,
-                                   "worktree_provenance",
-                                   return_value=provenance), \
-                 mock.patch.object(campaign.perf_tools,
-                                   "toolchain_information", return_value={}), \
-                 mock.patch.object(campaign.compare, "load_no_tracking",
-                                   return_value={}), \
-                 mock.patch.object(campaign.parallel, "group_environment",
-                                   return_value={}), \
-                 mock.patch.object(campaign, "run_one", side_effect=fake_run):
-                code = campaign.main([
-                    "--repo", str(root), "--output", str(output),
-                    "--selection-set", "canary", "--jobs", "1",
-                    "--no-tracking-manifest", str(nt)])
-            self.assertEqual(code, 1)
-            self.assertEqual(calls, [("disabled", False), ("required", True)])
-            manifest = json.loads((output / "manifest.json").read_text())
-            self.assertEqual(manifest["status"], "failed")
-            self.assertTrue(manifest["diagnostic"]["trace_requested"])
-
-    def test_rvls_failure_uses_primary_trace_without_replay(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary); output = root / "campaign"
-            nt = root / "no-tracking.json"; nt.write_text("{}")
-            config = campaign.Config("single", "unique", 1, 1)
-            pairs = [campaign.Pair(0, "architecture", "E0", config),
-                     campaign.Pair(1, "rvls", "E0", config)]
-            groups = [campaign.ExecutionGroup(
-                f"mode-group:{config.key}", "E0", tuple(pairs))]
-            artifacts = {config.key: {
-                "profile": "single", "workload": "unique",
-                "hart_count": 1, "value": 1, "layout": {},
-                "workload_sha256": "w", "timed_window_sha256": "t",
-                "wp-dirty": {"elf": "wp", "sha256": "a"},
-                "shdlt": {"elf": "sh", "sha256": "b"}}}
-            provenance = {"heads": {}, "gitlinks": {}, "host": {},
-                          "source": {"digest": "source"}}
-            calls = []
-
-            def fake_run(*args, **kwargs):
-                trace_mode = args[10]
-                pair, backend = args[2], args[3]
-                calls.append((pair.mode, backend, trace_mode,
-                              kwargs.get("diagnostic", False)))
-                if pair.mode == "rvls":
-                    raise campaign.SourceError("rvls failure", {
-                        "status": "failed", "backend": backend,
-                        "trace_requested": True})
-                return {"metadata": {"status": "passed", "backend": backend},
-                        "report": {}}
-
-            with mock.patch.object(campaign, "pair_schedule",
-                                   return_value=pairs), \
-                 mock.patch.object(campaign, "execution_groups",
-                                   return_value=groups), \
-                 mock.patch.object(campaign.phase8, "build_matrix"), \
-                 mock.patch.object(campaign.phase8, "freeze_artifacts",
-                                   return_value=artifacts), \
-                 mock.patch.object(campaign.provenance_tools,
-                                   "worktree_provenance",
-                                   return_value=provenance), \
-                 mock.patch.object(campaign.perf_tools,
-                                   "toolchain_information", return_value={}), \
-                 mock.patch.object(campaign.compare, "load_no_tracking",
-                                   return_value={}), \
-                 mock.patch.object(campaign.compare, "compare_pair"), \
-                 mock.patch.object(campaign.parallel, "group_environment",
-                                   return_value={}), \
-                 mock.patch.object(campaign, "run_one", side_effect=fake_run):
-                code = campaign.main([
-                    "--repo", str(root), "--output", str(output),
-                    "--selection-set", "rvls-smoke", "--jobs", "1",
-                    "--no-tracking-manifest", str(nt)])
-            self.assertEqual(code, 1)
-            self.assertEqual(calls, [
-                ("architecture", "wp-dirty", "disabled", False),
-                ("architecture", "shdlt", "disabled", False),
-                ("rvls", "wp-dirty", "required", False),
-            ])
-            manifest = json.loads((output / "manifest.json").read_text())
-            self.assertEqual(manifest["diagnostic"]["status"], "NOT_RUN")
 
 
 class CompleteManifestTest(unittest.TestCase):

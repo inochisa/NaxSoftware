@@ -38,23 +38,5 @@ def commands(root: Path, output: Path) -> tuple[list[str], list[str]]:
     return compile_command, [str(output)]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
-    root = repo_root(Path(__file__))
-    output_dir = (root / "ext" / "NaxSoftware" / "benchmarks" /
-                  "dirtygen" / "build" / "audit" / "rvls-pte-cas-minimal")
-    output = output_dir / "pte_cas_callbacks"
-    compile_command, run_command = commands(root, output)
-    if args.dry_run:
-        print(json.dumps({"compile": compile_command, "run": run_command}, indent=2))
-        return 0
-    output_dir.mkdir(parents=True, exist_ok=True)
-    subprocess.run(compile_command, cwd=root, check=True)
-    subprocess.run(run_command, cwd=root, check=True)
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Retired execution entrypoint; supply commands to python3 -m tools.campaigns.execute --plan PLAN --root ROOT --output STATE")

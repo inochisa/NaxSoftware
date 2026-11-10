@@ -5,7 +5,6 @@ import statistics
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 import sys
 
 
@@ -207,34 +206,6 @@ class RunnerMatrixTest(unittest.TestCase):
                 rows[:-1], optimized_artifacts(),
                 campaign.optimized_gate_configurations(),
                 campaign.REARM_OPTIMIZED)
-
-    def test_optimized_gate_fail_fast_and_output_protection(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root, output = Path(temporary), Path(temporary) / "gate"
-            provenance = {"heads": {}, "gitlinks": {},
-                          "source": {"digest": "source"},
-                          "rearm_phase2": {"folder": str(root),
-                                           "artifacts": {}}}
-            calls = []
-
-            def fail(*args, **kwargs):
-                calls.append(args)
-                raise campaign.CampaignError("forced")
-
-            with mock.patch.object(campaign, "optimized_provenance",
-                                   return_value=provenance), \
-                 mock.patch.object(campaign, "build_artifacts",
-                                   return_value=optimized_artifacts()), \
-                 mock.patch.object(campaign, "audit_artifacts",
-                                   return_value={"status": "PASS"}), \
-                 mock.patch.object(campaign, "run_one", side_effect=fail):
-                self.assertEqual(campaign.main([
-                    "--suite", campaign.OPT_GATE_SUITE,
-                    "--repo", str(root), "--output", str(output)]), 1)
-            self.assertEqual(len(calls), 1)
-            self.assertEqual(campaign.main([
-                "--suite", campaign.OPT_GATE_SUITE,
-                "--repo", str(root), "--output", str(output)]), 1)
 
 
 class TraceContractTest(unittest.TestCase):

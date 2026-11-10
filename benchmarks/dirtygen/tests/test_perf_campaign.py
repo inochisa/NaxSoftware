@@ -1,8 +1,5 @@
-import contextlib
 import importlib.util
-import io
 import json
-import signal
 import tempfile
 import unittest
 from pathlib import Path
@@ -51,14 +48,6 @@ def normalize_mode(command):
 
 
 class DirtygenPerfCampaignTest(unittest.TestCase):
-    def test_output_is_explicit_for_runs_but_optional_for_dry_run(self):
-        arguments = ["--suite", "smoke", "--mode", "architecture"]
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(perf.main(arguments + ["--dry-run"]), 0)
-        with contextlib.redirect_stderr(io.StringIO()):
-            with self.assertRaises(SystemExit) as exit_status:
-                perf.main(arguments)
-        self.assertEqual(exit_status.exception.code, 2)
 
     def test_isolated_commands_select_one_config_and_process(self):
         isolation = perf.IsolationSpec(
@@ -126,30 +115,6 @@ class DirtygenPerfCampaignTest(unittest.TestCase):
         self.assertEqual(metadata["schedule_id"], "isolated")
         self.assertEqual(metadata["simulation_seed"], 7)
 
-    def test_isolated_dry_run_requires_isolation_arguments(self):
-        with self.assertRaises(SystemExit):
-            perf.main(
-                ["--suite", "isolated", "--mode", "architecture", "--dry-run"]
-            )
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "not-created"
-            stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                status = perf.main(
-                    [
-                        "--suite", "isolated", "--mode", "architecture",
-                        "--config-id", "12", "--experiment-id", "experiment-a",
-                        "--isolation-block-id", "I0", "--seed", "2",
-                        "--output-root", str(output), "--dry-run",
-                    ]
-                )
-            rendered = stdout.getvalue()
-            self.assertEqual(status, 0)
-            self.assertFalse(output.exists())
-            self.assertIn("PERF_ISOLATED_CONFIG=12", rendered)
-            self.assertIn("build/perf-isolated-c12/dirtygen_perf.elf", rendered)
-            self.assertIn("--suite isolated --config-id 12", rendered)
-            self.assertEqual(rendered.count("SIMULATE "), 1)
 
     def test_modes_share_elf_and_cpu_configuration(self):
         architecture = perf.mill_command(
@@ -427,205 +392,6 @@ class DirtygenPerfCampaignTest(unittest.TestCase):
             "simulation_exit_code": None,
             "report_exit_code": None,
         }
-
-    def run_mocked_campaign(
-        self, directory, mode="architecture", exits=(0, 0, 0),
-        elf_present=True, trace_present=None, exception=None,
-    ):
-        root = Path(directory) / "repo"
-        root.mkdir()
-        elf = root / "dirtygen_perf.elf"
-        if elf_present:
-            elf.write_bytes(b"perf elf")
-        output = Path(directory) / "campaign"
-        mill = [
-            "/bin/sh", "/mock/mill", "--with-rvls-log"
-            if mode == "rvls" else "--no-rvls-check"
-        ]
-        effects = list(exits)
-        if exception is not None:
-            effects[0] = exception
-        if trace_present is None:
-            trace_present = mode == "rvls"
-
-        def fake_run_logged(_command, _cwd, _log):
-            result = effects.pop(0)
-            if isinstance(result, BaseException):
-                raise result
-            return result
-
-        trace = output / "tracer.log" if trace_present else None
-        patches = (
-            mock.patch.object(perf, "find_repo_root", return_value=root),
-            mock.patch.object(perf, "mill_command", return_value=mill),
-            mock.patch.object(perf, "elf_path", return_value=elf),
-            mock.patch.object(
-                perf,
-                "initial_metadata",
-                return_value=self.minimal_metadata(mode),
-            ),
-            mock.patch.object(
-                perf,
-                "elf_fingerprints",
-                return_value=FINGERPRINT,
-            ),
-            mock.patch.object(
-                perf, "run_logged", side_effect=fake_run_logged
-            ),
-            mock.patch.object(
-                perf, "copy_rvls_trace", return_value=trace
-            ),
-        )
-        with (
-            patches[0], patches[1], patches[2], patches[3], patches[4],
-            patches[5], patches[6],
-        ):
-            with contextlib.redirect_stderr(io.StringIO()):
-                status = perf.main(
-                    [
-                        "--suite", "smoke", "--mode", mode,
-                        "--output-root", str(output),
-                    ]
-                )
-        metadata = json.loads((output / "metadata.json").read_text())
-        return status, metadata
-
-    def test_successful_campaign_has_a_complete_terminal_state(self):
-        with tempfile.TemporaryDirectory() as directory:
-            status, metadata = self.run_mocked_campaign(directory)
-        self.assertEqual(status, 0)
-        self.assertEqual(metadata["status"], "passed")
-        self.assertEqual(metadata["exit_code"], 0)
-        self.assertIsNone(metadata["failure_stage"])
-        self.assertIsNone(metadata["failure_message"])
-        self.assertIsNotNone(metadata["end_time"])
-        self.assertFalse(metadata["trace_generated"])
-        self.assertIsNone(metadata["trace_path"])
-        self.assertEqual(metadata["artifact"]["sha256"], "1" * 64)
-        self.assertEqual(metadata["artifact"]["elf_sha256"], "1" * 64)
-        self.assertEqual(metadata["artifact"]["text_sha256"], "2" * 64)
-        self.assertEqual(metadata["artifact"]["text_init_sha256"], "3" * 64)
-        self.assertEqual(
-            metadata["artifact"]["workload_code_sha256"], "4" * 64
-        )
-        self.assertEqual(
-            metadata["artifact"]["workload_symbol_range"]["size"], 120
-        )
-
-    def test_rvls_success_records_the_copied_trace(self):
-        with tempfile.TemporaryDirectory() as directory:
-            status, metadata = self.run_mocked_campaign(directory, mode="rvls")
-        self.assertEqual(status, 0)
-        self.assertEqual(metadata["status"], "passed")
-        self.assertTrue(metadata["trace_required"])
-        self.assertTrue(metadata["trace_requested"])
-        self.assertTrue(metadata["trace_generated"])
-        self.assertEqual(metadata["trace_path"], "tracer.log")
-
-    def test_each_command_failure_records_its_stage_and_exit_code(self):
-        cases = (
-            ("build", (7,), 7),
-            ("simulation", (0, 9), 9),
-            ("report", (0, 0, 5), 5),
-        )
-        for expected_stage, exits, expected_exit in cases:
-            with self.subTest(stage=expected_stage):
-                with tempfile.TemporaryDirectory() as directory:
-                    status, metadata = self.run_mocked_campaign(
-                        directory, exits=exits
-                    )
-                self.assertEqual(status, expected_exit)
-                self.assertEqual(metadata["status"], "failed")
-                self.assertEqual(metadata["exit_code"], expected_exit)
-                self.assertEqual(metadata["failure_stage"], expected_stage)
-                self.assertTrue(metadata["failure_message"])
-                self.assertIsNotNone(metadata["end_time"])
-
-    def test_missing_elf_and_missing_trace_record_precise_stages(self):
-        with tempfile.TemporaryDirectory() as directory:
-            status, metadata = self.run_mocked_campaign(
-                directory, exits=(0,), elf_present=False
-            )
-        self.assertEqual(status, 1)
-        self.assertEqual(metadata["failure_stage"], "artifact")
-
-        with tempfile.TemporaryDirectory() as directory:
-            status, metadata = self.run_mocked_campaign(
-                directory, mode="rvls", exits=(0, 0), trace_present=False
-            )
-        self.assertEqual(status, 1)
-        self.assertEqual(metadata["failure_stage"], "trace")
-        self.assertFalse(metadata["trace_generated"])
-        self.assertIsNone(metadata["trace_path"])
-
-    def test_internal_exception_and_interrupts_update_metadata(self):
-        cases = (
-            (OSError("internal failure"), "failed", "internal", 1),
-            (KeyboardInterrupt(), "interrupted", "build", 130),
-            (
-                perf.CampaignInterrupted(signal.SIGTERM),
-                "interrupted", "build", 143,
-            ),
-        )
-        for exception, expected_status, expected_stage, expected_exit in cases:
-            with self.subTest(exception=type(exception).__name__):
-                with tempfile.TemporaryDirectory() as directory:
-                    status, metadata = self.run_mocked_campaign(
-                        directory, exits=(0,), exception=exception
-                    )
-                self.assertEqual(status, expected_exit)
-                self.assertEqual(metadata["status"], expected_status)
-                self.assertEqual(metadata["exit_code"], expected_exit)
-                self.assertEqual(metadata["failure_stage"], expected_stage)
-                self.assertTrue(metadata["failure_message"])
-                self.assertIsNotNone(metadata["end_time"])
-
-    def test_dry_run_has_no_filesystem_side_effect(self):
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "not-created"
-            stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                status = perf.main(
-                    [
-                        "--suite",
-                        "smoke",
-                        "--mode",
-                        "architecture",
-                        "--output-root",
-                        str(output),
-                        "--dry-run",
-                    ]
-                )
-            self.assertEqual(status, 0)
-            self.assertFalse(output.exists())
-            self.assertIn("--no-rvls-check", stdout.getvalue())
-            self.assertIn("perf.py", stdout.getvalue())
-            self.assertEqual(stdout.getvalue().count("SIMULATE "), 1)
-
-    def test_scheduled_dry_run_propagates_all_parameters(self):
-        with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "not-created"
-            stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                status = perf.main(
-                    [
-                        "--suite", "sensitivity",
-                        "--mode", "architecture",
-                        "--schedule-id", "S1",
-                        "--seed", "23",
-                        "--output-root", str(output),
-                        "--dry-run",
-                    ]
-                )
-            rendered = stdout.getvalue()
-            self.assertEqual(status, 0)
-            self.assertFalse(output.exists())
-            self.assertIn("PERF_CONFIG_MASK=0xf000f000", rendered)
-            self.assertIn("PERF_SCHEDULE_ID=1", rendered)
-            self.assertIn("build/perf-sensitivity-s1/dirtygen_perf.elf", rendered)
-            self.assertIn("--schedule-id S1", rendered)
-            self.assertIn("--seed 23", rendered)
-            self.assertEqual(rendered.count("SIMULATE "), 1)
 
 
 if __name__ == "__main__":

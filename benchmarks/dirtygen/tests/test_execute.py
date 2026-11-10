@@ -1,10 +1,18 @@
 import ast
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
+import os
 from pathlib import Path
+import runpy
 import shutil
+import signal
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
+from unittest import mock
 
 from tools.campaigns import execute
 from tools.shared.input_files import read
@@ -17,6 +25,7 @@ class ExecuteTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.fixtures = Path(__file__).parent / "data/executor"
         shutil.copyfile(self.fixtures / "task.py", self.root / "task.py")
+        shutil.copyfile(self.fixtures / "controlled.py", self.root / "controlled.py")
         self.output = self.root / "state"
 
     def plan(self, name="serial"):
@@ -137,6 +146,122 @@ class ExecuteTest(unittest.TestCase):
         imports = [n.module for n in ast.walk(module) if isinstance(n, ast.ImportFrom)]
         self.assertEqual([n for n in imports if n and n.startswith("tools.")],
                          ["tools.campaigns.parallel_workspaces", "tools.shared.input_files"])
+
+    def test_retired_entrypoints_cannot_execute_or_replay(self):
+        for module in read(self.fixtures / "retired.yaml")["modules"]:
+            with self.subTest(module=module), \
+                    mock.patch("subprocess.Popen", side_effect=AssertionError("unexpected process")), \
+                    mock.patch("subprocess.run", side_effect=AssertionError("unexpected command")), \
+                    mock.patch("subprocess.check_output", side_effect=AssertionError("unexpected query")):
+                path = self.fixtures.parents[2] / (module.replace(".", "/") + ".py")
+                with self.assertRaisesRegex(SystemExit, "Retired execution entrypoint"):
+                    runpy.run_path(str(path), run_name="__main__")
+
+    def test_signals_drain_current_task_without_launching_next(self):
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(signal=sig), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                plan = self.plan()
+                ready, release = root / "ready", root / "release"
+                plan["blocks"][0]["groups"][0]["tasks"][0]["argv"] = [
+                    sys.executable, str(self.fixtures.resolve() / "controlled.py"),
+                    str(ready), str(release)]
+                plan_path = root / "plan.json"
+                plan_path.write_text(json.dumps({"execution": plan}))
+                process = subprocess.Popen([
+                    sys.executable, "-m", "tools.campaigns.execute", "--plan", str(plan_path),
+                    "--root", str(root), "--output", str(root / "state")],
+                    cwd=self.fixtures.parents[2], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                try:
+                    deadline = time.monotonic() + 5
+                    while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
+                        time.sleep(0.01)
+                    self.assertTrue(ready.exists())
+                    process.send_signal(sig)
+                    time.sleep(0.1)
+                    self.assertIsNone(process.poll())
+                    release.touch()
+                    stdout, stderr = process.communicate(timeout=5)
+                    self.assertEqual(process.returncode, 0, (stdout, stderr))
+                    state = json.loads((root / "state/execution.json").read_text())
+                    self.assertEqual(state["status"], "paused")
+                    self.assertEqual(list(state["tasks"]), ["one"])
+                    self.assertEqual(state["tasks"]["one"]["exit_code"], 0)
+                finally:
+                    release.touch()
+                    if process.poll() is None:
+                        process.kill()
+                    process.communicate(timeout=5)
+
+    def test_timeout_kills_descendant(self):
+        plan = self.plan()
+        task = plan["blocks"][0]["groups"][0]["tasks"][0]
+        ready, release = self.root / "child", self.root / "release"
+        task["argv"] = [sys.executable, "controlled.py", str(ready), str(release), "fork"]
+        task["timeout_seconds"] = 0.5
+        state = self.run_plan(plan)
+        self.assertTrue(state["tasks"]["one"]["timed_out"])
+        pid = int(ready.read_text())
+        try:
+            deadline = time.monotonic() + 3
+            status = Path(f"/proc/{pid}/stat")
+            while status.exists() and time.monotonic() < deadline:
+                if status.read_text().split(")", 1)[1].split()[0] == "Z":
+                    break  # Dead; the host's reaper owns the zombie now.
+                time.sleep(0.01)
+            if status.exists():
+                self.assertEqual(status.read_text().split(")", 1)[1].split()[0], "Z")
+        finally:
+            release.touch()
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def test_nonprefix_and_cross_block_resume_rejected(self):
+        for later in ("next", "last"):
+            with self.subTest(task=later):
+                plan = self.plan("parallel")
+                control = self.root / "control.json"
+                control.write_text('{"jobs": 0}')
+                output = self.root / f"state-{later}"
+                state = execute.execute(plan, self.root, output, control=control)
+                state["tasks"][later] = {"exit_code": 0, "timed_out": False, "interrupted": False}
+                (output / "execution.json").write_text(json.dumps(state))
+                with self.assertRaisesRegex(ValueError, "unsafe resume"):
+                    execute.execute(plan, self.root, output, resume=True, control=control)
+
+    def test_lowering_limit_drains_groups_before_next_launch(self):
+        plan = self.plan("parallel")
+        groups = plan["blocks"][0]["groups"]
+        groups[0]["tasks"] = groups[0]["tasks"][:1]
+        groups.append(plan["blocks"][1]["groups"][0])
+        plan["blocks"] = plan["blocks"][:1]
+        control = self.root / "control.json"
+        control.write_text('{"jobs": 2}')
+        for group in groups[:2]:
+            task = group["tasks"][0]
+            task["argv"] = [sys.executable, "controlled.py",
+                            str(self.root / f"{task['id']}.ready"),
+                            str(self.root / f"{task['id']}.release")]
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(self.run_plan, plan, control=control)
+            try:
+                deadline = time.monotonic() + 5
+                while not all((self.root / f"{key}.ready").exists() for key in ("left", "right")):
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(0.01)
+                execute.write_record(control, {"jobs": 1})
+                (self.root / "left.release").touch()
+                time.sleep(0.15)
+                self.assertFalse((self.root / "last").exists())
+            finally:
+                (self.root / "left.release").touch()
+                (self.root / "right.release").touch()
+            state = future.result(timeout=5)
+        self.assertEqual(state["status"], "completed")
+        self.assertLessEqual(state["tasks"]["right"]["ended_at"],
+                             state["tasks"]["last"]["started_at"])
 
 
 if __name__ == "__main__":

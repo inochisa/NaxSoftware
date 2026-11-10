@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import io
 import sys
-import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 
 TESTS = Path(__file__).resolve().parent
@@ -274,35 +272,6 @@ class TimingRunnerTest(unittest.TestCase):
         items[1]["report"]["samples"]["samples"][0]["rearm_pages"] = 2
         with self.assertRaisesRegex(phase8.PairError, "canonical signature"):
             phase8.validate_completed_configuration(items, True)
-
-    def test_first_architecture_failure_gets_one_traced_replay(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "campaign"
-            calls = []
-
-            def fake_run(*args, **kwargs):
-                calls.append(args[5])
-                if len(calls) == 1:
-                    raise phase8.gate.GateError("primary failure")
-                return {"metadata": {"status": "passed",
-                                     "trace_requested": True}, "report": {}}
-
-            provenance = {"heads": {"naxsoftware": "a"},
-                          "source": {"digest": "b"}, "gitlinks": {}}
-            artifacts = {configuration.key: {}
-                         for configuration in phase8.configurations()}
-            with mock.patch.object(phase8.phase4, "worktree_provenance",
-                                   return_value=provenance), \
-                 mock.patch.object(phase8, "build_matrix"), \
-                 mock.patch.object(phase8, "freeze_artifacts",
-                                   return_value=artifacts), \
-                 mock.patch.object(phase8, "run_one", side_effect=fake_run):
-                self.assertEqual(phase8.main(
-                    ["--repo", temporary, "--output", str(output)]), 1)
-            self.assertEqual(calls, ["disabled", "required"])
-            manifest = phase8.json.loads((output / "manifest.json").read_text())
-            self.assertEqual(manifest["status"], "failed")
-            self.assertTrue(manifest["diagnostic"]["trace_requested"])
 
 
 if __name__ == "__main__":

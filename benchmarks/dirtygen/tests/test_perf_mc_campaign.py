@@ -1,10 +1,6 @@
-import contextlib
 import importlib.util
-import io
-import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -97,41 +93,6 @@ class McCampaignTest(unittest.TestCase):
         self.assertEqual(data["selection"]["workload"], 2)
         self.assertEqual(data["selection"]["baseline"], 3)
         self.assertEqual(data["selection"]["runs"], 6)
-
-    @mock.patch.object(runner.shutil, "which", return_value="/usr/bin/mill")
-    @mock.patch.object(runner, "find_repo_root", return_value=REPO_ROOT)
-    def test_dry_run_is_side_effect_free_and_one_process(self, _root, _which):
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "absent"
-            stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                status = runner.main(["--hart-count", "2", "--workload", "private-weak",
-                                      "--baseline", "B1", "--isolation-block-id", "I1",
-                                      "--experiment-id", "dry", "--mode", "architecture",
-                                      "--seed", "17", "--output-root", str(output), "--dry-run"])
-            self.assertEqual(status, 0); self.assertFalse(output.exists())
-            document = json.loads(stdout.getvalue())
-            self.assertEqual(document["simulation"].count("Test[2.13.12].runMain"), 1)
-            self.assertIn("--no-rvls-check", document["simulation"])
-            self.assertEqual(document["cpu_config"]["seed"], 17)
-
-    @mock.patch.object(runner.shutil, "which", return_value="/usr/bin/mill")
-    @mock.patch.object(runner, "find_repo_root", return_value=REPO_ROOT)
-    def test_prefilled_dry_run_and_selection_restrictions(self, _root, _which):
-        stdout = io.StringIO()
-        with contextlib.redirect_stdout(stdout):
-            status = runner.main(["--hart-count", "4", "--workload", "prefilled-same-pte",
-                                  "--baseline", "B3", "--isolation-block-id", "I0",
-                                  "--experiment-id", "prefilled", "--mode", "rvls", "--dry-run"])
-        self.assertEqual(status, 0)
-        document = json.loads(stdout.getvalue())
-        self.assertIn("perf-mc-prefilled", document["build"])
-        self.assertNotIn("--no-rvls-check", document["simulation"])
-        for invalid in (("1", "B3"), ("2", "B0")):
-            with self.subTest(invalid=invalid), self.assertRaises(SystemExit):
-                runner.parse_args(["--hart-count", invalid[0], "--workload", "prefilled-same-pte",
-                                   "--baseline", invalid[1], "--isolation-block-id", "I0",
-                                   "--experiment-id", "prefilled", "--mode", "architecture"])
 
 
 if __name__ == "__main__":

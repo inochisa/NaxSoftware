@@ -2,9 +2,8 @@
 
 This directory contains a self-contained RV64 bare-metal benchmark for the
 VexiiRiscv `Shdlt` G-stage dirty-log extension.  Its firmware and parsers can
-be built and audited without another NaxSoftware runtime.  The optional
-campaign runner and its metadata test locate the enclosing VexiiRiscv tree so
-they can record the four repository states and invoke TestBench.
+be built and audited without another NaxSoftware runtime.  Execution reads explicit user commands; parsing, analysis, and file-integrity
+checks are separate invocations.
 
 ## Architectural scope
 
@@ -57,7 +56,7 @@ tools/reporting/core_abi.py ABI v4/v5 parser and validator
 tools/reporting/fault_atomicity.py   Phase-1 report validator
 tools/reporting/implicit_vs_pte.py   Phase-6 report validator
 tools/reporting/perf.py  performance validator and CSV/JSON exporter
-tools/campaigns/perf.py     reproducible single-run campaign driver
+tools/campaigns/execute.py  explicit command-plan executor
 tools/analysis/perf_compare.py paired B0--B3 comparison and robust statistics
 tools/{reporting,campaigns,analysis,audits,inputs,isa,trace,shared}/
                         current tools grouped by use; no old-path wrappers
@@ -219,58 +218,39 @@ The parser independently checks the configuration mapping, sample keys,
 PTE.D and log bitmaps, INDEX, data/buffer errors, and firmware status.  It does
 not use cycle values or relative performance as correctness predicates.
 
-Inspect a reproducible campaign command without building or running anything:
+### Explicit execution plans
 
-```bash
-python3 tools/campaigns/perf.py \
-  --suite smoke --mode rvls --schedule-id S0 --seed 2 --dry-run
+Run from this directory, using commands and ordering supplied in a user YAML:
+
+```sh
+python3 -m tools.campaigns.execute --plan USER_PLAN.yaml \
+  --root /absolute/command/root --output /absolute/new/execution-state \
+  --control /absolute/control.json
 ```
 
-Remove `--dry-run` and provide `--output-root build/campaign/example` to perform one run. `--suite` is `full`, `smoke`, or
-`sensitivity`; `--schedule-id` is `legacy` or `S0`--`S3`; and `--mode` is
-`architecture` or `rvls`.  Each invocation builds one image and starts exactly
-one simulation process, so a schedule/seed pair begins from a fresh CPU reset.
-Results are written under the explicitly selected output root. Simulation names,
-metadata, and trace source paths include both schedule and seed.
+See [experiments/README.md](experiments/README.md) for the data contract.
+The executor runs each task's literal argv, cwd and environment, records
+console and exit status, and does not choose a suite or interpret results.
+Commands run serially within a group; groups may run concurrently up to
+`jobs`; blocks have a global barrier. Supply independent build/output
+workspaces and simulator names in the command data when running concurrently.
 
-The isolated suite starts exactly one config/baseline in a fresh process:
+Optional control JSON is `{"jobs": N}`, with N between zero and the plan
+limit. Zero, SIGINT or SIGTERM stops new tasks and drains those already running.
+A paused run can be continued with the same plan and `--resume`.
+Nonzero exits and timeouts stop new work; failed/running records cannot resume.
+There is no automatic retry, diagnostic replay, parsing, hash scan or PASS
+inference. Run parsing and analysis explicitly afterwards; handle failures
+manually. File lists and hashes belong to the separate file-integrity tool.
 
-```bash
-python3 tools/campaigns/perf.py \
-  --suite isolated --mode architecture --config-id 12 \
-  --experiment-id unique128-isolation --isolation-block-id I0 --seed 2 \
-  --output-root build/campaign/unique128-isolation
-```
+Former campaign/ISA execution CLIs are retired and fail with a migration
+message. Their remaining importable helpers serve existing offline consumers,
+not an alternative execution path. Old suite schedules and commands remain
+in Git history; the executor never expands a hidden matrix.
 
-`config-id` selects one of the existing 32 configurations; its low two bits
-select B0--B3.  The four block launch orders are I0=`B0 B1 B3 B2`,
-I1=`B1 B2 B0 B3`, I2=`B2 B3 B1 B0`, and I3=`B3 B0 B2 B1`.  The runner records
-the experiment and block IDs, derived baseline, declared launch position,
-`fresh_reset=true`, and a process run ID.  Its simulation name includes those
-identifiers so an RVLS tracer from another isolated process cannot be reused.
-The isolated parser accepts only the selected config's one warmup and five
-measured samples; the UART protocol and samples schema remain unchanged.
-The campaign metadata records the four repository states, ELF checksum,
-`.text` and `.text.init` checksums, the measured guest-workload checksum and
-symbol range, toolchain, exact commands, and fixed TestBench configuration.
-Metadata schema
-v2 distinguishes each submodule's actual HEAD from the gitlink recorded by the
-top-level commit, and separates tracked changes from untracked files.  It also
-records the campaign lifecycle (`initialized`, `running`, `passed`, `failed`,
-or `interrupted`), exit code, failure stage and message, start/end timestamps,
-simulation seed, and a unique run ID.  Updates use an atomic replacement so an
-interrupted write cannot leave a partial JSON document.
-
-The report parser validates the UART sample order against the selected
-schedule while preserving samples schema v1.  The comparison tool obtains the
-schedule from campaign metadata, confirms that the report command used the
-same value, and then attaches it to the structured pairing key.
-
-Trace provenance is explicit: `trace_required`, `trace_requested`,
-`trace_generated`, and `trace_path` describe four separate facts.  Architecture
-mode records all three booleans as false and the path as null.  RVLS mode only
-sets `trace_generated` after a fresh tracer has been copied into the campaign
-directory; a missing or stale tracer is a campaign failure.
+The following comparison instructions consume previously captured metadata,
+not the executor's raw execution records. New parsing/analysis data must be
+supplied explicitly; the executor does not synthesize historical provenance.
 
 Generate paired B0--B3 comparisons from one or more successful campaigns:
 
@@ -309,41 +289,31 @@ selection at a time for 1, 2, or 4 harts:
 make perf-mc PERF_MC_HARTS=2 \
   PERF_MC_WORKLOAD=private-weak PERF_MC_BASELINE=3
 
-python3 tools/campaigns/perf_mc.py \
-  --hart-count 2 --workload private-weak --baseline B3 \
-  --isolation-block-id I0 --experiment-id example \
-  --mode architecture --seed 2 --dry-run
 ```
 
 The three workloads are `private-strong`, `private-weak`, and `same-pte`.
-To run the displayed `perf_mc.py` command, remove `--dry-run` and supply an
-explicit `--output-root`.
+Supply build and simulator commands as separate tasks in an explicit execution plan.
 Each ELF contains one fixed selection and emits one warmup plus five measured
 samples. Every participating hart has a private stack, result page, logger
 buffer, and cache-line-sized command slot. Hart 0 owns page-table preparation,
 post-run validation, and UART output; barriers and local `HFENCE.GVMA`s remain
 outside the guest counter window.
 
-`perf_mc.py` validates the firmware oracle and uses ABI-v2 HS
+The existing offline MC trace checker uses ABI-v2 HS
 sample-epoch symbols to attribute raw physical logger lifecycles to a hart and
 sample. A known hart/source/attempt identity owns its terminal event, even if
 that event is outside the narrower retired timing window. It never assigns an epoch from `INDEX` or a logger-address
 guess. Architectural log entries are only `[0, INDEX)`; for SAME_PTE/B3, a
 changed invalid tail slot is accepted only when an exact same-hart/sample
 `pending -> superseded` physical event explains its slot, address, and data.
-The runner requests a raw tracer in both modes, records ELF/code hashes,
-selection bytes, repository/gitlink provenance, exact commands and CPU
-configuration, and launches exactly one fresh TestBench process.
+Trace collection, simulator configuration, and fresh-process invocation must
+be specified in the execution plan. Parsing and provenance are separate steps.
 PREFILLED_SAME_PTE uses a separate image and only accepts 2/4 harts with
 B2/B3:
 
 ```bash
 make perf-mc-prefilled PERF_MC_HARTS=4 PERF_MC_BASELINE=3
 
-python3 tools/campaigns/perf_mc.py \
-  --hart-count 4 --workload prefilled-same-pte --baseline B3 \
-  --isolation-block-id I0 --experiment-id prefilled-example \
-  --mode rvls --seed 2 --dry-run
 ```
 
 Before the measured single-store window, every guest hart loads the shared
@@ -392,90 +362,17 @@ commands remain available in the tested Git history (for example, commit
 `6457c6baa3be20e1cc38d87d34b0b49d95f533d9`); they are not current tools.
 Current WP_DIRTY/SHDLT and random-access workflows are documented below.
 
-### Phase-3 RVLS gate and architecture campaign
+### Historical MC and ISA campaigns
 
-The phase-3 driver runs independent TestBench groups with bounded `--jobs`
-parallelism, fails on the first invalid result, and never overwrites a prior
-attempt. Architecture/RVLS pairs stay serial within a group, as do the declared
-baseline order and all selections sharing one ELF build. Each concurrent group
-uses an independent `SPINALSIM_WORKSPACE`, a copy-on-write clone of the already
-built Mill output, and a unique per-selection TestBench `--name`. The clone is
-accepted only after its completion marker is published. No concurrent group
-shares a firmware build directory. Isolation blocks are
-barriers, so all I0 smoke runs must pass before I1 starts. Its manifest fingerprints
-the complete repository HEADs plus all dirty sources in the MC, tracer, Spike,
-and RVLS scopes. `--resume` is accepted only when that fingerprint and the
-entire schedule still match:
+The retired phase-based drivers no longer build or execute implicit matrices.
+Historical gate sizes, launch orders, and tested commands are recorded in the
+corresponding versioned reports. For a new run, explicitly list the desired
+build/test commands, trace policy, timeout, workspace and ordering in user
+execution data. No historical campaign is automatically adopted or retried.
 
-```bash
-python3 tools/campaigns/perf_mc_matrix.py \
-  --phase rvls-gate --experiment-id phase3-20260908 --jobs 3 \
-  --output-root build/campaign/dirtygen-perf-mc-phase3/phase3-20260908
-
-python3 tools/campaigns/perf_mc_matrix.py \
-  --phase architecture --experiment-id phase3-20260908-architecture --jobs 6 \
-  --output-root build/campaign/dirtygen-perf-mc-phase3/phase3-20260908-architecture
-```
-
-For a new long-running campaign, input preparation, simulation, and final
-provenance verification are separate commands. Preparation builds each unique
-ELF once and freezes the source, TestBench, ELF, selection, and command inputs;
-simulation does not rebuild firmware or rescan the source tree after each
-selection. The campaign is `awaiting_verification`, not PASS, until the final
-command rechecks the frozen inputs. Run all three commands with the same
-toolchain and simulator environment, using a fresh output directory:
-
-```bash
-export RISCV_PATH=/usr RISCV_NAME=riscv64-elf MARCH=rv64gc MABI=lp64d
-export SPINAL_VERILATOR_FLAGS='--threads 4'
-PERF_MC_CAMPAIGN_ROOT=build/campaign/dirtygen-perf-mc-phase3/paper-contention-new
-
-python3 tools/campaigns/perf_mc_matrix_inputs.py prepare \
-  --phase architecture --experiment-id paper-contention-new --seed 2 \
-  --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT"
-python3 tools/campaigns/perf_mc_matrix.py \
-  --phase architecture --experiment-id paper-contention-new --seed 2 \
-  --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT" \
-  --prepared-inputs "$PERF_MC_CAMPAIGN_ROOT/prepared-inputs.json"
-python3 tools/campaigns/perf_mc_matrix_inputs.py verify \
-  --output-root "$PERF_MC_CAMPAIGN_ROOT"
-```
-
-The original single-command interface remains available for historical
-campaigns. Do not use the old ignored timeout/hasher monkey-patch wrapper for
-new campaigns.
-
-`--adopt-orchestrator-upgrade` is a one-time resume option for a campaign made
-by the earlier serial driver. It accepts only changes to this driver, its unit
-test, and this README, and records both source digests plus the exact changed
-paths in `source_fingerprint_history`. It never accepts firmware, RTL, Spike,
-RVLS, reporter, or checker changes.
-
-The gate contains 24 fresh processes and 144 raw samples. For each 2/4-hart
-PRIVATE_WEAK, SAME_PTE, and PREFILLED_SAME_PTE selection it runs B3 then B2,
-with the architecture and RVLS modes adjacent for each baseline. A pair passes
-only when its ELF/config/seed, complete firmware samples, DUT cycles, and raw
-physical lifecycle reports are identical. Any RVLS mismatch or final-drain
-residue stops the campaign.
-
-The architecture schedule contains 12 H1/I0 reference processes followed by
-the H2/H4 I0--I3 matrix. The latter is 96 fresh processes and 576 raw samples.
-All selections retain one warmup and five measured samples, seed 2, the
-2-billion-cycle simulator limit, and the 1800-second host timeout. Timeouts are
-reported as incomplete verification, never as an architectural failure.
-
-The RVLS callback minimum is independent of RTL simulation:
-
-```bash
-python3 tools/isa/rvls_pte_cas_minimal.py
-```
-
-It covers a full-width mismatch retry, observer refresh, software-epoch state
-invalidation, success/error consumption, old-A/new-D preservation, duplicate
-identities, missing outcomes, and final-drain rejection. CAS participation,
-winner identity, retry counts, and superseded counts remain implementation
-diagnostics. In particular, PREFILLED_SAME_PTE increases contention opportunity
-but never imposes a FORCED_CAS requirement.
+RVLS callback fixtures and offline protocol checkers remain available as
+source/helpers. Their compilation and execution must also be explicit tasks;
+they are not launched by the executor as an implicit prerequisite.
 
 ## Frozen validation audit
 
@@ -544,22 +441,10 @@ The corrected smoke/race/CTC suites require `PROFILE=isa`; their default remains
 legacy. See [SHDLT_ISA_CONSISTENCY_AUDIT.md](SHDLT_ISA_CONSISTENCY_AUDIT.md).
 Do not refresh the old binary manifest or overwrite its ELF files.
 
-From the VexiiRiscv root (run the simulator commands sequentially):
-
-```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/shdlt_isa.py \
-  --verify-legacy --stress \
-  --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/families-new
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/shdlt_isa_mc.py \
-  --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/mc-new
-python3 -m unittest discover -s ext/NaxSoftware/benchmarks/dirtygen/tests \
-  -t ext/NaxSoftware/benchmarks/dirtygen
-```
-
-The first command covers 42 basic choices and 8 delayed producer/consumer
-choices. The second builds all 40 legal MC combinations and runs the 18 Phase-2
-validation choices, with a 1800-second host timeout and the existing simulation
-limit. MC ABI v2 uses `build/perf-mc-v2-*`, CSR I-class fences and `5*N+5` instret;
+The old ISA campaign entrypoints are retired. Select the desired firmware
+builds and simulator commands explicitly in execution data, and run the
+appropriate parser separately. Do not refresh the historical binary manifest.
+MC ABI v2 uses `build/perf-mc-v2-*`, CSR I-class fences and `5*N+5` instret;
 ordinary/prefilled timed instruction windows are identical. HS sample epochs
 own physical lifecycles; the narrower timed window is only a timing diagnostic.
 The v2 comparison tooling rejects v1 input and incompatible timing contracts.
