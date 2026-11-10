@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/buffer-pressure/artifacts
+  - ${runs}/buffer-pressure/build-logs
+  - ${runs}/buffer-pressure/build-state
+  - ${runs}/buffer-pressure/input-files.json
+  - ${runs}/buffer-pressure/parsing.json
+  - ${runs}/buffer-pressure/runs
+  - ${runs}/buffer-pressure/sim
+  - ${runs}/buffer-pressure/execution-state
+  - ${runs}/buffer-pressure/comparison
+  - ${runs}/buffer-pressure/lifecycles.json
+  - ${runs}/buffer-pressure/result-files.json
   blocks:
   - id: build
     groups:

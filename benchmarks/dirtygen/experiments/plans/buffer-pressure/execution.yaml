@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/buffer-pressure/runs
+  - ${runs}/buffer-pressure/sim
+  - ${runs}/buffer-pressure/execution-state
+  - ${runs}/buffer-pressure/comparison
+  - ${runs}/buffer-pressure/lifecycles.json
+  - ${runs}/buffer-pressure/result-files.json
   blocks:
   - id: G
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: G-h1-p0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -61,7 +70,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h1-p0-architecture
       - id: G-h1-p0-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -116,7 +126,8 @@ execution:
       tasks:
       - id: G-h1-p1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -170,7 +181,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h1-p1-architecture
       - id: G-h1-p1-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -225,7 +237,8 @@ execution:
       tasks:
       - id: G-h1-p2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -279,7 +292,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h1-p2-architecture
       - id: G-h1-p2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -334,7 +348,8 @@ execution:
       tasks:
       - id: G-h2-p0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -389,7 +404,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h2-p0-architecture
       - id: G-h2-p0-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -445,7 +461,8 @@ execution:
       tasks:
       - id: G-h2-p1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -500,7 +517,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h2-p1-architecture
       - id: G-h2-p1-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -556,7 +574,8 @@ execution:
       tasks:
       - id: G-h2-p2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -611,7 +630,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h2-p2-architecture
       - id: G-h2-p2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -667,7 +687,8 @@ execution:
       tasks:
       - id: G-h4-p0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -722,7 +743,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h4-p0-architecture
       - id: G-h4-p0-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -778,7 +800,8 @@ execution:
       tasks:
       - id: G-h4-p1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -833,7 +856,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h4-p1-architecture
       - id: G-h4-p1-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -889,7 +913,8 @@ execution:
       tasks:
       - id: G-h4-p2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -944,7 +969,8 @@ execution:
         output: ${runs}/buffer-pressure/runs/G-h4-p2-architecture
       - id: G-h4-p2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

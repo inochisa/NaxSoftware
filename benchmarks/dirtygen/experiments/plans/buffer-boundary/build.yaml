@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/buffer-boundary/artifacts
+  - ${runs}/buffer-boundary/build-logs
+  - ${runs}/buffer-boundary/build-state
+  - ${runs}/buffer-boundary/input-files.json
+  - ${runs}/buffer-boundary/parsing.json
+  - ${runs}/buffer-boundary/runs
+  - ${runs}/buffer-boundary/sim
+  - ${runs}/buffer-boundary/execution-state
+  - ${runs}/buffer-boundary/comparison
+  - ${runs}/buffer-boundary/lifecycles.json
+  - ${runs}/buffer-boundary/result-files.json
   blocks:
   - id: build
     groups:

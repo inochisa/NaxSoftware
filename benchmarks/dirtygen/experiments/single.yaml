@@ -1,12 +1,14 @@
 # Interface example, not an authorized simulation plan. Supply the named ELF first.
+paths_file: plans/paths.yaml
 execution:
+  stage: run
   blocks:
     - id: E0
       groups:
         - id: single
           tasks:
             - id: wp
-              argv: [mill, --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/wp.elf]
+              argv: [bash, '${mill}', --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/wp.elf]
               cwd: .
               env: {RISCV_PATH: /usr, RISCV_NAME: riscv64-elf}
               timeout_seconds: 7200

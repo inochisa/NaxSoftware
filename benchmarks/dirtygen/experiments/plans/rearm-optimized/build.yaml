@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/rearm-optimized/artifacts
+  - ${runs}/rearm-optimized/build-logs
+  - ${runs}/rearm-optimized/build-state
+  - ${runs}/rearm-optimized/input-files.json
+  - ${runs}/rearm-optimized/parsing.json
+  - ${runs}/rearm-optimized/runs
+  - ${runs}/rearm-optimized/sim
+  - ${runs}/rearm-optimized/execution-state
+  - ${runs}/rearm-optimized/comparison
+  - ${runs}/rearm-optimized/lifecycles.json
+  - ${runs}/rearm-optimized/result-files.json
   blocks:
   - id: build
     groups:

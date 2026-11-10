@@ -5,6 +5,10 @@
 可以修改 `runs` 为其他相对目录或绝对目录；任务参数、构建目录、ELF、
 Spinal workspace、解析输入和结果清单同时使用这一设置。
 
+`paths.yaml`中的`mill`指定Mill启动文件（本机为`/usr/bin/mill`）。
+计划显式使用`bash ${mill} --no-server ...`，兼容没有shebang的Mill启动脚本；
+执行器仍使用参数数组，不启用`shell=True`。更换安装位置只需修改这一项。
+
 各阶段仍独立执行：构建、执行、解析、分析、文件校验不会隐式调用彼此。
 YAML 中的 `${name}` 仅为显式路径绑定，不执行 shell、环境变量或命令替换。
 不声明 `paths_file` 的旧输入保持原有语义。
@@ -41,7 +45,7 @@ YAML 是输入数据，不能直接作为 shell 脚本执行；所有工具通�
 ```bash
 mkdir -p "$RUN_ROOT"
 printf '{"jobs":3}\n' > "$RUN_ROOT/control.json"
-python3 -m tools.campaigns.execute --plan "$PLAN_DIR/build.yaml" \
+python3 -m tools.campaigns.execute --stage build --plan "$PLAN_DIR/build.yaml" \
   --root "$WORKSPACE" --output "$RUN_ROOT/build-state" --control "$RUN_ROOT/control.json"
 ```
 
@@ -51,7 +55,7 @@ python3 -m tools.campaigns.execute --plan "$PLAN_DIR/build.yaml" \
 
 ```bash
 python3 -m tools.audits.files generate --inputs "$PLAN_DIR/input-files.yaml" --root "$WORKSPACE"
-python3 -m tools.campaigns.execute --plan "$PLAN_DIR/execution.yaml" \
+python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml" \
   --root "$WORKSPACE" --output "$RUN_ROOT/execution-state" --control "$RUN_ROOT/control.json"
 ```
 
@@ -66,6 +70,46 @@ mv "$RUN_ROOT/control.next" "$RUN_ROOT/control.json"
 `--resume`。恢复构建则对应 `build.yaml` 和 `build-state`。
 failed/running 状态不能冒充正常暂停恢复；运行异常需要人工处理。
 暂停期间不要修改计划、路径配置或移动已有运行目录：恢复会核对原输入和绝对路径。
+
+## 明确选择编译、运行与重做
+
+`--stage`必填，并必须匹配YAML中的`execution.stage`。
+`build`编译固件ELF，不启动仿真；`run`调用TestBench，不隐式调用固件build计划。
+TestBench自身仍可能编译Scala/RTL/Verilator模型（或命中其缓存），这里不声称
+已把TestBench内部构建拆成另一阶段。其详细输出在任务的`console.log`。
+
+| 操作 | 参数 | 行为 |
+|---|---|---|
+| 首次编译 | `--stage build` | 输出目录必须不存在 |
+| 首次运行 | `--stage run` | 使用已有ELF，输出目录必须不存在 |
+| 暂停后继续 | 原命令加`--resume` | 只接受paused且计划未变化 |
+| 重新编译 | `--stage build --rebuild` | 归档已有产物与依赖结果，从空artifact目录重新编译 |
+| 重新运行 | `--stage run --rerun` | 保留ELF，归档旧run/trace/分析结果，重新运行本阶段全部任务 |
+
+```bash
+# 只重新编译，不接着运行
+python3 -m tools.campaigns.execute --stage build --rebuild --plan "$PLAN_DIR/build.yaml" \
+  --root "$WORKSPACE" --output "$RUN_ROOT/build-state" --control "$RUN_ROOT/control.json"
+
+# 只重新运行，不重新编译固件
+python3 -m tools.campaigns.execute --stage run --rerun --plan "$PLAN_DIR/execution.yaml" \
+  --root "$WORKSPACE" --output "$RUN_ROOT/execution-state" --control "$RUN_ROOT/control.json"
+```
+
+两条命令是独立选项，不是要求连续执行。`--resume`、`--rebuild`、`--rerun`互斥。
+重做是整个所选阶段重新开始，不从failed任务处偷偷跳过之前的任务。
+同一`RUN_ROOT`使用文件锁，禁止编译和运行同时修改其产物。
+running状态即使看起来已退出也须先人工检查，执行器不会自动判死或改成完成。
+
+归档范围由每份计划的`restart_paths`明确列出，只允许`RUN_ROOT`内部路径。
+旧文件移动到`$RUN_ROOT/history/<时间>-<阶段>/`，不会删除；
+`relocations.json`记录原位置和归档位置。历史文件内容不重写，其旧绝对路径引用
+需结合该映射读取。重建会同时归档依赖旧ELF的本族运行结果，防止新ELF混用旧报告。
+重跑只归档本族运行结果，不动ELF。其他族的交叉分析不会自动重算，用户需重新选择输入。
+重做后应分别重新进行适用的符号绑定、输入清单、解析、审计、比较和最终清单步骤。
+
+终端持续显示`[build]`或`[run]`、block、START/END、任务ID、日志路径、退出码、
+已完成数和最终状态；console仍完整保存到各任务目录。
 
 ## 独立处理结果
 
@@ -86,8 +130,8 @@ jobs=0暂停；正整数控制实际发射量，没有计划中的1或3上限，
 运行中调高会增加发射，调低会等待在途组收尾，不杀已有进程。
 make -j4和Verilator两线程是单任务内部并行参数，不是额外的任务发射限制。
 不要在已经暂停的旧运行中修改计划后续跑。
-若此前因jobs超限而在任何任务启动前失败，保留failed状态目录，改用新的
-`--output "$RUN_ROOT/build-state-retry1"`启动，不使用`--resume`。
+若此前因jobs超限而在任何任务启动前失败，可使用`--stage build --rebuild`，
+归档原failed记录后重建，不使用`--resume`。不要修改原失败记录以伪装成功。
 
 每次切换`FAMILY`时重设`PLAN_DIR`、`RUN_ROOT`、`PARSE_INPUTS`，不要沿用上一族的状态。
 所有目录中的ELF、console、trace、parsed report、comparison和hash清单均为生成产物。

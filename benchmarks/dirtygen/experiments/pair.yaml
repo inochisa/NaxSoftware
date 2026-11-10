@@ -1,18 +1,20 @@
 # Independent interface example. Commands/paths are user-editable, not suite names.
+paths_file: plans/paths.yaml
 execution:
+  stage: run
   blocks:
     - id: E1
       groups:
         - id: pair
           tasks:
             - id: shdlt
-              argv: [mill, --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/shdlt.elf]
+              argv: [bash, '${mill}', --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/shdlt.elf]
               cwd: .
               env: {}
               timeout_seconds: 10800
               output: output/shdlt
             - id: wp
-              argv: [mill, --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/wp.elf]
+              argv: [bash, '${mill}', --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/wp.elf]
               cwd: .
               env: {}
               timeout_seconds: 10800

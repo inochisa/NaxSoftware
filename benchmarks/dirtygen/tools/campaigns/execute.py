@@ -1,12 +1,14 @@
 """Execute an explicit task list; never interpret experiment results."""
 
 import argparse
+import fcntl
 from datetime import datetime, timezone
 import json
 import math
 import os
 from pathlib import Path
 import signal
+import shlex
 import subprocess
 import threading
 
@@ -31,7 +33,51 @@ def tasks(plan):
             for task in group["tasks"]]
 
 
+def output_conflict(stage, path, task_id=None):
+    record = path / "execution.json"
+    details = "无 execution.json，目录可能是中断后的残留。"
+    status = None
+    if record.is_file():
+        try:
+            previous = read(record)
+            status = previous.get("status")
+            details = (f"旧记录: status={status}, exit_code={previous.get('exit_code')}, "
+                       f"ended_at={previous.get('ended_at')}")
+            if previous.get("error"):
+                details += f"\n旧启动错误: {previous['error']}"
+        except (OSError, ValueError, TypeError, YAMLError) as error:
+            details = f"旧记录无法读取: {error}；请先检查，不自动覆盖。"
+    action = "--rebuild" if stage == "build" else "--rerun"
+    remedy = ("状态为running：先确认原执行器/子进程是否仍运行，禁止直接覆盖。"
+              if status == "running" else
+              f"需要重做时，在同一阶段命令加 {action}，先归档旧输出；不要直接删除目录。")
+    if status == "paused":
+        remedy = "需要继续时，用相同计划/root加 --resume；不要新建state目录绕过恢复。\n" + remedy
+    return FileExistsError(
+        f"[OUTPUT_EXISTS] stage={stage}, task={task_id or '(阶段状态目录)'}\n"
+        f"路径已存在，为保护旧结果未启动任务：{path}\n{details}\n"
+        f"记录：{record}\n日志：{path / 'console.log' if task_id else '见execution.json中的tasks[].console'}\n"
+        f"{remedy}\n仅修改 --output 不会改变 YAML 中的 task.output，不能解决任务目录冲突。")
+
+
+def show_task_failure(stage, row, reason):
+    print(f"[{stage}] FAIL task={row['task_id']}: {reason}\n"
+          f"  cwd: {row['cwd']}\n  command: {shlex.join(row['argv'])}\n"
+          f"  record: {Path(row['console']).parent / 'execution.json'}\n"
+          f"  console: {row['console']}", flush=True)
+    try:
+        with Path(row["console"]).open("rb") as stream:
+            stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, stream.tell() - 8192))
+            tail = stream.read().decode("utf-8", errors="replace").splitlines()[-30:]
+        print("  console tail (最多30行/8KiB):\n" + ("\n".join(tail) or "  (空；进程可能未成功启动)"), flush=True)
+    except OSError as error:
+        print(f"  console读取失败: {error}", flush=True)
+
+
 def validate(plan, root, output):
+    if plan["stage"] not in ("build", "run"):
+        raise ValueError("execution.stage must be build or run")
     if "jobs" in plan:
         raise ValueError("remove execution.jobs; concurrency is controlled only by --control")
     ids, directories = set(), [output.resolve()]
@@ -62,11 +108,14 @@ def execute(plan, root, output, *, control, resume=False):
     root, output = root.resolve(), output.resolve()
     validate(plan, root, output)
     all_tasks = tasks(plan)
+    stage = plan["stage"]
     state_path = output / "execution.json"
     if resume:
         state = read(state_path)
         if state["status"] != "paused" or state["plan"] != plan or state["root"] != str(root):
-            raise ValueError("resume requires a paused run with the same plan and root")
+            raise ValueError(f"[RESUME_REJECTED] {state_path}: status={state['status']}; "
+                             "resume requires a paused run with the same plan and root. "
+                             f"修复失败原因后重做请使用 {'--rebuild' if stage == 'build' else '--rerun'}，不要修改旧状态伪装成功。")
         # A completed prefix in each group is the only safe continuation.
         earlier_block_pending = False
         for block in plan["blocks"]:
@@ -85,17 +134,19 @@ def execute(plan, root, output, *, control, resume=False):
             earlier_block_pending |= block_pending
     else:
         if output.exists():
-            raise FileExistsError(output)
-        state = {"status": "running", "root": str(root), "plan": plan, "tasks": {}}
+            raise output_conflict(stage, output)
+        state = {"status": "running", "stage": stage, "root": str(root), "plan": plan, "tasks": {}}
     for task in all_tasks:
         if task["id"] not in state["tasks"] and (root / task["output"]).exists():
-            raise FileExistsError(root / task["output"])
+            raise output_conflict(stage, root / task["output"], task["id"])
     if not resume:
         output.mkdir(parents=True, exist_ok=False)
     state["status"] = "running"
     write_record(state_path, state)
     stop, lock = threading.Event(), threading.Lock()
     failures = []
+    print(f"[{stage}] {'RESUME' if resume else 'START'} tasks={len(all_tasks)} "
+          f"control={control} state={state_path}", flush=True)
 
     def limit():
         try:
@@ -113,6 +164,7 @@ def execute(plan, root, output, *, control, resume=False):
         with lock:
             failures.append(str(error))
             stop.set()
+            print(f"[{stage}] ERROR: {error}", flush=True)
 
     def run_group(group):
         for task in group["tasks"]:
@@ -124,7 +176,7 @@ def execute(plan, root, output, *, control, resume=False):
                     continue
                 directory = root / task["output"]
                 directory.mkdir(parents=True, exist_ok=False)
-                row = {"task_id": task["id"], "argv": task["argv"],
+                row = {"stage": stage, "task_id": task["id"], "argv": task["argv"],
                        "cwd": str(root / task["cwd"]), "env": task["env"],
                        "started_at": now(), "ended_at": None, "exit_code": None,
                        "timed_out": False, "interrupted": False,
@@ -132,6 +184,7 @@ def execute(plan, root, output, *, control, resume=False):
                 state["tasks"][task["id"]] = row
                 write_record(directory / "execution.json", row)
                 write_record(state_path, state)
+                print(f"[{stage}] START {task['id']} log={row['console']}", flush=True)
                 stream = (directory / "console.log").open("wb")
                 try:
                     process = subprocess.Popen(task["argv"], cwd=row["cwd"],
@@ -143,7 +196,8 @@ def execute(plan, root, output, *, control, resume=False):
                     write_record(directory / "execution.json", row)
                     write_record(state_path, state)
                     stop.set()
-                    failures.append(str(error))
+                    failures.append(f"{task['id']}: 启动失败: {error}; console={row['console']}")
+                    show_task_failure(stage, row, f"进程未成功启动: {error}")
                     return
             try:
                 code = process.wait(timeout=task["timeout_seconds"])
@@ -159,10 +213,15 @@ def execute(plan, root, output, *, control, resume=False):
                 stream.close()
             with lock:
                 row.update(exit_code=code, ended_at=now())
+                print(f"[{stage}] END {task['id']} exit={code} timeout={row['timed_out']} "
+                      f"finished={sum(r['ended_at'] is not None for r in state['tasks'].values())}/{len(all_tasks)}",
+                      flush=True)
                 write_record(directory / "execution.json", row)
                 if code != 0 or row["timed_out"]:
                     stop.set()
-                    failures.append(f"{task['id']}: exit={code}, timeout={row['timed_out']}")
+                    reason = f"exit={code}, timeout={row['timed_out']}, limit={task['timeout_seconds']}s"
+                    failures.append(f"{task['id']}: {reason}; console={row['console']}")
+                    show_task_failure(stage, row, reason)
                 write_record(state_path, state)
 
     previous = {}
@@ -173,6 +232,7 @@ def execute(plan, root, output, *, control, resume=False):
         for block in plan["blocks"]:
             if stop.is_set():
                 break
+            print(f"[{stage}] BLOCK {block['id']} groups={len(block['groups'])}", flush=True)
             if not block["groups"]:
                 continue
             run_dynamic_batch(block["groups"], len(block["groups"]), stop, run_group,
@@ -186,24 +246,88 @@ def execute(plan, root, output, *, control, resume=False):
         state["status"] = ("failed" if failures else "completed"
                            if len(state["tasks"]) == len(all_tasks) else "paused")
         write_record(state_path, state)
+        print(f"[{stage}] {state['status'].upper()} state={state_path}", flush=True)
+        if failures:
+            print(f"[{stage}] 已停止新发射并保留记录。修复原因后，用同阶段命令加 "
+                  f"{'--rebuild' if stage == 'build' else '--rerun'} 归档后重做；failed不能 --resume。", flush=True)
     return state
+
+
+def archive_outputs(plan, root, output, control):
+    """Explicit rebuild/rerun preserves old files before reusing the declared paths."""
+    scope = output.resolve().parent
+    candidates = [output.resolve(), *(root / p for p in plan["restart_paths"])]
+    selected = []
+    for path in candidates:
+        if path.is_symlink():
+            raise ValueError(f"refuse to archive a symlink: {path}")
+        path = path.resolve()
+        if path == scope or not path.is_relative_to(scope) or scope == root.resolve():
+            raise ValueError(f"restart path must be below the run directory: {path}")
+        if control.resolve().is_relative_to(path):
+            raise ValueError(f"restart path contains the control file: {path}")
+        if not path.exists():
+            continue
+        state_file = path / "execution.json" if path.is_dir() else path
+        if state_file.name == "execution.json" and state_file.exists():
+            if read(state_file).get("status") == "running":
+                raise ValueError(f"running state requires manual inspection: {state_file}")
+        if path not in selected:
+            selected.append(path)
+    selected = [p for p in selected if not any(q in p.parents for q in selected)]
+    if not selected:
+        return
+    if (scope / "history").is_symlink():
+        raise ValueError("refuse to archive through a history symlink")
+    archive = scope / "history" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ") + "-" + plan["stage"])
+    archive.mkdir(parents=True, exist_ok=False)
+    moves = [{"source": str(p), "archived": str(archive / p.relative_to(scope))} for p in selected]
+    write_record(archive / "relocations.json", {"stage": plan["stage"], "moves": moves})
+    for move in moves:
+        destination = Path(move["archived"])
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        Path(move["source"]).rename(destination)
+        print(f"[{plan['stage']}] ARCHIVE {move['source']} -> {destination}", flush=True)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--stage", choices=("build", "run"), required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--control", type=Path, required=True)
-    parser.add_argument("--resume", action="store_true")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--resume", action="store_true")
+    actions.add_argument("--rebuild", action="store_true", help="archive old build/results and rebuild from scratch")
+    actions.add_argument("--rerun", action="store_true", help="archive old run outputs and run again using existing ELFs")
     args = parser.parse_args(argv)
     try:
-        state = execute(read(args.plan)["execution"], args.root, args.output,
-                        resume=args.resume, control=args.control)
-        print(state["status"])
+        plan = read(args.plan)["execution"]
+        if plan["stage"] != args.stage:
+            raise ValueError("--stage differs from execution.stage")
+        if (args.rebuild and args.stage != "build") or (args.rerun and args.stage != "run"):
+            raise ValueError("--rebuild requires build; --rerun requires run")
+        validate(plan, args.root.resolve(), args.output.resolve())
+        jobs = read(args.control)["jobs"]
+        if type(jobs) is not int or jobs < 0:
+            raise ValueError("control jobs must be a nonnegative integer")
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        # Both stages of one family share the lock, including archival/restart.
+        with (args.output.parent / ".executor.lock").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError(f"another executor is active in {args.output.parent}") from error
+            if args.rebuild or args.rerun:
+                print(f"[{args.stage}] {'REBUILD' if args.rebuild else 'RERUN'}", flush=True)
+                archive_outputs(plan, args.root.resolve(), args.output, args.control)
+            state = execute(plan, args.root, args.output,
+                            resume=args.resume, control=args.control)
         return 1 if state["status"] == "failed" else 0
     except (OSError, ValueError, KeyError, TypeError, YAMLError) as error:
-        parser.exit(1, f"execution: {error}\n")
+        parser.exit(1, f"execution [{args.stage}] {type(error).__name__}: {error}\n"
+                       f"plan={args.plan}\nstate={args.output}\ncontrol={args.control}\n")
 
 
 if __name__ == "__main__":

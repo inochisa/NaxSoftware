@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/h1-random-gate/runs
+  - ${runs}/h1-random-gate/sim
+  - ${runs}/h1-random-gate/execution-state
+  - ${runs}/h1-random-gate/comparison
+  - ${runs}/h1-random-gate/lifecycles.json
+  - ${runs}/h1-random-gate/result-files.json
   blocks:
   - id: G
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: G-uniform_random-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -57,7 +66,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-uniform_random-ws2-wp-dirty-architecture
       - id: G-uniform_random-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -107,7 +117,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-uniform_random-ws2-shdlt-architecture
       - id: G-uniform_random-ws2-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -156,7 +167,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-uniform_random-ws2-wp-dirty-rvls
       - id: G-uniform_random-ws2-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -207,7 +219,8 @@ execution:
       tasks:
       - id: G-round_robin_burst-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -257,7 +270,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-wp-dirty-architecture
       - id: G-round_robin_burst-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -307,7 +321,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-shdlt-architecture
       - id: G-round_robin_burst-ws2-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -356,7 +371,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-wp-dirty-rvls
       - id: G-round_robin_burst-ws2-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -407,7 +423,8 @@ execution:
       tasks:
       - id: G-random_burst-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -457,7 +474,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-random_burst-ws2-wp-dirty-architecture
       - id: G-random_burst-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -507,7 +525,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-random_burst-ws2-shdlt-architecture
       - id: G-random_burst-ws2-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -556,7 +575,8 @@ execution:
         output: ${runs}/h1-random-gate/runs/G-random_burst-ws2-wp-dirty-rvls
       - id: G-random_burst-ws2-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

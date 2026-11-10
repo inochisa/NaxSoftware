@@ -1,4 +1,5 @@
 execution:
+  stage: run
   blocks:
   - id: block
     groups:

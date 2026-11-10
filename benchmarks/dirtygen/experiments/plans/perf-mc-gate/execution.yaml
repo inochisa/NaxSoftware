@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/perf-mc-gate/runs
+  - ${runs}/perf-mc-gate/sim
+  - ${runs}/perf-mc-gate/execution-state
+  - ${runs}/perf-mc-gate/comparison
+  - ${runs}/perf-mc-gate/lifecycles.json
+  - ${runs}/perf-mc-gate/result-files.json
   blocks:
   - id: G
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: G-h1-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -59,7 +68,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-architecture
       - id: G-h1-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -111,7 +121,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-architecture
       - id: G-h1-private-strong-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -162,7 +173,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-rvls
       - id: G-h1-private-strong-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -215,7 +227,8 @@ execution:
       tasks:
       - id: G-h1-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -267,7 +280,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-architecture
       - id: G-h1-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -319,7 +333,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-architecture
       - id: G-h1-private-weak-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -370,7 +385,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-rvls
       - id: G-h1-private-weak-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -423,7 +439,8 @@ execution:
       tasks:
       - id: G-h1-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -475,7 +492,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-architecture
       - id: G-h1-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -527,7 +545,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-architecture
       - id: G-h1-same-pte-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -578,7 +597,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-rvls
       - id: G-h1-same-pte-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -631,7 +651,8 @@ execution:
       tasks:
       - id: G-h2-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -684,7 +705,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-architecture
       - id: G-h2-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -737,7 +759,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-architecture
       - id: G-h2-private-strong-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -789,7 +812,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-rvls
       - id: G-h2-private-strong-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -843,7 +867,8 @@ execution:
       tasks:
       - id: G-h2-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -896,7 +921,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-architecture
       - id: G-h2-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -949,7 +975,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-architecture
       - id: G-h2-private-weak-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1001,7 +1028,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-rvls
       - id: G-h2-private-weak-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1055,7 +1083,8 @@ execution:
       tasks:
       - id: G-h2-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1108,7 +1137,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-architecture
       - id: G-h2-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1161,7 +1191,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-architecture
       - id: G-h2-same-pte-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1213,7 +1244,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-rvls
       - id: G-h2-same-pte-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1267,7 +1299,8 @@ execution:
       tasks:
       - id: G-h4-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1320,7 +1353,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-architecture
       - id: G-h4-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1373,7 +1407,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-architecture
       - id: G-h4-private-strong-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1425,7 +1460,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-rvls
       - id: G-h4-private-strong-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1479,7 +1515,8 @@ execution:
       tasks:
       - id: G-h4-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1532,7 +1569,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-architecture
       - id: G-h4-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1585,7 +1623,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-architecture
       - id: G-h4-private-weak-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1637,7 +1676,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-rvls
       - id: G-h4-private-weak-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1691,7 +1731,8 @@ execution:
       tasks:
       - id: G-h4-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1744,7 +1785,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-architecture
       - id: G-h4-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1797,7 +1839,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-architecture
       - id: G-h4-same-pte-b2-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1849,7 +1892,8 @@ execution:
         output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-rvls
       - id: G-h4-same-pte-b3-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

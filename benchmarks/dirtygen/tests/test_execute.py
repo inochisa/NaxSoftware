@@ -211,7 +211,7 @@ class ExecuteTest(unittest.TestCase):
                 control = root / "control.json"
                 control.write_text('{"jobs": 2}')
                 process = subprocess.Popen([
-                    sys.executable, "-m", "tools.campaigns.execute", "--plan", str(plan_path),
+                    sys.executable, "-m", "tools.campaigns.execute", "--stage", "run", "--plan", str(plan_path),
                     "--root", str(root), "--output", str(root / "state"),
                     "--control", str(control)],
                     cwd=self.fixtures.parents[2], stdout=subprocess.PIPE, stderr=subprocess.PIPE)

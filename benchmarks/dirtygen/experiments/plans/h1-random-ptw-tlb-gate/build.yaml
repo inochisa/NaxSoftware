@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts
+  - ${runs}/h1-random-ptw-tlb-gate/build-logs
+  - ${runs}/h1-random-ptw-tlb-gate/build-state
+  - ${runs}/h1-random-ptw-tlb-gate/input-files.json
+  - ${runs}/h1-random-ptw-tlb-gate/parsing.json
+  - ${runs}/h1-random-ptw-tlb-gate/runs
+  - ${runs}/h1-random-ptw-tlb-gate/sim
+  - ${runs}/h1-random-ptw-tlb-gate/execution-state
+  - ${runs}/h1-random-ptw-tlb-gate/comparison
+  - ${runs}/h1-random-ptw-tlb-gate/lifecycles.json
+  - ${runs}/h1-random-ptw-tlb-gate/result-files.json
   blocks:
   - id: build
     groups:

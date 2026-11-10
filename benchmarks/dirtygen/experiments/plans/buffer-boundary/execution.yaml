@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/buffer-boundary/runs
+  - ${runs}/buffer-boundary/sim
+  - ${runs}/buffer-boundary/execution-state
+  - ${runs}/buffer-boundary/comparison
+  - ${runs}/buffer-boundary/lifecycles.json
+  - ${runs}/buffer-boundary/result-files.json
   blocks:
   - id: G
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: G-h1-p0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -59,7 +68,8 @@ execution:
         output: ${runs}/buffer-boundary/runs/G-h1-p0-architecture
       - id: G-h1-p0-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -112,7 +122,8 @@ execution:
       tasks:
       - id: G-h2-p0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -165,7 +176,8 @@ execution:
         output: ${runs}/buffer-boundary/runs/G-h2-p0-architecture
       - id: G-h2-p0-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -219,7 +231,8 @@ execution:
       tasks:
       - id: G-h4-p0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -272,7 +285,8 @@ execution:
         output: ${runs}/buffer-boundary/runs/G-h4-p0-architecture
       - id: G-h4-p0-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

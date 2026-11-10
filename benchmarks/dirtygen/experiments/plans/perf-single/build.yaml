@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/perf-single/artifacts
+  - ${runs}/perf-single/build-logs
+  - ${runs}/perf-single/build-state
+  - ${runs}/perf-single/input-files.json
+  - ${runs}/perf-single/parsing.json
+  - ${runs}/perf-single/runs
+  - ${runs}/perf-single/sim
+  - ${runs}/perf-single/execution-state
+  - ${runs}/perf-single/comparison
+  - ${runs}/perf-single/lifecycles.json
+  - ${runs}/perf-single/result-files.json
   blocks:
   - id: build
     groups:

@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/perf-mc-gate/artifacts
+  - ${runs}/perf-mc-gate/build-logs
+  - ${runs}/perf-mc-gate/build-state
+  - ${runs}/perf-mc-gate/input-files.json
+  - ${runs}/perf-mc-gate/parsing.json
+  - ${runs}/perf-mc-gate/runs
+  - ${runs}/perf-mc-gate/sim
+  - ${runs}/perf-mc-gate/execution-state
+  - ${runs}/perf-mc-gate/comparison
+  - ${runs}/perf-mc-gate/lifecycles.json
+  - ${runs}/perf-mc-gate/result-files.json
   blocks:
   - id: build
     groups:

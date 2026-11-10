@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/wp-epoch-architecture/runs
+  - ${runs}/wp-epoch-architecture/sim
+  - ${runs}/wp-epoch-architecture/execution-state
+  - ${runs}/wp-epoch-architecture/comparison
+  - ${runs}/wp-epoch-architecture/lifecycles.json
+  - ${runs}/wp-epoch-architecture/result-files.json
   blocks:
   - id: E0
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: E0-single-h1-unique-1-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -56,7 +65,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-1-wp-dirty-architecture
       - id: E0-single-h1-unique-1-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -107,7 +117,8 @@ execution:
       tasks:
       - id: E0-single-h1-unique-8-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -156,7 +167,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-8-wp-dirty-architecture
       - id: E0-single-h1-unique-8-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -207,7 +219,8 @@ execution:
       tasks:
       - id: E0-single-h1-unique-32-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -256,7 +269,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-32-wp-dirty-architecture
       - id: E0-single-h1-unique-32-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -307,7 +321,8 @@ execution:
       tasks:
       - id: E0-single-h1-unique-128-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -356,7 +371,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-128-wp-dirty-architecture
       - id: E0-single-h1-unique-128-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -407,7 +423,8 @@ execution:
       tasks:
       - id: E0-single-h1-repeat-1-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -456,7 +473,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-1-wp-dirty-architecture
       - id: E0-single-h1-repeat-1-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -507,7 +525,8 @@ execution:
       tasks:
       - id: E0-single-h1-repeat-8-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -556,7 +575,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-8-wp-dirty-architecture
       - id: E0-single-h1-repeat-8-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -607,7 +627,8 @@ execution:
       tasks:
       - id: E0-single-h1-repeat-128-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -656,7 +677,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-128-wp-dirty-architecture
       - id: E0-single-h1-repeat-128-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -707,7 +729,8 @@ execution:
       tasks:
       - id: E0-single-h1-repeat-4096-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -756,7 +779,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-4096-wp-dirty-architecture
       - id: E0-single-h1-repeat-4096-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -807,7 +831,8 @@ execution:
       tasks:
       - id: E0-mc-h1-private-strong-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -858,7 +883,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-private-strong-0-wp-dirty-architecture
       - id: E0-mc-h1-private-strong-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -911,7 +937,8 @@ execution:
       tasks:
       - id: E0-mc-h2-private-strong-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -963,7 +990,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-private-strong-0-wp-dirty-architecture
       - id: E0-mc-h2-private-strong-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1017,7 +1045,8 @@ execution:
       tasks:
       - id: E0-mc-h4-private-strong-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1069,7 +1098,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-private-strong-0-wp-dirty-architecture
       - id: E0-mc-h4-private-strong-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1123,7 +1153,8 @@ execution:
       tasks:
       - id: E0-mc-h1-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1174,7 +1205,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-private-weak-0-wp-dirty-architecture
       - id: E0-mc-h1-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1227,7 +1259,8 @@ execution:
       tasks:
       - id: E0-mc-h2-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1279,7 +1312,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-private-weak-0-wp-dirty-architecture
       - id: E0-mc-h2-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1333,7 +1367,8 @@ execution:
       tasks:
       - id: E0-mc-h4-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1385,7 +1420,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-private-weak-0-wp-dirty-architecture
       - id: E0-mc-h4-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1439,7 +1475,8 @@ execution:
       tasks:
       - id: E0-mc-h1-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1490,7 +1527,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-same-pte-0-wp-dirty-architecture
       - id: E0-mc-h1-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1543,7 +1581,8 @@ execution:
       tasks:
       - id: E0-mc-h2-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1595,7 +1634,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-same-pte-0-wp-dirty-architecture
       - id: E0-mc-h2-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1649,7 +1689,8 @@ execution:
       tasks:
       - id: E0-mc-h4-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1701,7 +1742,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-same-pte-0-wp-dirty-architecture
       - id: E0-mc-h4-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1757,7 +1799,8 @@ execution:
       tasks:
       - id: E1-single-h1-unique-1-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1806,7 +1849,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-1-shdlt-architecture
       - id: E1-single-h1-unique-1-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1857,7 +1901,8 @@ execution:
       tasks:
       - id: E1-single-h1-unique-8-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1906,7 +1951,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-8-shdlt-architecture
       - id: E1-single-h1-unique-8-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1957,7 +2003,8 @@ execution:
       tasks:
       - id: E1-single-h1-unique-32-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2006,7 +2053,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-32-shdlt-architecture
       - id: E1-single-h1-unique-32-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2057,7 +2105,8 @@ execution:
       tasks:
       - id: E1-single-h1-unique-128-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2106,7 +2155,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-128-shdlt-architecture
       - id: E1-single-h1-unique-128-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2157,7 +2207,8 @@ execution:
       tasks:
       - id: E1-single-h1-repeat-1-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2206,7 +2257,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-1-shdlt-architecture
       - id: E1-single-h1-repeat-1-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2257,7 +2309,8 @@ execution:
       tasks:
       - id: E1-single-h1-repeat-8-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2306,7 +2359,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-8-shdlt-architecture
       - id: E1-single-h1-repeat-8-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2357,7 +2411,8 @@ execution:
       tasks:
       - id: E1-single-h1-repeat-128-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2406,7 +2461,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-128-shdlt-architecture
       - id: E1-single-h1-repeat-128-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2457,7 +2513,8 @@ execution:
       tasks:
       - id: E1-single-h1-repeat-4096-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2506,7 +2563,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-4096-shdlt-architecture
       - id: E1-single-h1-repeat-4096-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2557,7 +2615,8 @@ execution:
       tasks:
       - id: E1-mc-h1-private-strong-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2608,7 +2667,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-private-strong-0-shdlt-architecture
       - id: E1-mc-h1-private-strong-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2661,7 +2721,8 @@ execution:
       tasks:
       - id: E1-mc-h2-private-strong-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2713,7 +2774,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-private-strong-0-shdlt-architecture
       - id: E1-mc-h2-private-strong-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2767,7 +2829,8 @@ execution:
       tasks:
       - id: E1-mc-h4-private-strong-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2819,7 +2882,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-private-strong-0-shdlt-architecture
       - id: E1-mc-h4-private-strong-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2873,7 +2937,8 @@ execution:
       tasks:
       - id: E1-mc-h1-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2924,7 +2989,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-private-weak-0-shdlt-architecture
       - id: E1-mc-h1-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2977,7 +3043,8 @@ execution:
       tasks:
       - id: E1-mc-h2-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3029,7 +3096,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-private-weak-0-shdlt-architecture
       - id: E1-mc-h2-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3083,7 +3151,8 @@ execution:
       tasks:
       - id: E1-mc-h4-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3135,7 +3204,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-private-weak-0-shdlt-architecture
       - id: E1-mc-h4-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3189,7 +3259,8 @@ execution:
       tasks:
       - id: E1-mc-h1-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3240,7 +3311,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-same-pte-0-shdlt-architecture
       - id: E1-mc-h1-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3293,7 +3365,8 @@ execution:
       tasks:
       - id: E1-mc-h2-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3345,7 +3418,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-same-pte-0-shdlt-architecture
       - id: E1-mc-h2-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3399,7 +3473,8 @@ execution:
       tasks:
       - id: E1-mc-h4-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3451,7 +3526,8 @@ execution:
         output: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-same-pte-0-shdlt-architecture
       - id: E1-mc-h4-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

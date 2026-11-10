@@ -4,7 +4,7 @@ import re
 import unittest
 
 from tools.campaigns.execute import tasks
-from tools.shared.input_files import read
+from tools.shared.input_files import read, path_bindings
 
 
 class PlanDocumentationTest(unittest.TestCase):
@@ -17,8 +17,14 @@ class PlanDocumentationTest(unittest.TestCase):
                 run_plan = read(directory / "execution.yaml")["execution"]
                 builds = tasks(build_plan)
                 runs = tasks(run_plan)
+                for task in runs:
+                    self.assertEqual(task["argv"][:3], ["bash", path_bindings(base / "paths.yaml")["mill"], "--no-server"])
                 self.assertNotIn("jobs", build_plan)
                 self.assertNotIn("jobs", run_plan)
+                self.assertEqual(build_plan["stage"], "build")
+                self.assertEqual(run_plan["stage"], "run")
+                self.assertIn(str(Path(entry["run_root"]) / "artifacts"), build_plan["restart_paths"])
+                self.assertNotIn(str(Path(entry["run_root"]) / "artifacts"), run_plan["restart_paths"])
                 for block in build_plan["blocks"]:
                     for group in block["groups"]:
                         self.assertEqual(len(group["tasks"]), 1)

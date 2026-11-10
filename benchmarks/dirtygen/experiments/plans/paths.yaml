@@ -4,3 +4,4 @@ paths:
   benchmark: ../..
   plans: .
   runs: ${benchmark}/build/manual-plans-v1
+  mill: /usr/bin/mill

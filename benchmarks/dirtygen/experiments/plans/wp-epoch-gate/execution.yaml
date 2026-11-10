@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/wp-epoch-gate/runs
+  - ${runs}/wp-epoch-gate/sim
+  - ${runs}/wp-epoch-gate/execution-state
+  - ${runs}/wp-epoch-gate/comparison
+  - ${runs}/wp-epoch-gate/lifecycles.json
+  - ${runs}/wp-epoch-gate/result-files.json
   blocks:
   - id: G
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: G-single-h1-unique-128-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -57,7 +66,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-architecture
       - id: G-single-h1-unique-128-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -107,7 +117,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-architecture
       - id: G-single-h1-unique-128-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -156,7 +167,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-rvls
       - id: G-single-h1-unique-128-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -207,7 +219,8 @@ execution:
       tasks:
       - id: G-single-h1-repeat-4096-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -257,7 +270,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-architecture
       - id: G-single-h1-repeat-4096-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -307,7 +321,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-architecture
       - id: G-single-h1-repeat-4096-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -356,7 +371,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-rvls
       - id: G-single-h1-repeat-4096-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -407,7 +423,8 @@ execution:
       tasks:
       - id: G-mc-h2-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -460,7 +477,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-architecture
       - id: G-mc-h2-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -513,7 +531,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-architecture
       - id: G-mc-h2-private-weak-0-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -565,7 +584,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-rvls
       - id: G-mc-h2-private-weak-0-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -619,7 +639,8 @@ execution:
       tasks:
       - id: G-mc-h4-private-weak-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -672,7 +693,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-architecture
       - id: G-mc-h4-private-weak-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -725,7 +747,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-architecture
       - id: G-mc-h4-private-weak-0-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -777,7 +800,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-rvls
       - id: G-mc-h4-private-weak-0-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -831,7 +855,8 @@ execution:
       tasks:
       - id: G-mc-h2-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -884,7 +909,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-architecture
       - id: G-mc-h2-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -937,7 +963,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-architecture
       - id: G-mc-h2-same-pte-0-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -989,7 +1016,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-rvls
       - id: G-mc-h2-same-pte-0-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1043,7 +1071,8 @@ execution:
       tasks:
       - id: G-mc-h4-same-pte-0-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1096,7 +1125,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-architecture
       - id: G-mc-h4-same-pte-0-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1149,7 +1179,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-architecture
       - id: G-mc-h4-same-pte-0-wp-dirty-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1201,7 +1232,8 @@ execution:
         output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-rvls
       - id: G-mc-h4-same-pte-0-shdlt-rvls
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

@@ -18,7 +18,7 @@ class PlanPathsTest(unittest.TestCase):
             (old / "paths.yaml").write_text(
                 "paths:\n  workspace: .\n  runs: ${workspace}/output\n")
             (old / "plan.yaml").write_text(
-                "paths_file: paths.yaml\nexecution:\n  blocks:\n"
+                "paths_file: paths.yaml\nexecution:\n  stage: run\n  blocks:\n"
                 "  - id: block\n    groups:\n    - id: pair\n      tasks:\n"
                 "      - id: noop\n        argv: [/bin/pwd]\n"
                 "        cwd: ${workspace}\n        env: {DEST: '${runs}'}\n"

@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/h1-random-ptw-tlb-architecture/runs
+  - ${runs}/h1-random-ptw-tlb-architecture/sim
+  - ${runs}/h1-random-ptw-tlb-architecture/execution-state
+  - ${runs}/h1-random-ptw-tlb-architecture/comparison
+  - ${runs}/h1-random-ptw-tlb-architecture/lifecycles.json
+  - ${runs}/h1-random-ptw-tlb-architecture/result-files.json
   blocks:
   - id: E0
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: E0-uniform_random-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -57,7 +66,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-wp-dirty-architecture
       - id: E0-uniform_random-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -109,7 +119,8 @@ execution:
       tasks:
       - id: E0-uniform_random-ws17-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -159,7 +170,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-wp-dirty-architecture
       - id: E0-uniform_random-ws17-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -211,7 +223,8 @@ execution:
       tasks:
       - id: E0-uniform_random-ws101-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -261,7 +274,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-wp-dirty-architecture
       - id: E0-uniform_random-ws101-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -313,7 +327,8 @@ execution:
       tasks:
       - id: E0-round_robin_burst-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -363,7 +378,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-wp-dirty-architecture
       - id: E0-round_robin_burst-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -415,7 +431,8 @@ execution:
       tasks:
       - id: E0-round_robin_burst-ws17-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -465,7 +482,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-wp-dirty-architecture
       - id: E0-round_robin_burst-ws17-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -517,7 +535,8 @@ execution:
       tasks:
       - id: E0-round_robin_burst-ws101-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -567,7 +586,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-wp-dirty-architecture
       - id: E0-round_robin_burst-ws101-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -619,7 +639,8 @@ execution:
       tasks:
       - id: E0-random_burst-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -669,7 +690,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-wp-dirty-architecture
       - id: E0-random_burst-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -721,7 +743,8 @@ execution:
       tasks:
       - id: E0-random_burst-ws17-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -771,7 +794,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-wp-dirty-architecture
       - id: E0-random_burst-ws17-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -823,7 +847,8 @@ execution:
       tasks:
       - id: E0-random_burst-ws101-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -873,7 +898,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-wp-dirty-architecture
       - id: E0-random_burst-ws101-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -927,7 +953,8 @@ execution:
       tasks:
       - id: E1-uniform_random-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -977,7 +1004,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-shdlt-architecture
       - id: E1-uniform_random-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1029,7 +1057,8 @@ execution:
       tasks:
       - id: E1-uniform_random-ws17-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1079,7 +1108,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-shdlt-architecture
       - id: E1-uniform_random-ws17-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1131,7 +1161,8 @@ execution:
       tasks:
       - id: E1-uniform_random-ws101-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1181,7 +1212,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-shdlt-architecture
       - id: E1-uniform_random-ws101-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1233,7 +1265,8 @@ execution:
       tasks:
       - id: E1-round_robin_burst-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1283,7 +1316,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-shdlt-architecture
       - id: E1-round_robin_burst-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1335,7 +1369,8 @@ execution:
       tasks:
       - id: E1-round_robin_burst-ws17-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1385,7 +1420,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-shdlt-architecture
       - id: E1-round_robin_burst-ws17-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1437,7 +1473,8 @@ execution:
       tasks:
       - id: E1-round_robin_burst-ws101-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1487,7 +1524,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-shdlt-architecture
       - id: E1-round_robin_burst-ws101-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1539,7 +1577,8 @@ execution:
       tasks:
       - id: E1-random_burst-ws2-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1589,7 +1628,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-shdlt-architecture
       - id: E1-random_burst-ws2-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1641,7 +1681,8 @@ execution:
       tasks:
       - id: E1-random_burst-ws17-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1691,7 +1732,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-shdlt-architecture
       - id: E1-random_burst-ws17-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1743,7 +1785,8 @@ execution:
       tasks:
       - id: E1-random_burst-ws101-shdlt-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1793,7 +1836,8 @@ execution:
         output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-shdlt-architecture
       - id: E1-random_burst-ws101-wp-dirty-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

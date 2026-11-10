@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/wp-epoch-gate/artifacts
+  - ${runs}/wp-epoch-gate/build-logs
+  - ${runs}/wp-epoch-gate/build-state
+  - ${runs}/wp-epoch-gate/input-files.json
+  - ${runs}/wp-epoch-gate/parsing.json
+  - ${runs}/wp-epoch-gate/runs
+  - ${runs}/wp-epoch-gate/sim
+  - ${runs}/wp-epoch-gate/execution-state
+  - ${runs}/wp-epoch-gate/comparison
+  - ${runs}/wp-epoch-gate/lifecycles.json
+  - ${runs}/wp-epoch-gate/result-files.json
   blocks:
   - id: build
     groups:

@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/perf-mc-architecture/runs
+  - ${runs}/perf-mc-architecture/sim
+  - ${runs}/perf-mc-architecture/execution-state
+  - ${runs}/perf-mc-architecture/comparison
+  - ${runs}/perf-mc-architecture/lifecycles.json
+  - ${runs}/perf-mc-architecture/result-files.json
   blocks:
   - id: I0
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: I0-h1-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -58,7 +67,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-private-strong-b0-architecture
       - id: I0-h1-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -109,7 +119,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-private-strong-b1-architecture
       - id: I0-h1-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -160,7 +171,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-private-strong-b3-architecture
       - id: I0-h1-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -213,7 +225,8 @@ execution:
       tasks:
       - id: I0-h1-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -264,7 +277,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-private-weak-b0-architecture
       - id: I0-h1-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -315,7 +329,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-private-weak-b1-architecture
       - id: I0-h1-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -366,7 +381,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-private-weak-b3-architecture
       - id: I0-h1-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -419,7 +435,8 @@ execution:
       tasks:
       - id: I0-h1-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -470,7 +487,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-same-pte-b0-architecture
       - id: I0-h1-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -521,7 +539,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-same-pte-b1-architecture
       - id: I0-h1-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -572,7 +591,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h1-same-pte-b3-architecture
       - id: I0-h1-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -625,7 +645,8 @@ execution:
       tasks:
       - id: I0-h2-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -677,7 +698,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-private-strong-b0-architecture
       - id: I0-h2-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -729,7 +751,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-private-strong-b1-architecture
       - id: I0-h2-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -781,7 +804,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-private-strong-b3-architecture
       - id: I0-h2-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -835,7 +859,8 @@ execution:
       tasks:
       - id: I0-h2-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -887,7 +912,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-private-weak-b0-architecture
       - id: I0-h2-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -939,7 +965,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-private-weak-b1-architecture
       - id: I0-h2-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -991,7 +1018,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-private-weak-b3-architecture
       - id: I0-h2-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1045,7 +1073,8 @@ execution:
       tasks:
       - id: I0-h2-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1097,7 +1126,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-same-pte-b0-architecture
       - id: I0-h2-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1149,7 +1179,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-same-pte-b1-architecture
       - id: I0-h2-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1201,7 +1232,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h2-same-pte-b3-architecture
       - id: I0-h2-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1255,7 +1287,8 @@ execution:
       tasks:
       - id: I0-h4-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1307,7 +1340,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-private-strong-b0-architecture
       - id: I0-h4-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1359,7 +1393,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-private-strong-b1-architecture
       - id: I0-h4-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1411,7 +1446,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-private-strong-b3-architecture
       - id: I0-h4-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1465,7 +1501,8 @@ execution:
       tasks:
       - id: I0-h4-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1517,7 +1554,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-private-weak-b0-architecture
       - id: I0-h4-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1569,7 +1607,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-private-weak-b1-architecture
       - id: I0-h4-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1621,7 +1660,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-private-weak-b3-architecture
       - id: I0-h4-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1675,7 +1715,8 @@ execution:
       tasks:
       - id: I0-h4-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1727,7 +1768,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-same-pte-b0-architecture
       - id: I0-h4-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1779,7 +1821,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-same-pte-b1-architecture
       - id: I0-h4-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1831,7 +1874,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I0-h4-same-pte-b3-architecture
       - id: I0-h4-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1887,7 +1931,8 @@ execution:
       tasks:
       - id: I1-h1-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1938,7 +1983,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-private-strong-b1-architecture
       - id: I1-h1-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1989,7 +2035,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-private-strong-b2-architecture
       - id: I1-h1-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2040,7 +2087,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-private-strong-b0-architecture
       - id: I1-h1-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2093,7 +2141,8 @@ execution:
       tasks:
       - id: I1-h1-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2144,7 +2193,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-private-weak-b1-architecture
       - id: I1-h1-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2195,7 +2245,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-private-weak-b2-architecture
       - id: I1-h1-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2246,7 +2297,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-private-weak-b0-architecture
       - id: I1-h1-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2299,7 +2351,8 @@ execution:
       tasks:
       - id: I1-h1-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2350,7 +2403,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-same-pte-b1-architecture
       - id: I1-h1-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2401,7 +2455,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-same-pte-b2-architecture
       - id: I1-h1-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2452,7 +2507,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h1-same-pte-b0-architecture
       - id: I1-h1-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2505,7 +2561,8 @@ execution:
       tasks:
       - id: I1-h2-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2557,7 +2614,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-private-strong-b1-architecture
       - id: I1-h2-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2609,7 +2667,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-private-strong-b2-architecture
       - id: I1-h2-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2661,7 +2720,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-private-strong-b0-architecture
       - id: I1-h2-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2715,7 +2775,8 @@ execution:
       tasks:
       - id: I1-h2-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2767,7 +2828,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-private-weak-b1-architecture
       - id: I1-h2-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2819,7 +2881,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-private-weak-b2-architecture
       - id: I1-h2-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2871,7 +2934,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-private-weak-b0-architecture
       - id: I1-h2-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2925,7 +2989,8 @@ execution:
       tasks:
       - id: I1-h2-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2977,7 +3042,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-same-pte-b1-architecture
       - id: I1-h2-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3029,7 +3095,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-same-pte-b2-architecture
       - id: I1-h2-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3081,7 +3148,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h2-same-pte-b0-architecture
       - id: I1-h2-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3135,7 +3203,8 @@ execution:
       tasks:
       - id: I1-h4-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3187,7 +3256,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-private-strong-b1-architecture
       - id: I1-h4-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3239,7 +3309,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-private-strong-b2-architecture
       - id: I1-h4-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3291,7 +3362,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-private-strong-b0-architecture
       - id: I1-h4-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3345,7 +3417,8 @@ execution:
       tasks:
       - id: I1-h4-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3397,7 +3470,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-private-weak-b1-architecture
       - id: I1-h4-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3449,7 +3523,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-private-weak-b2-architecture
       - id: I1-h4-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3501,7 +3576,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-private-weak-b0-architecture
       - id: I1-h4-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3555,7 +3631,8 @@ execution:
       tasks:
       - id: I1-h4-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3607,7 +3684,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-same-pte-b1-architecture
       - id: I1-h4-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3659,7 +3737,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-same-pte-b2-architecture
       - id: I1-h4-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3711,7 +3790,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I1-h4-same-pte-b0-architecture
       - id: I1-h4-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3767,7 +3847,8 @@ execution:
       tasks:
       - id: I2-h1-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3818,7 +3899,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-private-strong-b2-architecture
       - id: I2-h1-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3869,7 +3951,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-private-strong-b3-architecture
       - id: I2-h1-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3920,7 +4003,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-private-strong-b1-architecture
       - id: I2-h1-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3973,7 +4057,8 @@ execution:
       tasks:
       - id: I2-h1-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4024,7 +4109,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-private-weak-b2-architecture
       - id: I2-h1-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4075,7 +4161,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-private-weak-b3-architecture
       - id: I2-h1-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4126,7 +4213,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-private-weak-b1-architecture
       - id: I2-h1-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4179,7 +4267,8 @@ execution:
       tasks:
       - id: I2-h1-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4230,7 +4319,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-same-pte-b2-architecture
       - id: I2-h1-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4281,7 +4371,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-same-pte-b3-architecture
       - id: I2-h1-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4332,7 +4423,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h1-same-pte-b1-architecture
       - id: I2-h1-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4385,7 +4477,8 @@ execution:
       tasks:
       - id: I2-h2-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4437,7 +4530,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-private-strong-b2-architecture
       - id: I2-h2-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4489,7 +4583,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-private-strong-b3-architecture
       - id: I2-h2-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4541,7 +4636,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-private-strong-b1-architecture
       - id: I2-h2-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4595,7 +4691,8 @@ execution:
       tasks:
       - id: I2-h2-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4647,7 +4744,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-private-weak-b2-architecture
       - id: I2-h2-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4699,7 +4797,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-private-weak-b3-architecture
       - id: I2-h2-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4751,7 +4850,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-private-weak-b1-architecture
       - id: I2-h2-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4805,7 +4905,8 @@ execution:
       tasks:
       - id: I2-h2-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4857,7 +4958,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-same-pte-b2-architecture
       - id: I2-h2-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4909,7 +5011,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-same-pte-b3-architecture
       - id: I2-h2-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4961,7 +5064,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h2-same-pte-b1-architecture
       - id: I2-h2-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5015,7 +5119,8 @@ execution:
       tasks:
       - id: I2-h4-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5067,7 +5172,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-private-strong-b2-architecture
       - id: I2-h4-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5119,7 +5225,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-private-strong-b3-architecture
       - id: I2-h4-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5171,7 +5278,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-private-strong-b1-architecture
       - id: I2-h4-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5225,7 +5333,8 @@ execution:
       tasks:
       - id: I2-h4-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5277,7 +5386,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-private-weak-b2-architecture
       - id: I2-h4-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5329,7 +5439,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-private-weak-b3-architecture
       - id: I2-h4-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5381,7 +5492,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-private-weak-b1-architecture
       - id: I2-h4-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5435,7 +5547,8 @@ execution:
       tasks:
       - id: I2-h4-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5487,7 +5600,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-same-pte-b2-architecture
       - id: I2-h4-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5539,7 +5653,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-same-pte-b3-architecture
       - id: I2-h4-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5591,7 +5706,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I2-h4-same-pte-b1-architecture
       - id: I2-h4-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5647,7 +5763,8 @@ execution:
       tasks:
       - id: I3-h1-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5698,7 +5815,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-private-strong-b3-architecture
       - id: I3-h1-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5749,7 +5867,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-private-strong-b0-architecture
       - id: I3-h1-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5800,7 +5919,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-private-strong-b2-architecture
       - id: I3-h1-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5853,7 +5973,8 @@ execution:
       tasks:
       - id: I3-h1-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5904,7 +6025,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-private-weak-b3-architecture
       - id: I3-h1-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5955,7 +6077,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-private-weak-b0-architecture
       - id: I3-h1-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6006,7 +6129,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-private-weak-b2-architecture
       - id: I3-h1-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6059,7 +6183,8 @@ execution:
       tasks:
       - id: I3-h1-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6110,7 +6235,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-same-pte-b3-architecture
       - id: I3-h1-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6161,7 +6287,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-same-pte-b0-architecture
       - id: I3-h1-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6212,7 +6339,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h1-same-pte-b2-architecture
       - id: I3-h1-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6265,7 +6393,8 @@ execution:
       tasks:
       - id: I3-h2-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6317,7 +6446,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-private-strong-b3-architecture
       - id: I3-h2-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6369,7 +6499,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-private-strong-b0-architecture
       - id: I3-h2-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6421,7 +6552,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-private-strong-b2-architecture
       - id: I3-h2-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6475,7 +6607,8 @@ execution:
       tasks:
       - id: I3-h2-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6527,7 +6660,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-private-weak-b3-architecture
       - id: I3-h2-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6579,7 +6713,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-private-weak-b0-architecture
       - id: I3-h2-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6631,7 +6766,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-private-weak-b2-architecture
       - id: I3-h2-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6685,7 +6821,8 @@ execution:
       tasks:
       - id: I3-h2-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6737,7 +6874,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-same-pte-b3-architecture
       - id: I3-h2-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6789,7 +6927,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-same-pte-b0-architecture
       - id: I3-h2-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6841,7 +6980,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h2-same-pte-b2-architecture
       - id: I3-h2-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6895,7 +7035,8 @@ execution:
       tasks:
       - id: I3-h4-private-strong-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6947,7 +7088,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-private-strong-b3-architecture
       - id: I3-h4-private-strong-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6999,7 +7141,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-private-strong-b0-architecture
       - id: I3-h4-private-strong-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7051,7 +7194,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-private-strong-b2-architecture
       - id: I3-h4-private-strong-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7105,7 +7249,8 @@ execution:
       tasks:
       - id: I3-h4-private-weak-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7157,7 +7302,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-private-weak-b3-architecture
       - id: I3-h4-private-weak-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7209,7 +7355,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-private-weak-b0-architecture
       - id: I3-h4-private-weak-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7261,7 +7408,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-private-weak-b2-architecture
       - id: I3-h4-private-weak-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7315,7 +7463,8 @@ execution:
       tasks:
       - id: I3-h4-same-pte-b3-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7367,7 +7516,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-same-pte-b3-architecture
       - id: I3-h4-same-pte-b0-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7419,7 +7569,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-same-pte-b0-architecture
       - id: I3-h4-same-pte-b2-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -7471,7 +7622,8 @@ execution:
         output: ${runs}/perf-mc-architecture/runs/I3-h4-same-pte-b2-architecture
       - id: I3-h4-same-pte-b1-architecture
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

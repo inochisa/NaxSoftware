@@ -218,7 +218,7 @@ not use cycle values or relative performance as correctness predicates.
 Run from this directory, using commands and ordering supplied in a user YAML:
 
 ```sh
-python3 -m tools.campaigns.execute --plan USER_PLAN.yaml \
+python3 -m tools.campaigns.execute --stage run --plan USER_PLAN.yaml \
   --root /absolute/command/root --output /absolute/new/execution-state \
   --control /absolute/control.json
 ```
@@ -234,6 +234,9 @@ Required control JSON is `{"jobs": N}`, with any nonnegative integer N.
 It is the only group-concurrency setting; plans must not define `execution.jobs`.
 Zero, SIGINT or SIGTERM stops new tasks and drains those already running.
 A paused run can be continued with the same plan and `--resume`.
+The required `--stage build|run` must match `execution.stage`. Explicit
+`--rebuild` and `--rerun` archive declared outputs before restarting that stage;
+see the run manual for scope, retained ELFs and history-path mapping.
 Nonzero exits and timeouts stop new work; failed/running records cannot resume.
 There is no automatic retry, diagnostic replay, parsing, hash scan or PASS
 inference. Run parsing and analysis explicitly afterwards; handle failures

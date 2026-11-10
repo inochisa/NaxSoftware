@@ -1,5 +1,13 @@
 paths_file: ../paths.yaml
 execution:
+  stage: run
+  restart_paths:
+  - ${runs}/perf-single/runs
+  - ${runs}/perf-single/sim
+  - ${runs}/perf-single/execution-state
+  - ${runs}/perf-single/comparison
+  - ${runs}/perf-single/lifecycles.json
+  - ${runs}/perf-single/result-files.json
   blocks:
   - id: I0
     groups:
@@ -7,7 +15,8 @@ execution:
       tasks:
       - id: I0-c0
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -56,7 +65,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c0
       - id: I0-c1
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -105,7 +115,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c1
       - id: I0-c3
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -154,7 +165,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c3
       - id: I0-c2
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -205,7 +217,8 @@ execution:
       tasks:
       - id: I0-c4
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -254,7 +267,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c4
       - id: I0-c5
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -303,7 +317,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c5
       - id: I0-c7
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -352,7 +367,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c7
       - id: I0-c6
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -403,7 +419,8 @@ execution:
       tasks:
       - id: I0-c8
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -452,7 +469,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c8
       - id: I0-c9
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -501,7 +519,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c9
       - id: I0-c11
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -550,7 +569,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c11
       - id: I0-c10
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -601,7 +621,8 @@ execution:
       tasks:
       - id: I0-c12
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -650,7 +671,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c12
       - id: I0-c13
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -699,7 +721,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c13
       - id: I0-c15
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -748,7 +771,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c15
       - id: I0-c14
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -799,7 +823,8 @@ execution:
       tasks:
       - id: I0-c16
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -848,7 +873,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c16
       - id: I0-c17
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -897,7 +923,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c17
       - id: I0-c19
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -946,7 +973,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c19
       - id: I0-c18
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -997,7 +1025,8 @@ execution:
       tasks:
       - id: I0-c20
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1046,7 +1075,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c20
       - id: I0-c21
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1095,7 +1125,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c21
       - id: I0-c23
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1144,7 +1175,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c23
       - id: I0-c22
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1195,7 +1227,8 @@ execution:
       tasks:
       - id: I0-c24
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1244,7 +1277,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c24
       - id: I0-c25
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1293,7 +1327,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c25
       - id: I0-c27
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1342,7 +1377,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c27
       - id: I0-c26
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1393,7 +1429,8 @@ execution:
       tasks:
       - id: I0-c28
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1442,7 +1479,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c28
       - id: I0-c29
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1491,7 +1529,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c29
       - id: I0-c31
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1540,7 +1579,8 @@ execution:
         output: ${runs}/perf-single/runs/I0-c31
       - id: I0-c30
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1593,7 +1633,8 @@ execution:
       tasks:
       - id: I1-c1
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1642,7 +1683,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c1
       - id: I1-c2
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1691,7 +1733,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c2
       - id: I1-c0
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1740,7 +1783,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c0
       - id: I1-c3
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1791,7 +1835,8 @@ execution:
       tasks:
       - id: I1-c5
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1840,7 +1885,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c5
       - id: I1-c6
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1889,7 +1935,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c6
       - id: I1-c4
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1938,7 +1985,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c4
       - id: I1-c7
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -1989,7 +2037,8 @@ execution:
       tasks:
       - id: I1-c9
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2038,7 +2087,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c9
       - id: I1-c10
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2087,7 +2137,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c10
       - id: I1-c8
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2136,7 +2187,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c8
       - id: I1-c11
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2187,7 +2239,8 @@ execution:
       tasks:
       - id: I1-c13
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2236,7 +2289,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c13
       - id: I1-c14
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2285,7 +2339,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c14
       - id: I1-c12
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2334,7 +2389,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c12
       - id: I1-c15
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2385,7 +2441,8 @@ execution:
       tasks:
       - id: I1-c17
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2434,7 +2491,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c17
       - id: I1-c18
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2483,7 +2541,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c18
       - id: I1-c16
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2532,7 +2591,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c16
       - id: I1-c19
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2583,7 +2643,8 @@ execution:
       tasks:
       - id: I1-c21
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2632,7 +2693,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c21
       - id: I1-c22
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2681,7 +2743,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c22
       - id: I1-c20
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2730,7 +2793,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c20
       - id: I1-c23
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2781,7 +2845,8 @@ execution:
       tasks:
       - id: I1-c25
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2830,7 +2895,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c25
       - id: I1-c26
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2879,7 +2945,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c26
       - id: I1-c24
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2928,7 +2995,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c24
       - id: I1-c27
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -2979,7 +3047,8 @@ execution:
       tasks:
       - id: I1-c29
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3028,7 +3097,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c29
       - id: I1-c30
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3077,7 +3147,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c30
       - id: I1-c28
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3126,7 +3197,8 @@ execution:
         output: ${runs}/perf-single/runs/I1-c28
       - id: I1-c31
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3179,7 +3251,8 @@ execution:
       tasks:
       - id: I2-c2
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3228,7 +3301,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c2
       - id: I2-c3
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3277,7 +3351,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c3
       - id: I2-c1
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3326,7 +3401,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c1
       - id: I2-c0
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3377,7 +3453,8 @@ execution:
       tasks:
       - id: I2-c6
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3426,7 +3503,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c6
       - id: I2-c7
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3475,7 +3553,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c7
       - id: I2-c5
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3524,7 +3603,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c5
       - id: I2-c4
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3575,7 +3655,8 @@ execution:
       tasks:
       - id: I2-c10
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3624,7 +3705,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c10
       - id: I2-c11
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3673,7 +3755,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c11
       - id: I2-c9
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3722,7 +3805,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c9
       - id: I2-c8
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3773,7 +3857,8 @@ execution:
       tasks:
       - id: I2-c14
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3822,7 +3907,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c14
       - id: I2-c15
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3871,7 +3957,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c15
       - id: I2-c13
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3920,7 +4007,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c13
       - id: I2-c12
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -3971,7 +4059,8 @@ execution:
       tasks:
       - id: I2-c18
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4020,7 +4109,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c18
       - id: I2-c19
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4069,7 +4159,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c19
       - id: I2-c17
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4118,7 +4209,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c17
       - id: I2-c16
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4169,7 +4261,8 @@ execution:
       tasks:
       - id: I2-c22
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4218,7 +4311,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c22
       - id: I2-c23
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4267,7 +4361,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c23
       - id: I2-c21
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4316,7 +4411,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c21
       - id: I2-c20
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4367,7 +4463,8 @@ execution:
       tasks:
       - id: I2-c26
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4416,7 +4513,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c26
       - id: I2-c27
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4465,7 +4563,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c27
       - id: I2-c25
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4514,7 +4613,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c25
       - id: I2-c24
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4565,7 +4665,8 @@ execution:
       tasks:
       - id: I2-c30
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4614,7 +4715,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c30
       - id: I2-c31
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4663,7 +4765,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c31
       - id: I2-c29
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4712,7 +4815,8 @@ execution:
         output: ${runs}/perf-single/runs/I2-c29
       - id: I2-c28
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4765,7 +4869,8 @@ execution:
       tasks:
       - id: I3-c3
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4814,7 +4919,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c3
       - id: I3-c0
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4863,7 +4969,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c0
       - id: I3-c2
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4912,7 +5019,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c2
       - id: I3-c1
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -4963,7 +5071,8 @@ execution:
       tasks:
       - id: I3-c7
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5012,7 +5121,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c7
       - id: I3-c4
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5061,7 +5171,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c4
       - id: I3-c6
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5110,7 +5221,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c6
       - id: I3-c5
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5161,7 +5273,8 @@ execution:
       tasks:
       - id: I3-c11
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5210,7 +5323,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c11
       - id: I3-c8
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5259,7 +5373,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c8
       - id: I3-c10
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5308,7 +5423,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c10
       - id: I3-c9
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5359,7 +5475,8 @@ execution:
       tasks:
       - id: I3-c15
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5408,7 +5525,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c15
       - id: I3-c12
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5457,7 +5575,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c12
       - id: I3-c14
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5506,7 +5625,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c14
       - id: I3-c13
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5557,7 +5677,8 @@ execution:
       tasks:
       - id: I3-c19
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5606,7 +5727,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c19
       - id: I3-c16
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5655,7 +5777,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c16
       - id: I3-c18
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5704,7 +5827,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c18
       - id: I3-c17
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5755,7 +5879,8 @@ execution:
       tasks:
       - id: I3-c23
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5804,7 +5929,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c23
       - id: I3-c20
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5853,7 +5979,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c20
       - id: I3-c22
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5902,7 +6029,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c22
       - id: I3-c21
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -5953,7 +6081,8 @@ execution:
       tasks:
       - id: I3-c27
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6002,7 +6131,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c27
       - id: I3-c24
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6051,7 +6181,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c24
       - id: I3-c26
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6100,7 +6231,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c26
       - id: I3-c25
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6151,7 +6283,8 @@ execution:
       tasks:
       - id: I3-c31
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6200,7 +6333,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c31
       - id: I3-c28
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6249,7 +6383,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c28
       - id: I3-c30
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench
@@ -6298,7 +6433,8 @@ execution:
         output: ${runs}/perf-single/runs/I3-c30
       - id: I3-c29
         argv:
-        - mill
+        - bash
+        - ${mill}
         - --no-server
         - Test[2.13.12].runMain
         - vexiiriscv.tester.TestBench

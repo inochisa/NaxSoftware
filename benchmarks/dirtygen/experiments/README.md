@@ -59,10 +59,17 @@ python3 -m tools.audits.files verify --manifest /path/to/workspace/output/files.
 ## 独立执行入口（阶段3）
 
 ```sh
-python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/workspace --output /path/to/run-state --control /path/to/control.json
+python3 -m tools.campaigns.execute --stage run --plan /path/to/user.yaml --root /path/to/workspace --output /path/to/run-state --control /path/to/control.json
 ```
 
 只读取execution节，原样启动argv，不经过shell。output是执行记录目录，不是任务输出根目录；每个task.output仍依据root解释。为避免覆盖，记录目录和各任务输出目录不得相同或互相嵌套，且首次执行必须不存在。父目录可自动建立。用户负责在命令/env中提供需要的Mill/Spinal独立工作区，执行器不隐式复制缓存。
+
+`execution.stage`明确为`build`或`run`，CLI的`--stage`必须匹配。
+编译和运行是独立调用，不自动串联；stdout及执行记录均记录stage。
+正常首次运行仍拒绝已有输出；显式`--rebuild`/`--rerun`才允许先归档再重做。
+归档清单来自`execution.restart_paths`，路径必须在执行状态目录的父目录内，
+且不得包含control文件或仍标为running的状态目录。完整规则和命令只在
+[运行手册](plans/README.md)维护；样例没有restart_paths时不提供重做功能。
 
 必须传入`--control /path/to/control.json`，例如`{"jobs": 3}`。jobs允许任意非负整数，没有计划侧并发上限；实际发射量不超过剩余可运行group数。执行中调高会发射更多组，调低不杀在途组，等已有组收尾后再按新额度发射。设为0或发送SIGINT/SIGTERM后不再发射（包括组内后续子任务），等待在途任务完成后退出。恢复须由用户将control恢复正数并显式加入`--resume`，仅接受paused、相同计划/root、各组已完成前缀及一致执行记录；running/failed/completed拒绝恢复。执行记录只证明命令运行事实，不是源码/文件完整性证据。
 

@@ -1,5 +1,18 @@
 paths_file: ../paths.yaml
 execution:
+  stage: build
+  restart_paths:
+  - ${runs}/h1-random-gate/artifacts
+  - ${runs}/h1-random-gate/build-logs
+  - ${runs}/h1-random-gate/build-state
+  - ${runs}/h1-random-gate/input-files.json
+  - ${runs}/h1-random-gate/parsing.json
+  - ${runs}/h1-random-gate/runs
+  - ${runs}/h1-random-gate/sim
+  - ${runs}/h1-random-gate/execution-state
+  - ${runs}/h1-random-gate/comparison
+  - ${runs}/h1-random-gate/lifecycles.json
+  - ${runs}/h1-random-gate/result-files.json
   blocks:
   - id: build
     groups:
