@@ -18,7 +18,7 @@ import dirtygen_wp_epoch_timing_report as v2
 import audit_dirtygen_wp_epoch_timing as audit
 import run_dirtygen_wp_epoch_phase8 as phase8
 from test_dirtygen_wp_epoch_phase4 import valid_document
-from test_dirtygen_wp_epoch_phase5 import valid_same_pte_document
+from test_dirtygen_wp_mc_accounting import valid_same_pte_document
 
 
 BOUNDARIES = {

@@ -765,18 +765,11 @@ test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 test-wp-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_wp_epoch \
 		tests.test_dirtygen_wp_epoch_phase4 \
-		tests.test_dirtygen_wp_epoch_phase5 \
-		tests.test_dirtygen_wp_epoch_phase6 \
-		tests.test_dirtygen_wp_epoch_phase7 \
 		tests.test_dirtygen_wp_epoch_timing \
 		tests.test_dirtygen_wp_epoch_compare \
-		tests.test_dirtygen_wp_cost_attribution \
-		tests.test_dirtygen_wp_cost_timing_window \
-		tests.test_dirtygen_wp_cost_components \
-		tests.test_dirtygen_wp_runtime_attribution \
+		tests.test_dirtygen_wp_mc_accounting \
 		tests.test_dirtygen_wp_measurement \
 		tests.test_dirtygen_wp_validation_overhead \
-		tests.test_dirtygen_wp_validation_overhead_compare \
 		tests.test_dirtygen_wp_rearm_optimized \
 		tests.test_dirtygen_wp_rearm_optimization \
 		tests.test_dirtygen_wp_epoch_regression_matrix
@@ -797,7 +790,7 @@ test-h1-random-tools:
 
 test-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_epoch_report \
-		tests.test_dirtygen_epoch_compare tests.test_dirtygen_epoch_campaign \
+		tests.test_dirtygen_epoch_compare \
 		tests.test_dirtygen_epoch_phase4
 
 build/epoch-host-test/dirtygen_epoch_common_test: \
