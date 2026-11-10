@@ -53,3 +53,17 @@ python3 -m tools.audits.files verify --manifest /path/to/workspace/output/files.
 核验只向stdout输出JSON：`scope=FILE_INTEGRITY_ONLY`、总体PASS/FAIL及逐文件MATCH/MISMATCH/UNREADABLE。退出0表示选定文件全部匹配，1表示失败；格式/文件读取错误写stderr并退出1。它不会改清单、刷新期望hash、删除文件或检查实验状态。历史实验FAIL与文件完整性PASS可以同时成立。
 
 生成失败不会因输入缺失留下清单；写文件本身若被中断可能留下不完整文件，下一次仍拒绝覆盖，由用户检查处理。输入文件须在静止状态下核验；工具不提供运行中快照或锁定。
+
+## 独立执行入口（阶段3迁移中）
+
+```sh
+python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/workspace --output /path/to/run-state
+```
+
+只读取execution节，原样启动argv，不经过shell。output是执行记录目录，不是任务输出根目录；每个task.output仍依据root解释。为避免覆盖，记录目录和各任务输出目录不得相同或互相嵌套，且首次执行必须不存在。父目录可自动建立。用户负责在命令/env中提供需要的Mill/Spinal独立工作区，执行器不隐式复制缓存。
+
+可用`--control /path/to/control.json`读取`{"jobs": 2}`动态并发上限，范围0到计划jobs。设为0或发送SIGINT/SIGTERM后不再发射（包括组内后续子任务），等待在途任务完成后退出。恢复须由用户将control恢复正数并显式加入`--resume`，仅接受paused、相同计划/root、各组已完成前缀及一致执行记录；running/failed/completed拒绝恢复。执行记录只证明命令运行事实，不是源码/文件完整性证据。
+
+任务超时会终止其进程组并记录失败，不重试；其他在途任务自然结束。非零退出、启动失败或control损坏同样停止新发射。completed只表示全部任务退出0，paused表示尚有任务未发射，failed表示执行失败。不存在功能PASS、自动trace、parser调用或hash计算。
+
+当前只有假进程测试通过，尚未迁移旧campaign/ISA入口；不能把新入口存在等同于阶段3全范围闭合。旧工具中的实验特例与自动诊断逻辑仍待移除，不应与此入口串联成自动总控。

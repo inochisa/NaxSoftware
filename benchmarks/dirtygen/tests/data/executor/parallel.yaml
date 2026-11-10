@@ -1,0 +1,17 @@
+execution:
+  jobs: 2
+  blocks:
+    - id: first
+      groups:
+        - id: left
+          tasks:
+            - {id: left, argv: [python3, task.py, left, '0.08', '0'], cwd: '.', env: {}, timeout_seconds: 3, output: left}
+            - {id: next, argv: [python3, task.py, next, '0.01', '0'], cwd: '.', env: {}, timeout_seconds: 3, output: next}
+        - id: right
+          tasks:
+            - {id: right, argv: [python3, task.py, right, '0.08', '0'], cwd: '.', env: {}, timeout_seconds: 3, output: right}
+    - id: second
+      groups:
+        - id: last
+          tasks:
+            - {id: last, argv: [python3, task.py, last, '0', '0'], cwd: '.', env: {}, timeout_seconds: 3, output: last}

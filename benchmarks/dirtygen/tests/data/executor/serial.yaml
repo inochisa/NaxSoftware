@@ -1,0 +1,9 @@
+execution:
+  jobs: 1
+  blocks:
+    - id: first
+      groups:
+        - id: sequence
+          tasks:
+            - {id: one, argv: [python3, task.py, one, '0.02', '0'], cwd: '.', env: {EXECUTOR_TEST_VALUE: 'spaces ; $literal'}, timeout_seconds: 3, output: one}
+            - {id: two, argv: [python3, task.py, two, '0.01', '0'], cwd: '.', env: {}, timeout_seconds: 3, output: two}
