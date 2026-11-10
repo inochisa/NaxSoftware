@@ -1,0 +1,23 @@
+# User-selected generated parser outputs, not a certified hardware matrix.
+sources:
+  - id: wp
+    report: output/wp/report.json
+    samples_path: [samples]
+    repetitions: [0, 1, 2, 3, 4]
+  - id: shdlt
+    report: output/shdlt/report.json
+    samples_path: [samples]
+    repetitions: [0, 1, 2, 3, 4]
+pairs:
+  - id: selected-pair
+    wp: wp
+    shdlt: shdlt
+    equal_fields:
+      - canonical_bitmap0
+      - canonical_bitmap1
+      - canonical_dirty_pages
+      - pte_errors
+      - data_errors
+      - rearm_pages
+      - hfence_acks
+      - reset_acks

@@ -20,16 +20,6 @@ parsing:
       protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
       expected: {backend: wp-dirty, workload: unique, value: 1, hart_count: 1, warmup: 1, measured: 5}
       output: output/wp/report.json
-audit:
-  inputs:
-    - id: wp
-      elf: inputs/wp.elf
-      symbols: {store: dirtygen_perf_guest_unique_store}
-      scope: guest-store
-comparison:
-  sources: [output/wp/report.json]
-  operation: summary
-  metrics: [workload_cycles, pause_cycles, epoch_cycles]
 files:
   inputs: [inputs/wp.elf, output/wp/report.json]
   manifest: output/files.json

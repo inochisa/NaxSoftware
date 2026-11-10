@@ -20,7 +20,8 @@ class HandoffTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         for path in (DATA / "handoff").iterdir():
-            shutil.copyfile(path, self.root / path.name)
+            if path.is_file():
+                shutil.copyfile(path, self.root / path.name)
         self.plan = read(self.root / "plan.yaml")
 
     def test_explicit_stages_and_separate_integrity(self):
@@ -35,6 +36,10 @@ class HandoffTest(unittest.TestCase):
             cases = read(DATA / "audits/lifecycles.yaml")["traces"]
             self.assertEqual(len(shdlt_validation.audit_traces(DATA / "audits", cases)), len(cases))
         self.assertEqual(result["formal_pair_count"], 5)
+        example = read(Path(__file__).parents[1] / "experiments/pair-comparison.yaml")
+        for source in example["sources"]:
+            source["report"] = f"{source['id']}.json"
+        self.assertEqual(compare.analyze(example, self.root, self.root / "example")["formal_pair_count"], 5)
         self.assertFalse((self.root / "hashes.json").exists())
         with patch("subprocess.Popen", side_effect=AssertionError("execution")), patch.object(parse, "parse_plan", side_effect=AssertionError("parsing")), patch.object(compare, "analyze", side_effect=AssertionError("analysis")):
             files.generate(self.root / "plan.yaml", self.root)

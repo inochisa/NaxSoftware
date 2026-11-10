@@ -14,8 +14,8 @@ assembly, with decoded instructions and addresses in comments, recovered from
 those ELF files. This is **not** a claim to have recovered the original source.
 The fixed linker addresses are essential for their encoded PC-relative
 instructions. `fixtures.json` retains the old ELF hashes and hashes of every
-loadable section; the runner refuses to execute a reconstruction unless all
-three section hashes match. Non-loadable symbol/attribute sections can differ.
+loadable section. Compare these section hashes explicitly before accepting a
+reconstruction. Non-loadable symbol/attribute sections can differ.
 The former scratch directory is not needed to rebuild these inputs.
 
 | Fixture | Contract |
@@ -29,16 +29,10 @@ Some recovered symbol names (`writer_modify`, `reader_store`) describe older
 variants; the instruction comments and the table above define these fixtures.
 Do not add unfenced software-PTE-write variants to this acceptance matrix.
 
-From the VexiiRiscv root, using an **existing** Spike executable:
-
-```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/spike_isa_minimals.py \
-  --spike /path/to/spike \
-  --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/spike-new
-```
-
-The runner records compiler, binary/source/ELF hashes, build/run commands and
-exit status. HTIF exit zero means PASS. Timeout means incomplete validation.
-For this phase the already-built Spike executable is also archived under
-`build/isa-consistency/tools/spike`; neither the source nor its gitlink changed.
-It depends on the host libraries listed by `ldd`, not on the old build directory.
+The old all-in-one runner was retired and its empty stub removed after
+`499097c`. Supply explicit compiler/Spike commands to the independent executor;
+record and verify files separately using `tools.audits.files`. See
+[the staged workflow](../../../experiments/MANUAL_VALIDATION.md).
+HTIF exit zero and the fixture oracle define acceptance; timeout is incomplete
+validation. Archived binaries and logs under `build/` are generated artifacts,
+not implicit inputs to the current tests.

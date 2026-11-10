@@ -5,6 +5,11 @@ VexiiRiscv `Shdlt` G-stage dirty-log extension.  Its firmware and parsers can
 be built and audited without another NaxSoftware runtime.  Execution reads explicit user commands; parsing, analysis, and file-integrity
 checks are separate invocations.
 
+Current manual commands and matrix coverage are documented in
+[experiments/MANUAL_VALIDATION.md](experiments/MANUAL_VALIDATION.md).
+Historical runner commands in old reports describe their recorded commits,
+not current executable entrypoints.
+
 ## Architectural scope
 
 - one hart;
