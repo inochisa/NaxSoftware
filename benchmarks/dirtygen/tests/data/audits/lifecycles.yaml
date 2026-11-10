@@ -1,0 +1,6 @@
+# Controlled synthetic terminal forms; not required counts for natural races.
+traces:
+  - trace: committed.trace
+    expected: {attempts: 1, committed: 1, superseded: 0, error: 0, architectural_mmu_stores: 1}
+  - trace: loser-error.trace
+    expected: {attempts: 2, committed: 0, superseded: 1, error: 1, architectural_mmu_stores: 0}

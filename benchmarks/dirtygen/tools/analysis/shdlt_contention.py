@@ -8,14 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import argparse
 import csv
-import hashlib
 import json
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
-from tools.reporting.perf_mc import LOG_BASE, HART_STRIDE, PTE_BASE, TRACKED_GPA, symbol_values
+from tools.shared.input_files import read
 
 
 PHYSICAL = re.compile(r"^rv mmu physical-store (\d+) (\d+) (\d+) (\d+) ([0-9a-f]+) (\d+) ([0-9a-f]+) (\d+) (pending|committed|superseded|error)$")
@@ -30,17 +29,8 @@ class AttributionError(ValueError):
     pass
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def parse_trace(lines, symbols: dict[str, int], hart_count: int):
-    start = symbols["dirtygen_perf_mc_epoch_start"]
-    end = symbols["dirtygen_perf_mc_epoch_end"]
+def parse_trace(lines, boundaries: dict[str, int], hart_count: int, sample_count: int):
+    start, end = boundaries["start"], boundaries["end"]
     active = [None] * hart_count
     next_sample = [0] * hart_count
     physical = {}
@@ -57,7 +47,7 @@ def parse_trace(lines, symbols: dict[str, int], hart_count: int):
             if match:
                 hart, pc = int(match[1]), int(match[2], 16)
                 if hart < hart_count and pc == start:
-                    if active[hart] is not None or next_sample[hart] >= 6:
+                    if active[hart] is not None or next_sample[hart] >= sample_count:
                         raise AttributionError("duplicate or excess epoch start")
                     active[hart] = next_sample[hart]
                     next_sample[hart] += 1
@@ -156,7 +146,7 @@ def parse_trace(lines, symbols: dict[str, int], hart_count: int):
             if hart < hart_count and active[hart] is not None:
                 stores[active[hart]][(hart, int(match[2], 16), int(match[3]),
                                       int(match[4], 16), int(match[5]))] += 1
-    if active != [None] * hart_count or next_sample != [6] * hart_count or inflight:
+    if active != [None] * hart_count or next_sample != [sample_count] * hart_count or inflight:
         raise AttributionError("open epoch or accepted update at final drain")
     return physical, cas_events, stores, accepts, redos, has_accept
 
@@ -165,7 +155,7 @@ def ratio(numerator, denominator):
     return numerator / denominator if numerator is not None and denominator else None
 
 
-def summarize(samples_doc, events):
+def summarize(samples_doc, events, layout):
     physical, cas_events, stores, accepts, redos, has_accept = events
     rows = []
     for sample in samples_doc["samples"]:
@@ -200,7 +190,7 @@ def summarize(samples_doc, events):
             if cas is None or cas["sample"] != ordinal:
                 raise AttributionError(f"physical prewrite lacks corresponding CAS {key}")
             logged_cas.append(cas)
-            if item["length"] != 8 or cas["length"] != 8 or not (item["data"] >= TRACKED_GPA):
+            if item["length"] != 8 or cas["length"] != 8 or not (item["data"] >= layout["tracked_gpa"]):
                 raise AttributionError(f"malformed logged update {key}")
             d01 = not (cas["expected"] & 0x80) and bool(cas["desired"] & 0x80)
             if not d01:
@@ -246,7 +236,7 @@ def summarize(samples_doc, events):
             slots = sorted(item["address"] for item in relevant
                            if item["hart"] == hart and item["states"] == ["pending", "committed"]
                            and not cas_events[(hart, item["source"], item["attempt"])]["error"])
-            expected_slots = [LOG_BASE + hart * HART_STRIDE + 8 * slot for slot in range(expected)]
+            expected_slots = [layout["log_base"] + hart * layout["hart_stride"] + 8 * slot for slot in range(expected)]
             if slots != expected_slots:
                 raise AttributionError(f"valid log prefix mismatch sample={ordinal} hart={hart}")
         mismatches = [cas for cas in logged_cas if not cas["error"] and not cas["updated"]]
@@ -279,7 +269,7 @@ def summarize(samples_doc, events):
             raise AttributionError(f"CAS accepted/redo/HPM mismatch sample={ordinal}")
         row = dict(sample=ordinal, epoch_id=ordinal,
                    warmup=bool(int(sample["warmup"])),
-                   workload=sample["workload"], hart_count=len(harts), tracked_pages=128,
+                   workload=sample["workload"], hart_count=len(harts), tracked_pages=layout["tracked_pages"],
                    distinct_dirty_pages=int(sample["distinct_dirty_pages"]),
                    guest_store_operations=int(sample["total_operations"]),
                    cycles=int(sample["completion_cycles"]),
@@ -340,40 +330,20 @@ def summarize(samples_doc, events):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--samples", type=Path, required=True)
-    parser.add_argument("--trace-report", type=Path, required=True)
-    parser.add_argument("--tracer", type=Path, required=True)
-    parser.add_argument("--elf", type=Path, required=True)
-    parser.add_argument("--metadata", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
         parser.error("output exists; refusing to overwrite evidence")
-    doc = json.loads(args.samples.read_text())
-    previous = json.loads(args.trace_report.read_text())
-    if previous.get("status") != "PASS":
-        parser.error("existing correctness trace gate is not PASS")
-    metadata = json.loads(args.metadata.read_text())
-    if (metadata.get("status") != "passed" or metadata.get("report_exit_code") != 0 or
-            metadata.get("simulation_exit_code") != 0 or metadata.get("baseline") != "B3" or
-            metadata.get("trace_generated") is not True or
-            metadata.get("artifact", {}).get("elf_sha256") != sha256(args.elf) or
-            Path(metadata.get("artifact", {}).get("elf", "")).resolve() != args.elf.resolve() or
-            (args.metadata.parent / metadata.get("trace_path", "")).resolve() != args.tracer.resolve()):
-        parser.error("run metadata, ELF, or trace provenance mismatch")
-    harts = int(doc["samples"][0]["hart_count"])
-    if (metadata["hart_count"] != harts or metadata["workload"].upper().replace("-", "_") != doc["samples"][0]["workload"]):
-        parser.error("run metadata and samples disagree")
-    with args.tracer.open(errors="replace") as stream:
-        events = parse_trace(stream, symbol_values(args.elf), harts)
-    rows = summarize(doc, events)
+    plan = read(args.inputs)
+    doc = read(args.root / plan["samples"])
+    harts = plan["hart_count"]
+    with (args.root / plan["trace"]).open() as stream:
+        events = parse_trace(stream, plan["boundaries"], harts, len(doc["samples"]))
+    rows = summarize(doc, events, plan["layout"])
     args.output.mkdir(parents=True)
-    inputs = {key: {"path": str(path.resolve()), "sha256": sha256(path)}
-              for key, path in (("samples", args.samples), ("trace_report", args.trace_report),
-                                ("tracer", args.tracer), ("elf", args.elf),
-                                ("metadata", args.metadata),
-                                ("collector", Path(__file__)))}
-    (args.output / "inputs.json").write_text(json.dumps(inputs, indent=2) + "\n")
+    (args.output / "inputs.json").write_text(json.dumps(plan, indent=2) + "\n")
     (args.output / "samples.json").write_text(json.dumps(rows, indent=2) + "\n")
     with (args.output / "samples.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=[key for key in rows[0] if key != "per_hart"])

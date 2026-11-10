@@ -7,7 +7,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
+from tools.shared.input_files import read
+from tools.inputs import h1_random_input as descriptor
+
+DATA = Path(__file__).parent / "data/inputs"
+CASES = read(DATA / "sequences.yaml")["sequences"]
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -42,15 +46,10 @@ class SplitMix64Test(unittest.TestCase):
         self.assertEqual(generator.bounded(rng, 127), 5)
         self.assertEqual(rng.calls, 2)
 
-    def test_invalid_seed_bound_and_rng_value(self) -> None:
+    def test_invalid_external_seed(self) -> None:
         for seed in (-1, 1 << 64):
             with self.subTest(seed=seed), self.assertRaises(ValueError):
                 generator.SplitMix64(seed)
-        for bound in (0, -1, (1 << 64) + 1):
-            with self.subTest(bound=bound), self.assertRaises(ValueError):
-                generator.bounded(FakeRng([0]), bound)
-        with self.assertRaises(ValueError):
-            generator.bounded(FakeRng([-1]), 8)
 
 
 class SequenceSemanticsTest(unittest.TestCase):
@@ -94,7 +93,7 @@ class SequenceSemanticsTest(unittest.TestCase):
     def test_random_burst_excludes_only_previous_page(self) -> None:
         for previous in range(4):
             self.assertEqual(
-                {generator.map_excluding(previous, choice, 4)
+                {generator.map_excluding(previous, choice)
                  for choice in range(3)},
                 set(range(4)) - {previous},
             )
@@ -119,8 +118,6 @@ class SequenceSemanticsTest(unittest.TestCase):
                 generator.expand("UNIFORM_RANDOM", FakeRng([]), **kwargs)
         with self.assertRaises(ValueError):
             generator.expand("UNKNOWN", FakeRng([]))
-        with self.assertRaises(ValueError):
-            generator.map_excluding(1, 3, 4)
 
 
 class SavedInputTest(unittest.TestCase):
@@ -128,13 +125,13 @@ class SavedInputTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / "phase1-sequences"
-        generator.generate_all(self.root)
+        generator.generate_all(self.root, CASES)
 
     def _case(self, pattern: str = "UNIFORM_RANDOM", seed: int = 2) -> Path:
         return self.root / f"{pattern.lower()}-ws{seed}"
 
     def test_nine_inputs_and_independent_oracles_close(self) -> None:
-        results = oracle.audit_all(self.root)
+        results = oracle.audit_all(self.root, CASES)
         self.assertEqual(len(results), 9)
         for row in results:
             self.assertEqual(row["operations"], 512)
@@ -149,7 +146,7 @@ class SavedInputTest(unittest.TestCase):
 
     def test_direct_array_recomputation_matches_all_nine_oracles(self) -> None:
         for pattern in generator.PATTERNS:
-            for seed in generator.WORKLOAD_SEEDS:
+            for seed in sorted({case["workload_seed"] for case in CASES}):
                 case = self._case(pattern, seed)
                 pages = struct.unpack("<512H", (case / "page_ids.bin").read_bytes())
                 expected = oracle.audit_case(case, pattern, seed)
@@ -188,19 +185,19 @@ class SavedInputTest(unittest.TestCase):
 
     def test_refuse_overwrite(self) -> None:
         with self.assertRaises(FileExistsError):
-            generator.generate_all(self.root)
+            generator.generate_all(self.root, CASES)
         with self.assertRaises(FileNotFoundError):
-            generator.generate_all(self.root / "missing" / "case")
-        oracle.audit_all(self.root)
+            generator.generate_all(self.root / "missing" / "case", CASES)
+        oracle.audit_all(self.root, CASES)
         with self.assertRaises(ValueError):
-            oracle.audit_all(self.root)
+            oracle.audit_all(self.root, CASES)
 
-    def test_hash_drift_fails_without_writing_any_oracle(self) -> None:
+    def test_truncated_array_fails_without_writing_any_oracle(self) -> None:
         case = self._case()
         path = case / "page_ids.bin"
         path.write_bytes(path.read_bytes()[:-1])
         with self.assertRaisesRegex(ValueError, "byte count"):
-            oracle.audit_all(self.root)
+            oracle.audit_all(self.root, CASES)
         self.assertEqual(list(self.root.glob("*/oracle.json")), [])
 
     def test_out_of_range_page_is_rejected_even_with_matching_hash(self) -> None:
@@ -214,46 +211,65 @@ class SavedInputTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "out-of-range"):
             oracle.audit_case(case, "UNIFORM_RANDOM", 2)
 
-    def test_metadata_and_generator_drift_are_rejected(self) -> None:
+    def test_identity_mismatch_rejected_but_tool_hash_is_not_an_oracle(self):
         case = self._case()
         path = case / "input.json"
         metadata = json.loads(path.read_text())
+        metadata["generator_sha256"] = "old-tool-hash"
+        path.write_text(json.dumps(metadata))
+        oracle.audit_case(case, "UNIFORM_RANDOM", 2)
         metadata["pattern_id"] = 0
         path.write_text(json.dumps(metadata))
-        with self.assertRaisesRegex(ValueError, "bad pattern_id"):
-            oracle.audit_case(case, "UNIFORM_RANDOM", 2)
-        metadata["pattern_id"] = 2
-        metadata["generator_sha256"] = "0" * 64
-        path.write_text(json.dumps(metadata))
-        with self.assertRaisesRegex(ValueError, "source drift"):
+        with self.assertRaisesRegex(ValueError, "identity"):
             oracle.audit_case(case, "UNIFORM_RANDOM", 2)
 
     def test_bad_burst_and_missing_case_are_rejected(self) -> None:
         case = self._case("ROUND_ROBIN_BURST", 17)
         path = case / "burst.json"
+        original = path.read_text()
         burst = json.loads(path.read_text())
         burst["segment_pages"][1] = 127
         path.write_text(json.dumps(burst))
         with self.assertRaisesRegex(ValueError, "expansion differs"):
             oracle.audit_case(case, "ROUND_ROBIN_BURST", 17)
+        path.write_text(original)
         self._case("RANDOM_BURST", 101).rename(self.root / "extra")
-        with self.assertRaisesRegex(ValueError, "missing or unexpected"):
-            oracle.audit_all(self.root)
+        with self.assertRaises(FileNotFoundError):
+            oracle.audit_all(self.root, CASES)
 
-    def test_no_simulation_seed_dependent_generation(self) -> None:
+    def test_different_user_plans_use_the_same_algorithm(self):
+        cases = read(DATA / "small-sequences.yaml")["sequences"]
+        other = Path(self.temporary.name) / "small"
+        generator.generate_all(other, cases)
+        # Extra directories do not belong to the selected audit scope.
+        (other / "unrelated").mkdir()
+        rows = oracle.audit_all(other, cases)
+        self.assertEqual([r["operations"] for r in rows], [11, 3])
+        for case, row in zip(cases, rows):
+            raw = (other / case["directory"] / "page_ids.bin").read_bytes()
+            ids = struct.unpack(f"<{case['operations']}H", raw)
+            self.assertEqual(row["distinct_dirty_pages"], len(set(ids)))
+            self.assertEqual(row["expected_values"],
+                [max((i+1 for i,p in enumerate(ids) if p == page), default=None)
+                 for page in range(case["tracked_pages"])])
+
+    def test_simulation_seed_does_not_change_sequence(self):
         other = Path(self.temporary.name) / "other"
-        with mock.patch.object(generator, "SIMULATION_SEED", 71):
-            generator.generate_all(other)
-        for pattern in generator.PATTERNS:
-            for seed in generator.WORKLOAD_SEEDS:
-                name = f"{pattern.lower()}-ws{seed}"
-                self.assertEqual((self.root / name / "page_ids.bin").read_bytes(),
-                                 (other / name / "page_ids.bin").read_bytes())
-        self.assertEqual(json.loads((self._case() / "input.json").read_text())
-                         ["simulation_seed"], 2)
-        self.assertEqual(json.loads((other / "uniform_random-ws2" /
-                                     "input.json").read_text())
-                         ["simulation_seed"], 71)
+        cases = [dict(case, simulation_seed=71) for case in CASES]
+        generator.generate_all(other, cases)
+        for case in cases:
+            name = case["directory"]
+            self.assertEqual((self.root / name / "page_ids.bin").read_bytes(),
+                             (other / name / "page_ids.bin").read_bytes())
+
+    def test_header_only_reads_selected_metadata(self):
+        case = self._case()
+        (case / "page_ids.bin").unlink()
+        output = Path(self.temporary.name) / "input.h"
+        descriptor.prepare(case, "uniform_random", 2, output)
+        self.assertIn("DIRTYGEN_RANDOM_INPUT_PATTERN 2", output.read_text())
+        with self.assertRaises(ValueError):
+            descriptor.prepare(case, "uniform_random", 17, output)
 
 
 if __name__ == "__main__":

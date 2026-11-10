@@ -3,40 +3,19 @@
 from pathlib import Path
 import sys
 import unittest
+from tools.shared.input_files import read
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from tools.isa.svadu_h2_observer import validate_trace  # noqa: E402
 
 
-SYMBOLS = {
-    "guest_code_page": 0x80001000,
-    "guest_data_page": 0x80004000,
-    "gpt_l0": 0x8000D000,
-    "observer_initial_load": 0x80001024,
-    "writer_store": 0x8000109C,
-    "observer_readback_load": 0x80001054,
-    "observer_store": 0x8000106C,
-    "pass": 0x80000238,
-    "fail": 0x80000234,
-}
+CASE = read(Path(__file__).parents[1] / "data/audits/observer.yaml")
+SYMBOLS = CASE["symbols"]
 
 
 def trace_lines() -> list[str]:
-    return [
-        "rv commit 0 0000000000000024 0002b303",
-        "rv mmu pte-cas 0 1 1 11 000000008000d008 8 "
-        "0000000020001017 0000000020001057 0000000020001017 0 1",
-        "rv mmu store 0 000000008000d008 8 0000000020001057 0",
-        "rv commit 1 000000000000009c 0062b023",
-        "rv mmu pte-cas 1 1 1 12 000000008000d008 8 "
-        "0000000020001057 00000000200010d7 0000000020001057 0 1",
-        "rv mmu store 1 000000008000d008 8 00000000200010d7 0",
-        "rv commit 0 0000000000000054 0002b303",
-        "rv commit 0 000000000000006c 0062b023",
-        "rv commit 0 0000000080000238 0000006f",
-        "rv commit 1 0000000080000238 0000006f",
-    ]
+    return list(CASE["trace"])
 
 
 class SharedPteObserverTraceTest(unittest.TestCase):

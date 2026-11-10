@@ -1,0 +1,28 @@
+{
+  "sequences": [
+    {
+      "directory": "short",
+      "pattern": "ROUND_ROBIN_BURST",
+      "workload_seed": 73,
+      "simulation_seed": 7,
+      "tracked_pages": 4,
+      "operations": 11,
+      "burst_x_uniform_integer": [
+        2,
+        3
+      ]
+    },
+    {
+      "directory": "sparse",
+      "pattern": "UNIFORM_RANDOM",
+      "workload_seed": 109,
+      "simulation_seed": 7,
+      "tracked_pages": 8,
+      "operations": 3,
+      "burst_x_uniform_integer": [
+        1,
+        8
+      ]
+    }
+  ]
+}

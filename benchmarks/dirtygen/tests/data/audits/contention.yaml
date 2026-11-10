@@ -1,0 +1,7 @@
+# Synthetic trace addresses, not a recorded campaign.
+layout:
+  tracked_gpa: 0x10000
+  log_base: 0x82010000
+  hart_stride: 0x800000
+  tracked_pages: 128
+pte_base: 0x81005080

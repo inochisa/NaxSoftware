@@ -3,16 +3,14 @@
 from pathlib import Path
 import sys
 import unittest
+from tools.shared.input_files import read
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.isa.svadu_pmp_pte_fault import APP, parse_symbols, validate_trace
 
 
-SYMBOLS = {"_start": 0x80000000, "guest_code_page": 0x80001000,
-           "guest_data_page": 0x80003000, "gpt_l0": 0x80009000,
-           "control_store": 0x80001008, "control_done": 0x8000100c,
-           "faulting_load": 0x80001014, "faulting_store": 0x80001024,
-           "pass": 0x80000300, "fail": 0x800002fc}
+CASE = read(Path(__file__).parents[1] / "data/audits/pmp.yaml")
+SYMBOLS = CASE["symbols"]
 
 
 def trace(*extra: str) -> str:

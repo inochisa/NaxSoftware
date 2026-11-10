@@ -114,33 +114,6 @@ def artifact_key(configuration: Configuration) -> str:
     return configuration.key
 
 
-def freeze_artifacts(repo: Path) -> dict[str, Any]:
-    dirty = repo / "ext/NaxSoftware/benchmarks/dirtygen"
-    audited = static_audit.audit_matrix(dirty / "build")
-    artifacts = {}
-    pairs = all_build_pairs()
-    if len(audited) != len(pairs):
-        raise gate.GateError("static audit/build matrix cardinality differs")
-    for (key, wp, shdlt), audit in zip(pairs, audited):
-        wp_elf = phase4.elf_path(dirty, wp)
-        shdlt_elf = phase4.elf_path(dirty, shdlt)
-        wp_layout = phase4.layout_symbols(wp_elf, wp.profile)
-        shdlt_layout = phase4.layout_symbols(shdlt_elf, shdlt.profile)
-        if wp_layout != shdlt_layout:
-            raise gate.GateError(f"backend address layout differs for {key}")
-        rows = {row["backend"]: row for row in audit["artifacts"]}
-        artifacts[key] = {
-            "status": "PASS", "profile": wp.profile,
-            "workload": wp.workload, "hart_count": wp.harts,
-            "value": wp.value, "layout": wp_layout,
-            "workload_sha256": rows["wp-dirty"]["workload_sha256"],
-            "timed_window_sha256": rows["wp-dirty"]["timed_window_sha256"],
-            "wp-dirty": {"elf": str(wp_elf), "sha256": gate.sha256(wp_elf)},
-            "shdlt": {"elf": str(shdlt_elf), "sha256": gate.sha256(shdlt_elf)},
-        }
-    return artifacts
-
-
 def configuration_fingerprint(selection: gate.Selection, mode: str,
                               trace_mode: str, timeout: int) -> str:
     payload = {

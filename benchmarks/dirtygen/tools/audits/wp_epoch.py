@@ -558,8 +558,6 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
     shdlt_epoch = audit_shdlt_epoch(shdlt, profile)
     return {"status": "PASS", "profile": profile,
             "workload": workload,
-            "wp_elf_sha256": hashlib.sha256(wp.read_bytes()).hexdigest(),
-            "shdlt_elf_sha256": hashlib.sha256(shdlt.read_bytes()).hexdigest(),
             "workload_sha256": workload_hash, "timed_window_sha256": timed,
             "trap": trap, "trap_stack": trap_stack,
             "dispatch": dispatch, "guest_store": guest_store,
@@ -567,58 +565,21 @@ def audit_pair(wp: Path, shdlt: Path, profile: str,
             "shdlt_epoch": shdlt_epoch, "fence_i": fence_i}
 
 
-def audit_matrix(root: Path) -> list[dict[str, Any]]:
-    pairs: list[tuple[str, str, Path, Path]] = []
-    for workload, values, marker in (("unique", (1, 8, 32, 128), "p"),
-                                     ("repeat", (1, 8, 128, 4096), "o")):
-        for value in values:
-            pairs.append(("single", workload,
-                          root / files.template("elf.wp_single_dir", version="v1",
-                                                workload=workload, marker=marker,
-                                                value=value, backend="wp-dirty") /
-                          files.value("elf.wp_v1_single"),
-                          root / files.template("elf.wp_single_dir", version="v1",
-                                                workload=workload, marker=marker,
-                                                value=value, backend="shdlt") /
-                          files.value("elf.wp_v1_single")))
-    for harts in (1, 2, 4):
-        for workload in ("private-strong", "private-weak", "same-pte"):
-            pairs.append(("mc", workload,
-                          root / files.template("elf.wp_mc_dir", version="v1",
-                                                harts=harts, workload=workload,
-                                                backend="wp-dirty") /
-                          files.value("elf.wp_v1_mc"),
-                          root / files.template("elf.wp_mc_dir", version="v1",
-                                                harts=harts, workload=workload,
-                                                backend="shdlt") /
-                          files.value("elf.wp_v1_mc")))
-    results = []
-    for profile, workload, wp, shdlt in pairs:
-        if not wp.is_file() or not shdlt.is_file():
-            raise AuditError(f"matrix pair is missing: {wp} / {shdlt}")
-        results.append(audit_pair(wp, shdlt, profile, workload))
-    return results
+def audit_matrix(root: Path, pairs: list[dict]) -> list[dict[str, Any]]:
+    return [audit_pair(root / pair["wp"], root / pair["shdlt"],
+                       pair["profile"], pair["workload"]) for pair in pairs]
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--single-wp", type=Path, required=True)
-    parser.add_argument("--single-shdlt", type=Path, required=True)
-    parser.add_argument("--mc-wp", type=Path, required=True)
-    parser.add_argument("--mc-shdlt", type=Path, required=True)
-    parser.add_argument("--matrix-root", type=Path)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
+        matrix = audit_matrix(args.root, files.read(args.inputs)["pairs"])
         result = {"schema": "shdlt-dirtygen-wp-static-audit-v1",
-                  "status": "PASS",
-                  "single": audit_pair(args.single_wp, args.single_shdlt,
-                                       "single", "repeat"),
-                  "mc": audit_pair(args.mc_wp, args.mc_shdlt, "mc",
-                                   "same-pte")}
-        if args.matrix_root:
-            result["matrix"] = audit_matrix(args.matrix_root)
-            result["matrix_pairs"] = len(result["matrix"])
+                  "status": "PASS", "matrix": matrix, "matrix_pairs": len(matrix)}
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)

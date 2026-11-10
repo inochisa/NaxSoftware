@@ -15,7 +15,7 @@ import time
 import uuid
 from pathlib import Path
 
-from tools.audits.shdlt_isa import ROOT, NAX, DIRTYGEN, protected_state, sha256
+from tools.audits.shdlt_isa import ROOT, NAX, DIRTYGEN
 from tools.reporting.shdlt_isa import inspect_elf
 from tools.shared import input_files as files
 
@@ -72,26 +72,6 @@ def legacy_elf(selection: Selection) -> Path:
     else:
         subdir = f"cpu{selection.harts}_{selection.case}"
     return NAX / directory / "build" / subdir / f"{image}.elf"
-
-
-def verify_legacy(output: Path) -> None:
-    results = []
-    for selection in selections():
-        folder = output / "legacy-rebuild" / selection.name
-        folder.mkdir(parents=True, exist_ok=True)
-        build = folder / "build"
-        record = run(make_command(selection, build, "legacy"), folder / "build.log", 180)
-        elf = build / (FAMILIES[selection.family][1] + ".elf")
-        expected = sha256(legacy_elf(selection))
-        actual = sha256(elf) if record["exit_code"] == 0 else None
-        result = {"selection": dataclasses.asdict(selection), **record,
-                  "expected_sha256": expected, "rebuilt_sha256": actual,
-                  "status": "PASS" if actual == expected else "FAIL"}
-        results.append(result)
-        write_json(output / "legacy-rebuild.json", {"results": results})
-        if result["status"] != "PASS":
-            raise RuntimeError(f"legacy rebuild changed: {selection.name}")
-    print(f"legacy isolated rebuild: PASS ({len(results)} ELF files)", flush=True)
 
 
 if __name__ == "__main__":

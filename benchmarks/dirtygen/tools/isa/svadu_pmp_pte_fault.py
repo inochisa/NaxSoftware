@@ -1,47 +1,24 @@
 #!/usr/bin/env python3
-"""Run the G-stage Svadu PTE-write PMP denial fixture in architecture/RVLS."""
+"""Inspect the G-stage Svadu PTE-write PMP denial trace."""
 
 from __future__ import annotations
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import argparse
-import hashlib
-import json
-import os
 from pathlib import Path
-import shutil
-import subprocess
 import sys
-import time
 from tools.shared import input_files as files
 
 
 SCRIPT = Path(__file__).resolve()
 ROOT = SCRIPT.parents[6]
 APP = files.path("isa.pmp_fixture", ROOT)
-EXPECTED_SPIKE = "5df977d98bc2e1bff1269b59c616fef5e8d87eeb"
-EXPECTED_RVLS = "8948950fd1a0f544eeee5dbd4752c4dd493e88e3"
 SYMBOLS = (
     "_start", "guest_code_page", "guest_data_page", "gpt_l0",
     "control_store", "control_done", "faulting_load", "faulting_store",
     "pass", "fail",
 )
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def git_head(path: Path) -> str:
-    return subprocess.check_output(
-        ["git", "-C", str(path), "rev-parse", "HEAD"], text=True
-    ).strip()
 
 
 def parse_symbols(output: str) -> dict[str, int]:
@@ -52,8 +29,6 @@ def parse_symbols(output: str) -> dict[str, int]:
             found[fields[2]] = int(fields[0], 16)
     if set(found) != set(SYMBOLS):
         raise ValueError(f"missing ELF symbols: {sorted(set(SYMBOLS) - set(found))}")
-    if found["_start"] != 0x80000000:
-        raise ValueError("unexpected reset entry")
     if any(found[name] & 0xfff for name in ("guest_code_page", "guest_data_page", "gpt_l0")):
         raise ValueError("code, data and protected PTE page must be 4 KiB aligned")
     if len({found[name] for name in ("guest_code_page", "guest_data_page", "gpt_l0")}) != 3:

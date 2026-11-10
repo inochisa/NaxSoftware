@@ -29,10 +29,6 @@ SELECTION_MAGIC = {
 }
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def audit_selection_bytes(data: bytes, profile: str,
                           backend: str) -> dict[str, Any]:
     if len(data) != 64:
@@ -188,63 +184,17 @@ def _guest_store_contract(elf: Path, profile: str) -> dict[str, Any]:
             "precise_dispatch_pc_comparison": False}
 
 
-def _paths(root: Path) -> list[tuple[str, str, int | None, str, Path]]:
-    rows = []
-    for workload, values, marker in (("unique", (1, 8, 32, 128), "p"),
-                                     ("repeat", (1, 8, 128, 4096), "o")):
-        for value in values:
-            for backend in ("wp-dirty", "shdlt"):
-                folder = root / files.template("elf.wp_single_dir", version="v2",
-                                               workload=workload, marker=marker,
-                                               value=value, backend=backend)
-                rows.append(("single", workload, value, backend,
-                             folder / files.value("elf.wp_v2_single")))
-    for harts in (1, 2, 4):
-        for workload in ("private-strong", "private-weak", "same-pte"):
-            for backend in ("wp-dirty", "shdlt"):
-                folder = root / files.template("elf.wp_mc_dir", version="v2",
-                                               harts=harts, workload=workload,
-                                               backend=backend)
-                rows.append(("mc", workload, harts, backend,
-                             folder / files.value("elf.wp_v2_mc")))
-    return rows
-
-
-def _measurement_paths(root: Path) \
-        -> list[tuple[str, str, int | None, str, Path]]:
-    result = []
-    for profile, workload, value, backend, validated in _paths(root):
-        marker = "p" if workload == "unique" else "o"
-        name = files.template("elf.wp_measurement_single_dir", suffix="",
-                              workload=workload, marker=marker, value=value,
-                              backend=backend) if profile == "single" else \
-            files.template("elf.wp_measurement_mc_dir", suffix="", harts=value,
-                           workload=workload, backend=backend)
-        elf = (root / name /
-               (files.value("elf.wp_measurement_single")
-                if profile == "single" else
-                files.value("elf.wp_measurement_mc")))
-        result.append((profile, workload, value, backend, elf))
-    return result
-
-
-def audit_matrix(root: Path) -> list[dict[str, Any]]:
-    validated_rows = _paths(root)
-    measurement_rows = _measurement_paths(root)
-    validated = {(p, w, v, b): elf for p, w, v, b, elf in validated_rows}
-    measured = {(p, w, v, b): elf for p, w, v, b, elf in measurement_rows}
-    if len(validated) != 34 or len(measured) != 34:
-        raise AuditError("measurement static matrix is incomplete")
+def audit_matrix(root: Path, configurations: list[dict]) -> list[dict[str, Any]]:
     results = []
-    configurations = sorted({(p, w, v) for p, w, v, _ in validated},
-                            key=str)
-    for profile, workload, value in configurations:
+    for config in configurations:
+        profile, workload, value = config["profile"], config["workload"], config["value"]
         artifacts = []
         ranges = []
         layouts = []
         for backend in ("wp-dirty", "shdlt"):
             key = (profile, workload, value, backend)
-            current, old = measured[key], validated[key]
+            current = root / config["measurement"][backend]
+            old = root / config["validated"][backend]
             if not current.is_file() or not old.is_file():
                 raise AuditError(f"missing measurement/validated ELF for {key}")
             current_ranges = timing.paired_range_hash(current, profile,
@@ -282,9 +232,7 @@ def audit_matrix(root: Path) -> list[dict[str, Any]]:
                     raise AuditError(
                         f"unexpected normalized symbol drift {unchanged}: {key}")
             artifacts.append({"backend": backend, "elf": str(current),
-                              "elf_sha256": sha256(current),
                               "validated_elf": str(old),
-                              "validated_elf_sha256": sha256(old),
                               **current_ranges,
                               "selection": audit_selection(current, profile,
                                                            backend),
@@ -302,18 +250,17 @@ def audit_matrix(root: Path) -> list[dict[str, Any]]:
         results.append({"status": "PASS", "profile": profile,
                         "workload": workload, "value": value,
                         "artifacts": artifacts})
-    if len(results) != 17:
-        raise AuditError("measurement configuration count differs")
     return results
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--matrix-root", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        matrix = audit_matrix(args.matrix_root)
+        matrix = audit_matrix(args.root, files.read(args.inputs)["configurations"])
         result = {"schema": "shdlt-dirtygen-wp-measurement-static-audit-v1",
                   "status": "PASS", "configuration_count": len(matrix),
                   "measurement_elf_count": len(matrix) * 2,

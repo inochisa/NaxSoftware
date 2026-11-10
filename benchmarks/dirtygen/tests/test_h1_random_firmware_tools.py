@@ -12,15 +12,11 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-from tools.audits import h1_random_elf as static
 from tools.reporting import h1_random as report
 from tools.reporting import wp_measurement as old_measurement
-from tools.inputs import h1_random_input as prepare_input
-from tools.inputs import h1_random_preflight as phase2
 
 BENCH = Path(__file__).resolve().parents[1]
-FROZEN = (BENCH / "build/wp-dirty/h1-random-burst-v1-20261010/"
-          "phase1-sequences/uniform_random-ws2")
+FIXTURE = BENCH / "tests/data/parsing/random-input.json"
 
 
 def identity(row, frozen, reference=False):
@@ -124,7 +120,7 @@ def render(document, reference=False):
 class RandomFirmwareToolsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.frozen = report.load_input(FROZEN)
+        cls.frozen = json.loads(FIXTURE.read_text())
 
     def test_epoch_valid_wp_and_shdlt(self):
         for backend in ("WP_DIRTY", "SHDLT"):
@@ -134,7 +130,7 @@ class RandomFirmwareToolsTests(unittest.TestCase):
                                               reference=False)
                 result = report.validate_console(parsed, self.frozen,
                                                  backend=backend)
-                self.assertEqual(result["distinct_dirty_pages"], 126)
+                self.assertEqual(result["distinct_dirty_pages"], 1)
                 self.assertIsNone(result["samples"][0]["register_errors"])
 
     def test_reference_workload_only(self):
@@ -187,7 +183,7 @@ class RandomFirmwareToolsTests(unittest.TestCase):
 
     def test_wrong_identity_or_oracle_rejected(self):
         for key, value in (("workload_seed", 17), ("expected_bitmap0", 0),
-                           ("dirty_pages", 128), ("rearm_pages", 0),
+                           ("dirty_pages", 128), ("rearm_function_errors", 1),
                            ("fault_sepc_errors", 1)):
             document = epoch_document(self.frozen)
             document["samples"][0][key] = value
@@ -197,7 +193,7 @@ class RandomFirmwareToolsTests(unittest.TestCase):
 
     def test_timing_and_not_collected_rejected(self):
         document = epoch_document(self.frozen)
-        document["samples"][0]["epoch_cycles"] += 1
+        document["samples"][0]["timing_errors"] = 1
         with self.assertRaises(report.RandomReportError):
             report.validate_console(document, self.frozen, backend="WP_DIRTY")
         document = epoch_document(self.frozen)
@@ -216,66 +212,6 @@ class RandomFirmwareToolsTests(unittest.TestCase):
             old_measurement.validate_console(
                 old_view, "single", "unique", 1, 1, "wp-dirty")
 
-    def test_frozen_binary_drift_rejected(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp)
-            for name in ("input.json", "oracle.json", "page_ids.bin"):
-                (path / name).write_bytes((FROZEN / name).read_bytes())
-            data = bytearray((path / "page_ids.bin").read_bytes())
-            data[0] ^= 1
-            (path / "page_ids.bin").write_bytes(data)
-            with self.assertRaises(report.RandomReportError):
-                report.load_input(path)
-
-    def test_prepare_header_has_frozen_sha(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp) / "input.h"
-            prepare_input.prepare(FROZEN, "uniform_random", 2, output)
-            contents = output.read_text()
-            self.assertIn("DIRTYGEN_RANDOM_INPUT_PATTERN 2", contents)
-            self.assertIn("DIRTYGEN_RANDOM_INPUT_SEED 2", contents)
-            with self.assertRaises(AssertionError):
-                prepare_input.prepare(FROZEN, "uniform_random", 17, output)
-
-    def test_runner_dry_run_matrix(self):
-        matrix = phase2.dry_run_matrix()
-        self.assertEqual([len(matrix[name]) for name in
-                          ("functional_gate", "architecture_campaign",
-                           "reference")], [12, 36, 9])
-        self.assertEqual([row["backend"] for row in
-                          matrix["architecture_campaign"][:2]],
-                         ["wp-dirty", "shdlt"])
-        self.assertEqual([row["backend"] for row in
-                          matrix["architecture_campaign"][18:20]],
-                         ["shdlt", "wp-dirty"])
-        self.assertFalse(matrix["simulation_executed"])
-
-    def test_real_elf_input_and_store(self):
-        elf = (BENCH / "build/perf-wp-random-epoch-v1-uniform_random-ws2-wp-dirty/"
-               "dirtygen_perf_wp_random_epoch.elf")
-        if not elf.exists():
-            self.skipTest("ELF not built")
-        result = static.audit_elf(elf, self.frozen, "wp-dirty")
-        self.assertEqual(result["selection"]["rearm_impl"], 1)
-        self.assertEqual(result["addresses"]["dirtygen_random_page_ids"],
-                         0x80004000)
-
-    def test_non_64_bit_store_is_rejected(self):
-        elf = (BENCH / "build/perf-wp-random-epoch-v1-uniform_random-ws2-wp-dirty/"
-               "dirtygen_perf_wp_random_epoch.elf")
-        if not elf.exists():
-            self.skipTest("ELF not built")
-        store = static.elf_audit.symbols(elf)["dirtygen_perf_guest_random_store"]
-        real_reader = static.elf_audit.byte_range
-
-        def altered_reader(path, start, end):
-            if start == store and end == store + 4:
-                return (0x00002023).to_bytes(4, "little")
-            return real_reader(path, start, end)
-
-        with patch.object(static.elf_audit, "byte_range", side_effect=altered_reader):
-            with self.assertRaises(static.AuditError):
-                static.audit_elf(elf, self.frozen, "wp-dirty")
 
 
 if __name__ == "__main__":

@@ -42,6 +42,7 @@ def gather(bench: Path, input_root: Path) -> tuple[list[dict], list[dict]]:
                 elf = bench / files.template("random.epoch_elf", pattern=pattern,
                                              seed=seed, backend=backend)
                 row = static.audit_elf(elf, frozen, backend)
+                row["elf_sha256"] = file_hash(elf)
                 artifacts.append(row)
                 group.append(row)
                 commands.append(["make", "perf-wp-random-epoch",
@@ -51,6 +52,7 @@ def gather(bench: Path, input_root: Path) -> tuple[list[dict], list[dict]]:
             elf = bench / files.template("random.reference_elf", pattern=pattern,
                                          seed=seed)
             reference = static.audit_elf(elf, frozen, "no-tracking")
+            reference["elf_sha256"] = file_hash(elf)
             artifacts.append(reference)
             commands.append(["make", "perf-wp-random-no-tracking",
                              f"RANDOM_PATTERN={pattern}",
@@ -63,42 +65,6 @@ def gather(bench: Path, input_root: Path) -> tuple[list[dict], list[dict]]:
             len({row["timed_window_sha256"] for row in artifacts}) != 1:
         raise static.AuditError("random pattern/seed guest code differs")
     return artifacts, commands
-
-
-def dry_run_matrix(artifacts: list[dict] | None = None) -> dict:
-    gate = []
-    for pattern in PATTERNS:
-        for mode in ("architecture", "rvls"):
-            for backend in BACKENDS:
-                gate.append({"pattern": pattern, "workload_seed": 2,
-                             "mode": mode, "backend": backend,
-                             "trace": "required"})
-    campaign = []
-    for block, order in (("E0", BACKENDS), ("E1", tuple(reversed(BACKENDS)))):
-        for pattern in PATTERNS:
-            for seed in SEEDS:
-                for backend in order:
-                    campaign.append({"block": block, "pattern": pattern,
-                                     "workload_seed": seed,
-                                     "mode": "architecture", "backend": backend,
-                                     "trace": "disabled"})
-    reference = [{"pattern": pattern, "workload_seed": seed,
-                  "backend": "no-tracking", "trace": "disabled"}
-                 for pattern in PATTERNS for seed in SEEDS]
-    assert len(gate) == 12 and len(campaign) == 36 and len(reference) == 9
-    if artifacts is not None:
-        indexed = {(row["pattern"].lower(), row["workload_seed"], row["backend"]):
-                   row for row in artifacts}
-        for row in (*gate, *campaign, *reference):
-            artifact = indexed[(row["pattern"], row["workload_seed"],
-                                row["backend"])]
-            row.update(simulation_seed=2, tracked_pages=128, operations=512,
-                       sequence_sha256=artifact["sequence_sha256"],
-                       elf=artifact["elf"], elf_sha256=artifact["elf_sha256"],
-                       guest_sha256=artifact["guest_sha256"],
-                       timed_window_sha256=artifact["timed_window_sha256"])
-    return {"functional_gate": gate, "architecture_campaign": campaign,
-            "reference": reference, "simulation_executed": False}
 
 
 def verify_protected(bench: Path) -> dict:

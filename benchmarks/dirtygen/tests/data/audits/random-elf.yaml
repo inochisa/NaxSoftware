@@ -1,0 +1,25 @@
+# Synthetic ELF front-end data, not a build or performance artifact.
+symbols:
+  _start: 0x80000000
+  dirtygen_perf_guest_entry: 0x80000040
+  dirtygen_perf_random_timed_start: 0x80000050
+  dirtygen_perf_guest_random_loop: 0x80000054
+  dirtygen_perf_guest_random_store: 0x8000005c
+  dirtygen_perf_timed_end: 0x80000070
+  dirtygen_perf_guest_complete: 0x80000068
+  dirtygen_random_page_ids: 0x80004000
+  dirtygen_random_input: 0x80004400
+  data_start: 0x80004000
+  dirty_log_buffers: 0x80005000
+  tracked_data: 0x80006000
+  gpt: 0x80204000
+  dirtygen_perf_epoch_selection: 0x80000300
+disassembly: |
+  80000054 <dirtygen_perf_guest_random_loop>:
+    80000054: 00055503 lhu a0,0(a0)
+    8000005c: 00003023 sd zero,0(zero)
+    80000060: 00056063 bltu a0,zero,80000054
+dispatcher: dirtygen_perf_guest_random_store amoor.d.aqrl dirtygen_wp_bitmap_record_atomic 0x620
+store: 0x00003023
+non_store: 0x00000013
+selection: [0x534852414e444f4d, 2, 0, 2, 1, 128, 512, 128, 6, 1, 1, 2]

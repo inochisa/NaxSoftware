@@ -1,0 +1,30 @@
+pairs:
+  - profile: single
+    workload: unique
+    wp: selected/wp.elf
+    shdlt: selected/shdlt.elf
+    v1_wp: reference/wp.elf
+    v1_shdlt: reference/shdlt.elf
+  - profile: mc
+    workload: same-pte
+    wp: other/wp.elf
+    shdlt: other/shdlt.elf
+    v1_wp: baseline/wp.elf
+    v1_shdlt: baseline/shdlt.elf
+objects:
+  - profile: single
+    workload: unique
+    value: 8
+    hart_count: 1
+    config_id: 4
+    no_tracking: selected/reference.elf
+    wp: selected/wp.elf
+    shdlt: selected/shdlt.elf
+  - profile: mc
+    workload: same-pte
+    value: null
+    hart_count: 2
+    config_id: null
+    no_tracking: other/reference.elf
+    wp: other/wp.elf
+    shdlt: other/shdlt.elf

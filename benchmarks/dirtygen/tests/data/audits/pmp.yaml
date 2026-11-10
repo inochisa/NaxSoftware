@@ -1,0 +1,14 @@
+{
+  "symbols": {
+    "_start": 2147483648,
+    "guest_code_page": 2147487744,
+    "guest_data_page": 2147495936,
+    "gpt_l0": 2147520512,
+    "control_store": 2147487752,
+    "control_done": 2147487756,
+    "faulting_load": 2147487764,
+    "faulting_store": 2147487780,
+    "pass": 2147484416,
+    "fail": 2147484412
+  }
+}

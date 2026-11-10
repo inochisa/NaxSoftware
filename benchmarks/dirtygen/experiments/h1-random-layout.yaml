@@ -1,0 +1,7 @@
+# Existing single-hart firmware layout, not an experiment execution plan.
+addresses:
+  data_start: 0x80004000
+  dirty_log_buffers: 0x80005000
+  tracked_data: 0x80006000
+  gpt: 0x80204000
+code_page_bytes: 4096

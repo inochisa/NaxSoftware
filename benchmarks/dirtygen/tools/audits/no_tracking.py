@@ -17,7 +17,6 @@ from tools.audits import mc_boot
 from tools.audits import wp_epoch as wp_audit
 from tools.audits import wp_epoch_timing as timing_audit
 from tools.shared import provenance as phase4
-from tools.campaigns import wp_epoch_gate as gate
 from tools.shared import input_files as files
 
 
@@ -37,10 +36,6 @@ class Selection:
     shdlt: Path
 
 
-SINGLE = (("unique", 1, 0), ("unique", 8, 4),
-          ("unique", 32, 8), ("unique", 128, 12),
-          ("repeat", 1, 16), ("repeat", 8, 20),
-          ("repeat", 128, 24), ("repeat", 4096, 28))
 WORKLOAD_ID = {"private-strong": 0, "private-weak": 1, "same-pte": 2}
 FORBIDDEN_SYMBOLS = (
     "dirtygen_perf_wp_trap_entry", "dirtygen_perf_wp_trap_dispatch",
@@ -49,35 +44,10 @@ FORBIDDEN_SYMBOLS = (
 )
 
 
-def matrix_paths(root: Path) -> list[Selection]:
-    result = []
-    for workload, value, config in SINGLE:
-        marker = "p" if workload == "unique" else "o"
-        new = root / files.template("elf.wp_no_tracking_single_dir", workload=workload,
-                                    marker=marker, value=value) / \
-            files.value("elf.wp_no_tracking_single")
-        result.append(Selection(
-            "single", workload, value, 1, config, new,
-            root / files.template("elf.wp_single_dir", version="v2", workload=workload,
-                                  marker=marker, value=value, backend="wp-dirty") /
-            files.value("elf.wp_v2_single"),
-            root / files.template("elf.wp_single_dir", version="v2", workload=workload,
-                                  marker=marker, value=value, backend="shdlt") /
-            files.value("elf.wp_v2_single")))
-    for harts in (1, 2, 4):
-        for workload in WORKLOAD_ID:
-            new = root / files.template("elf.wp_no_tracking_mc_dir", harts=harts,
-                                        workload=workload) / \
-                files.value("elf.wp_no_tracking_mc")
-            result.append(Selection(
-                "mc", workload, None, harts, None, new,
-                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
-                                      workload=workload, backend="wp-dirty") /
-                files.value("elf.wp_v2_mc"),
-                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
-                                      workload=workload, backend="shdlt") /
-                files.value("elf.wp_v2_mc")))
-    return result
+def matrix_paths(root: Path, objects: list[dict]) -> list[Selection]:
+    return [Selection(**{**row, **{key: root / row[key]
+                                  for key in ("no_tracking", "wp", "shdlt")}})
+            for row in objects]
 
 
 def audit_single_selection(elf: Path, expected: int) -> dict[str, Any]:
@@ -168,78 +138,26 @@ def audit_artifact(selection: Selection) -> dict[str, Any]:
         "workload": selection.workload, "value": selection.value,
         "hart_count": selection.hart_count,
         "no_tracking_elf": str(selection.no_tracking),
-        "no_tracking_elf_sha256": gate.sha256(selection.no_tracking),
-        "wp_elf_sha256": gate.sha256(selection.wp),
-        "shdlt_elf_sha256": gate.sha256(selection.shdlt),
         **reference, "address_layout": layouts[0], "selection": select,
         "epoch_symbols": audit_absent_epoch_symbols(selection.no_tracking),
         "fence_i": fence_i,
     }
 
 
-def audit_historical_candidates(path: Path,
-                                artifacts: list[dict[str, Any]]) -> dict[str, Any]:
-    document = json.loads(path.read_text())
-    candidates = document.get("candidates")
-    if document.get("candidate_count") != 17 or not isinstance(candidates, list) \
-            or len(candidates) != 17:
-        raise AuditError("Phase-1 B0 candidate set is not the frozen 17 entries")
-    current = {(row["profile"], row["workload"], row["value"],
-                row["hart_count"]): row for row in artifacts}
-    decisions = []
-    for candidate in candidates:
-        key = (candidate["profile"], candidate["workload"].lower(),
-               candidate["value"], candidate["hart_count"])
-        if key not in current:
-            raise AuditError(f"historical B0 candidate has no new peer {key}")
-        if candidate["workload_code_sha256"] == \
-                current[key]["workload_sha256"]:
-            raise AuditError(
-                f"historical candidate unexpectedly matches the v2 guest {key}")
-        reasons = ["FULL_GUEST_PAYLOAD_MISMATCH"]
-        if candidate["profile"] == "single":
-            reasons.append("V2_GUEST_BOUNDARY_CONTRACT_MISSING")
-            if candidate["config_id"] not in (0, 16):
-                reasons.append("VALUE_OPERAND_ENCODING_MISMATCH")
-        elif candidate["timed_window_sha256"] != \
-                current[key]["timed_window_sha256"]:
-            reasons.append("TIMED_WINDOW_MISMATCH")
-        decisions.append({
-            "profile": candidate["profile"],
-            "workload": candidate["workload"],
-            "value": candidate["value"],
-            "hart_count": candidate["hart_count"],
-            "historical_elf": candidate["elf"],
-            "historical_elf_sha256": candidate["elf_sha256"],
-            "historical_status": candidate["status"],
-            "decision": "REJECTED_NOT_IDENTICAL",
-            "reasons": reasons,
-        })
-    return {"status": "PASS", "candidate_count": len(decisions),
-            "accepted": 0, "rejected": len(decisions),
-            "policy": "NO_HYBRID_IMPORT", "decisions": decisions}
-
-
-def audit_matrix(root: Path, candidates: Path) -> dict[str, Any]:
-    artifacts = [audit_artifact(selection) for selection in matrix_paths(root)]
-    if len(artifacts) != 17:
-        raise AuditError("NO_TRACKING matrix is incomplete")
-    historical = audit_historical_candidates(candidates, artifacts)
-    return {
-        "schema": "shdlt-dirtygen-no-tracking-static-audit-v1",
-        "status": "PASS", "artifact_count": len(artifacts),
-        "historical_candidates": historical, "artifacts": artifacts,
-    }
+def audit_matrix(root: Path, objects: list[dict]) -> dict[str, Any]:
+    artifacts = [audit_artifact(selection) for selection in matrix_paths(root, objects)]
+    return {"schema": "shdlt-dirtygen-no-tracking-static-audit-v1",
+            "status": "PASS", "artifact_count": len(artifacts), "artifacts": artifacts}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--matrix-root", type=Path, required=True)
-    parser.add_argument("--candidates", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        document = audit_matrix(args.matrix_root, args.candidates)
+        document = audit_matrix(args.root, files.read(args.inputs)["objects"])
         payload = json.dumps(document, indent=2, sort_keys=True) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)

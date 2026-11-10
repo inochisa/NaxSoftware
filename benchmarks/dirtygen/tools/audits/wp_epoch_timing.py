@@ -28,10 +28,6 @@ SELECTION_MAGIC = {
 }
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def audit_selection_bytes(data: bytes, profile: str) -> dict[str, Any]:
     if len(data) != 64:
         raise AuditError(f"{profile} selection is not 64 bytes")
@@ -218,8 +214,7 @@ def audit_pair(wp: Path, shdlt: Path, v1_wp: Path, v1_shdlt: Path,
         if current_ranges != old_ranges:
             raise AuditError(f"v2 changes v1 code windows: {elf}")
         per_elf.append({"backend": backend, "elf": str(elf),
-                        "elf_sha256": sha256(elf),
-                        "v1_elf": str(old), "v1_elf_sha256": sha256(old),
+                        "v1_elf": str(old),
                         **current_ranges, "ordered_reader": reader,
                         "selection": audit_selection(elf, profile),
                         "phase": phase, "fault_path": fault})
@@ -228,60 +223,20 @@ def audit_pair(wp: Path, shdlt: Path, v1_wp: Path, v1_shdlt: Path,
             "artifacts": per_elf}
 
 
-def matrix_paths(root: Path) -> list[tuple[str, str, Path, Path, Path, Path]]:
-    result = []
-    for workload, values, marker in (("unique", (1, 8, 32, 128), "p"),
-                                     ("repeat", (1, 8, 128, 4096), "o")):
-        for value in values:
-            result.append((
-                "single", workload,
-                root / files.template("elf.wp_single_dir", version="v2", workload=workload,
-                                      marker=marker, value=value, backend="wp-dirty") /
-                files.value("elf.wp_v2_single"),
-                root / files.template("elf.wp_single_dir", version="v2", workload=workload,
-                                      marker=marker, value=value, backend="shdlt") /
-                files.value("elf.wp_v2_single"),
-                root / files.template("elf.wp_single_dir", version="v1", workload=workload,
-                                      marker=marker, value=value, backend="wp-dirty") /
-                files.value("elf.wp_v1_single"),
-                root / files.template("elf.wp_single_dir", version="v1", workload=workload,
-                                      marker=marker, value=value, backend="shdlt") /
-                files.value("elf.wp_v1_single")))
-    for harts in (1, 2, 4):
-        for workload in ("private-strong", "private-weak", "same-pte"):
-            result.append((
-                "mc", workload,
-                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
-                                      workload=workload, backend="wp-dirty") /
-                files.value("elf.wp_v2_mc"),
-                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
-                                      workload=workload, backend="shdlt") /
-                files.value("elf.wp_v2_mc"),
-                root / files.template("elf.wp_mc_dir", version="v1", harts=harts,
-                                      workload=workload, backend="wp-dirty") /
-                files.value("elf.wp_v1_mc"),
-                root / files.template("elf.wp_mc_dir", version="v1", harts=harts,
-                                      workload=workload, backend="shdlt") /
-                files.value("elf.wp_v1_mc")))
-    return result
-
-
-def audit_matrix(root: Path) -> list[dict[str, Any]]:
-    result = [audit_pair(wp, shdlt, old_wp, old_shdlt, profile, workload)
-              for profile, workload, wp, shdlt, old_wp, old_shdlt
-              in matrix_paths(root)]
-    if len(result) != 17:
-        raise AuditError("v2 audit matrix is incomplete")
-    return result
+def audit_matrix(root: Path, pairs: list[dict]) -> list[dict[str, Any]]:
+    return [audit_pair(root / pair["wp"], root / pair["shdlt"],
+                       root / pair["v1_wp"], root / pair["v1_shdlt"],
+                       pair["profile"], pair["workload"]) for pair in pairs]
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--matrix-root", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        matrix = audit_matrix(args.matrix_root)
+        matrix = audit_matrix(args.root, files.read(args.inputs)["pairs"])
         result = {"schema": "shdlt-dirtygen-wp-timing-static-audit-v2",
                   "status": "PASS", "matrix_pairs": len(matrix),
                   "elf_count": len(matrix) * 2, "matrix": matrix}

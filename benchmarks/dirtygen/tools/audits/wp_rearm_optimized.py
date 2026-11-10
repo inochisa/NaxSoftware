@@ -24,17 +24,11 @@ class AuditError(RuntimeError):
     pass
 
 
-VALUES = (1, 8, 32, 128)
-BACKENDS = ("wp-dirty", "shdlt")
 UNSUPPORTED_BITMANIP = {
     "clz", "clzw", "ctz", "ctzw", "cpop", "cpopw", "max", "maxu",
     "min", "minu", "orc.b", "rev8", "rol", "rolw", "ror", "rori",
     "roriw", "rorw", "sext.b", "sext.h", "zext.h",
 }
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def audit_optimized_selection_bytes(data: bytes, profile: str,
@@ -145,46 +139,34 @@ def audit_monotonic_rearm_block(block: str) -> dict[str, Any]:
     }
 
 
-def _elf(root: Path, value: int, backend: str, optimized: bool) -> Path:
-    marker = "-rearm-opt" if optimized else ""
-    folder = root / files.template("elf.wp_measurement_single_dir", suffix=marker,
-                                   workload="unique", marker="p", value=value,
-                                   backend=backend)
-    return folder / files.value("elf.wp_optimized_single" if optimized else
-                                "elf.wp_measurement_single")
-
-
-def audit_mc_smoke(elf: Path, legacy_root: Path) -> dict[str, Any]:
-    legacy = (legacy_root /
-              files.template("elf.wp_measurement_mc_dir", suffix="", harts=1,
-                             workload="private-strong", backend="wp-dirty") /
-              files.value("elf.wp_measurement_mc"))
+def audit_mc_smoke(elf: Path, legacy: Path, workload: str, backend: str) -> dict[str, Any]:
     if not elf.is_file() or not legacy.is_file():
         raise AuditError("missing optimized/legacy MC smoke ELF")
     if any("ctz" in name for name in functional.symbols(elf)):
         raise AuditError("optimized MC smoke contains a ctz helper")
-    ranges = timing.paired_range_hash(elf, "mc", "private-strong")
-    if ranges != timing.paired_range_hash(legacy, "mc", "private-strong"):
+    ranges = timing.paired_range_hash(elf, "mc", workload)
+    if ranges != timing.paired_range_hash(legacy, "mc", workload):
         raise AuditError("optimized MC smoke changes the guest/timed window")
     return {
-        "status": "PASS", "elf": str(elf), "elf_sha256": sha256(elf),
-        "selection": audit_optimized_selection(elf, "mc", "wp-dirty"),
+        "status": "PASS", "elf": str(elf),
+        "selection": audit_optimized_selection(elf, "mc", backend),
         "ranges": ranges,
         "rearm": audit_monotonic_rearm_block(functional.function_disassembly(
             elf, "dirtygen_wp_rearm_from_bitmap")),
     }
 
 
-def audit_matrix(optimized_root: Path, legacy_root: Path,
-                 mc_smoke: Path | None = None) -> dict[str, Any]:
+def audit_matrix(root: Path, configurations: list[dict],
+                 mc_smoke: dict | None = None) -> dict[str, Any]:
     artifacts = []
     reference_rearm = None
-    for value in VALUES:
+    for config in configurations:
+        value = config["value"]
         pair_ranges = []
         pair_layouts = []
-        for backend in BACKENDS:
-            optimized = _elf(optimized_root, value, backend, True)
-            legacy = _elf(legacy_root, value, backend, False)
+        for backend in ("wp-dirty", "shdlt"):
+            optimized = root / config["optimized"][backend]
+            legacy = root / config["legacy"][backend]
             if not optimized.is_file() or not legacy.is_file():
                 raise AuditError(f"missing optimized/legacy ELF for {value}/{backend}")
             symbols = functional.symbols(optimized)
@@ -218,8 +200,8 @@ def audit_matrix(optimized_root: Path, legacy_root: Path,
             artifacts.append({
                 "status": "PASS", "profile": "single", "workload": "unique",
                 "value": value, "backend": backend, "elf": str(optimized),
-                "elf_sha256": sha256(optimized), "legacy_elf": str(legacy),
-                "legacy_elf_sha256": sha256(legacy), "selection":
+                "legacy_elf": str(legacy),
+                "selection":
                 audit_optimized_selection(optimized, "single", backend),
                 "ranges": ranges, "layout": layout, "rearm": rearm,
                 "rearm_disassembly_sha256": signature,
@@ -234,20 +216,21 @@ def audit_matrix(optimized_root: Path, legacy_root: Path,
         "rearm_impl": "MONOTONIC_WORD", "artifacts": artifacts,
     }
     if mc_smoke is not None:
-        result["mc_target_smoke"] = audit_mc_smoke(mc_smoke, legacy_root)
+        result["mc_target_smoke"] = audit_mc_smoke(
+            root / mc_smoke["optimized"], root / mc_smoke["legacy"],
+            mc_smoke["workload"], mc_smoke["backend"])
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--optimized-root", type=Path, required=True)
-    parser.add_argument("--legacy-root", type=Path, required=True)
-    parser.add_argument("--mc-smoke", type=Path)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        result = audit_matrix(args.optimized_root, args.legacy_root,
-                              args.mc_smoke)
+        plan = files.read(args.inputs)
+        result = audit_matrix(args.root, plan["configurations"], plan.get("mc_smoke"))
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)

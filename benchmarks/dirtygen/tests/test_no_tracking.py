@@ -120,11 +120,6 @@ class NoTrackingStaticAuditTest(unittest.TestCase):
         with self.assertRaises(audit.AuditError):
             audit.audit_mc_selection_bytes(data[:-1], 4, "same-pte")
 
-    def test_matrix_has_exactly_seventeen_artifacts(self) -> None:
-        rows = audit.matrix_paths(Path("build"))
-        self.assertEqual(len(rows), 17)
-        self.assertEqual(sum(row.profile == "single" for row in rows), 8)
-        self.assertEqual(sum(row.profile == "mc" for row in rows), 9)
 
 
 class NoTrackingRunnerTest(unittest.TestCase):

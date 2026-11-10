@@ -516,13 +516,12 @@ perf-wp-epoch-v2-measurement-rearm-opt:
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
 
 prepare-h1-random-inputs:
+	@test -n "$(RANDOM_INPUT_PLAN)" || { echo "RANDOM_INPUT_PLAN is required"; exit 2; }
 	@test ! -e "$(RANDOM_INPUT_ROOT)" || { \
 		echo "refusing to overwrite $(RANDOM_INPUT_ROOT)"; exit 2; }
 	mkdir -p $(dir $(RANDOM_INPUT_ROOT))
 	python3 tools/inputs/h1_random_sequences.py \
-		--output-root $(RANDOM_INPUT_ROOT)
-	python3 tools/audits/h1_random_sequences.py \
-		--input-root $(RANDOM_INPUT_ROOT)
+		--inputs $(RANDOM_INPUT_PLAN) --output-root $(RANDOM_INPUT_ROOT)
 
 perf-wp-random-epoch:
 	@case "$(RANDOM_PATTERN)" in uniform_random|round_robin_burst|random_burst) ;; \
@@ -699,7 +698,7 @@ test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 	$<
 
 test-wp-epoch-tools:
-	python3 -m unittest -v tests.test_wp_epoch \
+	python3 -m unittest -v tests.test_audit_inputs tests.test_wp_epoch \
 		tests.test_wp_single_oracle \
 		tests.test_wp_epoch_timing \
 		tests.test_wp_epoch_compare \

@@ -3,12 +3,18 @@
 
 import sys
 import unittest
+import copy
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tools.analysis.shdlt_contention import AttributionError, parse_trace, summarize
-from tools.reporting.perf_mc import HART_STRIDE, LOG_BASE, PTE_BASE, TRACKED_GPA
+from tools.shared.input_files import read
+
+CASE = read(Path(__file__).parent / "data/audits/contention.yaml")
+LAYOUT = CASE["layout"]
+HART_STRIDE, LOG_BASE, PTE_BASE, TRACKED_GPA = (
+    LAYOUT["hart_stride"], LAYOUT["log_base"], CASE["pte_base"], LAYOUT["tracked_gpa"])
 
 
 def fixture():
@@ -51,9 +57,36 @@ def fixture():
 
 
 class ContentionTests(unittest.TestCase):
+    def test_relocated_layout_and_other_winner(self):
+        doc, events = copy.deepcopy(fixture())
+        layout = dict(LAYOUT, log_base=LAYOUT["log_base"] + 0x1000000)
+        for index in (0, 1):
+            moved = {}
+            for (hart, source, attempt), event in events[index].items():
+                event["hart"] = 1 - hart
+                if index == 0:
+                    event["address"] = layout["log_base"] + (1 - hart) * layout["hart_stride"]
+                moved[(1 - hart, source, attempt)] = event
+            events[index].clear()
+            events[index].update(moved)
+        stores = Counter()
+        for (hart, address, width, value, error), count in events[2][0].items():
+            if address == LOG_BASE + hart * HART_STRIDE:
+                address = layout["log_base"] + (1 - hart) * layout["hart_stride"]
+            stores[(1 - hart, address, width, value, error)] = count
+        events[2][0] = stores
+        for event in events[3][0]:
+            event["hart"] = 1 - event["hart"]
+        for hart in doc["samples"][0]["harts"]:
+            hart["hart"] = 1 - hart["hart"]
+        row = summarize(doc, events, layout)[0]
+        self.assertEqual(row["valid_log_commits"], 1)
+        self.assertEqual(row["superseded_physical_writes"], 1)
+        self.assertEqual(row["per_hart"][1]["valid_log_commits"], 1)
+
     def test_confirmed_loser_and_valid_prefix(self):
         doc, events = fixture()
-        row = summarize(doc, events)[0]
+        row = summarize(doc, events, LAYOUT)[0]
         self.assertEqual((row["physical_log_write_attempts"],
                           row["physical_log_write_successes"],
                           row["valid_log_commits"],
@@ -66,7 +99,7 @@ class ContentionTests(unittest.TestCase):
     def test_old_trace_does_not_invent_request_acceptance(self):
         doc, events = fixture()
         events = (*events[:3], defaultdict(list), events[4], False)
-        row = summarize(doc, events)[0]
+        row = summarize(doc, events, LAYOUT)[0]
         self.assertIsNone(row["physical_log_write_attempts"])
         self.assertIsNone(row["same_pte_cas_contention"])
         self.assertEqual(row["pte_cas_attempts"], 2)  # Existing HPM handshake counter.
@@ -74,14 +107,14 @@ class ContentionTests(unittest.TestCase):
     def test_causal_mismatch_without_request_overlap_is_not_contention(self):
         doc, events = fixture()
         events[1][(1, 1, 1)]["accepted_cycle"] = 13
-        row = summarize(doc, events)[0]
+        row = summarize(doc, events, LAYOUT)[0]
         self.assertEqual(row["same_pte_cas_mismatch"], 1)
         self.assertEqual(row["same_pte_cas_contention"], 0)
 
     def test_unknown_mismatch_is_not_asserted_as_contention(self):
         doc, events = fixture()
         events[1][(1, 1, 1)]["observed"] = 0x157
-        row = summarize(doc, events)[0]
+        row = summarize(doc, events, LAYOUT)[0]
         self.assertEqual(row["same_pte_cas_contention"], 0)
         self.assertEqual(row["same_pte_unknown_mismatch"], 1)
 
@@ -89,25 +122,25 @@ class ContentionTests(unittest.TestCase):
         doc, events = fixture()
         del events[2][0][(0, LOG_BASE, 8, TRACKED_GPA, 0)]
         with self.assertRaises(AttributionError):
-            summarize(doc, events)
+            summarize(doc, events, LAYOUT)
 
     def test_unproven_multiple_drain_is_not_silently_summed(self):
         doc, events = fixture()
         doc["samples"][0]["harts"][0]["idx_before"] = 1
         with self.assertRaises(AttributionError):
-            summarize(doc, events)
+            summarize(doc, events, LAYOUT)
 
     def test_pending_prewrite_cannot_pass_final_drain(self):
         doc, events = fixture()
         events[0][(1, 1, 1)]["states"] = ["pending"]
         with self.assertRaises(AttributionError):
-            summarize(doc, events)
+            summarize(doc, events, LAYOUT)
 
     def test_mismatch_cannot_publish_index(self):
         doc, events = fixture()
         doc["samples"][0]["harts"][1]["idx_delta"] = 1
         with self.assertRaises(AttributionError):
-            summarize(doc, events)
+            summarize(doc, events, LAYOUT)
 
     def test_log_failure_is_not_a_pte_update(self):
         doc, events = fixture()
@@ -121,7 +154,7 @@ class ContentionTests(unittest.TestCase):
         events[3].clear()
         events = (*events[:5], False)
         doc["samples"][0]["harts"][1]["pte_cas_attempts"] = 0
-        row = summarize(doc, events)[0]
+        row = summarize(doc, events, LAYOUT)[0]
         self.assertEqual(row["physical_log_write_failures"], 1)
         self.assertEqual(row["pte_cas_success_d01"], 1)
 
@@ -138,7 +171,7 @@ class ContentionTests(unittest.TestCase):
         doc["samples"][0]["harts"][0]["d_transitions"] = 0
         doc["samples"][0]["harts"][1]["pte_cas_attempts"] = 0
         events = (*events[:5], False)
-        row = summarize(doc, events)[0]
+        row = summarize(doc, events, LAYOUT)[0]
         self.assertEqual(row["cas_error_after_prewrite"], 1)
         self.assertEqual(row["valid_log_commits"], 0)
         self.assertEqual(row["physical_log_write_successes"], 1)
@@ -150,8 +183,8 @@ class ContentionTests(unittest.TestCase):
                       "rv mmu update-accept 0 1 10 0000000082010000 8 0000000000000000 0000000000010000 1 0\n",
                       "rv mmu update-redo 0 1 11 0\n",
                       "rv commit 0 0000000000000104 00000013\n"]
-        result = parse_trace(lines, {"dirtygen_perf_mc_epoch_start": 0x100,
-                                     "dirtygen_perf_mc_epoch_end": 0x104}, 1)
+        result = parse_trace(lines, {"start": 0x100,
+                                     "end": 0x104}, 1, 6)
         self.assertTrue(result[-1])
         self.assertEqual(sum(value for key, value in result[4].items() if isinstance(key, int)), 6)
 
@@ -160,8 +193,8 @@ class ContentionTests(unittest.TestCase):
                  "rv mmu update-accept 0 1 10 0000000082010000 8 0000000000000000 0000000000010000 1 0\n",
                  "rv mmu update-accept 0 1 11 0000000082010000 8 0000000000000000 0000000000010000 1 0\n"]
         with self.assertRaises(AttributionError):
-            parse_trace(lines, {"dirtygen_perf_mc_epoch_start": 0x100,
-                                "dirtygen_perf_mc_epoch_end": 0x104}, 1)
+            parse_trace(lines, {"start": 0x100,
+                                "end": 0x104}, 1, 6)
 
     def test_cas_request_redo_is_not_a_terminal_attempt(self):
         lines = []
@@ -172,16 +205,16 @@ class ContentionTests(unittest.TestCase):
                       "rv mmu update-accept 0 1 12 0000000081005080 8 0000000000000057 00000000000000d7 1 1\n",
                       f"rv mmu pte-cas 0 1 {sample + 1} 13 0000000081005080 8 0000000000000057 00000000000000d7 0000000000000057 0 1\n",
                       "rv commit 0 0000000000000104 00000013\n"]
-        result = parse_trace(lines, {"dirtygen_perf_mc_epoch_start": 0x100,
-                                     "dirtygen_perf_mc_epoch_end": 0x104}, 1)
+        result = parse_trace(lines, {"start": 0x100,
+                                     "end": 0x104}, 1, 6)
         self.assertEqual(result[4][(0, "cas")], 1)
         self.assertEqual(result[1][(0, 1, 1)]["accepted_cycle"], 12)
 
     def test_malformed_accept_is_not_downgraded_to_old_trace(self):
         with self.assertRaises(AttributionError):
             parse_trace(["rv mmu update-accept malformed\n"],
-                        {"dirtygen_perf_mc_epoch_start": 0x100,
-                         "dirtygen_perf_mc_epoch_end": 0x104}, 1)
+                        {"start": 0x100,
+                         "end": 0x104}, 1, 6)
 
 
 if __name__ == "__main__":

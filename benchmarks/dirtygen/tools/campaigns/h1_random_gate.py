@@ -140,6 +140,7 @@ def freeze_inputs(repo: Path, output: Path, phase2_dir: Path,
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
             audited = static.audit_elf(target, frozen, backend)
+            audited["elf_sha256"] = sha256(target)
             for field in ("elf_sha256", "guest_sha256", "timed_window_sha256",
                           "sequence_sha256", "selection", "addresses"):
                 if audited[field] != reference[field]:

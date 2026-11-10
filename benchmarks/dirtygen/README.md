@@ -371,29 +371,26 @@ RVLS callback fixtures and offline protocol checkers remain available as
 source/helpers. Their compilation and execution must also be explicit tasks;
 they are not launched by the executor as an implicit prerequisite.
 
-## Frozen validation audit
+## Independent audits
 
-The versioned audit manifest freezes the completed correctness and performance
-campaign inputs without committing their ignored build products.  From the
-VexiiRiscv repository root, reproduce the audit with:
+Audits inspect explicitly selected artifacts; they do not reproduce a historical
+campaign, verify repository HEADs, build firmware or run a simulator. Historical
+results remain in [SHDLT_VALIDATION_AUDIT.md](SHDLT_VALIDATION_AUDIT.md); its
+commands belong to its recorded revision, not the current CLI.
 
-```bash
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/audits/shdlt_validation.py \
-  --manifest ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_validation_inputs.json \
-  --output-dir ext/NaxSoftware/benchmarks/dirtygen/build/campaign/shdlt-validation-audit
+From `benchmarks/dirtygen`:
+
+```sh
+python3 -m tools.audits.shdlt_validation --inputs /path/to/lifecycles.yaml --root /path/to/trace-root --output /path/to/result.json
+python3 -m tools.audits.wp_epoch --inputs /path/to/pairs.yaml --root /path/to/elf-root --output /path/to/static.json
 ```
 
-The command refuses an existing output directory and atomically creates
-`audit.json`, `audit.csv`, and `audit.md`.  It validates repository and gitlink
-provenance, all frozen ELF hashes, the fresh 52-run correctness matrix,
-CAS-loser attribution, RVLS smoke lifecycle closure, paired performance
-comparisons, Phase-4 reference equality, and schedule-stability categories.
-Every consumed file is SHA256-hashed and contributes to one deterministic
-evidence digest.  The committed [SHDLT_VALIDATION_AUDIT.md](SHDLT_VALIDATION_AUDIT.md)
-is the human-readable snapshot for that digest, including observed correctness
-event totals, attribution lifecycles, campaign provenance, sample counts, and
-paired-cycle medians.  Generated JSON/CSV outputs and campaign data remain
-ignored.
+The lifecycle report has `scope=PHYSICAL_LIFECYCLE_ONLY`. It is not a complete
+correctness, architectural attribution or performance verdict. Use the independent
+contention/ISA trace checks for those event relations. File inventory/hash checking
+is a separate `tools.audits.files` command. See [experiments/README.md](experiments/README.md)
+for the data contracts. Output JSON and experiment traces are generated artifacts;
+unit fixtures under `tests/data/` are versioned synthetic inputs.
 
 ## Dirty-log buffer boundary coverage
 

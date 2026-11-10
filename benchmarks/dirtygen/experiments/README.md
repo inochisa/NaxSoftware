@@ -87,3 +87,36 @@ H1 random另外显式提供input JSON路径，内容是已生成的meta/oracle/b
 WP原生记录直接处理，不再把measurement转为v2、再转为v1或用零填充未采集检查。固件已经通过status及明确错误字段报告的canonical/PTE/data、fault accounting、同步和计时错误，只检查实际错误信号；不重复构造器内部的算术验证。记录身份、完整性、数值格式及未采集状态仍在外部输入边界检查。没有对应固件错误信号的trace归属、物理/架构分离及SHDLT MC instret契约保留独立检查。
 
 旧reporting CLI全部退役，不再把console解析与ELF/trace审计串联。Make的report/perf-report/perf-mc-report使用PARSE_INPUTS及PARSE_ROOT显式数据。stored-report重复校验已从random campaign及分析调用处删除；独立分析仍可核对计时公式，后续审计/比较阶段不在此完成。
+
+## 独立输入与审计（阶段5）
+
+输入生成和独立oracle分别调用，不再由Make串联。`prepare-h1-random-inputs`只生成，必须提供`RANDOM_INPUT_PLAN`；不会顺带输出oracle。
+
+```sh
+python3 -m tools.inputs.h1_random_sequences --inputs /path/to/sequences.yaml --output-root /path/to/new-inputs
+python3 -m tools.audits.h1_random_sequences --inputs /path/to/sequences.yaml --input-root /path/to/new-inputs
+```
+
+`sequences`是显式case列表，每项为directory、pattern、workload_seed、simulation_seed、tracked_pages、operations和burst_x_uniform_integer。不按固定seed集合扩展矩阵，不读取时间或当前源码hash。目录名不编码语义。输入内容digest仍是固件descriptor所需的序列身份，不是整目录文件完整性认证。oracle从实际数组独立重算dirty set、last-write及实际连续段，并核对原始burst展开；不以生成器汇总字段作为答案。
+
+本轮两word oracle支持最多128页；host数据的其他合法规模不代表现有固件target已支持新参数。输入数据不自动改变固件ABI。descriptor emitter只映射选定身份，不重新读数组或验证hash；文件核验另行执行。
+
+ELF审计器使用`--inputs DATA --root ROOT --output FILE`，只读取既有ELF，可调用nm/objdump，不构建或仿真：
+
+| 模块 | 数据 |
+|---|---|
+| audits.wp_epoch | pairs列表：profile/workload/wp/shdlt |
+| audits.wp_epoch_timing | pairs列表另含v1_wp/v1_shdlt |
+| audits.wp_measurement | configurations列表：profile/workload/value，以及measurement、validated两组backend→ELF路径 |
+| audits.wp_rearm_optimized | configurations列表：value，以及optimized、legacy两组backend→ELF路径；可选mc_smoke给出optimized/legacy/workload/backend |
+| audits.no_tracking | objects列表：profile/workload/value/hart_count/config_id/no_tracking/wp/shdlt |
+
+这里backend路径键是`wp-dirty`和`shdlt`。pair本身的语义要求两者齐全，但不要求17组、34个artifact或特定页数集合。NO_TRACKING不再重新证明历史B0候选被拒绝。输出保留结构比较所用code-window/规范化指令digest；不生成整ELF文件清单hash，后者由files工具独立负责。
+
+`audits.h1_random_elf`使用`--elf ELF --input NORMALIZED_INPUT --contract LAYOUT --backend BACKEND --output FILE`。INPUT为已有meta及sequence_sha256等描述，不重读历史输入目录。LAYOUT含addresses映射及code_page_bytes；现有布局示例为h1-random-layout.yaml。固定selection magic、真实SD解码、trap/AMO/HFENCE和ABI符号约定仍由代码检查，不能通过数据关闭。
+
+`audits.shdlt_validation`现在只接受traces列表（每项trace及可选expected统计子集），检查physical lifecycle。自然竞争不要提供固定winner/attempt预期；合成受控fixture才使用精确计数。它不会核验历史HEAD、重复读取性能comparison或创建统一历史报告。输出scope明确为PHYSICAL_LIFECYCLE_ONLY，不声称CAS↔架构store归属已通过。
+
+`analysis.shdlt_contention --inputs DATA --root ROOT --output DIR`独立接收samples、trace、hart_count、boundaries.start/end及layout（tracked_gpa/log_base/hart_stride/tracked_pages）。边界PC来自用户选定ELF的符号，不通过时间猜测epoch。按实际sample数量检查完整区间；pending/错误归属/错误slot仍失败，没有accept事件时保留NOT_COLLECTED语义，mismatch不自动等于并发竞争。输出目录中的JSON/CSV均为生成产物。
+
+测试使用版本化合成数组/trace/符号数据，不依赖ignored历史构建目录；实际ELF未提供时不会启动隐式构建。旧campaign的历史加载接口尚供阶段6分析迁移使用；它们不是上述新审计CLI，不代表全库历史耦合已经消除。

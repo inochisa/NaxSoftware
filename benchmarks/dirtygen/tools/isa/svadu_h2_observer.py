@@ -1,20 +1,13 @@
 #!/usr/bin/env python3
-"""Build and run the independent-Svadu H2 shared-PTE observer fixture."""
+"""Inspect the independent-Svadu H2 observer trace."""
 
 from __future__ import annotations
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import argparse
-import hashlib
-import json
-import os
 from pathlib import Path
-import shutil
-import subprocess
 import sys
-import time
 from tools.shared import input_files as files
 
 
@@ -22,27 +15,11 @@ SCRIPT = Path(__file__).resolve()
 DIRTYGEN = SCRIPT.parents[2]
 ROOT = SCRIPT.parents[6]
 SOURCE = files.path("isa.h2_observer_source", DIRTYGEN)
-EXPECTED_SPIKE = "5df977d98bc2e1bff1269b59c616fef5e8d87eeb"
-EXPECTED_RVLS = "8948950fd1a0f544eeee5dbd4752c4dd493e88e3"
 SYMBOLS = (
     "_start", "guest_code_page", "guest_data_page", "sync_page", "gpt_l0",
     "observer_initial_load", "writer_store", "observer_readback_load",
     "observer_store", "pass", "fail",
 )
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def git_head(path: Path) -> str:
-    return subprocess.check_output(
-        ["git", "-C", str(path), "rev-parse", "HEAD"], text=True
-    ).strip()
 
 
 def symbols_from_nm(output: str) -> dict[str, int]:
