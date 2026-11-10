@@ -53,20 +53,20 @@ src/dirtygen_perf_mc_epoch.c  multi-hart dirty-epoch coordinator
 src/dirtygen_epoch.c          shared scan/log normalization and D-bit rearm
 src/dirty_log_check.c    exact GPA-set checking
 src/dirty_log_random.c   deterministic reference pattern
-tools/reporting/dirtygen_report.py ABI v4/v5 parser and validator
-tools/reporting/phase1_report.py   Phase-1 report validator
-tools/reporting/phase6_report.py   Phase-6 report validator
-tools/reporting/dirtygen_perf_report.py  performance validator and CSV/JSON exporter
-tools/campaigns/run_dirtygen_perf.py     reproducible single-run campaign driver
-tools/analysis/dirtygen_perf_compare.py paired B0--B3 comparison and robust statistics
+tools/reporting/core_abi.py ABI v4/v5 parser and validator
+tools/reporting/fault_atomicity.py   Phase-1 report validator
+tools/reporting/implicit_vs_pte.py   Phase-6 report validator
+tools/reporting/perf.py  performance validator and CSV/JSON exporter
+tools/campaigns/perf.py     reproducible single-run campaign driver
+tools/analysis/perf_compare.py paired B0--B3 comparison and robust statistics
 tools/{reporting,campaigns,analysis,audits,inputs,isa,trace,shared}/
                         current tools grouped by use; no old-path wrappers
-tests/test_dirtygen_report.py
-tests/test_phase1_report.py
-tests/test_phase6_report.py
-tests/test_dirtygen_perf_report.py
-tests/test_dirtygen_perf_campaign.py
-tests/test_dirtygen_perf_compare.py
+tests/test_report.py
+tests/test_fault_atomicity.py
+tests/test_implicit_vs_pte.py
+tests/test_perf_report.py
+tests/test_perf_campaign.py
+tests/test_perf_compare.py
 ```
 
 No source, header, linker script, or make fragment outside this directory is
@@ -203,7 +203,7 @@ Validate a captured full or smoke console and generate raw plus measured-only
 CSV/JSON outputs with:
 
 ```bash
-python3 tools/reporting/dirtygen_perf_report.py console.log \
+python3 tools/reporting/perf.py console.log \
   --suite smoke --schedule-id S0 \
   --output-dir build/campaign/example/report
 make perf-report LOG=console.log PERF_SUITE=smoke PERF_SCHEDULE=S0
@@ -217,7 +217,7 @@ not use cycle values or relative performance as correctness predicates.
 Inspect a reproducible campaign command without building or running anything:
 
 ```bash
-python3 tools/campaigns/run_dirtygen_perf.py \
+python3 tools/campaigns/perf.py \
   --suite smoke --mode rvls --schedule-id S0 --seed 2 --dry-run
 ```
 
@@ -232,7 +232,7 @@ metadata, and trace source paths include both schedule and seed.
 The isolated suite starts exactly one config/baseline in a fresh process:
 
 ```bash
-python3 tools/campaigns/run_dirtygen_perf.py \
+python3 tools/campaigns/perf.py \
   --suite isolated --mode architecture --config-id 12 \
   --experiment-id unique128-isolation --isolation-block-id I0 --seed 2
 ```
@@ -270,7 +270,7 @@ directory; a missing or stale tracer is a campaign failure.
 Generate paired B0--B3 comparisons from one or more successful campaigns:
 
 ```bash
-python3 tools/analysis/dirtygen_perf_compare.py \
+python3 tools/analysis/perf_compare.py \
   --input build/campaign/run/report/samples.json \
           build/campaign/run/metadata.json \
   --output-dir build/campaign/run/comparison
@@ -304,7 +304,7 @@ selection at a time for 1, 2, or 4 harts:
 make perf-mc PERF_MC_HARTS=2 \
   PERF_MC_WORKLOAD=private-weak PERF_MC_BASELINE=3
 
-python3 tools/campaigns/run_dirtygen_perf_mc.py \
+python3 tools/campaigns/perf_mc.py \
   --hart-count 2 --workload private-weak --baseline B3 \
   --isolation-block-id I0 --experiment-id example \
   --mode architecture --seed 2 --dry-run
@@ -317,7 +317,7 @@ buffer, and cache-line-sized command slot. Hart 0 owns page-table preparation,
 post-run validation, and UART output; barriers and local `HFENCE.GVMA`s remain
 outside the guest counter window.
 
-`dirtygen_perf_mc_report.py` validates the firmware oracle and uses ABI-v2 HS
+`perf_mc.py` validates the firmware oracle and uses ABI-v2 HS
 sample-epoch symbols to attribute raw physical logger lifecycles to a hart and
 sample. A known hart/source/attempt identity owns its terminal event, even if
 that event is outside the narrower retired timing window. It never assigns an epoch from `INDEX` or a logger-address
@@ -333,7 +333,7 @@ B2/B3:
 ```bash
 make perf-mc-prefilled PERF_MC_HARTS=4 PERF_MC_BASELINE=3
 
-python3 tools/campaigns/run_dirtygen_perf_mc.py \
+python3 tools/campaigns/perf_mc.py \
   --hart-count 4 --workload prefilled-same-pte --baseline B3 \
   --isolation-block-id I0 --experiment-id prefilled-example \
   --mode rvls --seed 2 --dry-run
@@ -352,7 +352,7 @@ records a separate SHA256 for the exact timed-window bytes.
 Fresh-process MC campaigns are compared with the dedicated tool:
 
 ```bash
-python3 tools/analysis/dirtygen_perf_mc_compare.py \
+python3 tools/analysis/perf_mc_compare.py \
   --input RUN/report/samples.json RUN/metadata.json \
   --input OTHER/report/samples.json OTHER/metadata.json \
   --output-dir build/campaign/mc-comparison
@@ -401,10 +401,10 @@ and RVLS scopes. `--resume` is accepted only when that fingerprint and the
 entire schedule still match:
 
 ```bash
-python3 tools/campaigns/run_dirtygen_perf_mc_phase3.py \
+python3 tools/campaigns/perf_mc_matrix.py \
   --phase rvls-gate --experiment-id phase3-20260908 --jobs 3
 
-python3 tools/campaigns/run_dirtygen_perf_mc_phase3.py \
+python3 tools/campaigns/perf_mc_matrix.py \
   --phase architecture --experiment-id phase3-20260908-architecture --jobs 6
 ```
 
@@ -421,14 +421,14 @@ export RISCV_PATH=/usr RISCV_NAME=riscv64-elf MARCH=rv64gc MABI=lp64d
 export SPINAL_VERILATOR_FLAGS='--threads 4'
 PERF_MC_CAMPAIGN_ROOT=build/campaign/dirtygen-perf-mc-phase3/paper-contention-new
 
-python3 tools/campaigns/prepare_dirtygen_perf_mc_phase3.py prepare \
+python3 tools/campaigns/perf_mc_matrix_inputs.py prepare \
   --phase architecture --experiment-id paper-contention-new --seed 2 \
   --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT"
-python3 tools/campaigns/run_dirtygen_perf_mc_phase3.py \
+python3 tools/campaigns/perf_mc_matrix.py \
   --phase architecture --experiment-id paper-contention-new --seed 2 \
   --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT" \
   --prepared-inputs "$PERF_MC_CAMPAIGN_ROOT/prepared-inputs.json"
-python3 tools/campaigns/prepare_dirtygen_perf_mc_phase3.py verify \
+python3 tools/campaigns/perf_mc_matrix_inputs.py verify \
   --output-root "$PERF_MC_CAMPAIGN_ROOT"
 ```
 
@@ -458,7 +458,7 @@ reported as incomplete verification, never as an architectural failure.
 The RVLS callback minimum is independent of RTL simulation:
 
 ```bash
-python3 tools/isa/run_rvls_pte_cas_minimal.py
+python3 tools/isa/rvls_pte_cas_minimal.py
 ```
 
 It covers a full-width mismatch retry, observer refresh, software-epoch state
@@ -475,7 +475,7 @@ campaign inputs without committing their ignored build products.  From the
 VexiiRiscv repository root, reproduce the audit with:
 
 ```bash
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/audits/shdlt_validation_audit.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/audits/shdlt_validation.py \
   --manifest ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_validation_inputs.json \
   --output-dir ext/NaxSoftware/benchmarks/dirtygen/build/campaign/shdlt-validation-audit
 ```
@@ -512,9 +512,9 @@ fault metadata, and buffer-sentinel invariants.
 ## Report validation
 
 ```bash
-python3 tools/reporting/dirtygen_report.py /path/to/simulation.log --format table
-python3 tools/reporting/dirtygen_report.py /path/to/simulation.log --format csv
-python3 tools/reporting/dirtygen_report.py /path/to/simulation.log --format json
+python3 tools/reporting/core_abi.py /path/to/simulation.log --format table
+python3 tools/reporting/core_abi.py /path/to/simulation.log --format csv
+python3 tools/reporting/core_abi.py /path/to/simulation.log --format json
 make test-report
 ```
 
@@ -538,10 +538,10 @@ Do not refresh the old binary manifest or overwrite its ELF files.
 From the VexiiRiscv root (run the simulator commands sequentially):
 
 ```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_shdlt_isa.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/shdlt_isa.py \
   --verify-legacy --stress \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/families-new
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_shdlt_isa_mc.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/shdlt_isa_mc.py \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/mc-new
 python3 -m unittest discover -s ext/NaxSoftware/benchmarks/dirtygen/tests \
   -t ext/NaxSoftware/benchmarks/dirtygen
@@ -594,7 +594,7 @@ closure and preserves the original failed manifest. Analyze that closure without
 simulation, console replay or ELF rebuilding, using a fresh output directory:
 
 ```sh
-python3 tools/analysis/analyze_dirtygen_h1_random_phase5.py \
+python3 tools/analysis/h1_random.py \
   --output build/wp-dirty/h1-random-burst-v1-20261010/comparison-new
 ```
 

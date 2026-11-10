@@ -6,7 +6,7 @@ import unittest
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from tools.isa.run_svadu_h2_observer import validate_trace  # noqa: E402
+from tools.isa.svadu_h2_observer import validate_trace  # noqa: E402
 
 
 SYMBOLS = {

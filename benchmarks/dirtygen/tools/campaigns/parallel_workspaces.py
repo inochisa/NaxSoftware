@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from tools.campaigns.run_dirtygen_perf import now, write_metadata
+from tools.campaigns.perf import now, write_metadata
 
 
 def run_dynamic_batch(batch: list[Any], maximum_jobs: int,

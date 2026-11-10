@@ -8,8 +8,8 @@ from pathlib import Path
 DIRTYGEN = Path(__file__).resolve().parents[1]
 NAX = DIRTYGEN.parents[1]
 sys.path.insert(0, str(DIRTYGEN / "tools"))
-from tools.reporting import shdlt_isa_report as isa
-from tools.isa import run_shdlt_isa as runner
+from tools.reporting import shdlt_isa as isa
+from tools.isa import shdlt_isa as runner
 sys.path.insert(0, str(NAX / "benchmarks/cache_tlb_shdlt/tests"))
 sys.path.insert(0, str(NAX / "baremetal/multicore_race_shdlt/tests"))
 from test_ctc_report import transcript

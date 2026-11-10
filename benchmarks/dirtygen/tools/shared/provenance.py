@@ -7,8 +7,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from tools.audits import audit_dirtygen_wp_epoch as static_audit
-from tools.campaigns import run_dirtygen_wp_epoch_gate as gate
+from tools.audits import wp_epoch as static_audit
+from tools.campaigns import wp_epoch_gate as gate
 
 
 class ProvenanceError(RuntimeError):

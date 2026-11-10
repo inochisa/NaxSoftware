@@ -519,9 +519,9 @@ prepare-h1-random-inputs:
 	@test ! -e "$(RANDOM_INPUT_ROOT)" || { \
 		echo "refusing to overwrite $(RANDOM_INPUT_ROOT)"; exit 2; }
 	mkdir -p $(dir $(RANDOM_INPUT_ROOT))
-	python3 tools/inputs/generate_dirtygen_h1_random_sequences.py \
+	python3 tools/inputs/h1_random_sequences.py \
 		--output-root $(RANDOM_INPUT_ROOT)
-	python3 tools/audits/audit_dirtygen_h1_random_sequences.py \
+	python3 tools/audits/h1_random_sequences.py \
 		--input-root $(RANDOM_INPUT_ROOT)
 
 perf-wp-random-epoch:
@@ -669,11 +669,11 @@ buffer-boundary-stress:
 		BOUNDARY_MC_HARTS=$(BOUNDARY_MC_HARTS) BOUNDARY_MC_PROFILE=3 all
 
 test-buffer-mc-report:
-	python3 -m unittest -v tests.test_dirtygen_buffer_mc_report
+	python3 -m unittest -v tests.test_buffer_mc_report
 
 test-buffer-boundary-report:
-	python3 -m unittest -v tests.test_dirtygen_buffer_boundary_report \
-		tests.test_dirtygen_buffer_stress_phase4
+	python3 -m unittest -v tests.test_buffer_boundary_report \
+		tests.test_buffer_stress
 
 HOST_CC ?= cc
 
@@ -699,33 +699,33 @@ test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 	$<
 
 test-wp-epoch-tools:
-	python3 -m unittest -v tests.test_dirtygen_wp_epoch \
-		tests.test_dirtygen_wp_single_oracle \
-		tests.test_dirtygen_wp_epoch_timing \
-		tests.test_dirtygen_wp_epoch_compare \
-		tests.test_dirtygen_wp_mc_accounting \
-		tests.test_dirtygen_wp_measurement \
-		tests.test_dirtygen_wp_validation_overhead \
-		tests.test_dirtygen_wp_rearm_optimized \
-		tests.test_dirtygen_wp_rearm_optimization \
-		tests.test_dirtygen_wp_epoch_regression_matrix
+	python3 -m unittest -v tests.test_wp_epoch \
+		tests.test_wp_single_oracle \
+		tests.test_wp_epoch_timing \
+		tests.test_wp_epoch_compare \
+		tests.test_wp_mc_accounting \
+		tests.test_wp_measurement \
+		tests.test_wp_validation_overhead \
+		tests.test_wp_rearm_optimized \
+		tests.test_wp_rearm_optimization \
+		tests.test_wp_epoch_regression_matrix
 
 test-wp-epoch-comparison:
-	python3 -m unittest -v tests.test_dirtygen_wp_epoch_compare
+	python3 -m unittest -v tests.test_wp_epoch_compare
 
 test-no-tracking-tools:
-	python3 -m unittest -v tests.test_dirtygen_no_tracking
+	python3 -m unittest -v tests.test_no_tracking
 
 test-h1-random-tools:
-	python3 -m unittest -v tests.test_dirtygen_h1_random_sequences \
-		tests.test_dirtygen_h1_random_firmware_tools \
-		tests.test_dirtygen_h1_random_gate \
-		tests.test_dirtygen_h1_random_phase4 \
-		tests.test_dirtygen_h1_random_phase5 \
-		tests.test_dirtygen_h1_random_ptw_tlb
+	python3 -m unittest -v tests.test_h1_random_sequences \
+		tests.test_h1_random_firmware_tools \
+		tests.test_h1_random_gate \
+		tests.test_h1_random_campaign \
+		tests.test_h1_random_analysis \
+		tests.test_h1_random_ptw_tlb
 
 test-epoch-tools:
-	python3 -m unittest -v tests.test_dirtygen_epoch_report
+	python3 -m unittest -v tests.test_epoch_report
 
 build/epoch-host-test/dirtygen_epoch_common_test: \
 		src/dirtygen_epoch.c tests/dirtygen_epoch_common_test.c \
@@ -824,8 +824,8 @@ $(BUILD_DIR)/%.o: src/%.S | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -MMD -MP -c $< -o $@
 
 ifneq ($(filter $(SUITE),perf-wp-random-epoch perf-wp-random-no-tracking),)
-$(BUILD_DIR)/dirtygen_random_input.h: $(RANDOM_INPUT_DIR)/input.json $(RANDOM_SEQUENCE_BIN) tools/inputs/prepare_dirtygen_h1_random_input.py | $(BUILD_DIR)
-	python3 tools/inputs/prepare_dirtygen_h1_random_input.py \
+$(BUILD_DIR)/dirtygen_random_input.h: $(RANDOM_INPUT_DIR)/input.json $(RANDOM_SEQUENCE_BIN) tools/inputs/h1_random_input.py | $(BUILD_DIR)
+	python3 tools/inputs/h1_random_input.py \
 		--input-dir $(RANDOM_INPUT_DIR) --pattern $(RANDOM_PATTERN) \
 		--seed $(RANDOM_WORKLOAD_SEED) --output $@
 
@@ -838,12 +838,12 @@ $(BUILD_DIR):
 
 report:
 	@test -n "$(LOG)" || { echo "usage: make report LOG=/path/to/log"; exit 2; }
-	python3 tools/reporting/dirtygen_report.py "$(LOG)" --format table
+	python3 tools/reporting/core_abi.py "$(LOG)" --format table
 
 perf-report:
 	@test -n "$(LOG)" || { echo "usage: make perf-report LOG=/path/to/log PERF_SUITE=full|smoke|sensitivity [PERF_SCHEDULE=legacy|S0|S1|S2|S3]"; exit 2; }
 	@test -n "$(PERF_SUITE)" || { echo "PERF_SUITE must be full, smoke, or sensitivity"; exit 2; }
-	python3 tools/reporting/dirtygen_perf_report.py "$(LOG)" \
+	python3 tools/reporting/perf.py "$(LOG)" \
 		--suite "$(PERF_SUITE)" \
 		--schedule-id "$(or $(PERF_SCHEDULE),legacy)" --format table
 
@@ -851,36 +851,36 @@ perf-mc-report:
 	@test -n "$(LOG)" || { echo "usage: make perf-mc-report LOG=/path/to/console TRACE=/path/to/tracer ELF=/path/to/elf PERF_MC_HARTS=1|2|4 PERF_MC_WORKLOAD=private-strong|private-weak|same-pte|prefilled-same-pte PERF_MC_BASELINE=B0|B1|B2|B3"; exit 2; }
 	@test -n "$(TRACE)" || { echo "TRACE is required"; exit 2; }
 	@test -n "$(ELF)" || { echo "ELF is required"; exit 2; }
-	python3 tools/reporting/dirtygen_perf_mc_report.py "$(LOG)" \
+	python3 tools/reporting/perf_mc.py "$(LOG)" \
 		--hart-count "$(PERF_MC_HARTS)" --workload "$(PERF_MC_WORKLOAD)" \
 		--baseline "$(PERF_MC_BASELINE)" --tracer "$(TRACE)" --elf "$(ELF)"
 
 test-report:
-	python3 -m unittest -v tests/test_dirtygen_report.py
+	python3 -m unittest -v tests/test_report.py
 
 test-phase1-report:
-	python3 -m unittest -v tests/test_phase1_report.py
+	python3 -m unittest -v tests/test_fault_atomicity.py
 
 test-phase6-report:
-	python3 -m unittest -v tests/test_phase6_report.py
+	python3 -m unittest -v tests/test_implicit_vs_pte.py
 
 test-perf-report:
-	python3 -m unittest -v tests/test_dirtygen_perf_report.py
+	python3 -m unittest -v tests/test_perf_report.py
 
 test-perf-campaign:
-	python3 -m unittest -v tests/test_dirtygen_perf_campaign.py
+	python3 -m unittest -v tests/test_perf_campaign.py
 
 test-perf-compare:
-	python3 -m unittest -v tests/test_dirtygen_perf_compare.py
+	python3 -m unittest -v tests/test_perf_compare.py
 
 test-perf-mc-report:
-	python3 -m unittest -v tests/test_dirtygen_perf_mc_report.py
+	python3 -m unittest -v tests/test_perf_mc_report.py
 
 test-perf-mc-campaign:
-	python3 -m unittest -v tests/test_dirtygen_perf_mc_campaign.py
+	python3 -m unittest -v tests/test_perf_mc_campaign.py
 
 test-perf-mc-compare:
-	python3 -m unittest -v tests/test_dirtygen_perf_mc_compare.py
+	python3 -m unittest -v tests/test_perf_mc_compare.py
 
 .PHONY: test-isa-consistency
 test-isa-consistency:
