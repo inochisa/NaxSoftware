@@ -62,7 +62,7 @@ END_FIELDS = v2.END_FIELDS
 
 def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
                     context: str) -> None:
-    v2._require_schema(record, expected, context)
+    v1._require_schema(record, expected, context, uncollected=NOT_COLLECTED_FIELDS)
 
 
 def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
@@ -119,36 +119,8 @@ def _require_not_collected(record: dict[str, Any], context: str) -> None:
                 f"{record[field]!r}")
 
 
-def _v2_record(record: dict[str, Any], fields: tuple[str, ...]) \
-        -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for name in fields:
-        if name == "rearm_errors":
-            result[name] = record["rearm_function_errors"]
-        elif name == "fault_pte_errors":
-            result[name] = record["fault_pte_state_errors"]
-        elif name in ("fault_sepc_errors", "register_errors"):
-            result[name] = 0
-        else:
-            result[name] = record[name]
-    return result
 
 
-def _v2_document(document: dict[str, Any], profile: str) -> dict[str, Any]:
-    begin = dict(document["begin"] or {})
-    begin.pop("validation_profile", None)
-    begin.pop("measurement_schema", None)
-    sample_fields = (v2.SINGLE_SAMPLE_FIELDS if profile == "single"
-                     else v2.MC_SAMPLE_FIELDS)
-    return {
-        "begin": begin or None,
-        "samples": [_v2_record(row, sample_fields)
-                    for row in document["samples"]],
-        "harts": [_v2_record(row, v2.MC_HART_FIELDS)
-                  for row in document["harts"]],
-        "end": dict(document["end"]) if document["end"] else None,
-        "order": list(document["order"]),
-    }
 
 
 def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
@@ -177,16 +149,11 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
         _require_not_collected(row, f"measurement hart {ordinal}")
 
     validated = v2.validate_console(
-        _v2_document(document, profile), profile, workload, value, harts,
-        backend)
-    grouped: dict[int, list[dict[str, Any]]] = {i: [] for i in range(RUNS)}
-    for row in document["harts"]:
-        grouped[row["sample"]].append(_normalize_record(row))
+        document, profile, workload, value, harts, backend)
     samples = []
-    for ordinal, row in enumerate(document["samples"]):
+    for row in validated["samples"]:
         normalized = _normalize_record(row)
-        normalized["harts"] = sorted(grouped[ordinal],
-                                     key=lambda item: item["hart"])
+        normalized["harts"] = [_normalize_record(hart) for hart in row["harts"]]
         samples.append(normalized)
     normalized_begin = dict(begin)
     return {
@@ -216,45 +183,5 @@ def trace_not_collected(samples: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("console", type=Path)
-    parser.add_argument("--profile", choices=("single", "mc"), required=True)
-    parser.add_argument("--workload", choices=tuple(WORKLOADS), required=True)
-    parser.add_argument("--value", type=int)
-    parser.add_argument("--hart-count", type=int, required=True)
-    parser.add_argument("--backend", choices=tuple(BACKENDS), required=True)
-    trace_group = parser.add_mutually_exclusive_group(required=True)
-    trace_group.add_argument("--tracer", type=Path)
-    trace_group.add_argument("--without-trace", action="store_true")
-    parser.add_argument("--elf", type=Path, required=True)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args(argv)
-    try:
-        with args.console.open() as stream:
-            parsed = parse_console(stream, args.profile)
-        samples = validate_console(parsed, args.profile, args.workload,
-                                   args.value, args.hart_count, args.backend)
-        if args.without_trace:
-            trace = trace_not_collected(samples)
-        else:
-            with args.tracer.open(errors="replace") as stream:
-                trace = check_trace(stream, samples, args.elf)
-        result = {"schema": "shdlt-dirtygen-wp-measurement-report-v1",
-                  "status": "PASS", "validation_profile": "measurement",
-                  "samples": samples, "trace": trace}
-        payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(payload)
-        else:
-            sys.stdout.write(payload)
-        return 0
-    except (OSError, ReportError) as error:
-        print(f"dirtygen WP measurement report: FAIL: {error}",
-              file=sys.stderr)
-        return 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

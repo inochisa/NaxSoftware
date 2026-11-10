@@ -1,0 +1,8 @@
+{
+  "fields": [
+    "status", "missing", "extra", "invalid_log_entries", "reserved_bit_errors",
+    "index_errors", "initial_pte_errors", "pte_errors", "data_errors",
+    "control_errors", "rearm_function_errors", "timing_errors",
+    "fault_gpa_errors", "fault_pte_state_errors", "logger_event_errors"
+  ]
+}

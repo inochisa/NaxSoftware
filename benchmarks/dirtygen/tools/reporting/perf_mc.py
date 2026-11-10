@@ -628,43 +628,5 @@ def write_outputs(report: McReport, output_dir: Path, trace_report: dict[str, An
         (output_dir / "trace-report.json").write_text(json.dumps(trace_report, indent=2, sort_keys=True) + "\n")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("console", type=Path)
-    parser.add_argument("--hart-count", type=int, choices=(1, 2, 4), required=True)
-    parser.add_argument("--workload", choices=("private-strong", "private-weak", "same-pte", "prefilled-same-pte"), required=True)
-    parser.add_argument("--baseline", choices=BASELINES, required=True)
-    parser.add_argument("--tracer", type=Path)
-    parser.add_argument("--elf", type=Path)
-    parser.add_argument("--output-dir", type=Path)
-    args = parser.parse_args(argv)
-    if (args.tracer is None) != (args.elf is None): parser.error("--tracer and --elf must be supplied together")
-    try:
-        with args.console.open(errors="replace") as stream: report = parse_lines(stream)
-        workload = args.workload.replace("-", "_").upper()
-        report.validate(args.hart_count, workload, args.baseline)
-        trace_report = None
-        if args.tracer:
-            symbols = symbol_values(args.elf)
-            guest = symbols["dirtygen_perf_mc_guest_start"]
-            try:
-                with args.tracer.open(errors="replace") as stream:
-                    trace_report = check_trace(stream, report, symbols["dirtygen_perf_mc_timed_start"] - guest,
-                                               symbols["dirtygen_perf_mc_timed_end"] - guest,
-                                               symbols["dirtygen_perf_mc_epoch_start"], symbols["dirtygen_perf_mc_epoch_end"])
-            except ReportError as error:
-                trace_report = {"schema": "shdlt-dirtygen-perf-mc-trace-report-v2",
-                                "status": "INCOMPLETE", "error": str(error),
-                                "architecture_status": "PASS"}
-                if args.output_dir: write_outputs(report, args.output_dir, trace_report)
-                print(f"MC firmware PASS; implementation diagnostic incomplete: {error}", file=sys.stderr)
-                return 2
-        if args.output_dir: write_outputs(report, args.output_dir, trace_report)
-        print(f"dirtygen perf mc: PASS harts={args.hart_count} workload={workload} baseline={args.baseline} samples=6 measured=5")
-        return 0
-    except (OSError, ReportError, ValueError) as error:
-        print(f"dirtygen perf mc report error: {error}", file=sys.stderr); return 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

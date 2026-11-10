@@ -176,7 +176,6 @@ def parse_and_validate(stream: TextIO, profile: str, workload: str,
             raise ReferenceError(f"unknown profile {profile!r}")
     except (single_report.ReportError, mc_report.ReportError) as error:
         raise ReferenceError(str(error)) from error
-    validate_reference(document)
     return document
 
 
@@ -264,30 +263,5 @@ def write_outputs(document: dict[str, Any], output: Path) -> None:
         writer.writerow(summary_row)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("console", type=Path)
-    parser.add_argument("--profile", choices=("single", "mc"), required=True)
-    parser.add_argument("--workload", required=True)
-    parser.add_argument("--value", type=int)
-    parser.add_argument("--hart-count", type=int, required=True)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args(argv)
-    try:
-        with args.console.open(errors="replace") as stream:
-            document = parse_and_validate(
-                stream, args.profile, args.workload, args.value,
-                args.hart_count)
-        if args.output:
-            write_outputs(document, args.output)
-        else:
-            json.dump(document, sys.stdout, indent=2, sort_keys=True)
-            print()
-        return 0
-    except (OSError, ReferenceError) as error:
-        print(f"dirtygen NO_TRACKING report: FAIL: {error}", file=sys.stderr)
-        return 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

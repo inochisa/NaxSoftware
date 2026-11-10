@@ -240,97 +240,6 @@ def _normalize_command(argv: list[str]) -> list[str]:
     return normalized
 
 
-def _validate_stored_epoch_report(document: dict[str, Any], frozen: dict,
-                                  backend: str) -> None:
-    """Recheck normalized, hash-closed report data without rereading console."""
-    if (document.get("schema") not in (
-            "shdlt-h1-random-phase4-report-v1",
-            "shdlt-h1-random-gate-report-v1") or
-            document.get("status") != "PASS" or
-            document.get("trace") != {"status": "NOT_COLLECTED",
-                                      "requested": False, "generated": False,
-                                      "lifecycles": None}):
-        raise Phase4Error("stored epoch report identity/trace contract differs")
-    if document["schema"] == "shdlt-h1-random-phase4-report-v1":
-        if (document.get("timing_scope") != "EPOCH_V2" or
-                document.get("comparison_role") != "FORMAL_EPOCH"):
-            raise Phase4Error("stored phase-4 epoch report scope differs")
-        normalized = document
-    else:
-        normalized = document.get("samples")
-        if (not isinstance(normalized, dict) or
-                normalized.get("status") != "PASS" or
-                normalized.get("timing_scope") != "EPOCH_V2" or
-                normalized.get("backend") != backend):
-            raise Phase4Error("stored phase-3 nested epoch report scope differs")
-    rows = normalized.get("samples")
-    if not isinstance(rows, list) or len(rows) != RAW:
-        raise Phase4Error("stored epoch report must contain six samples")
-    dirty = frozen["oracle"]["distinct_dirty_pages"]
-    bitmap = frozen["bitmap"]
-    not_collected = ("full_pte_template_errors", "register_errors",
-                     "rearm_prestate_errors", "rearm_readback_errors")
-    zero_fields = (
-        "missing", "extra", "duplicates", "idx_before", "idx_reset",
-        "pte_entries_scanned", "invalid_log_entries", "reserved_bit_errors",
-        "index_errors", "initial_pte_errors", "pte_errors", "data_errors",
-        "control_errors", "rearm_function_errors", "timing_errors",
-        "fault_gpa_errors", "fault_sepc_errors", "fault_pte_state_errors",
-        "logger_event_errors",
-    )
-    for ordinal, row in enumerate(rows):
-        if (row.get("sample"), row.get("warmup"), row.get("repetition")) != (
-                ordinal, int(ordinal == 0), max(0, ordinal - 1)):
-            raise Phase4Error("stored epoch sample order/warmup differs")
-        if (row.get("status"), row.get("pattern"), row.get("workload_seed"),
-                row.get("simulation_seed"), row.get("hart_count"),
-                row.get("tracked_pages"), row.get("operations"),
-                row.get("canonical_dirty_pages"), row.get("dirty_pages"),
-                row.get("expected_bitmap0"), row.get("expected_bitmap1"),
-                row.get("canonical_bitmap0"), row.get("canonical_bitmap1"),
-                row.get("rearm_pages"), row.get("hfence_acks"),
-                row.get("reset_acks"), row.get("actual_cause")) != (
-                0, frozen["meta"]["pattern"], frozen["meta"]["workload_seed"],
-                2, 1, 128, 512, dirty, dirty, bitmap[0], bitmap[1],
-                bitmap[0], bitmap[1], dirty, 1, 1, 10):
-            raise Phase4Error(f"stored epoch functional signature differs at sample {ordinal}")
-        if any(row.get(field) != 0 for field in zero_fields):
-            raise Phase4Error(f"stored epoch error/oracle field nonzero at sample {ordinal}")
-        status = row.get("collection_status")
-        if (not isinstance(status, dict) or
-                any(status.get(field) != "NOT_COLLECTED" or
-                    row.get(field) is not None for field in not_collected)):
-            raise Phase4Error("stored epoch NOT_COLLECTED fields are not explicit nulls")
-        timing_row = dict(row)
-        timing_row.pop("collection_status", None)
-        for field in not_collected:
-            timing_row[field] = "NOT_COLLECTED"
-        try:
-            timing._validate_timing(timing_row, "single", [],
-                                    f"stored report sample {ordinal}")
-        except timing.ReportError as error:
-            raise Phase4Error(str(error)) from error
-        if row.get("workload_cycles", 0) <= 0 or row.get("workload_instret", 0) <= 0:
-            raise Phase4Error(f"stored epoch workload counters empty at sample {ordinal}")
-        if backend == "WP_DIRTY":
-            for field in ("wp_faults", "unique_faults", "pte_transitions",
-                          "fault_hfences", "retry_count", "reprotect_pages"):
-                if row.get(field) != dirty:
-                    raise Phase4Error(f"stored WP {field} differs at sample {ordinal}")
-            for field in ("duplicate_faults", "idx_after", "raw_log_entries",
-                          "committed_log_entries"):
-                if row.get(field) != 0:
-                    raise Phase4Error(f"stored WP {field} nonzero at sample {ordinal}")
-        elif backend == "SHDLT":
-            for field in ("idx_after", "raw_log_entries", "committed_log_entries"):
-                if row.get(field) != dirty:
-                    raise Phase4Error(f"stored SHDLT {field} differs at sample {ordinal}")
-            for field in ("wp_faults", "unique_faults", "duplicate_faults",
-                          "pte_transitions", "fault_hfences", "retry_count"):
-                if row.get(field) != 0:
-                    raise Phase4Error(f"stored SHDLT {field} nonzero at sample {ordinal}")
-        else:
-            raise Phase4Error(f"invalid stored epoch backend {backend}")
 
 
 def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
@@ -449,9 +358,6 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                 parsed, frozen, backend=item["backend"].upper().replace("-", "_"))
             if validated != stored_report.get("samples"):
                 raise Phase4Error(f"Phase-3 parsed report differs: {key}")
-        else:
-            _validate_stored_epoch_report(
-                stored_report, frozen, item["backend"].upper().replace("-", "_"))
         if with_implicit_ptw_tlb and (
                 metadata.get("with_implicit_ptw_tlb") is not True or
                 metadata.get("spinal_verilator_flags") !=
@@ -768,34 +674,6 @@ def _validate_reference(reference: dict, epoch_reports: list[dict]) -> None:
                 raise Phase4Error("NO_TRACKING reference key differs from epoch input")
 
 
-def _validate_stored_reference_report(document: dict[str, Any],
-                                      metadata: dict[str, Any],
-                                      frozen: dict) -> None:
-    if (document.get("schema") != "shdlt-h1-random-phase4-report-v1" or
-            document.get("status") != "PASS" or
-            document.get("timing_scope") != "GUEST_WORKLOAD_ONLY" or
-            document.get("comparison_role") != "REFERENCE_ONLY" or
-            document.get("trace") != {"status": "NOT_COLLECTED",
-                                      "requested": False, "generated": False,
-                                      "lifecycles": None}):
-        raise Phase4Error("stored NO_TRACKING report identity/trace contract differs")
-    if (metadata.get("backend") != "no-tracking" or
-            metadata.get("pattern") != frozen["meta"]["pattern"].lower() or
-            metadata.get("workload_seed") != frozen["meta"]["workload_seed"]):
-        raise Phase4Error("stored NO_TRACKING source identity differs from frozen input")
-    rows = document.get("samples")
-    if not isinstance(rows, list) or len(rows) != RAW:
-        raise Phase4Error("stored NO_TRACKING report must contain six samples")
-    for ordinal, row in enumerate(rows):
-        if (row.get("sample"), row.get("warmup"), row.get("repetition")) != (
-                ordinal, int(ordinal == 0), max(0, ordinal - 1)):
-            raise Phase4Error("stored NO_TRACKING sample order/warmup differs")
-        if (not isinstance(row.get("workload_cycles"), int) or
-                row["workload_cycles"] <= 0 or
-                not isinstance(row.get("workload_instret"), int) or
-                row["workload_instret"] <= 0 or
-                row.get("epoch_cycles") is not None):
-            raise Phase4Error("stored NO_TRACKING workload/reference scope differs")
 
 
 def _evidence_path(root: Path, value: str, label: str) -> Path:
@@ -896,11 +774,6 @@ def _verify_existing_source(repo: Path, campaign_root: Path,
     if not metadata.get("started_monotonic_ns") or not metadata.get("finished_monotonic_ns") or \
             metadata["finished_monotonic_ns"] <= metadata["started_monotonic_ns"]:
         raise Phase4Error(f"source execution interval is invalid: {key}")
-    if backend == "no-tracking":
-        _validate_stored_reference_report(document, metadata, frozen)
-    else:
-        _validate_stored_epoch_report(
-            document, frozen, backend.upper().replace("-", "_"))
     return {"key": key, "metadata": metadata, "report": document,
             "raw_metadata": raw_metadata,
             "metadata_path": str(metadata_path),

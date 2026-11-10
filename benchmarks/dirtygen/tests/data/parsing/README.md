@@ -1,5 +1,10 @@
-# 固定合成UART fixture
+# Console parser fixtures
 
-measurement.txt是已有measurement单hartREPEAT/8测试输入的固定序列化快照，不是实测结果。原fixture的字段值来自test_wp_single_oracle、test_wp_epoch_timing和test_wp_measurement；这里只在迁移时展开一次，测试运行时不再调用这些构造器或从生产schema补字段。
+These versioned files are synthetic protocol examples, not experimental results.
+`protocols.json` supplies protocol selection, expected identity/counts and selected
+output assertions to the same parser. `firmware-errors.json` selects actual error
+fields for failure tests. Random input metadata (including its synthetic digest)
+is a fixture, not a newly sampled workload or a claim of file integrity.
 
-expected.json单独给出已知结果：workload=10；discover=3、normalize=4、harvest=7；rearm=5、HFENCE=6、reset=7、resume=8、quiesce=2，因此pause=35、epoch=45。canonical为页0；每sample一次WP fault。它不由被测parser生成。
+Tests never build firmware or run a simulator. File integrity, ELF/trace audits
+and performance statistics remain separate operations.

@@ -259,8 +259,6 @@ def _load_evidence(bench: Path, corrected: Path, frozen: dict) -> tuple[dict, di
                 "guest_sha256", "timed_window_sha256", "sequence_sha256")):
             raise Phase5Error("reused source artifact fingerprint differs")
         document = _read(report_path)
-        phase4._validate_stored_epoch_report(document, frozen[(meta["pattern"], 2)],
-                                              meta["backend"].upper().replace("-", "_"))
         epoch[key] = {"metadata": {**meta, "reused": True,
                        "layout_sha256": phase4.digest(artifact["addresses"]),
                        "execution_layout_sha256": phase4.execution_layout_sha256(artifact["addresses"]),

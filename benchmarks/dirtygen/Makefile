@@ -836,24 +836,9 @@ endif
 $(BUILD_DIR):
 	mkdir -p $@
 
-report:
-	@test -n "$(LOG)" || { echo "usage: make report LOG=/path/to/log"; exit 2; }
-	python3 tools/reporting/core_abi.py "$(LOG)" --format table
-
-perf-report:
-	@test -n "$(LOG)" || { echo "usage: make perf-report LOG=/path/to/log PERF_SUITE=full|smoke|sensitivity [PERF_SCHEDULE=legacy|S0|S1|S2|S3]"; exit 2; }
-	@test -n "$(PERF_SUITE)" || { echo "PERF_SUITE must be full, smoke, or sensitivity"; exit 2; }
-	python3 tools/reporting/perf.py "$(LOG)" \
-		--suite "$(PERF_SUITE)" \
-		--schedule-id "$(or $(PERF_SCHEDULE),legacy)" --format table
-
-perf-mc-report:
-	@test -n "$(LOG)" || { echo "usage: make perf-mc-report LOG=/path/to/console TRACE=/path/to/tracer ELF=/path/to/elf PERF_MC_HARTS=1|2|4 PERF_MC_WORKLOAD=private-strong|private-weak|same-pte|prefilled-same-pte PERF_MC_BASELINE=B0|B1|B2|B3"; exit 2; }
-	@test -n "$(TRACE)" || { echo "TRACE is required"; exit 2; }
-	@test -n "$(ELF)" || { echo "ELF is required"; exit 2; }
-	python3 tools/reporting/perf_mc.py "$(LOG)" \
-		--hart-count "$(PERF_MC_HARTS)" --workload "$(PERF_MC_WORKLOAD)" \
-		--baseline "$(PERF_MC_BASELINE)" --tracer "$(TRACE)" --elf "$(ELF)"
+report perf-report perf-mc-report:
+	@test -n "$(PARSE_INPUTS)" -a -n "$(PARSE_ROOT)" || { echo "usage: make report PARSE_INPUTS=/path/to/plan.yaml PARSE_ROOT=/path/to/workspace"; exit 2; }
+	python3 -m tools.reporting.parse --inputs "$(PARSE_INPUTS)" --root "$(PARSE_ROOT)"
 
 test-report:
 	python3 -m unittest -v tests/test_report.py

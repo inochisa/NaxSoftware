@@ -105,38 +105,8 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
     return result
 
 
-def _legacy_sample(sample: dict[str, Any], fields: tuple[str, ...]) -> dict[str, Any]:
-    combined_harvest = sum(_integer(sample, name, "v2 sample") for name in (
-        "discover_cycles", "normalize_cycles", "rearm_cycles",
-        "hfence_cycles", "backend_reset_cycles"))
-    result: dict[str, Any] = {}
-    for field in fields:
-        if field == "clear_d_cycles":
-            result[field] = sample["rearm_cycles"]
-        elif field == "harvest_cycles":
-            result[field] = combined_harvest
-        else:
-            result[field] = sample[field]
-    return result
 
 
-def _legacy_document(document: dict[str, Any], profile: str) -> dict[str, Any]:
-    begin = dict(document["begin"] or {})
-    if begin:
-        begin["abi"] = 1
-        begin = {name: begin[name] for name in
-                 (v1.SINGLE_BEGIN_FIELDS if profile == "single"
-                  else v1.MC_BEGIN_FIELDS)}
-    sample_fields = (v1.SINGLE_SAMPLE_FIELDS if profile == "single"
-                     else v1.MC_SAMPLE_FIELDS)
-    return {
-        "begin": begin or None,
-        "samples": [_legacy_sample(sample, sample_fields)
-                    for sample in document["samples"]],
-        "harts": [dict(row) for row in document["harts"]],
-        "end": dict(document["end"]) if document["end"] else None,
-        "order": list(document["order"]),
-    }
 
 
 def _validate_timing(sample: dict[str, Any], profile: str,
@@ -207,40 +177,19 @@ def _validate_timing(sample: dict[str, Any], profile: str,
 def validate_console(document: dict[str, Any], profile: str, workload: str,
                      value: int | None, harts: int,
                      backend: str) -> dict[str, Any]:
-    begin = document.get("begin")
-    if begin is None or begin.get("abi") != 2:
-        raise ReportError("WP timing BEGIN ABI is not v2")
-    grouped: dict[int, list[dict[str, Any]]] = {sample: [] for sample in range(RUNS)}
-    for row in document["harts"]:
-        sample = _integer(row, "sample", "HART")
-        if sample not in grouped:
-            raise ReportError(f"HART sample ordinal {sample} is out of range")
-        grouped[sample].append(row)
-    for ordinal, raw in enumerate(document["samples"]):
-        rows = sorted(grouped[ordinal], key=lambda row: row["hart"])
-        _validate_timing(raw, profile, rows, f"sample {ordinal}")
-    legacy = v1.validate_console(
-        _legacy_document(document, profile), profile, workload, value, harts,
-        backend)
-    samples = []
-    for ordinal, raw in enumerate(document["samples"]):
-        sample = dict(raw)
-        rows = sorted(grouped[ordinal], key=lambda row: row["hart"])
-        if profile == "mc" and backend == "shdlt":
-            for row in rows:
-                expected_instret = 5 * row["operations"] + 5
-                if row["workload_instret"] != expected_instret:
-                    raise ReportError(
-                        f"sample {ordinal} hart {row['hart']} SHDLT instret differs")
-        sample["harts"] = rows
-        samples.append(sample)
+    samples, metrics = v1.validate_records(document, profile, workload, value, harts, backend, 2)
+    # This instruction contract is not reported as a firmware error.
+    if profile == "mc" and backend == "shdlt":
+        for sample in samples:
+            for row in sample["harts"]:
+                if row["workload_instret"] != 5 * row["operations"] + 5:
+                    raise ReportError(f"sample {sample['sample']} hart {row['hart']} SHDLT instret differs")
     return {
         "schema": "shdlt-dirtygen-wp-epoch-timing-samples-v2",
         "status": "PASS", "profile": profile, "workload": workload,
         "value": value, "hart_count": harts, "backend": backend,
         "begin": dict(document["begin"]), "samples": samples,
-        "wp_fault_metrics": legacy["wp_fault_metrics"],
-        "end": dict(document["end"]),
+        "wp_fault_metrics": metrics, "end": dict(document["end"]),
     }
 
 
@@ -256,43 +205,5 @@ def trace_not_collected(samples: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("console", type=Path)
-    parser.add_argument("--profile", choices=("single", "mc"), required=True)
-    parser.add_argument("--workload", choices=tuple(WORKLOADS), required=True)
-    parser.add_argument("--value", type=int)
-    parser.add_argument("--hart-count", type=int, required=True)
-    parser.add_argument("--backend", choices=tuple(BACKENDS), required=True)
-    trace_group = parser.add_mutually_exclusive_group(required=True)
-    trace_group.add_argument("--tracer", type=Path)
-    trace_group.add_argument("--without-trace", action="store_true")
-    parser.add_argument("--elf", type=Path, required=True)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args(argv)
-    try:
-        with args.console.open() as stream:
-            parsed = parse_console(stream, args.profile)
-        samples = validate_console(parsed, args.profile, args.workload,
-                                   args.value, args.hart_count, args.backend)
-        if args.without_trace:
-            trace = trace_not_collected(samples)
-        else:
-            with args.tracer.open(errors="replace") as stream:
-                trace = check_trace(stream, samples, args.elf)
-        result = {"schema": "shdlt-dirtygen-wp-epoch-timing-report-v2",
-                  "status": "PASS", "samples": samples, "trace": trace}
-        payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
-        if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(payload)
-        else:
-            sys.stdout.write(payload)
-        return 0
-    except (OSError, ReportError) as error:
-        print(f"dirtygen WP timing report: FAIL: {error}", file=sys.stderr)
-        return 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

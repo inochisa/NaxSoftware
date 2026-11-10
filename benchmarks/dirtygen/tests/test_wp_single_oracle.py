@@ -52,7 +52,7 @@ class OracleTest(unittest.TestCase):
         document = valid_document()
         document["samples"][2].update(
             {"wp_faults": 2, "duplicate_faults": 1, "fault_hfences": 2,
-             "retry_count": 2})
+             "retry_count": 2, "status": 1})
         with self.assertRaises(report.ReportError):
             report.validate_console(document, "single", "repeat", 8, 1,
                                     "wp-dirty")
@@ -61,7 +61,7 @@ class OracleTest(unittest.TestCase):
         document = valid_document()
         document["samples"][4].update(
             {"wp_faults": 0, "unique_faults": 0, "pte_transitions": 0,
-             "fault_hfences": 0, "retry_count": 0})
+             "fault_hfences": 0, "retry_count": 0, "status": 1})
         with self.assertRaises(report.ReportError):
             report.validate_console(document, "single", "repeat", 8, 1,
                                     "wp-dirty")
@@ -70,6 +70,7 @@ class OracleTest(unittest.TestCase):
         for field in ("raw_log_entries", "pte_entries_scanned"):
             document = valid_document()
             document["samples"][1][field] = 1
+            document["samples"][1]["status"] = 1
             with self.assertRaises(report.ReportError):
                 report.validate_console(document, "single", "repeat", 8, 1,
                                         "wp-dirty")

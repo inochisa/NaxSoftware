@@ -1,6 +1,8 @@
 """Parse explicitly selected console files; execution and trace audits are separate."""
 
 import argparse
+from dataclasses import asdict
+import io
 import json
 from pathlib import Path
 
@@ -8,9 +10,14 @@ from yaml import YAMLError
 
 from tools.shared.input_files import read
 from tools.reporting import wp_epoch, wp_epoch_timing, wp_measurement, no_tracking, h1_random
+from tools.reporting import (buffer_boundary, buffer_mc, core_abi, epoch,
+                             fault_atomicity, implicit_vs_pte, perf, perf_mc,
+                             shdlt_isa)
 
 
 WP_PROTOCOLS = {
+    epoch.SINGLE_PREFIX: (epoch, "single"),
+    epoch.MC_PREFIX: (epoch, "mc"),
     wp_epoch.SINGLE_PREFIX: (wp_epoch, "single"),
     wp_epoch.MC_PREFIX: (wp_epoch, "mc"),
     wp_epoch_timing.SINGLE_PREFIX: (wp_epoch_timing, "single"),
@@ -18,6 +25,50 @@ WP_PROTOCOLS = {
     wp_measurement.SINGLE_PREFIX: (wp_measurement, "single"),
     wp_measurement.MC_PREFIX: (wp_measurement, "mc"),
 }
+
+
+def parse_other(stream, protocol, expected):
+    """Route the remaining wire protocols without launching ELF/trace audits."""
+    if protocol == perf.PREFIX:
+        report = perf.parse_lines(stream)
+        report.validate(expected["suite"], expected["schedule"], expected.get("config_id"))
+        return perf.report_document(report)
+    if protocol == perf_mc.PREFIX:
+        report = perf_mc.parse_lines(stream)
+        report.validate(expected["hart_count"], expected["workload"], expected["baseline"])
+        return perf_mc.documents(report)[0]
+    if protocol in (buffer_boundary.PREFIX, buffer_mc.PREFIX):
+        module = buffer_boundary if protocol == buffer_boundary.PREFIX else buffer_mc
+        report = module.parse_lines(stream)
+        errors = (report.architecture_errors(expected["hart_count"], expected["profile"],
+                                             expected["store_pc"])
+                  if module is buffer_boundary else report.architecture_errors(expected["hart_count"]))
+        if errors:
+            raise ValueError("; ".join(errors))
+        key = "selection" if module is buffer_boundary else "sample"
+        return {"schema": "shdlt-buffer-boundary-phase4-samples-v1",
+                "begin": report.begin, "end": report.end,
+                "samples": [dict(row, harts=[hart for hart in report.harts if hart[key] == row[key]])
+                            for row in report.samples]}
+    if protocol == core_abi.PREFIX:
+        report = core_abi.parse_lines(stream)
+        report.validate()
+        output = io.StringIO()
+        core_abi.emit_json(report, output)
+        return json.loads(output.getvalue())
+    if protocol == fault_atomicity.PREFIX:
+        report = fault_atomicity.parse_lines(stream)
+        report.validate()
+        return asdict(report)
+    if protocol in (implicit_vs_pte.PREFIX, implicit_vs_pte.LEVEL_PREFIX):
+        report = implicit_vs_pte.parse_lines(stream, profile=(
+            "level" if protocol == implicit_vs_pte.LEVEL_PREFIX else "legacy"))
+        report.validate()
+        return report.as_dict()
+    if protocol == "shdlt-isa":
+        return shdlt_isa.validate_architecture(stream.read(), expected["family"],
+                                              expected["hart_count"], expected["case"])
+    raise ValueError(f"unsupported console protocol: {protocol}")
 
 
 def parse_source(source, root):
@@ -45,11 +96,15 @@ def parse_source(source, root):
                 h1_random.parse_console(stream, reference=reference), frozen,
                 backend=expected.get("backend"), reference=reference)
         else:
-            raise ValueError(f"unsupported console protocol: {protocol}")
-    rows = samples["samples"]
-    warmup = sum(row["warmup"] == 1 for row in rows)
-    if warmup != expected["warmup"] or len(rows) - warmup != expected["measured"]:
-        raise ValueError("observed sample counts differ from selected input")
+            samples = parse_other(stream, protocol, expected)
+    if "warmup" in expected:
+        rows = samples["samples"]
+        warmup = sum(row["warmup"] == 1 for row in rows)
+        if warmup != expected["warmup"] or len(rows) - warmup != expected["measured"]:
+            raise ValueError("observed sample counts differ from selected input")
+    for field, count in expected.get("record_counts", {}).items():
+        if len(samples[field]) != count:
+            raise ValueError(f"observed {field} count differs from selected input")
     return samples
 
 

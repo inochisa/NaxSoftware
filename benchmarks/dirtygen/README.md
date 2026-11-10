@@ -203,14 +203,11 @@ external inputs used by the dirtygen tools. It requires PyYAML. Explicit input
 arguments override those defaults; output directories are always supplied on
 the command line (or derived next to an explicitly selected input).
 
-Validate a captured full or smoke console and generate raw plus measured-only
-CSV/JSON outputs with:
+Parse selected console files and execution records into samples JSON with:
 
 ```bash
-python3 tools/reporting/perf.py console.log \
-  --suite smoke --schedule-id S0 \
-  --output-dir build/campaign/example/report
-make perf-report LOG=console.log PERF_SUITE=smoke PERF_SCHEDULE=S0
+python3 -m tools.reporting.parse --inputs USER_PLAN.yaml --root /absolute/input/root
+make report PARSE_INPUTS=USER_PLAN.yaml PARSE_ROOT=/absolute/input/root
 make test-perf
 ```
 
@@ -418,15 +415,21 @@ fault metadata, and buffer-sentinel invariants.
 ## Report validation
 
 ```bash
-python3 tools/reporting/core_abi.py /path/to/simulation.log --format table
-python3 tools/reporting/core_abi.py /path/to/simulation.log --format csv
-python3 tools/reporting/core_abi.py /path/to/simulation.log --format json
+python3 -m tools.reporting.parse --inputs USER_PLAN.yaml --root /absolute/input/root
 make test-report
 ```
 
 The report validator supports existing ABI v4 logs and the current ABI v5
 epoch records.  A report is accepted only when sample/fault/epoch/summary sets,
 GPA bitmaps, PTE state, lifecycle counters, and `DIRTYGEN_END` all agree.
+
+Protocol selection, source identity and sampling expectations belong to the
+user's parsing data; see [experiments/README.md](experiments/README.md).
+The former per-protocol CLIs are retired. Their decoder functions remain
+importable; trace/ELF audits, statistics and file hashes are separate steps.
+For WP epoch protocols, firmware status/error fields carry the existing
+fault/accounting/rearm/timing checks; the parser does not rerun that software
+oracle or convert measurement records through older ABIs.
 
 ## Provenance
 

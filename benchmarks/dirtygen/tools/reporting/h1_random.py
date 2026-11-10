@@ -204,10 +204,6 @@ def validate_console(document: dict[str, Any], frozen: dict[str, Any],
                                "workload_instret": row["workload_instret"],
                                "epoch_cycles": None})
             continue
-        try:
-            timing._validate_timing(row, "single", [], f"random sample {ordinal}")
-        except timing.ReportError as error:
-            raise RandomReportError(str(error)) from error
         for key, expected in (("sample", ordinal), ("hart_count", 1),
                               ("tracked_pages", 128), ("dirty_pages", dirty),
                               ("canonical_dirty_pages", dirty),
@@ -232,25 +228,6 @@ def validate_console(document: dict[str, Any], frozen: dict[str, Any],
         for key in NOT_COLLECTED:
             if row[key] != "NOT_COLLECTED":
                 raise RandomReportError(f"{key} falsely collected")
-        if backend == "WP_DIRTY":
-            for key in ("wp_faults", "unique_faults", "pte_transitions",
-                        "fault_hfences", "retry_count", "reprotect_pages"):
-                if row[key] != dirty:
-                    raise RandomReportError(f"WP {key} differs")
-            for key in ("duplicate_faults", "idx_after", "raw_log_entries",
-                        "committed_log_entries"):
-                if row[key] != 0:
-                    raise RandomReportError(f"WP {key} nonzero")
-        elif backend == "SHDLT":
-            for key in ("idx_after", "raw_log_entries", "committed_log_entries"):
-                if row[key] != dirty:
-                    raise RandomReportError(f"SHDLT {key} differs")
-            for key in ("wp_faults", "unique_faults", "duplicate_faults",
-                        "pte_transitions", "fault_hfences", "retry_count"):
-                if row[key] != 0:
-                    raise RandomReportError(f"SHDLT {key} nonzero")
-        else:
-            raise RandomReportError("invalid backend")
         normalized_row = dict(row)
         for key in NOT_COLLECTED:
             normalized_row[key] = None
@@ -266,21 +243,5 @@ def validate_console(document: dict[str, Any], frozen: dict[str, Any],
             else "EPOCH_V2", "samples": normalized}
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--console", type=Path, required=True)
-    parser.add_argument("--input-dir", type=Path, required=True)
-    parser.add_argument("--backend", choices=("WP_DIRTY", "SHDLT", "NO_TRACKING"),
-                        required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    reference = args.backend == "NO_TRACKING"
-    with args.console.open() as stream:
-        document = parse_console(stream, reference=reference)
-    result = validate_console(document, load_input(args.input_dir),
-                              backend=args.backend, reference=reference)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-
-
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

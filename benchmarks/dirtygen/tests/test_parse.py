@@ -2,6 +2,7 @@ import copy
 import io
 import json
 from pathlib import Path
+import runpy
 import shutil
 import tempfile
 import unittest
@@ -109,6 +110,60 @@ class ParseTest(unittest.TestCase):
                               for pc in (16, 32, 48, 64))
             result = wp_measurement.check_trace(io.StringIO(trace), samples, Path("fixture.elf"))
             self.assertEqual(result["status"], "PASS")
+
+    def test_protocol_fixtures_and_missing_completion(self):
+        data = Path(__file__).parent / "data/parsing"
+        for case in read(data / "protocols.json")["cases"]:
+            with self.subTest(protocol=case["id"]):
+                console = self.root / case["console"]
+                shutil.copyfile(data / case["console"], console)
+                source = {key: value for key, value in case.items() if key != "checks"}
+                source.update(execution_record="execution.json", output=f"{case['id']}.json")
+                if "input" in source:
+                    shutil.copyfile(data / source["input"], self.root / source["input"])
+                self.record.update(task_id=source["id"], console=str(console))
+                self.write_record()
+                with patch("subprocess.Popen", side_effect=AssertionError("no process")), \
+                        patch("hashlib.sha256", side_effect=AssertionError("no hash")):
+                    result, = parse.parse_plan({"sources": [source]}, self.root)
+                for key, value in case["checks"].items():
+                    self.assertEqual(result[key], value)
+                original = console.read_text()
+                console.write_text("\n".join(original.splitlines()[:-1]) + "\n")
+                with self.assertRaises((ValueError, RuntimeError)):
+                    parse.parse_source(source, self.root)
+
+    def test_firmware_error_fields_and_no_legacy_view(self):
+        data = Path(__file__).parent / "data/parsing"
+        document = wp_measurement.parse_console(io.StringIO((data / "measurement.txt").read_text()), "single")
+        with patch.object(wp_measurement.v1, "validate_console", side_effect=AssertionError("no legacy ABI")), \
+                patch.object(wp_measurement.v2, "_validate_timing", side_effect=AssertionError("firmware owns timing checks")):
+            wp_measurement.validate_console(document, "single", "repeat", 8, 1, "wp-dirty")
+        for field in read(data / "firmware-errors.json")["fields"]:
+            with self.subTest(field=field):
+                bad = copy.deepcopy(document)
+                bad["samples"][0][field] = 1
+                with self.assertRaises(wp_measurement.ReportError):
+                    wp_measurement.validate_console(bad, "single", "repeat", 8, 1, "wp-dirty")
+
+    def test_wire_counter_type_and_range_are_input_errors(self):
+        text = (Path(__file__).parent / "data/parsing/measurement.txt").read_text()
+        for value in ("broken", "-1", str(1 << 64)):
+            bad = text.replace("workload_cycles=10", f"workload_cycles={value}")
+            self.assertNotEqual(bad, text)
+            with self.assertRaises(wp_measurement.ReportError):
+                wp_measurement.parse_console(io.StringIO(bad), "single")
+
+    def test_old_protocol_cli_cannot_run_combined_audits(self):
+        folder = Path(parse.__file__).parent
+        for path in sorted(folder.glob("*.py")):
+            if path.name in ("parse.py", "__init__.py"):
+                continue
+            with self.subTest(module=path.name), \
+                    patch("subprocess.Popen", side_effect=AssertionError("no execution")), \
+                    patch("hashlib.sha256", side_effect=AssertionError("no hash")):
+                with self.assertRaisesRegex(SystemExit, "tools.reporting.parse"):
+                    runpy.run_path(str(path), run_name="__main__")
 
 
 if __name__ == "__main__":

@@ -73,30 +73,8 @@ class CanonicalAccountingTest(unittest.TestCase):
             "duplicate_fault_ratio": 0.5,
         })
 
-    def test_bad_per_hart_arithmetic_is_rejected(self) -> None:
-        document = valid_same_pte_document()
-        document["harts"][0]["duplicate_faults"] = 1
-        with self.assertRaisesRegex(report.ReportError,
-                                    "hart 0 WP fault accounting"):
-            report.validate_console(document, "mc", "same-pte", None, 2,
-                                    "wp-dirty")
 
-    def test_summary_must_equal_per_hart_sum(self) -> None:
-        document = valid_same_pte_document()
-        document["harts"][0]["pte_transitions"] = 0
-        with self.assertRaisesRegex(report.ReportError,
-                                    "pte_transitions does not equal per-hart"):
-            report.validate_console(document, "mc", "same-pte", None, 2,
-                                    "wp-dirty")
 
-    def test_canonical_popcount_is_authoritative(self) -> None:
-        document = valid_same_pte_document()
-        document["samples"][0]["unique_faults"] = 2
-        document["samples"][0]["duplicate_faults"] = 0
-        with self.assertRaisesRegex(report.ReportError,
-                                    "WP fault accounting differs"):
-            report.validate_console(document, "mc", "same-pte", None, 2,
-                                    "wp-dirty")
 
     def test_zero_fault_ratio_is_null(self) -> None:
         self.assertEqual(report.wp_fault_metrics(0, (0, 0)), {

@@ -68,13 +68,13 @@ python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/wor
 
 验证使用短小假进程，不启动实际实验。旧campaign、ISA及preflight总控入口现已停止执行，直接调用会报退役提示；它们不转发到新入口，也不会自动诊断或重试。仍被离线分析器使用的历史数据结构、命令描述和检查函数保留为导入接口，后续解析/分析迁移单独处理。执行计划不调用这些旧模块，不按suite扩展隐藏矩阵。缓存复制、构建、仿真如有需要，须逐项写入用户命令数据。
 
-## 独立console解析入口（阶段4迁移中）
+## 独立console解析入口（阶段4）
 
 ```sh
 python3 -m tools.reporting.parse --inputs /path/to/user.yaml --root /path/to/workspace
 ```
 
-只读取parsing节，先检查所选source的执行记录：task_id、退出码、超时/中断、结束状态及console路径必须对应。然后复用既有解码器，输出其标准samples JSON，不包成新的campaign格式。当前支持WP ABI v1/v2、measurement单/多hart、NO_TRACKING reference及H1 random epoch/reference；尚未接入buffer和其他历史协议。
+只读取parsing节，先检查所选source的执行记录：task_id、退出码、超时/中断、结束状态及console路径必须对应。然后复用既有解码器，输出其标准JSON，不包成新的campaign格式。支持WP ABI v1/v2、measurement单/多hart、NO_TRACKING、H1 random、旧epoch、perf/perf-mc、buffer boundary/MC、core ABI、fault atomicity、implicit VS PTE及ISA协议。
 
 WP协议用原UART前缀指定protocol，expected提供workload、value、hart_count、backend及warmup/measured。backend沿用现有parser参数`wp-dirty`/`shdlt`；实际UART大写身份仍由parser核对。NO_TRACKING用`shdlt-dirtygen-no-tracking-reference-v1`并提供profile，不成为epoch backend。
 
@@ -82,4 +82,8 @@ H1 random另外显式提供input JSON路径，内容是已生成的meta/oracle/b
 
 任何source解析失败都不发布本次选定集合的结果，错误指出source及console；不补行或重跑。输出已存在拒绝覆盖，写入I/O中断后由人工处理可能留下的文件。没有采集或审核trace的入口不会输出trace PASS或将事件填零：该入口只产出samples；trace应独立审核，再由显式数据选择其结果。
 
-目前只删除了measurement进入trace适配时的第二次console校验和旧ABI重建；首次解析的历史校验链仍保留。其余冗余校验、stored-report loader及旧runner调用还未全部迁移，不能宣称阶段4全范围完成。
+其他协议的expected参数：perf使用suite/schedule及可选config_id；perf-mc使用hart_count/workload/baseline；buffer boundary使用hart_count/profile/store_pc，buffer MC仅需hart_count；ISA使用family/hart_count/case。core、fault、implicit协议复用已有记录定义。case型输出可通过record_counts映射指定实际记录列表长度，不伪装成warmup/repetition。
+
+WP原生记录直接处理，不再把measurement转为v2、再转为v1或用零填充未采集检查。固件已经通过status及明确错误字段报告的canonical/PTE/data、fault accounting、同步和计时错误，只检查实际错误信号；不重复构造器内部的算术验证。记录身份、完整性、数值格式及未采集状态仍在外部输入边界检查。没有对应固件错误信号的trace归属、物理/架构分离及SHDLT MC instret契约保留独立检查。
+
+旧reporting CLI全部退役，不再把console解析与ELF/trace审计串联。Make的report/perf-report/perf-mc-report使用PARSE_INPUTS及PARSE_ROOT显式数据。stored-report重复校验已从random campaign及分析调用处删除；独立分析仍可核对计时公式，后续审计/比较阶段不在此完成。

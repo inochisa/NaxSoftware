@@ -179,51 +179,5 @@ def check_lifecycle(lines, family: str, harts: int) -> dict:
             "superseded": superseded, "attempts_by_hart": counts}
 
 
-def build_report(console: Path, family: str, harts: int, case: str,
-                 elf: Path, trace: Path | None = None) -> dict:
-    text = console.read_text(errors="replace")
-    if "[Done] Simulation done" not in text or "SUCCESS] mill" not in text:
-        raise ValueError("TestBench all-hart success is missing")
-    document = {"schema": "shdlt-isa-report-v1", "profile": "isa", "rvls_check": False,
-                "family": family, "harts": harts, "case": case, "elf_checks": inspect_elf(elf, family),
-                **validate_architecture(text, family, harts, case)}
-    document["diagnostics"] = {"status": "NOT_REQUESTED", "available": False}
-    if family == "ctc" and case in ("hfence_gpa", "hfence_vmid"):
-        document["translation_observations"] = {
-            "classification": "diagnostic only; new non-target data does not prove over-fencing",
-            "same_vmid_pages": True,
-            "harts": [{"hart": row["hart"], "requested_vmid": row["requested_vmid"],
-                       "readback_vmid": row["readback_vmid"],
-                       "old_mapping_bitmap": row["old_mapping_bitmap"],
-                       "new_mapping_bitmap": row["new_mapping_bitmap"]}
-                      for row in document["architecture"]["harts"]]}
-    if trace is not None:
-        try:
-            summary = parse_trace(trace, family, harts)
-            if summary.attribution_errors or summary.dirty_log_faults:
-                raise ValueError("trace attribution/fault errors")
-            with trace.open() as stream:
-                diagnostic = check_lifecycle(stream, family, harts)
-            document["diagnostics"] = {**diagnostic, "available": True,
-                                        "architecture_stream": dataclasses.asdict(summary)}
-        except ValueError as error:
-            document["diagnostics"] = {"status": "INCOMPLETE", "available": True, "error": str(error)}
-    return document
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("console", type=Path)
-    parser.add_argument("--family", choices=("smoke", "race", "ctc"), required=True)
-    parser.add_argument("--harts", type=int, required=True)
-    parser.add_argument("--case", required=True)
-    parser.add_argument("--elf", type=Path, required=True)
-    parser.add_argument("--trace", type=Path)
-    args = parser.parse_args()
-    result = build_report(args.console, args.family, args.harts, args.case, args.elf, args.trace)
-    print(json.dumps(result, indent=2, sort_keys=True))
-    return int(result["diagnostics"]["status"] == "INCOMPLETE")
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

@@ -905,33 +905,5 @@ def _open_input(path: str) -> TextIO:
     return Path(path).open("r", encoding="utf-8")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", nargs="?", default="-", help="Mill log or '-' for stdin")
-    parser.add_argument(
-        "--format", choices=("table", "csv", "json"), default="table"
-    )
-    args = parser.parse_args(argv)
-
-    try:
-        input_file = _open_input(args.input)
-        try:
-            report = parse_lines(input_file)
-        finally:
-            if input_file is not sys.stdin:
-                input_file.close()
-        report.validate()
-        if args.format == "csv":
-            emit_csv(report, sys.stdout)
-        elif args.format == "json":
-            emit_json(report, sys.stdout)
-        else:
-            emit_table(report, sys.stdout)
-    except (OSError, ValueError) as error:
-        print(f"core_abi: {error}", file=sys.stderr)
-        return 2
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

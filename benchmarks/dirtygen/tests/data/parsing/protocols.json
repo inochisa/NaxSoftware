@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "id": "measurement-mc",
+      "console": "measurement-mc.txt",
+      "protocol": "SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1",
+      "expected": {
+        "workload": "same-pte",
+        "hart_count": 2,
+        "backend": "wp-dirty",
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "schema": "shdlt-dirtygen-wp-measurement-samples-v1",
+        "profile": "mc"
+      }
+    },
+    {
+      "id": "reference-single",
+      "console": "reference-single.txt",
+      "protocol": "shdlt-dirtygen-no-tracking-reference-v1",
+      "expected": {
+        "profile": "single",
+        "workload": "unique",
+        "value": 128,
+        "hart_count": 1,
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "timing_scope": "GUEST_WORKLOAD_ONLY",
+        "epoch_protocol": false
+      }
+    },
+    {
+      "id": "reference-mc",
+      "console": "reference-mc.txt",
+      "protocol": "shdlt-dirtygen-no-tracking-reference-v1",
+      "expected": {
+        "profile": "mc",
+        "workload": "private-weak",
+        "hart_count": 2,
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "timing_scope": "GUEST_WORKLOAD_ONLY",
+        "epoch_protocol": false
+      }
+    },
+    {
+      "id": "random-epoch",
+      "console": "random-epoch.txt",
+      "protocol": "SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1",
+      "expected": {
+        "backend": "WP_DIRTY",
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "distinct_dirty_pages": 1,
+        "timing_scope": "EPOCH_V2"
+      },
+      "input": "random-input.json"
+    },
+    {
+      "id": "random-reference",
+      "console": "random-reference.txt",
+      "protocol": "SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1",
+      "expected": {
+        "backend": "WP_DIRTY",
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "distinct_dirty_pages": 1,
+        "timing_scope": "GUEST_WORKLOAD_ONLY"
+      },
+      "input": "random-input.json"
+    },
+    {
+      "id": "buffer-mc",
+      "console": "buffer-mc.txt",
+      "protocol": "SHDLT_BUFFER_MC",
+      "expected": {
+        "hart_count": 2,
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "schema": "shdlt-buffer-boundary-phase4-samples-v1"
+      }
+    },
+    {
+      "id": "buffer-boundary",
+      "console": "buffer-boundary.txt",
+      "protocol": "SHDLT_BUFFER_BOUNDARY",
+      "expected": {
+        "hart_count": 2,
+        "profile": 2,
+        "store_pc": 264,
+        "record_counts": {
+          "samples": 8
+        }
+      },
+      "checks": {
+        "schema": "shdlt-buffer-boundary-phase4-samples-v1"
+      }
+    },
+    {
+      "id": "fault",
+      "console": "fault.txt",
+      "protocol": "SHDLT_PHASE1",
+      "expected": {
+        "record_counts": {
+          "cases": 4
+        }
+      },
+      "checks": {}
+    },
+    {
+      "id": "implicit",
+      "console": "implicit.txt",
+      "protocol": "SHDLT_PHASE6",
+      "expected": {
+        "record_counts": {
+          "cases": 1
+        }
+      },
+      "checks": {}
+    },
+    {
+      "id": "core",
+      "console": "core.txt",
+      "protocol": "DIRTYGEN_",
+      "expected": {
+        "record_counts": {
+          "samples": 5
+        }
+      },
+      "checks": {}
+    },
+    {
+      "id": "perf",
+      "console": "perf.txt",
+      "protocol": "SHDLT_DIRTYGEN_PERF",
+      "expected": {
+        "suite": "isolated",
+        "schedule": "isolated",
+        "config_id": 12,
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "suite": "isolated"
+      }
+    },
+    {
+      "id": "perf-mc",
+      "console": "perf-mc.txt",
+      "protocol": "SHDLT_DIRTYGEN_PERF_MC",
+      "expected": {
+        "hart_count": 2,
+        "workload": "PRIVATE_WEAK",
+        "baseline": "B3",
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "schema": "shdlt-dirtygen-perf-mc-samples-v2"
+      }
+    },
+    {
+      "id": "epoch",
+      "console": "epoch.txt",
+      "protocol": "SHDLT_DIRTYGEN_PERF_EPOCH",
+      "expected": {
+        "workload": "unique",
+        "value": 1,
+        "hart_count": 1,
+        "backend": "shdlt-log",
+        "warmup": 1,
+        "measured": 5
+      },
+      "checks": {
+        "schema": "shdlt-dirtygen-epoch-samples-v1"
+      }
+    },
+    {
+      "id": "isa",
+      "console": "isa.txt",
+      "protocol": "shdlt-isa",
+      "expected": {
+        "family": "smoke",
+        "hart_count": 2,
+        "case": "load_only"
+      },
+      "checks": {
+        "architecture_status": "PASS"
+      }
+    }
+  ]
+}

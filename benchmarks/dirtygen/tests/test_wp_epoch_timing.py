@@ -111,8 +111,7 @@ class TimingParserTest(unittest.TestCase):
                 row = document["samples"][0]
                 row[names[index]] = row[names[index - 1]] - 1
                 with self.assertRaisesRegex(v2.ReportError, "reversed"):
-                    v2.validate_console(document, "single", "repeat", 8, 1,
-                                        "wp-dirty")
+                    v2._validate_timing(document["samples"][0], "single", [], "fixture")
 
     def test_component_and_total_mismatches_are_rejected(self) -> None:
         for field in ("quiesce_cycles", "discover_cycles",
@@ -123,23 +122,20 @@ class TimingParserTest(unittest.TestCase):
                 document = v2_document()
                 document["samples"][0][field] += 1
                 with self.assertRaises(v2.ReportError):
-                    v2.validate_console(document, "single", "repeat", 8, 1,
-                                        "wp-dirty")
+                    v2._validate_timing(document["samples"][0], "single", [], "fixture")
 
     def test_unsigned_cycle_overflow_is_rejected(self) -> None:
         document = v2_document()
         document["samples"][0]["resume_boundary"] = 1 << 64
         with self.assertRaisesRegex(v2.ReportError, "unsigned 64-bit"):
-            v2.validate_console(document, "single", "repeat", 8, 1,
-                                "wp-dirty")
+            v2._validate_timing(document["samples"][0], "single", [], "fixture")
 
     def test_mc_uses_max_local_workload(self) -> None:
         document = v2_document("mc")
         document["harts"][1]["cycle_end"] += 1
         document["harts"][1]["workload_cycles"] += 1
         with self.assertRaisesRegex(v2.ReportError, "MC workload"):
-            v2.validate_console(document, "mc", "same-pte", None, 2,
-                                "wp-dirty")
+            v2._validate_timing(document["samples"][0], "mc", document["harts"][:2], "fixture")
 
     def test_strict_schema_and_prefix_separation(self) -> None:
         document = v2_document()
@@ -159,7 +155,7 @@ class TimingParserTest(unittest.TestCase):
 
     def test_v1_document_is_not_accepted_as_v2(self) -> None:
         document = valid_document()
-        with self.assertRaisesRegex(v2.ReportError, "not v2"):
+        with self.assertRaisesRegex(v2.ReportError, "BEGIN abi"):
             v2.validate_console(document, "single", "repeat", 8, 1,
                                 "wp-dirty")
 

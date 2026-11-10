@@ -758,50 +758,5 @@ def write_outputs(samples: dict[str, Any], trace: dict[str, Any], output: Path) 
         raise
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("console", type=Path)
-    parser.add_argument("--profile", choices=("single", "mc"), required=True)
-    parser.add_argument("--workload", choices=tuple(SINGLE_WORKLOADS | MC_WORKLOADS), required=True)
-    parser.add_argument("--value", type=int)
-    parser.add_argument("--hart-count", type=int, choices=(1, 2, 4), required=True)
-    parser.add_argument("--backend", choices=tuple(BACKENDS), required=True)
-    trace = parser.add_mutually_exclusive_group(required=True)
-    trace.add_argument("--tracer", type=Path)
-    trace.add_argument("--without-trace", action="store_true")
-    parser.add_argument("--elf", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, required=True)
-    args = parser.parse_args(argv)
-    if args.profile == "single" and (args.workload not in SINGLE_WORKLOADS or args.value is None or args.hart_count != 1):
-        parser.error("single profile requires unique|repeat, --value, and --hart-count 1")
-    if args.profile == "mc" and (args.workload not in MC_WORKLOADS or args.value is not None):
-        parser.error("mc profile requires an MC workload and no --value")
-    return args
-
-
-def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    try:
-        with args.console.open(encoding="utf-8", errors="replace") as stream:
-            parsed = parse_console(stream, args.profile)
-        samples = validate_console(parsed, args.profile, args.workload,
-                                   args.value, args.hart_count, args.backend)
-        if args.tracer is not None:
-            symbols = symbol_values(args.elf, args.profile, args.workload)
-            layout = trace_layout(symbols, args.profile, args.workload,
-                                  args.hart_count)
-            with args.tracer.open(encoding="utf-8", errors="replace") as stream:
-                trace_document = check_trace(stream, samples, args.backend, layout)
-        else:
-            trace_document = trace_not_collected(samples, args.backend)
-        write_outputs(samples, trace_document, args.output_dir)
-        print(f"dirtygen epoch report: PASS profile={args.profile} "
-              f"backend={args.backend} samples={RUNS}")
-        return 0
-    except (OSError, ValueError, ReportError) as error:
-        print(f"dirtygen epoch report: FAIL: {error}", file=sys.stderr)
-        return 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

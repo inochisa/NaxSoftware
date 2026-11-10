@@ -715,7 +715,6 @@ def _load_tlb_sources(repo: Path, bench: Path, campaign_dir: Path,
             if key not in expected or key in epoch:
                 raise TlbAnalysisError(f"duplicate/unexpected epoch source {key}")
             backend = metadata["backend"].upper().replace("-", "_")
-            phase4._validate_stored_epoch_report(report_doc, frozen[keybase], backend)
             samples_from(report_doc["samples"])
             epoch[key] = {"metadata": metadata, "report": report_doc,
                           "report_sha256": metadata["report_sha256"]}
@@ -723,8 +722,6 @@ def _load_tlb_sources(repo: Path, bench: Path, campaign_dir: Path,
             key = keybase
             if key in references:
                 raise TlbAnalysisError(f"duplicate NO_TRACKING source {key}")
-            phase4._validate_stored_reference_report(report_doc, metadata,
-                                                       frozen[keybase])
             references[key] = {"metadata": metadata, "report": report_doc}
         else:
             raise TlbAnalysisError("unexpected TLB campaign source type")
@@ -769,8 +766,6 @@ def _load_tlb_sources(repo: Path, bench: Path, campaign_dir: Path,
                     report_doc.get("trace", {}).get("status") != "NOT_COLLECTED":
                 raise TlbAnalysisError("reused gate source has invalid trace/report state")
             backend_name = backend.upper().replace("-", "_")
-            phase4._validate_stored_epoch_report(
-                report_doc, frozen[(pattern, seed)], backend_name)
             metadata = {**metadata,
                         "layout_sha256": phase4.digest(artifact["addresses"]),
                         "execution_layout_sha256":

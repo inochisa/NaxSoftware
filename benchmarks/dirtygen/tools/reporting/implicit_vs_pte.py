@@ -175,36 +175,10 @@ def parse_lines(stream: TextIO, *, profile: str = "legacy") -> Phase6Report:
             report.end = _fields(tokens[1:], tag)
         elif tag == prefix:
             report.cases.append(_fields(tokens[1:], tag))
+        else:
+            raise ValueError(f"unexpected firmware record {tag}")
     return report
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate SHDLT Phase-6 output")
-    parser.add_argument("log", type=Path)
-    parser.add_argument("--format", choices=("table", "json"), default="table")
-    parser.add_argument("--profile", choices=("legacy", "level"), default="legacy")
-    args = parser.parse_args()
-
-    try:
-        with args.log.open(encoding="utf-8", errors="replace") as stream:
-            report = parse_lines(stream, profile=args.profile)
-        report.validate()
-    except (OSError, ValueError) as error:
-        print(f"phase6 report error: {error}", file=sys.stderr)
-        return 1
-
-    if args.format == "json":
-        json.dump(report.as_dict(), sys.stdout, indent=2, sort_keys=True)
-        print()
-    else:
-        record = report.cases[0]
-        print(
-            f"{record['case']}: PASS cause={record['actual_cause']} "
-            f"log=0x{record['actual_log_entry']:x} idx={record['idx_after']}"
-        )
-        print("Phase 6: PASS" if args.profile == "legacy" else "Phase 6 level: PASS")
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

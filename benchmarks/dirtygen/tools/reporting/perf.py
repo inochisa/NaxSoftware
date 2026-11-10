@@ -514,54 +514,5 @@ def write_outputs(report: DirtygenPerfReport, output_dir: Path) -> None:
         emit_summary_csv(report, stream)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Validate and summarize SHDLT dirtygen performance output"
-    )
-    parser.add_argument("log", type=Path)
-    parser.add_argument("--suite", choices=SUITES, required=True)
-    parser.add_argument(
-        "--schedule-id", choices=tuple(SCHEDULE_BASELINES)
-    )
-    parser.add_argument("--config-id", type=int)
-    parser.add_argument("--format", choices=("table", "json", "csv"), default="table")
-    parser.add_argument("--output-dir", type=Path)
-    args = parser.parse_args(argv)
-
-    if args.suite == "isolated":
-        if args.schedule_id is not None:
-            parser.error("--suite isolated does not accept --schedule-id")
-        if args.config_id is None:
-            parser.error("--suite isolated requires --config-id")
-        schedule_id = "isolated"
-    else:
-        if args.config_id is not None:
-            parser.error("--config-id is only valid with --suite isolated")
-        schedule_id = args.schedule_id or "legacy"
-
-    try:
-        with args.log.open(encoding="utf-8", errors="replace") as stream:
-            report = parse_lines(stream)
-        report.validate(args.suite, schedule_id, args.config_id)
-        if args.output_dir is not None:
-            write_outputs(report, args.output_dir)
-        if args.format == "json":
-            json.dump(report_document(report), sys.stdout, indent=2, sort_keys=True)
-            print()
-        elif args.format == "csv":
-            emit_csv(report, sys.stdout)
-        else:
-            print(
-                f"dirtygen perf: PASS suite={args.suite} "
-                f"schedule={schedule_id} "
-                f"configs={len(selected_configs(args.suite, args.config_id))} "
-                f"samples={len(report.samples)} measured={len(report.measured_samples())}"
-            )
-        return 0
-    except (OSError, ReportError, ValueError) as error:
-        print(f"dirtygen perf report error: {error}", file=sys.stderr)
-        return 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit("Use python3 -m tools.reporting.parse --inputs PLAN --root ROOT; trace/ELF audits are separate")

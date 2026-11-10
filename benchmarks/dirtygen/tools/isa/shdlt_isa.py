@@ -16,7 +16,7 @@ import uuid
 from pathlib import Path
 
 from tools.audits.shdlt_isa import ROOT, NAX, DIRTYGEN, protected_state, sha256
-from tools.reporting.shdlt_isa import build_report, inspect_elf
+from tools.reporting.shdlt_isa import inspect_elf
 from tools.shared import input_files as files
 
 FAMILIES = {

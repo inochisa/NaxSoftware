@@ -1,0 +1,7 @@
+unrelated Mill output
+SHDLT_PHASE1_BEGIN cases=0x4
+SHDLT_PHASE1 case=boundary_full_a0d0 id=0x0 status=0x0 expected_cause=0x18 actual_cause=0x18 pte_before=0x20000017 pte_after=0x20000017 data_before=0xa70d1c0000000000 data_after=0xa70d1c0000000000 idx_before=0x200 idx_after=0x200 buffer_errors=0x0
+SHDLT_PHASE1 case=log_target_store_fault id=0x1 status=0x0 expected_cause=0x7 actual_cause=0x7 pte_before=0x20000457 pte_after=0x20000457 data_before=0xa70d1c0000000001 data_after=0xa70d1c0000000001 idx_before=0x0 idx_after=0x0 buffer_errors=0x0
+SHDLT_PHASE1 case=invalid_gstage_pte_full id=0x2 status=0x0 expected_cause=0x17 actual_cause=0x17 pte_before=0x20000800 pte_after=0x20000800 data_before=0xa70d1c0000000002 data_after=0xa70d1c0000000002 idx_before=0x200 idx_after=0x200 buffer_errors=0x0
+SHDLT_PHASE1 case=write_permission_denied_full id=0x3 status=0x0 expected_cause=0x17 actual_cause=0x17 pte_before=0x20000c53 pte_after=0x20000c53 data_before=0xa70d1c0000000003 data_after=0xa70d1c0000000003 idx_before=0x200 idx_after=0x200 buffer_errors=0x0
+SHDLT_PHASE1_END cases=0x4 failures=0x0 status=0x0
