@@ -51,6 +51,15 @@ def normalize_mode(command):
 
 
 class DirtygenPerfCampaignTest(unittest.TestCase):
+    def test_output_is_explicit_for_runs_but_optional_for_dry_run(self):
+        arguments = ["--suite", "smoke", "--mode", "architecture"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(perf.main(arguments + ["--dry-run"]), 0)
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as exit_status:
+                perf.main(arguments)
+        self.assertEqual(exit_status.exception.code, 2)
+
     def test_isolated_commands_select_one_config_and_process(self):
         isolation = perf.IsolationSpec(
             15, "experiment-a", "I0", "process-a"

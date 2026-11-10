@@ -7,7 +7,7 @@ SPIKE ?= ../../../riscv-isa-sim/build/spike
 SUITE ?= dirtygen
 RANDOM_PATTERN ?= uniform_random
 RANDOM_WORKLOAD_SEED ?= 2
-RANDOM_INPUT_ROOT ?= build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences
+RANDOM_INPUT_ROOT ?= $(shell python3 tools/shared/input_files.py random.phase1)
 RANDOM_INPUT_DIR := $(RANDOM_INPUT_ROOT)/$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED)
 RANDOM_SEQUENCE_BIN := $(RANDOM_INPUT_DIR)/page_ids.bin
 

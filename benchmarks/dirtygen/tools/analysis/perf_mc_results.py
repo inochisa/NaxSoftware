@@ -14,6 +14,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
+from tools.shared import input_files as files
 
 
 INPUT_SCHEMA = "shdlt-dirtygen-perf-mc-phase3-inputs-v1"
@@ -241,8 +242,7 @@ def protected_check(root: Path, phase2: dict[str, Any]) -> dict[str, Any]:
         "protected_files_match": not mismatches,
         "mismatches": mismatches,
         "frozen_manifest_entries": sum(
-            1 for line in (root / "ext" / "NaxSoftware" / "baremetal" /
-                           "rtl_directed_shdlt" / "binaries.sha256").read_text().splitlines()
+            1 for line in files.path("isa.validation_manifest", root / "ext/NaxSoftware").read_text().splitlines()
             if line.strip()),
         "top_level_gitlinks_match": current_gitlinks == baseline["gitlinks"],
         "top_level_gitlinks": current_gitlinks,
@@ -262,23 +262,19 @@ def main() -> int:
     parser.add_argument("--gate-root", type=Path)
     parser.add_argument("--architecture-root", type=Path)
     parser.add_argument("--evidence-root", type=Path)
-    parser.add_argument("--inputs-output", type=Path)
-    parser.add_argument("--results-output", type=Path)
+    parser.add_argument("--inputs-output", type=Path, required=True)
+    parser.add_argument("--results-output", type=Path, required=True)
     args = parser.parse_args()
 
     root = repository_root(Path(__file__))
     dirtygen = root / "ext" / "NaxSoftware" / "benchmarks" / "dirtygen"
-    campaign_parent = dirtygen / "build" / "campaign" / "dirtygen-perf-mc-phase3"
-    gate_root = (args.gate_root or
-                 campaign_parent / "phase3-20260909-rvls-gate-fixed").resolve()
+    gate_root = (args.gate_root or files.path("perf_mc_results.gate", root)).resolve()
     architecture_root = (args.architecture_root or
-                         campaign_parent / "phase3-20260909-architecture-fixed").resolve()
+                         files.path("perf_mc_results.architecture", root)).resolve()
     evidence_root = (args.evidence_root or
-                     dirtygen / "build" / "audit" / "phase3-final").resolve()
-    inputs_output = (args.inputs_output or dirtygen / "audit" /
-                     "shdlt_dirtygen_perf_mc_phase3_inputs.json").resolve()
-    results_output = (args.results_output or dirtygen / "audit" /
-                      "shdlt_dirtygen_perf_mc_phase3_results.json").resolve()
+                     files.path("perf_mc_results.evidence", root)).resolve()
+    inputs_output = args.inputs_output.resolve()
+    results_output = args.results_output.resolve()
 
     gate_manifest_path = gate_root / "manifest.json"
     architecture_manifest_path = architecture_root / "manifest.json"
@@ -302,7 +298,7 @@ def main() -> int:
     if gate["status"] != "PASS" or h1["status"] != "PASS" or comparison["status"] != "PASS":
         raise RuntimeError("a Phase-3 gate, H1 check, or comparison did not pass")
 
-    phase2_path = dirtygen / "audit" / "shdlt_isa_consistency_inputs.json"
+    phase2_path = files.path("perf_mc_results.phase2_inputs", root)
     phase2 = load_json(phase2_path)
     spike_results_path = evidence_root / "spike-minimals" / "results.json"
     spike_results = load_json(spike_results_path)

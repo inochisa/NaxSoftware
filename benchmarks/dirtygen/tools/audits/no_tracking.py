@@ -18,6 +18,7 @@ from tools.audits import wp_epoch as wp_audit
 from tools.audits import wp_epoch_timing as timing_audit
 from tools.shared import provenance as phase4
 from tools.campaigns import wp_epoch_gate as gate
+from tools.shared import input_files as files
 
 
 class AuditError(RuntimeError):
@@ -52,24 +53,30 @@ def matrix_paths(root: Path) -> list[Selection]:
     result = []
     for workload, value, config in SINGLE:
         marker = "p" if workload == "unique" else "o"
-        new = root / f"perf-wp-no-tracking-v1-{workload}-{marker}{value}" / \
-            "dirtygen_perf_wp_no_tracking.elf"
-        base = root / f"perf-wp-epoch-v2-{workload}-{marker}{value}"
+        new = root / files.template("elf.wp_no_tracking_single_dir", workload=workload,
+                                    marker=marker, value=value) / \
+            files.value("elf.wp_no_tracking_single")
         result.append(Selection(
             "single", workload, value, 1, config, new,
-            Path(str(base) + "-wp-dirty") / "dirtygen_perf_wp_epoch_v2.elf",
-            Path(str(base) + "-shdlt") / "dirtygen_perf_wp_epoch_v2.elf"))
+            root / files.template("elf.wp_single_dir", version="v2", workload=workload,
+                                  marker=marker, value=value, backend="wp-dirty") /
+            files.value("elf.wp_v2_single"),
+            root / files.template("elf.wp_single_dir", version="v2", workload=workload,
+                                  marker=marker, value=value, backend="shdlt") /
+            files.value("elf.wp_v2_single")))
     for harts in (1, 2, 4):
         for workload in WORKLOAD_ID:
-            new = root / f"perf-mc-wp-no-tracking-v1-h{harts}-{workload}" / \
-                "dirtygen_perf_mc_wp_no_tracking.elf"
-            base = root / f"perf-mc-wp-epoch-v2-h{harts}-{workload}"
+            new = root / files.template("elf.wp_no_tracking_mc_dir", harts=harts,
+                                        workload=workload) / \
+                files.value("elf.wp_no_tracking_mc")
             result.append(Selection(
                 "mc", workload, None, harts, None, new,
-                Path(str(base) + "-wp-dirty") /
-                "dirtygen_perf_mc_wp_epoch_v2.elf",
-                Path(str(base) + "-shdlt") /
-                "dirtygen_perf_mc_wp_epoch_v2.elf"))
+                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
+                                      workload=workload, backend="wp-dirty") /
+                files.value("elf.wp_v2_mc"),
+                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
+                                      workload=workload, backend="shdlt") /
+                files.value("elf.wp_v2_mc")))
     return result
 
 

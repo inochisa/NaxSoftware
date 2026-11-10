@@ -15,12 +15,13 @@ import shutil
 import subprocess
 import sys
 import time
+from tools.shared import input_files as files
 
 
 SCRIPT = Path(__file__).resolve()
-DIRTYGEN = SCRIPT.parents[1]
-ROOT = SCRIPT.parents[5]
-SOURCE = DIRTYGEN / "tests/svadu/shared_pte_observer.S"
+DIRTYGEN = SCRIPT.parents[2]
+ROOT = SCRIPT.parents[6]
+SOURCE = files.path("isa.h2_observer_source", DIRTYGEN)
 EXPECTED_SPIKE = "5df977d98bc2e1bff1269b59c616fef5e8d87eeb"
 EXPECTED_RVLS = "8948950fd1a0f544eeee5dbd4752c4dd493e88e3"
 SYMBOLS = (
@@ -176,7 +177,7 @@ def run(output: Path, timeout: int,
     }
     if heads["spike"] != EXPECTED_SPIKE or heads["rvls"] != expected_rvls_head:
         raise ValueError("independent Svadu Spike/RVLS heads are required")
-    rvls_library = ROOT / "ext/rvls/build/apps/rvls.so"
+    rvls_library = files.path("isa.rvls_library", ROOT)
     if not rvls_library.is_file():
         raise ValueError("RVLS shared library is missing")
     output.mkdir(parents=True)

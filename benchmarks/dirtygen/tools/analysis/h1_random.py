@@ -15,12 +15,11 @@ from typing import Any
 from tools.reporting import h1_random as random_report
 from tools.analysis import wp_epoch_compare as epoch_compare
 from tools.campaigns import h1_random as phase4
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-h1-random-phase5-comparison-v1"
-ROOT_RELATIVE = Path("build/wp-dirty/h1-random-burst-v1-20261010")
-CORRECTED_NAME = "phase4-architecture-reference-20261010-corrected-closure-20261011"
-OUTPUT_NAME = "phase5-comparison-20261011-final"
+ROOT_RELATIVE = Path(files.value("random.phase_root"))
 METRICS = (
     "workload_cycles", "workload_instret", "quiesce_cycles",
     "discover_cycles", "normalize_cycles", "harvest_cycles", "rearm_cycles",
@@ -117,7 +116,7 @@ def _timing(row: dict[str, Any]) -> None:
 
 
 def _input_matrix(bench: Path) -> tuple[dict[tuple[str, int], dict], list[dict]]:
-    root = bench / ROOT_RELATIVE / "phase1-sequences"
+    root = files.path("random.phase1", bench)
     matrix: dict[tuple[str, int], dict] = {}
     rows = []
     for pattern in phase4.PATTERNS:
@@ -189,7 +188,7 @@ def _load_evidence(bench: Path, corrected: Path, frozen: dict) -> tuple[dict, di
         raise Phase5Error("original historical FAIL status was rewritten")
     inputs = _read(original / "inputs.json")
     manifest = _read(original / "campaign/manifest.json")
-    phase2 = bench / ROOT_RELATIVE / "phase2-final-v10"
+    phase2 = files.path("random.phase2", bench)
     for name, expected in inputs["phase2"]["files"].items():
         _check_hash(phase2 / name, expected, f"Phase-2 {name}")
     artifacts = _read(phase2 / "phase2-artifacts.json")
@@ -217,7 +216,7 @@ def _load_evidence(bench: Path, corrected: Path, frozen: dict) -> tuple[dict, di
             if key in epoch:
                 raise Phase5Error(f"duplicate architecture source {key}")
             epoch[key] = value
-    gate_dir = bench / ROOT_RELATIVE / "phase3-functional-gate-rerun1"
+    gate_dir = files.path("random.phase3", bench)
     for name, field in (("inputs.json", "inputs_sha256"),
                         ("manifest.json", "manifest_sha256"),
                         ("gate-results.json", "gate_results_sha256")):
@@ -647,10 +646,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bench", type=Path,
                         default=Path(__file__).resolve().parents[2])
     parser.add_argument("--corrected", type=Path)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    corrected = args.corrected or args.bench / ROOT_RELATIVE / CORRECTED_NAME
-    output = args.output or args.bench / ROOT_RELATIVE / OUTPUT_NAME
+    corrected = args.corrected or files.path("random.corrected", args.bench)
+    output = args.output
     try:
         result = analyze(args.bench, corrected, output)
     except (Phase5Error, phase4.Phase4Error, random_report.RandomReportError,

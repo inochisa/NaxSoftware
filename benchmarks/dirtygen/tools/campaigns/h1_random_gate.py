@@ -24,6 +24,7 @@ from tools.reporting import h1_random as report
 from tools.trace import h1_random as trace_check
 from tools.inputs import h1_random_preflight as phase2
 from tools.campaigns import wp_epoch_gate as old_gate
+from tools.shared import input_files as files
 
 PATTERNS = phase2.PATTERNS
 BACKENDS = phase2.BACKENDS
@@ -127,7 +128,7 @@ def freeze_inputs(repo: Path, output: Path, phase2_dir: Path,
     indexed = {(row["pattern"].lower(), row["workload_seed"], row["backend"]): row
                for row in phase2_artifacts}
     artifacts = {}
-    input_root = bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences"
+    input_root = files.path("random.phase1", bench)
     for pattern in PATTERNS:
         frozen = report.load_input(input_root / f"{pattern}-ws2")
         for backend in BACKENDS:
@@ -331,8 +332,8 @@ def run_one(repo: Path, output: Path, item: dict, artifact: dict,
         if mode == "architecture" and raw.exists():
             raise GateError(f"{key} unexpectedly produced primary trace")
         bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
-        frozen = report.load_input(bench / "build/wp-dirty/h1-random-burst-v1-20261010/"
-                                   f"phase1-sequences/{pattern}-ws2")
+        frozen = report.load_input(files.path("random.phase1", bench) /
+                                   f"{pattern}-ws2")
         with console.open(errors="replace") as stream:
             document = report.parse_console(stream, reference=False)
         samples = report.validate_console(document, frozen,

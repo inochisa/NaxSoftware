@@ -16,6 +16,7 @@ from typing import Any
 
 from tools.audits import wp_epoch as functional
 from tools.audits import wp_epoch_timing as timing
+from tools.shared import input_files as files
 
 
 class AuditError(RuntimeError):
@@ -193,17 +194,19 @@ def _paths(root: Path) -> list[tuple[str, str, int | None, str, Path]]:
                                      ("repeat", (1, 8, 128, 4096), "o")):
         for value in values:
             for backend in ("wp-dirty", "shdlt"):
-                folder = (root /
-                          f"perf-wp-epoch-v2-{workload}-{marker}{value}-{backend}")
+                folder = root / files.template("elf.wp_single_dir", version="v2",
+                                               workload=workload, marker=marker,
+                                               value=value, backend=backend)
                 rows.append(("single", workload, value, backend,
-                             folder / "dirtygen_perf_wp_epoch_v2.elf"))
+                             folder / files.value("elf.wp_v2_single")))
     for harts in (1, 2, 4):
         for workload in ("private-strong", "private-weak", "same-pte"):
             for backend in ("wp-dirty", "shdlt"):
-                folder = (root /
-                          f"perf-mc-wp-epoch-v2-h{harts}-{workload}-{backend}")
+                folder = root / files.template("elf.wp_mc_dir", version="v2",
+                                               harts=harts, workload=workload,
+                                               backend=backend)
                 rows.append(("mc", workload, harts, backend,
-                             folder / "dirtygen_perf_mc_wp_epoch_v2.elf"))
+                             folder / files.value("elf.wp_v2_mc")))
     return rows
 
 
@@ -211,13 +214,16 @@ def _measurement_paths(root: Path) \
         -> list[tuple[str, str, int | None, str, Path]]:
     result = []
     for profile, workload, value, backend, validated in _paths(root):
-        name = validated.parent.name.replace(
-            "perf-wp-epoch-v2-", "perf-wp-epoch-v2-measurement-").replace(
-            "perf-mc-wp-epoch-v2-", "perf-mc-wp-epoch-v2-measurement-")
+        marker = "p" if workload == "unique" else "o"
+        name = files.template("elf.wp_measurement_single_dir", suffix="",
+                              workload=workload, marker=marker, value=value,
+                              backend=backend) if profile == "single" else \
+            files.template("elf.wp_measurement_mc_dir", suffix="", harts=value,
+                           workload=workload, backend=backend)
         elf = (root / name /
-               ("dirtygen_perf_wp_epoch_v2_measurement.elf"
+               (files.value("elf.wp_measurement_single")
                 if profile == "single" else
-                "dirtygen_perf_mc_wp_epoch_v2_measurement.elf"))
+                files.value("elf.wp_measurement_mc")))
         result.append((profile, workload, value, backend, elf))
     return result
 

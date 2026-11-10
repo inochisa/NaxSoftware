@@ -14,10 +14,11 @@ import sys
 from pathlib import Path
 
 from tools.audits.shdlt_isa import NAX
+from tools.shared import input_files as files
 
-sys.path.insert(0, str(NAX / "benchmarks/cache_tlb_shdlt/tools"))
-sys.path.insert(0, str(NAX / "baremetal/multicore_race_shdlt/tools"))
-sys.path.insert(0, str(NAX / "baremetal/rtl_directed_shdlt/tools"))
+sys.path.insert(0, str(files.path("isa.ctc_tools", NAX)))
+sys.path.insert(0, str(files.path("isa.race_tools", NAX)))
+sys.path.insert(0, str(files.path("isa.rtl_tools", NAX)))
 import ctc_report
 import race_report
 from rtl_report import SMOKE_CASES, fields, parse_trace, empty_trace

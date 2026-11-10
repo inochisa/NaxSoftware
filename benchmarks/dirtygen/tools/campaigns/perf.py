@@ -21,6 +21,7 @@ import sys
 import uuid
 from pathlib import Path
 from typing import Any
+from tools.shared import input_files as files
 
 
 CPU_CONFIG: dict[str, Any] = {
@@ -170,7 +171,7 @@ def elf_path(
     isolation: IsolationSpec | None = None,
 ) -> Path:
     build_dir = build_directory(suite, schedule_id, isolation)
-    return dirtygen_dir(repo_root) / "build" / build_dir / "dirtygen_perf.elf"
+    return dirtygen_dir(repo_root) / "build" / build_dir / files.value("elf.perf_single")
 
 
 def build_command(
@@ -815,6 +816,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-root", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
+    if not args.dry_run and args.output_root is None:
+        parser.error("--output-root is required outside --dry-run")
 
     metadata: dict[str, Any] | None = None
     metadata_path: Path | None = None
@@ -872,14 +875,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         repo_root = find_repo_root(Path(__file__))
-        output = (
-            args.output_root.resolve()
-            if args.output_root is not None
-            else default_output_root(
-                repo_root, args.suite, args.mode, schedule_id, args.seed,
-                isolation,
-            )
-        )
+        output = (args.output_root or default_output_root(
+            repo_root, args.suite, args.mode, schedule_id, args.seed,
+            isolation)).resolve()
         build = build_command(repo_root, args.suite, schedule_id, isolation)
         mill = mill_command(
             repo_root, args.suite, args.mode, schedule_id, args.seed,

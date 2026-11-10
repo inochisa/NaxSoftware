@@ -1,0 +1,194 @@
+version: 1
+
+# Paths are relative to the root passed by each tool, unless absolute.
+# This file lists inputs only. Output names and directories belong to the CLI
+# or to the producing run's artifact contract.
+inputs:
+  random.phase_root: build/wp-dirty/h1-random-burst-v1-20261010
+  random.phase1: build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences
+  random.legacy_build: build/wp-dirty/h1-random-burst-v1-20261010/legacy-build
+  random.legacy_rebuild: build/wp-dirty/h1-random-burst-v1-20261010/phase2-legacy-rebuild-corrected
+  random.phase2: build/wp-dirty/h1-random-burst-v1-20261010/phase2-final-v10
+  random.phase3: build/wp-dirty/h1-random-burst-v1-20261010/phase3-functional-gate-rerun1
+  random.phase6: build/wp-dirty/h1-random-burst-v1-20261010/phase6-final-audit-20261011
+  random.phase6_paired: comparison/comparison/paired-samples.json
+  random.phase6_results: final-results.json
+  random.corrected: build/wp-dirty/h1-random-burst-v1-20261010/phase4-architecture-reference-20261010-corrected-closure-20261011
+  random.ptw_tlb_root: build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018
+  random.ptw_tlb_phase3: build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018/phase3-functional-gate
+  random.ptw_tlb_phase4: build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018/phase4-architecture-reference
+  random.epoch_elf: build/perf-wp-random-epoch-v1-{pattern}-ws{seed}-{backend}/dirtygen_perf_wp_random_epoch.elf
+  random.reference_elf: build/perf-wp-random-no-tracking-v1-{pattern}-ws{seed}/dirtygen_perf_wp_random_no_tracking.elf
+  random.source_files:
+    - input-files.yaml
+    - src/startup.S
+    - src/dirtygen_perf.inc.S
+    - src/dirtygen_perf_epoch.c
+    - src/dirtygen_perf.c
+    - src/dirtygen_perf_random_selection.c
+    - include/dirtygen_perf_random.h
+    - Makefile
+    - tools/inputs/h1_random_input.py
+    - tools/reporting/h1_random.py
+    - tools/audits/h1_random_elf.py
+    - tools/inputs/h1_random_preflight.py
+    - tests/test_h1_random_firmware_tools.py
+
+  wp_overhead.phase3: benchmarks/dirtygen/build/wp-dirty/validation-overhead-phase3-implementation-v1-20260923
+  wp_overhead.phase4: benchmarks/dirtygen/build/wp-dirty/validation-overhead-phase4-gate-v1-20260923-rerun1
+  wp_overhead.rearm_phase2: benchmarks/dirtygen/build/wp-dirty/rearm-enumeration-optimization-v1-20260925/phase2-validation
+  wp_overhead.freeze_b0: build/wp-dirty/freeze-v1-20260917/b0-candidates.json
+  elf.wp_v1_single: dirtygen_perf_wp_epoch.elf
+  elf.wp_v1_mc: dirtygen_perf_mc_wp_epoch.elf
+  elf.wp_v2_single: dirtygen_perf_wp_epoch_v2.elf
+  elf.wp_v2_mc: dirtygen_perf_mc_wp_epoch_v2.elf
+  elf.wp_measurement_single: dirtygen_perf_wp_epoch_v2_measurement.elf
+  elf.wp_measurement_mc: dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  elf.wp_optimized_single: dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  elf.wp_no_tracking_single: dirtygen_perf_wp_no_tracking.elf
+  elf.wp_no_tracking_mc: dirtygen_perf_mc_wp_no_tracking.elf
+  elf.perf_single: dirtygen_perf.elf
+  elf.perf_mc: dirtygen_perf_mc.elf
+  elf.perf_mc_prefilled: dirtygen_perf_mc_prefilled.elf
+  elf.buffer_boundary_mc: dirtygen_buffer_boundary_mc.elf
+  elf.buffer_mc: dirtygen_buffer_mc.elf
+  elf.wp_single_dir: perf-wp-epoch-{version}-{workload}-{marker}{value}-{backend}
+  elf.wp_mc_dir: perf-mc-wp-epoch-{version}-h{harts}-{workload}-{backend}
+  elf.wp_no_tracking_single_dir: perf-wp-no-tracking-v1-{workload}-{marker}{value}
+  elf.wp_no_tracking_mc_dir: perf-mc-wp-no-tracking-v1-h{harts}-{workload}
+  elf.wp_measurement_single_dir: perf-wp-epoch-v2-measurement{suffix}-{workload}-{marker}{value}-{backend}
+  elf.wp_measurement_mc_dir: perf-mc-wp-epoch-v2-measurement{suffix}-h{harts}-{workload}-{backend}
+  isa.spike_fixture_rsw: pte_rsw.S
+  wp_gate.single_repeat8_wp: perf-wp-epoch-v1-repeat-o8-wp-dirty/dirtygen_perf_wp_epoch.elf
+  wp_gate.single_repeat8_shdlt: perf-wp-epoch-v1-repeat-o8-shdlt/dirtygen_perf_wp_epoch.elf
+  wp_gate.mc_same_pte_h1_wp: perf-mc-wp-epoch-v1-h1-same-pte-wp-dirty/dirtygen_perf_mc_wp_epoch.elf
+  wp_gate.mc_same_pte_h1_shdlt: perf-mc-wp-epoch-v1-h1-same-pte-shdlt/dirtygen_perf_mc_wp_epoch.elf
+
+  isa.validation_manifest: baremetal/rtl_directed_shdlt/binaries.sha256
+  isa.validation_report: SHDLT_VALIDATION_AUDIT.md
+  isa.validation_inputs: audit/shdlt_validation_inputs.json
+  isa.matrix_runner: baremetal/rtl_directed_shdlt/tools/run_matrix.sh
+  isa.pmp_fixture: ext/NaxSoftware/baremetal/hypervisor/slat_VS_39_ad_pmp_fault
+  isa.pmp_fixture_source: src/crt.S
+  isa.pmp_fixture_elf: slat_VS_39_ad_pmp_fault.elf
+  isa.h2_observer_source: tests/svadu/shared_pte_observer.S
+  isa.smoke_app: baremetal/multicore_smoke_shdlt
+  isa.race_app: baremetal/multicore_race_shdlt
+  isa.ctc_app: benchmarks/cache_tlb_shdlt
+  isa.smoke_image: multicore_smoke_shdlt
+  isa.race_image: multicore_race_shdlt
+  isa.ctc_image: cache_tlb_shdlt
+  isa.race_tools: baremetal/multicore_race_shdlt/tools
+  isa.rtl_tools: baremetal/rtl_directed_shdlt/tools
+  isa.ctc_tools: benchmarks/cache_tlb_shdlt/tools
+  isa.spike_fixtures: tests/isa/spike
+  isa.rvls_library: ext/rvls/build/apps/rvls.so
+  isa.validation_snapshot: ext/NaxSoftware/benchmarks/dirtygen/SHDLT_VALIDATION_AUDIT.md
+  isa.spike_binary: ext/riscv-isa-sim/build/spike
+  perf_mc_results.gate: ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-perf-mc-phase3/phase3-20260909-rvls-gate-fixed
+  perf_mc_results.architecture: ext/NaxSoftware/benchmarks/dirtygen/build/campaign/dirtygen-perf-mc-phase3/phase3-20260909-architecture-fixed
+  perf_mc_results.evidence: ext/NaxSoftware/benchmarks/dirtygen/build/audit/phase3-final
+  perf_mc_results.phase2_inputs: ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_inputs.json
+
+  random.phase3_added_sources:
+    - benchmarks/dirtygen/tools/campaigns/h1_random.py
+    - benchmarks/dirtygen/tests/test_h1_random_campaign.py
+  random.phase3_validator_sources:
+    - benchmarks/dirtygen/tools/reporting/h1_random.py
+    - benchmarks/dirtygen/tests/test_h1_random_firmware_tools.py
+  random.ptw_tlb_validator_sources:
+    - benchmarks/dirtygen/tools/campaigns/h1_random.py
+    - benchmarks/dirtygen/tests/test_h1_random_campaign.py
+  wp_overhead.untracked_gate_sources:
+    - benchmarks/dirtygen/tools/campaigns/wp_validation_overhead.py
+    - benchmarks/dirtygen/tests/test_wp_validation_overhead.py
+
+  perf_mc_matrix.vexii_sources:
+    - src/main/scala/vexiiriscv/test/VexiiRiscvProbe.scala
+    - src/main/scala/vexiiriscv/test/WhiteboxerPlugin.scala
+  perf_mc_matrix.testbench_source: src/main/scala/vexiiriscv/tester/TestBench.scala
+  perf_mc_matrix.nax_scope: benchmarks/dirtygen
+  perf_mc_matrix.spike_sources:
+    - riscv/mmu.cc
+    - riscv/mmu.h
+    - riscv/simif.h
+  perf_mc_matrix.rvls_scopes:
+    - src
+    - bindings
+  perf_mc_matrix.upgrade_sources:
+    - NaxSoftware:benchmarks/dirtygen/README.md
+    - NaxSoftware:benchmarks/dirtygen/tests/test_perf_mc_matrix.py
+    - NaxSoftware:benchmarks/dirtygen/tools/campaigns/perf_mc_matrix.py
+
+  protected.buffer_reports:
+    - ext/NaxSoftware/benchmarks/dirtygen/SHDLT_ISA_CONSISTENCY_AUDIT.md
+    - ext/NaxSoftware/benchmarks/dirtygen/SHDLT_DIRTYGEN_PERF_MC_REPORT.md
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_inputs.json
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_results.json
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_inputs.json
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_results.json
+
+  buffer_boundary.sources:
+    - ext/NaxSoftware/benchmarks/dirtygen/input-files.yaml
+    - ext/NaxSoftware/benchmarks/dirtygen/Makefile
+    - ext/NaxSoftware/benchmarks/dirtygen/linker_buffer_boundary_mc.ld
+    - ext/NaxSoftware/benchmarks/dirtygen/include/dirtygen_buffer_boundary_mc.h
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc.c
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_page_table.c
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_startup.S
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_guest.S
+    - ext/NaxSoftware/benchmarks/dirtygen/tools/reporting/buffer_boundary.py
+    - ext/NaxSoftware/benchmarks/dirtygen/tools/campaigns/buffer_boundary.py
+    - src/main/scala/vexiiriscv/memory/PteUpdatePlugin.scala
+    - src/test/scala/vexiiriscv/memory/DirtyLogCapacityTester.scala
+
+  buffer_mc.sources:
+    - ext/NaxSoftware/benchmarks/dirtygen/input-files.yaml
+    - ext/NaxSoftware/benchmarks/dirtygen/Makefile
+    - ext/NaxSoftware/benchmarks/dirtygen/linker_buffer_mc.ld
+    - ext/NaxSoftware/benchmarks/dirtygen/include/dirtygen_buffer_mc.h
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_mc.c
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_mc_page_table.c
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_mc_startup.S
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_mc_guest.S
+    - ext/NaxSoftware/benchmarks/dirtygen/tools/reporting/buffer_mc.py
+    - ext/NaxSoftware/benchmarks/dirtygen/tools/campaigns/buffer_mc.py
+
+  buffer_stress.sources:
+    - ext/NaxSoftware/benchmarks/dirtygen/input-files.yaml
+    - ext/NaxSoftware/benchmarks/dirtygen/Makefile
+    - ext/NaxSoftware/benchmarks/dirtygen/linker_buffer_boundary_mc.ld
+    - ext/NaxSoftware/benchmarks/dirtygen/include/dirtygen_buffer_boundary_mc.h
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc.c
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_page_table.c
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_startup.S
+    - ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_guest.S
+    - ext/NaxSoftware/benchmarks/dirtygen/tools/reporting/buffer_boundary.py
+    - ext/NaxSoftware/benchmarks/dirtygen/tools/campaigns/buffer_stress.py
+    - src/main/scala/vexiiriscv/memory/PteUpdatePlugin.scala
+    - src/test/scala/vexiiriscv/memory/DirtyLogCapacityTester.scala
+    - ext/riscv-isa-sim/riscv/mmu.cc
+    - ext/riscv-isa-sim/riscv/mmu.h
+    - ext/riscv-isa-sim/riscv/simif.h
+    - ext/rvls/src/hart.cpp
+    - ext/rvls/src/hart.hpp
+
+  buffer_stress.protected:
+    - ext/NaxSoftware/benchmarks/dirtygen/SHDLT_ISA_CONSISTENCY_AUDIT.md
+    - ext/NaxSoftware/benchmarks/dirtygen/SHDLT_DIRTYGEN_PERF_MC_REPORT.md
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_inputs.json
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_results.json
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_inputs.json
+    - ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_results.json
+    - ext/NaxSoftware/benchmarks/dirtygen/build/dirtygen.elf
+    - ext/NaxSoftware/benchmarks/dirtygen/build/phase1/dirtygen_phase1.elf
+
+  normative.documents:
+    - /mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/supervisor.adoc
+    - /mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/hypervisor.adoc
+    - /mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/machine.adoc
+    - /mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/svadu.adoc
+    - /mnt/files/inochi/cache/docs/riscv-isa-manual/src/unpriv/rvwmo.adoc
+    - /mnt/files/inochi/cache/docs/riscv-isa-manual/src/unpriv/zifencei.adoc
+    - /mnt/files/inochi/cache/docs/riscv-sbi-doc/src/ext-rfence.adoc
+    - /home/inochi/code/spec/presentation/riscv/shpgat/mail/shdlt.adoc

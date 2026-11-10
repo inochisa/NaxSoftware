@@ -16,6 +16,7 @@ from pathlib import Path
 
 from tools.audits import h1_random_elf as static
 from tools.reporting import h1_random as report
+from tools.shared import input_files as files
 
 PATTERNS = ("uniform_random", "round_robin_burst", "random_burst")
 SEEDS = (2, 17, 101)
@@ -38,8 +39,8 @@ def gather(bench: Path, input_root: Path) -> tuple[list[dict], list[dict]]:
             frozen = report.load_input(input_root / f"{pattern}-ws{seed}")
             group = []
             for backend in BACKENDS:
-                elf = bench / (f"build/perf-wp-random-epoch-v1-{pattern}-ws{seed}-"
-                               f"{backend}/dirtygen_perf_wp_random_epoch.elf")
+                elf = bench / files.template("random.epoch_elf", pattern=pattern,
+                                             seed=seed, backend=backend)
                 row = static.audit_elf(elf, frozen, backend)
                 artifacts.append(row)
                 group.append(row)
@@ -47,8 +48,8 @@ def gather(bench: Path, input_root: Path) -> tuple[list[dict], list[dict]]:
                                  f"RANDOM_PATTERN={pattern}",
                                  f"RANDOM_WORKLOAD_SEED={seed}",
                                  f"PERF_WP_BACKEND={backend}"])
-            elf = bench / (f"build/perf-wp-random-no-tracking-v1-{pattern}-ws{seed}/"
-                           "dirtygen_perf_wp_random_no_tracking.elf")
+            elf = bench / files.template("random.reference_elf", pattern=pattern,
+                                         seed=seed)
             reference = static.audit_elf(elf, frozen, "no-tracking")
             artifacts.append(reference)
             commands.append(["make", "perf-wp-random-no-tracking",
@@ -102,7 +103,7 @@ def dry_run_matrix(artifacts: list[dict] | None = None) -> dict:
 
 def verify_protected(bench: Path) -> dict:
     root = bench.parents[3]
-    phase0 = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
+    phase0 = files.path("random.phase_root", bench)
     frozen = json.loads((phase0 / "protected-inputs.json").read_text())
     initial = json.loads((phase0 / "inputs.json").read_text())
     phase1_path = phase0 / "phase1-sequences/phase1-results.json"
@@ -134,8 +135,8 @@ def verify_protected(bench: Path) -> dict:
               "wp-measurement", "wp-optimized", "shdlt-optimized")
     checked = []
     for label in labels:
-        old = list((phase0 / "legacy-build" / label).glob("*.elf"))
-        new = list((phase0 / "phase2-legacy-rebuild-corrected" / label).glob("*.elf"))
+        old = list((files.path("random.legacy_build", bench) / label).glob("*.elf"))
+        new = list((files.path("random.legacy_rebuild", bench) / label).glob("*.elf"))
         if len(old) != 1 or len(new) != 1 or old[0].read_bytes() != new[0].read_bytes():
             raise static.AuditError(f"legacy ELF byte drift: {label}")
         checked.append({"label": label, "sha256": file_hash(old[0]),
@@ -191,8 +192,7 @@ def main() -> None:
     bench = Path(__file__).resolve().parents[2]
     nax = bench.parents[1]
     root = bench.parents[3]
-    input_root = args.input_root or (
-        bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences")
+    input_root = args.input_root or files.path("random.phase1", bench)
     if args.output_dir.exists():
         raise SystemExit("refusing to overwrite Phase 2 output")
     artifacts, commands = gather(bench, input_root)
@@ -208,18 +208,7 @@ def main() -> None:
                                          "ext/riscv-isa-sim", "ext/rvls"),
               "input_root": str(input_root),
               "source_sha256": {str(path.relative_to(bench)): file_hash(path)
-                                for path in (bench / "src/startup.S",
-                                             bench / "src/dirtygen_perf.inc.S",
-                                             bench / "src/dirtygen_perf_epoch.c",
-                                             bench / "src/dirtygen_perf.c",
-                                             bench / "src/dirtygen_perf_random_selection.c",
-                                             bench / "include/dirtygen_perf_random.h",
-                                             bench / "Makefile",
-                                             bench / "tools/inputs/h1_random_input.py",
-                                             bench / "tools/reporting/h1_random.py",
-                                             bench / "tools/audits/h1_random_elf.py",
-                                             bench / "tools/inputs/h1_random_preflight.py",
-                                             bench / "tests/test_h1_random_firmware_tools.py")},
+                                for path in files.paths("random.source_files", bench)},
               "build_commands": commands}
     results = {"schema": "shdlt-h1-random-phase2-results-v1", "status": "PASS",
                "artifact_count": len(artifacts), "epoch_elf_count": 18,

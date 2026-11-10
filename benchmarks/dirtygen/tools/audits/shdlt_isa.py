@@ -3,6 +3,7 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
+from tools.shared import input_files as files
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import argparse
@@ -29,14 +30,14 @@ def git(path: Path, *args: str) -> bytes:
 
 
 def protected_state() -> dict:
-    manifest = NAX / "baremetal/rtl_directed_shdlt/binaries.sha256"
-    paths = {manifest, DIRTYGEN / "SHDLT_VALIDATION_AUDIT.md",
-             DIRTYGEN / "audit/shdlt_validation_inputs.json",
-             NAX / "baremetal/rtl_directed_shdlt/tools/run_matrix.sh"}
+    manifest = files.path("isa.validation_manifest", NAX)
+    paths = {manifest, files.path("isa.validation_report", DIRTYGEN),
+             files.path("isa.validation_inputs", DIRTYGEN),
+             files.path("isa.matrix_runner", NAX)}
     for line in manifest.read_text().splitlines():
         if line.strip():
             paths.add(ROOT / line.split(maxsplit=1)[1])
-    frozen = json.loads((DIRTYGEN / "audit/shdlt_validation_inputs.json").read_text())
+    frozen = json.loads(files.path("isa.validation_inputs", DIRTYGEN).read_text())
     for _, path, _ in frozen["hashes"]["artifacts"]:
         paths.add(ROOT / path)
     files = {str(path.relative_to(ROOT)): sha256(path) for path in sorted(paths)}

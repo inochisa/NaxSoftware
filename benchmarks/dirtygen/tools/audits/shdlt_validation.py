@@ -23,6 +23,7 @@ from typing import Any, Iterable
 
 from tools.analysis import perf_compare
 from tools.reporting import perf
+from tools.shared import input_files as files
 
 
 INPUT_SCHEMA = "shdlt-validation-audit-input-v1"
@@ -42,7 +43,7 @@ FORBIDDEN_CONSOLE_TEXT = (
     "timeout reached",
     "simulation timeout",
 )
-AUDIT_SNAPSHOT = "ext/NaxSoftware/benchmarks/dirtygen/SHDLT_VALIDATION_AUDIT.md"
+AUDIT_SNAPSHOT = files.value("isa.validation_snapshot")
 
 
 class AuditError(RuntimeError):

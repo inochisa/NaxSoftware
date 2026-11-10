@@ -15,12 +15,13 @@ from typing import Any
 
 from tools.campaigns import perf_mc as leaf
 from tools.campaigns import perf_mc_matrix as phase3
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-dirtygen-perf-mc-phase3-prepared-v1"
 ENVIRONMENT = ("RISCV_PATH", "RISCV_NAME", "MARCH", "MABI",
                "SPINAL_VERILATOR_FLAGS")
-TESTBENCH = "src/main/scala/vexiiriscv/tester/TestBench.scala"
+TESTBENCH = files.value("perf_mc_matrix.testbench_source")
 
 
 def artifact_key(selection: phase3.Selection) -> str:

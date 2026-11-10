@@ -15,11 +15,12 @@ import shutil
 import subprocess
 import sys
 import time
+from tools.shared import input_files as files
 
 
 SCRIPT = Path(__file__).resolve()
-ROOT = SCRIPT.parents[5]
-APP = ROOT / "ext/NaxSoftware/baremetal/hypervisor/slat_VS_39_ad_pmp_fault"
+ROOT = SCRIPT.parents[6]
+APP = files.path("isa.pmp_fixture", ROOT)
 EXPECTED_SPIKE = "5df977d98bc2e1bff1269b59c616fef5e8d87eeb"
 EXPECTED_RVLS = "8948950fd1a0f544eeee5dbd4752c4dd493e88e3"
 SYMBOLS = (
@@ -137,7 +138,7 @@ def run(output: Path, timeout: int,
     )}
     if heads["spike"] != EXPECTED_SPIKE or heads["rvls"] != expected_rvls_head:
         raise ValueError("independent Svadu Spike/RVLS heads are required")
-    rvls_library = ROOT / "ext/rvls/build/apps/rvls.so"
+    rvls_library = files.path("isa.rvls_library", ROOT)
     if not rvls_library.is_file():
         raise ValueError("RVLS shared library is missing")
     output.mkdir(parents=True)
@@ -147,7 +148,7 @@ def run(output: Path, timeout: int,
         "pmp_granularity": 4096, "fail_after": 20_000_000,
         "expected_rvls_head": expected_rvls_head,
         "rvls_library_sha256": sha256(rvls_library),
-        "source_sha256": sha256(APP / "src/crt.S"),
+        "source_sha256": sha256(APP / files.value("isa.pmp_fixture_source")),
         "makefile_sha256": sha256(APP / "makefile"),
         "runner_sha256": sha256(SCRIPT), "modes": {},
     }
@@ -168,7 +169,7 @@ def run(output: Path, timeout: int,
         result["status"] = "FAIL_BUILD"
         save()
         return result
-    elf = build_dir / "slat_VS_39_ad_pmp_fault.elf"
+    elf = build_dir / files.value("isa.pmp_fixture_elf")
     result["elf_sha256"] = sha256(elf)
     symbols = parse_symbols(subprocess.check_output(
         ["riscv64-elf-nm", "-n", str(elf)], text=True

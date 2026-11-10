@@ -32,19 +32,14 @@ from tools.inputs import h1_random_preflight as phase2
 from tools.campaigns import h1_random_gate as gate_runner
 from tools.campaigns import wp_epoch_gate as old_gate
 from tools.reporting import wp_epoch_timing as timing
+from tools.shared import input_files as files
 
 
 SUITE = "h1-random-architecture-reference"
 PTW_TLB_SUITE = "h1-random-architecture-reference-implicit-ptw-tlb"
-PTW_TLB_ROOT_RELATIVE = Path(
-    "build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018")
-PHASE2_RELATIVE = Path(
-    "build/wp-dirty/h1-random-burst-v1-20261010/phase2-final-v10")
-PHASE3_RELATIVE = Path(
-    "build/wp-dirty/h1-random-burst-v1-20261010/phase3-functional-gate-rerun1")
-DEFAULT_OUTPUT = Path(
-    "build/wp-dirty/h1-random-burst-v1-20261010/"
-    "phase4-architecture-reference-20261010")
+PTW_TLB_ROOT_RELATIVE = Path(files.value("random.ptw_tlb_root"))
+PHASE2_RELATIVE = Path(files.value("random.phase2"))
+PHASE3_RELATIVE = Path(files.value("random.phase3"))
 PHASE2_NAMES = ("phase2-results.json", "phase2-artifacts.json",
                 "phase2-inputs.json", "phase2-static-audit.json",
                 "phase2-runner-dry-run.json")
@@ -63,18 +58,9 @@ EXECUTION_LAYOUT_SYMBOLS = (
     "dirtygen_perf_guest_complete", "dirtygen_random_page_ids", "data_start",
     "dirty_log_buffers", "tracked_data", "gpt",
 )
-PHASE3_ADDED_PATHS = {
-    "benchmarks/dirtygen/tools/campaigns/h1_random.py",
-    "benchmarks/dirtygen/tests/test_h1_random_campaign.py",
-}
-PHASE3_VALIDATOR_FIX_PATHS = {
-    "benchmarks/dirtygen/tools/reporting/h1_random.py",
-    "benchmarks/dirtygen/tests/test_h1_random_firmware_tools.py",
-}
-PTW_TLB_PHASE4_FIX_PATHS = {
-    "benchmarks/dirtygen/tools/campaigns/h1_random.py",
-    "benchmarks/dirtygen/tests/test_h1_random_campaign.py",
-}
+PHASE3_ADDED_PATHS = set(files.value("random.phase3_added_sources"))
+PHASE3_VALIDATOR_FIX_PATHS = set(files.value("random.phase3_validator_sources"))
+PTW_TLB_PHASE4_FIX_PATHS = set(files.value("random.ptw_tlb_validator_sources"))
 
 
 class Phase4Error(RuntimeError):
@@ -455,8 +441,7 @@ def _phase3_reused_sources(repo: Path, bench: Path, gate_dir: Path,
                 stored_report.get("trace", {}).get("status") != "NOT_COLLECTED":
             raise Phase4Error(f"Phase-3 report is not architecture/no-trace PASS: {key}")
         frozen = report.load_input(
-            bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences/"
-            f"{item['pattern']}-ws2")
+            files.path("random.phase1", bench) / f"{item['pattern']}-ws2")
         if reparse_console:
             with console_path.open(errors="replace") as stream:
                 parsed = report.parse_console(stream, reference=False)
@@ -663,8 +648,8 @@ def _source_folder(output: Path, item: dict[str, Any], *, diagnostic: bool = Fal
 def _run_source(repo: Path, bench: Path, output: Path, item: dict[str, Any],
                 artifact: dict, frozen: dict, inputs: dict, timeout: int,
                 *, trace_mode: str = "disabled", diagnostic: bool = False) -> dict:
-    input_dir = (bench / "build/wp-dirty/h1-random-burst-v1-20261010/"
-                 f"phase1-sequences/{item['pattern']}-ws{item['workload_seed']}")
+    input_dir = (files.path("random.phase1", bench) /
+                 f"{item['pattern']}-ws{item['workload_seed']}")
     source = _source_fingerprint(inputs)
     _current_inputs(repo, repo / "ext/NaxSoftware", inputs["gitlinks"],
                     source, inputs["heads"], artifact, frozen, input_dir)
@@ -1248,18 +1233,18 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
     repo = repo.resolve()
     nax = repo / "ext/NaxSoftware"
     bench = nax / "benchmarks/dirtygen"
-    phase_root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
+    phase_root = files.path("random.phase_root", bench)
     source_output = source_output.resolve()
     output = output.resolve()
     if output.exists():
         raise Phase4Error(f"refusing to overwrite corrected closure {output}")
     if not source_output.is_dir() or source_output == output:
         raise Phase4Error("historical campaign directory is missing or aliases output")
-    phase2_dir = (phase2_dir or phase_root / "phase2-final-v10").resolve()
+    phase2_dir = (phase2_dir or files.path("random.phase2", bench)).resolve()
     phase3_dir = (phase3_dir or (
-        bench / PTW_TLB_ROOT_RELATIVE / "phase3-functional-gate"
+        files.path("random.ptw_tlb_phase3", bench)
         if with_implicit_ptw_tlb else
-        phase_root / "phase3-functional-gate-rerun1")).resolve()
+        files.path("random.phase3", bench))).resolve()
     source_results_path = source_output / "results.json"
     source_inputs_path = source_output / "inputs.json"
     source_manifest_path = source_output / "campaign/manifest.json"
@@ -1357,7 +1342,7 @@ def revalidate_existing(repo: Path, source_output: Path, output: Path,
     for pattern in PATTERNS:
         for seed in SEEDS:
             frozen = report.load_input(
-                phase_root / "phase1-sequences" / f"{pattern}-ws{seed}")
+                files.path("random.phase1", bench) / f"{pattern}-ws{seed}")
             frozen_inputs[(pattern, seed)] = frozen
             expected_sequences[(pattern, seed)] = frozen
     artifact_map = _artifact_index(artifact_rows)
@@ -1591,12 +1576,12 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
     repo = repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     nax = repo / "ext/NaxSoftware"
-    phase0_root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
-    phase2_dir = (phase2_dir or phase0_root / "phase2-final-v10").resolve()
+    phase0_root = files.path("random.phase_root", bench)
+    phase2_dir = (phase2_dir or files.path("random.phase2", bench)).resolve()
     if phase3_dir is None:
-        phase3_dir = ((bench / PTW_TLB_ROOT_RELATIVE / "phase3-functional-gate")
+        phase3_dir = (files.path("random.ptw_tlb_phase3", bench)
                       if with_implicit_ptw_tlb else
-                      phase0_root / "phase3-functional-gate-rerun1")
+                      files.path("random.phase3", bench))
     phase3_dir = phase3_dir.resolve()
     output = output.resolve()
     if output.exists():
@@ -1630,12 +1615,12 @@ def run(repo: Path, output: Path, host_timeout: int = 14400,
     for pattern in PATTERNS:
         for seed in SEEDS:
             frozen = report.load_input(
-                phase0_root / "phase1-sequences" / f"{pattern}-ws{seed}")
+                files.path("random.phase1", bench) / f"{pattern}-ws{seed}")
             frozen_inputs[(pattern, seed)] = frozen
             expected_sequences[f"{pattern}:ws{seed}"] = {
-                "input_sha256": sha256(phase0_root / "phase1-sequences" /
+                "input_sha256": sha256(files.path("random.phase1", bench) /
                                        f"{pattern}-ws{seed}" / "input.json"),
-                "oracle_sha256": sha256(phase0_root / "phase1-sequences" /
+                "oracle_sha256": sha256(files.path("random.phase1", bench) /
                                         f"{pattern}-ws{seed}" / "oracle.json"),
                 "sequence_sha256": frozen["sequence_sha256"],
                 "unique_dirty_pages": frozen["oracle"]["distinct_dirty_pages"],
@@ -1890,10 +1875,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     repo = args.repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
-    root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
+    root = files.path("random.phase_root", bench)
+    if not args.output:
+        parser_cli.error("--output is required outside --dry-run")
     if args.revalidate_existing:
-        output = (args.output or root /
-                  "phase4-architecture-reference-20261010-corrected-closure-20261011")
+        output = args.output
         try:
             result = revalidate_existing(
                 repo, args.revalidate_existing, output, args.phase2, args.phase3,
@@ -1906,11 +1892,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"H1 random Phase 4 offline revalidation: FAIL: {error}",
                   file=sys.stderr)
             return 1
-    default_output = ((bench / PTW_TLB_ROOT_RELATIVE /
-                       "phase4-architecture-reference")
-                      if args.with_implicit_ptw_tlb else
-                      root / "phase4-architecture-reference-20261010")
-    output = args.output or default_output
+    output = args.output
     try:
         return run(repo, output, args.host_timeout_seconds, args.jobs,
                    args.phase2, args.phase3, args.with_implicit_ptw_tlb)

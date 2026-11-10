@@ -199,6 +199,11 @@ runs without changing the firmware or CPU parameters.
 
 ## Performance reporting and campaign runner
 
+The tracked `input-files.yaml` records paths to frozen evidence and other
+external inputs used by the dirtygen tools. It requires PyYAML. Explicit input
+arguments override those defaults; output directories are always supplied on
+the command line (or derived next to an explicitly selected input).
+
 Validate a captured full or smoke console and generate raw plus measured-only
 CSV/JSON outputs with:
 
@@ -221,12 +226,11 @@ python3 tools/campaigns/perf.py \
   --suite smoke --mode rvls --schedule-id S0 --seed 2 --dry-run
 ```
 
-Remove `--dry-run` to perform one run.  `--suite` is `full`, `smoke`, or
+Remove `--dry-run` and provide `--output-root build/campaign/example` to perform one run. `--suite` is `full`, `smoke`, or
 `sensitivity`; `--schedule-id` is `legacy` or `S0`--`S3`; and `--mode` is
 `architecture` or `rvls`.  Each invocation builds one image and starts exactly
 one simulation process, so a schedule/seed pair begins from a fresh CPU reset.
-Results are written under the ignored `build/campaign/dirtygen-perf/` tree
-unless `--output-root` is given.  Simulation names, default output paths,
+Results are written under the explicitly selected output root. Simulation names,
 metadata, and trace source paths include both schedule and seed.
 
 The isolated suite starts exactly one config/baseline in a fresh process:
@@ -234,7 +238,8 @@ The isolated suite starts exactly one config/baseline in a fresh process:
 ```bash
 python3 tools/campaigns/perf.py \
   --suite isolated --mode architecture --config-id 12 \
-  --experiment-id unique128-isolation --isolation-block-id I0 --seed 2
+  --experiment-id unique128-isolation --isolation-block-id I0 --seed 2 \
+  --output-root build/campaign/unique128-isolation
 ```
 
 `config-id` selects one of the existing 32 configurations; its low two bits
@@ -311,6 +316,8 @@ python3 tools/campaigns/perf_mc.py \
 ```
 
 The three workloads are `private-strong`, `private-weak`, and `same-pte`.
+To run the displayed `perf_mc.py` command, remove `--dry-run` and supply an
+explicit `--output-root`.
 Each ELF contains one fixed selection and emits one warmup plus five measured
 samples. Every participating hart has a private stack, result page, logger
 buffer, and cache-line-sized command slot. Hart 0 owns page-table preparation,
@@ -402,10 +409,12 @@ entire schedule still match:
 
 ```bash
 python3 tools/campaigns/perf_mc_matrix.py \
-  --phase rvls-gate --experiment-id phase3-20260908 --jobs 3
+  --phase rvls-gate --experiment-id phase3-20260908 --jobs 3 \
+  --output-root build/campaign/dirtygen-perf-mc-phase3/phase3-20260908
 
 python3 tools/campaigns/perf_mc_matrix.py \
-  --phase architecture --experiment-id phase3-20260908-architecture --jobs 6
+  --phase architecture --experiment-id phase3-20260908-architecture --jobs 6 \
+  --output-root build/campaign/dirtygen-perf-mc-phase3/phase3-20260908-architecture
 ```
 
 For a new long-running campaign, input preparation, simulation, and final

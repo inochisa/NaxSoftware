@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.reporting import wp_epoch as report
+from tools.shared import input_files as files
 
 RUNS = 6
 
@@ -35,19 +36,20 @@ class Selection:
     elf_name: str
 
 
+def elf_location(key: str) -> tuple[str, str]:
+    target = Path(files.value(key))
+    return str(target.parent), target.name
+
+
 SELECTIONS = (
     Selection("single", "repeat", 8, 1, "wp-dirty",
-              "perf-wp-epoch-v1-repeat-o8-wp-dirty",
-              "dirtygen_perf_wp_epoch.elf"),
+              *elf_location("wp_gate.single_repeat8_wp")),
     Selection("single", "repeat", 8, 1, "shdlt",
-              "perf-wp-epoch-v1-repeat-o8-shdlt",
-              "dirtygen_perf_wp_epoch.elf"),
+              *elf_location("wp_gate.single_repeat8_shdlt")),
     Selection("mc", "same-pte", None, 1, "wp-dirty",
-              "perf-mc-wp-epoch-v1-h1-same-pte-wp-dirty",
-              "dirtygen_perf_mc_wp_epoch.elf"),
+              *elf_location("wp_gate.mc_same_pte_h1_wp")),
     Selection("mc", "same-pte", None, 1, "shdlt",
-              "perf-mc-wp-epoch-v1-h1-same-pte-shdlt",
-              "dirtygen_perf_mc_wp_epoch.elf"),
+              *elf_location("wp_gate.mc_same_pte_h1_shdlt")),
 )
 
 

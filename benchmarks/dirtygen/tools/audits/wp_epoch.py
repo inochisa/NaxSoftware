@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from tools.shared import input_files as files
 
 
 class AuditError(RuntimeError):
@@ -571,20 +572,26 @@ def audit_matrix(root: Path) -> list[dict[str, Any]]:
     for workload, values, marker in (("unique", (1, 8, 32, 128), "p"),
                                      ("repeat", (1, 8, 128, 4096), "o")):
         for value in values:
-            base = root / f"perf-wp-epoch-v1-{workload}-{marker}{value}"
             pairs.append(("single", workload,
-                          Path(str(base) + "-wp-dirty") /
-                          "dirtygen_perf_wp_epoch.elf",
-                          Path(str(base) + "-shdlt") /
-                          "dirtygen_perf_wp_epoch.elf"))
+                          root / files.template("elf.wp_single_dir", version="v1",
+                                                workload=workload, marker=marker,
+                                                value=value, backend="wp-dirty") /
+                          files.value("elf.wp_v1_single"),
+                          root / files.template("elf.wp_single_dir", version="v1",
+                                                workload=workload, marker=marker,
+                                                value=value, backend="shdlt") /
+                          files.value("elf.wp_v1_single")))
     for harts in (1, 2, 4):
         for workload in ("private-strong", "private-weak", "same-pte"):
-            base = root / f"perf-mc-wp-epoch-v1-h{harts}-{workload}"
             pairs.append(("mc", workload,
-                          Path(str(base) + "-wp-dirty") /
-                          "dirtygen_perf_mc_wp_epoch.elf",
-                          Path(str(base) + "-shdlt") /
-                          "dirtygen_perf_mc_wp_epoch.elf"))
+                          root / files.template("elf.wp_mc_dir", version="v1",
+                                                harts=harts, workload=workload,
+                                                backend="wp-dirty") /
+                          files.value("elf.wp_v1_mc"),
+                          root / files.template("elf.wp_mc_dir", version="v1",
+                                                harts=harts, workload=workload,
+                                                backend="shdlt") /
+                          files.value("elf.wp_v1_mc")))
     results = []
     for profile, workload, wp, shdlt in pairs:
         if not wp.is_file() or not shdlt.is_file():

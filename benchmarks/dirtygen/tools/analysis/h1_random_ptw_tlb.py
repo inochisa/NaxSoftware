@@ -18,15 +18,16 @@ from typing import Any
 from tools.analysis import h1_random as phase5
 from tools.reporting import h1_random as random_report
 from tools.campaigns import h1_random as phase4
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-h1-random-implicit-ptw-tlb-comparison-v1"
-TLB_ROOT = Path("build/wp-dirty/h1-random-burst-implicit-ptw-tlb-v1-20261018")
-DEFAULT_TLB_CAMPAIGN = Path("phase4-architecture-reference")
-DEFAULT_TLB_GATE = Path("phase3-functional-gate")
-OLD_ROOT = Path("build/wp-dirty/h1-random-burst-v1-20261010/phase6-final-audit-20261011")
-OLD_PAIRED = Path("comparison/comparison/paired-samples.json")
-OLD_RESULTS = Path("final-results.json")
+TLB_ROOT = Path(files.value("random.ptw_tlb_root"))
+DEFAULT_TLB_CAMPAIGN = Path(files.value("random.ptw_tlb_phase4")).name
+DEFAULT_TLB_GATE = Path(files.value("random.ptw_tlb_phase3")).name
+OLD_ROOT = Path(files.value("random.phase6"))
+OLD_PAIRED = Path(files.value("random.phase6_paired"))
+OLD_RESULTS = Path(files.value("random.phase6_results"))
 TLB_FLAG = "--with-implicit-ptw-tlb"
 KNOWN_REUSED_REFERENCE_FAILURE = (
     "NO_TRACKING reference matched sources [('E1', 'shdlt'), ('E1', 'wp-dirty')], "
@@ -409,9 +410,8 @@ def _read_baseline(bench: Path) -> tuple[dict, dict, dict, dict, dict]:
     check_hash(closure_path / "results.json",
                comparison_inputs["provenance"]["corrected_results_sha256"],
                "historical corrected closure")
-    phase_root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
     frozen = {(pattern, seed): random_report.load_input(
-        phase_root / "phase1-sequences" / f"{pattern}-ws{seed}")
+        files.path("random.phase1", bench) / f"{pattern}-ws{seed}")
         for pattern in phase4.PATTERNS for seed in phase4.SEEDS}
     epoch, references, closure_inputs, provenance = phase5._load_evidence(
         bench.resolve(), closure_path, frozen)
@@ -490,7 +490,7 @@ def _read_tlb_campaign(repo: Path, bench: Path, root: Path,
                            dict, dict, dict, dict, dict, dict]:
     gate_dir = gate_override or root / DEFAULT_TLB_GATE
     campaign_dir = campaign_override or root / DEFAULT_TLB_CAMPAIGN
-    phase2_dir = bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase2-final-v10"
+    phase2_dir = files.path("random.phase2", bench)
     gate_inputs_path = gate_dir / "inputs.json"
     gate_manifest_path = gate_dir / "manifest.json"
     gate_results_path = gate_dir / "gate-results.json"
@@ -792,7 +792,7 @@ def _load_tlb_sources(repo: Path, bench: Path, campaign_dir: Path,
 
 
 def _input_rows(bench: Path) -> dict[tuple[str, int], dict[str, Any]]:
-    root = bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences"
+    root = files.path("random.phase1", bench)
     result = {}
     for pattern in phase4.PATTERNS:
         for seed in phase4.SEEDS:
@@ -983,7 +983,7 @@ def analyze(repo: Path, root: Path, output: Path,
     gate_dir = tlb_prov["gate_dir"]
     campaign_dir = tlb_prov["campaign_dir"]
     frozen = {(pattern, seed): random_report.load_input(
-        bench / "build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences" /
+        files.path("random.phase1", bench) /
         f"{pattern}-ws{seed}") for pattern in phase4.PATTERNS for seed in phase4.SEEDS}
     tlb_epoch, tlb_references = _load_tlb_sources(
         repo, bench, campaign_dir, gate_dir, inputs, manifest, references_doc, frozen)
@@ -1332,12 +1332,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="offline corrected-closure directory for a preserved validator failure")
     parser.add_argument("--gate", type=Path,
                         help="explicit matching Phase-3 functional gate directory")
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
     bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
     root = args.root or bench / TLB_ROOT
-    output = args.output or root / "comparison"
+    output = args.output
     def resolve_input(path: Path | None) -> Path | None:
         if path is None:
             return None

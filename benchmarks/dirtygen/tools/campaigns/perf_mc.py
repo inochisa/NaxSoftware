@@ -25,6 +25,7 @@ from tools.campaigns.perf import (command_record, dirtygen_dir, find_repo_root,
                                toolchain_information,
                                top_level_gitlinks, trace_signature,
                                write_metadata)
+from tools.shared import input_files as files
 
 
 BLOCKS = {
@@ -103,8 +104,8 @@ def build_dir(harts: int, workload: str, baseline: str) -> str:
 
 
 def elf_path(root: Path, harts: int, workload: str, baseline: str) -> Path:
-    image = ("dirtygen_perf_mc_prefilled.elf"
-             if workload == "prefilled-same-pte" else "dirtygen_perf_mc.elf")
+    image = files.value("elf.perf_mc_prefilled" if workload == "prefilled-same-pte"
+                        else "elf.perf_mc")
     return dirtygen_dir(root) / "build" / build_dir(harts, workload, baseline) / image
 
 
@@ -280,6 +281,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("prefilled-same-pte requires --hart-count 2|4 and --baseline B2|B3")
     if args.host_timeout < 1:
         parser.error("--host-timeout must be positive")
+    if not args.dry_run and args.output_root is None:
+        parser.error("--output-root is required outside --dry-run")
     return args
 
 
@@ -288,8 +291,9 @@ def main(argv: list[str] | None = None) -> int:
     root = find_repo_root(Path(__file__))
     run_id = uuid.uuid4().hex
     output = args.output_root or default_output(root, args.experiment_id,
-                                                args.isolation_block_id, args.hart_count,
-                                                args.workload, args.baseline, args.mode, args.seed)
+                                                args.isolation_block_id,
+                                                args.hart_count, args.workload,
+                                                args.baseline, args.mode, args.seed)
     build = build_command(root, args.hart_count, args.workload, args.baseline)
     prepared_artifact: dict[str, Any] | None = None
     if args.prepared_inputs is not None:

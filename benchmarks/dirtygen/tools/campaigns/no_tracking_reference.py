@@ -24,6 +24,7 @@ from tools.audits import no_tracking as static_audit
 from tools.reporting import no_tracking as report
 from tools.campaigns import parallel_workspaces as parallel
 from tools.campaigns import wp_epoch_gate as gate
+from tools.shared import input_files as files
 from tools.shared import provenance as provenance_tools
 
 
@@ -69,8 +70,8 @@ class Selection:
 
     @property
     def elf_name(self) -> str:
-        return ("dirtygen_perf_wp_no_tracking.elf" if self.profile == "single"
-                else "dirtygen_perf_mc_wp_no_tracking.elf")
+        return files.value("elf.wp_no_tracking_single" if self.profile == "single"
+                           else "elf.wp_no_tracking_mc")
 
     def record(self) -> dict[str, Any]:
         return {"ordinal": self.ordinal, "key": self.key,
@@ -379,7 +380,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--host-timeout-seconds must be positive")
     repo, output = args.repo.resolve(), args.output.resolve()
     dirty = repo / "ext/NaxSoftware/benchmarks/dirtygen"
-    candidates = dirty / "build/wp-dirty/freeze-v1-20260917/b0-candidates.json"
+    candidates = files.path("wp_overhead.freeze_b0", dirty)
     try:
         if not args.skip_build:
             build_matrix(dirty)

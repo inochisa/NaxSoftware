@@ -36,6 +36,7 @@ from tools.audits import wp_rearm_optimized as optimized_audit
 from tools.analysis import wp_rearm_optimization as rearm_analysis
 from tools.reporting import wp_measurement as measurement_report
 from tools.campaigns import wp_epoch_gate as gate
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-dirtygen-wp-validation-overhead-gate-v1"
@@ -74,37 +75,19 @@ EXPECTED_GITLINKS = {
     "ext/riscv-isa-sim": "6bd1623d89e1859e32b6547cca4d94045e3a64bc",
     "ext/rvls": "b26582b9dee53e9fc2d966d16ab460da47e6b1b9",
 }
-PHASE3_RELATIVE = Path(
-    "benchmarks/dirtygen/build/wp-dirty/"
-    "validation-overhead-phase3-implementation-v1-20260923")
+PHASE3_RELATIVE = Path(files.value("wp_overhead.phase3"))
 PHASE3_HASHES = {
     "inputs.json": "9b2a0c37eb344776716e94eb96708d235eec592709eda73743aeeaaecbf7bcce",
     "measurement-artifacts.json": "b917d6af283a3ad282fec81d75f3101934b241a525ae7cdb659b8c6ac38c31aa",
     "static-audit.json": "df0fe350be824a87be2e38910a417ab6cc73046541971717fbc511cb64910062",
     "phase3-results.json": "d6deaa9c87b061387541f0d6905342f0917893bcb7a96b8b61375f40611abbb1",
 }
-DEFAULT_OUTPUT = Path(
-    "ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/"
-    "validation-overhead-phase4-gate-v1-20260923")
-H1_DEFAULT_OUTPUT = Path(
-    "ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/"
-    "validation-overhead-h1-unique-v1-20260923")
-OPT_GATE_DEFAULT_OUTPUT = Path(
-    "ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/"
-    "rearm-optimization-functional-gate-v1")
-OPT_H1_DEFAULT_OUTPUT = Path(
-    "ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/"
-    "rearm-optimization-h1-unique-v1")
-REARM_PHASE2_RELATIVE = Path(
-    "benchmarks/dirtygen/build/wp-dirty/"
-    "rearm-enumeration-optimization-v1-20260925/phase2-validation")
+REARM_PHASE2_RELATIVE = Path(files.value("wp_overhead.rearm_phase2"))
 REARM_PHASE2_RESULT_SHA256 = \
     "76cf373bffccedf4215063317e9f1c38fa786240a2924d8c24bfda8e922014fc"
 REARM_IMPLEMENTATION_COMMIT = \
     "f713eedc4318dbe0b11df9db4ddace15593efe50"
-PHASE4_RELATIVE = Path(
-    "benchmarks/dirtygen/build/wp-dirty/"
-    "validation-overhead-phase4-gate-v1-20260923-rerun1")
+PHASE4_RELATIVE = Path(files.value("wp_overhead.phase4"))
 PHASE4_HASHES = {
     "inputs.json": "6bb1f1eae55698083ebd2fc4b57c97ea9bb8b03854b93162e92a2174510fd80d",
     "artifact-manifest.json": "a6090a64cf38b14e34fe43a34766f71d56b90494aab0a0780a93e6a6bd8f24ea",
@@ -112,10 +95,7 @@ PHASE4_HASHES = {
     "gate-results.json": "20be18cc3e9a87b54b1321d8927cef26448f8c7c717995480952125d189d8fe2",
     "manifest.json": "918af53ee065efc8ace10ec3a199e6cd087e2844d58b82e481744e37f8cc7529",
 }
-ALLOWED_UNTRACKED_TOOLS = (
-    "benchmarks/dirtygen/tools/campaigns/wp_validation_overhead.py",
-    "benchmarks/dirtygen/tests/test_wp_validation_overhead.py",
-)
+ALLOWED_UNTRACKED_TOOLS = files.value("wp_overhead.untracked_gate_sources")
 
 
 class CampaignError(RuntimeError):
@@ -505,25 +485,28 @@ def build_artifacts(repo: Path, output: Path,
 
 def validated_reference(phase3: Path, selection: Selection) -> Path:
     if selection.profile == "single":
-        folder = (f"perf-wp-epoch-v2-unique-p{selection.value}-"
-                  f"{selection.backend}")
-        name = "dirtygen_perf_wp_epoch_v2.elf"
+        folder = files.template("elf.wp_single_dir", version="v2", workload="unique",
+                                marker="p", value=selection.value,
+                                backend=selection.backend)
+        name = files.value("elf.wp_v2_single")
     else:
-        folder = (f"perf-mc-wp-epoch-v2-h{selection.harts}-same-pte-"
-                  f"{selection.backend}")
-        name = "dirtygen_perf_mc_wp_epoch_v2.elf"
+        folder = files.template("elf.wp_mc_dir", version="v2", harts=selection.harts,
+                                workload="same-pte", backend=selection.backend)
+        name = files.value("elf.wp_v2_mc")
     return phase3 / folder / name
 
 
 def legacy_measurement_reference(phase3: Path, selection: Selection) -> Path:
     if selection.profile == "single":
-        folder = (f"perf-wp-epoch-v2-measurement-unique-p{selection.value}-"
-                  f"{selection.backend}")
-        name = "dirtygen_perf_wp_epoch_v2_measurement.elf"
+        folder = files.template("elf.wp_measurement_single_dir", suffix="",
+                                workload="unique", marker="p", value=selection.value,
+                                backend=selection.backend)
+        name = files.value("elf.wp_measurement_single")
     else:
-        folder = (f"perf-mc-wp-epoch-v2-measurement-h{selection.harts}-"
-                  f"{selection.workload}-{selection.backend}")
-        name = "dirtygen_perf_mc_wp_epoch_v2_measurement.elf"
+        folder = files.template("elf.wp_measurement_mc_dir", suffix="",
+                                harts=selection.harts, workload=selection.workload,
+                                backend=selection.backend)
+        name = files.value("elf.wp_measurement_mc")
     return phase3 / folder / name
 
 
@@ -1404,9 +1387,7 @@ def run_h1_campaign(args: argparse.Namespace) -> int:
     if args.jobs < 1 or args.jobs > 2:
         raise CampaignError(f"{args.suite} --jobs must be in 1..2")
     repo = args.repo.resolve()
-    output = (args.output.resolve() if args.output else
-              (repo / (OPT_H1_DEFAULT_OUTPUT if optimized else
-                       H1_DEFAULT_OUTPUT)).resolve())
+    output = args.output.resolve()
     if output.exists():
         print(f"validation-overhead H1: FAIL: refusing to overwrite {output}",
               file=sys.stderr)
@@ -1725,13 +1706,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.host_timeout_seconds <= 0:
         parser.error("--host-timeout-seconds must be positive")
+    if args.output is None:
+        parser.error("--output is required outside --dry-run")
     if args.suite == RANDOM_GATE_SUITE:
         from tools.campaigns import h1_random_gate as random_gate
         repo = args.repo.resolve()
         bench = repo / "ext/NaxSoftware/benchmarks/dirtygen"
-        root = bench / "build/wp-dirty/h1-random-burst-v1-20261010"
-        output = args.output or root / "phase3-functional-gate"
-        phase2 = root / "phase2-final-v10"
+        output = args.output
+        phase2 = files.path("random.phase2", bench)
         if args.prepare_only:
             parser.error("random functional gate has no prepare-only mode")
         try:
@@ -1755,9 +1737,7 @@ def main(argv: list[str] | None = None) -> int:
                      if optimized else
                      "shdlt-dirtygen-wp-measurement-gate-results-v1")
     repo = args.repo.resolve()
-    output = (args.output.resolve() if args.output else
-              (repo / (OPT_GATE_DEFAULT_OUTPUT if optimized else
-                       DEFAULT_OUTPUT)).resolve())
+    output = args.output.resolve()
     if output.exists():
         print(f"validation-overhead gate: FAIL: refusing to overwrite {output}",
               file=sys.stderr)

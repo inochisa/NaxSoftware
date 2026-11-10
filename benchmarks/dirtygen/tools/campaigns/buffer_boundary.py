@@ -23,6 +23,7 @@ from tools.campaigns.perf import (
     command_record, find_repo_root, finish_metadata, now, repository_states,
     toolchain_information, top_level_gitlinks, trace_signature, write_metadata,
 )
+from tools.shared import input_files as files
 
 
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
@@ -58,7 +59,7 @@ def profile_id(harts: int) -> int:
 
 def elf_path(root: Path, harts: int) -> Path:
     return (dirtygen_dir(root) / "build" / f"buffer-boundary-v1-h{harts}" /
-            "dirtygen_buffer_boundary_mc.elf")
+            files.value("elf.buffer_boundary_mc"))
 
 
 def build_command(root: Path, harts: int) -> list[str]:
@@ -220,43 +221,15 @@ def fingerprints(root: Path, paths: list[str]) -> list[dict[str, str]]:
 
 
 def source_fingerprints(root: Path) -> list[dict[str, str]]:
-    return fingerprints(root, [
-        "ext/NaxSoftware/benchmarks/dirtygen/Makefile",
-        "ext/NaxSoftware/benchmarks/dirtygen/linker_buffer_boundary_mc.ld",
-        "ext/NaxSoftware/benchmarks/dirtygen/include/dirtygen_buffer_boundary_mc.h",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc.c",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_page_table.c",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_startup.S",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_guest.S",
-        "ext/NaxSoftware/benchmarks/dirtygen/tools/reporting/buffer_boundary.py",
-        "ext/NaxSoftware/benchmarks/dirtygen/tools/campaigns/buffer_boundary.py",
-        "src/main/scala/vexiiriscv/memory/PteUpdatePlugin.scala",
-        "src/test/scala/vexiiriscv/memory/DirtyLogCapacityTester.scala",
-    ])
+    return fingerprints(root, files.value("buffer_boundary.sources"))
 
 
 def protected_fingerprints(root: Path) -> list[dict[str, str]]:
-    return fingerprints(root, [
-        "ext/NaxSoftware/benchmarks/dirtygen/SHDLT_ISA_CONSISTENCY_AUDIT.md",
-        "ext/NaxSoftware/benchmarks/dirtygen/SHDLT_DIRTYGEN_PERF_MC_REPORT.md",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_inputs.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_results.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_inputs.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_results.json",
-    ])
+    return fingerprints(root, files.value("protected.buffer_reports"))
 
 
 def normative_fingerprints() -> dict[str, Any]:
-    paths = [
-        Path("/mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/supervisor.adoc"),
-        Path("/mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/hypervisor.adoc"),
-        Path("/mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/machine.adoc"),
-        Path("/mnt/files/inochi/cache/docs/riscv-isa-manual/src/priv/svadu.adoc"),
-        Path("/mnt/files/inochi/cache/docs/riscv-isa-manual/src/unpriv/rvwmo.adoc"),
-        Path("/mnt/files/inochi/cache/docs/riscv-isa-manual/src/unpriv/zifencei.adoc"),
-        Path("/mnt/files/inochi/cache/docs/riscv-sbi-doc/src/ext-rfence.adoc"),
-        Path("/home/inochi/code/spec/presentation/riscv/shpgat/mail/shdlt.adoc"),
-    ]
+    paths = files.paths("normative.documents", Path("/"))
     return {
         "isa_head": "e5c0c60fa1fbfcc1d343e314299d15693485f678",
         "sbi_head": "8a545effe9b50484ff897d9815d7d9015cdef203",
@@ -282,6 +255,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if not IDENTIFIER.fullmatch(args.experiment_id) or len(args.experiment_id) > 64:
         parser.error("invalid experiment id")
+    if not args.dry_run and args.output_root is None:
+        parser.error("--output-root is required outside --dry-run")
     return args
 
 
@@ -290,8 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     root = find_repo_root(Path(__file__))
     run_id = uuid.uuid4().hex
     output = args.output_root or (
-        dirtygen_dir(root) / "build" / "campaign" /
-        "dirtygen-buffer-boundary-phase4" /
+        dirtygen_dir(root) / "build/campaign/dirtygen-buffer-boundary-phase4" /
         f"{args.experiment_id}-h{args.hart_count}-{args.mode}-seed2")
     build = build_command(root, args.hart_count)
     simulation = mill_command(root, args.experiment_id, args.hart_count,

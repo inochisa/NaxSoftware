@@ -17,13 +17,14 @@ from pathlib import Path
 
 from tools.audits.shdlt_isa import ROOT, NAX, DIRTYGEN, protected_state, sha256
 from tools.reporting.shdlt_isa import build_report, inspect_elf
+from tools.shared import input_files as files
 
 FAMILIES = {
-    "smoke": ("baremetal/multicore_smoke_shdlt", "multicore_smoke_shdlt",
+    "smoke": (files.value("isa.smoke_app"), files.value("isa.smoke_image"),
               "load_only log_off predirty widths nonzero_index freeze reset_resume".split()),
-    "race": ("baremetal/multicore_race_shdlt", "multicore_race_shdlt",
+    "race": (files.value("isa.race_app"), files.value("isa.race_image"),
              "different_pages buffer_isolation same_pte same_cacheline_ptes".split()),
-    "ctc": ("benchmarks/cache_tlb_shdlt", "cache_tlb_shdlt",
+    "ctc": (files.value("isa.ctc_app"), files.value("isa.ctc_image"),
             "pte_cache_hit_miss remote_pte_reread ownership_transfer coherence_pressure cas_retry hfence_before_after hfence_gpa hfence_vmid hfence_global fence_hart_isolation".split()),
 }
 
@@ -176,7 +177,7 @@ def run_selection(selection: Selection, output: Path, build_only: bool, trace_al
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-root", type=Path, default=DIRTYGEN / "build/isa-consistency/campaign")
+    parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--family", choices=tuple(FAMILIES))
     parser.add_argument("--case")
     parser.add_argument("--harts", type=int, choices=(2, 4))

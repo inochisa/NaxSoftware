@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 from tools.audits.shdlt_isa import DIRTYGEN, sha256
+from tools.shared import input_files as files
 
 
 def main():
@@ -26,7 +27,7 @@ def main():
     if not output.is_relative_to(DIRTYGEN / "build"):
         parser.error("output must be inside dirtygen/build")
     output.mkdir(parents=True, exist_ok=False)
-    source = DIRTYGEN / "tests/isa/spike"
+    source = files.path("isa.spike_fixtures", DIRTYGEN)
     fixtures = json.loads((source / "fixtures.json").read_text())
     cases = [dict(name=f"rv{xlen}-{stage}-fenced", isa=f"rv{xlen}iah_zicsr_svadu",
                   harts=1, xlen=xlen, stage=index) for xlen in (32, 64)
@@ -39,7 +40,8 @@ def main():
         elf = output / (name + ".elf")
         xlen = case.get("xlen", 64)
         recovered = "historical_elf_sha256" in case
-        assembly = source / (name + ".S" if recovered else "pte_rsw.S")
+        assembly = source / (name + ".S" if recovered else
+                             files.value("isa.spike_fixture_rsw"))
         linker = source / (name + ".ld" if recovered else "link.ld")
         build = [args.cc, f"-march=rv{xlen}iah_zicsr", "-mabi=" + ("lp64" if xlen == 64 else "ilp32"),
                  "-nostdlib", "-nostartfiles", "-static", "-fno-pie", "-no-pie",

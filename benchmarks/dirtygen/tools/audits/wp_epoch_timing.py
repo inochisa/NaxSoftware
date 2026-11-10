@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.audits import wp_epoch as v1_audit
+from tools.shared import input_files as files
 
 
 class AuditError(RuntimeError):
@@ -232,28 +233,36 @@ def matrix_paths(root: Path) -> list[tuple[str, str, Path, Path, Path, Path]]:
     for workload, values, marker in (("unique", (1, 8, 32, 128), "p"),
                                      ("repeat", (1, 8, 128, 4096), "o")):
         for value in values:
-            new = root / f"perf-wp-epoch-v2-{workload}-{marker}{value}"
-            old = root / f"perf-wp-epoch-v1-{workload}-{marker}{value}"
             result.append((
                 "single", workload,
-                Path(str(new) + "-wp-dirty") / "dirtygen_perf_wp_epoch_v2.elf",
-                Path(str(new) + "-shdlt") / "dirtygen_perf_wp_epoch_v2.elf",
-                Path(str(old) + "-wp-dirty") / "dirtygen_perf_wp_epoch.elf",
-                Path(str(old) + "-shdlt") / "dirtygen_perf_wp_epoch.elf"))
+                root / files.template("elf.wp_single_dir", version="v2", workload=workload,
+                                      marker=marker, value=value, backend="wp-dirty") /
+                files.value("elf.wp_v2_single"),
+                root / files.template("elf.wp_single_dir", version="v2", workload=workload,
+                                      marker=marker, value=value, backend="shdlt") /
+                files.value("elf.wp_v2_single"),
+                root / files.template("elf.wp_single_dir", version="v1", workload=workload,
+                                      marker=marker, value=value, backend="wp-dirty") /
+                files.value("elf.wp_v1_single"),
+                root / files.template("elf.wp_single_dir", version="v1", workload=workload,
+                                      marker=marker, value=value, backend="shdlt") /
+                files.value("elf.wp_v1_single")))
     for harts in (1, 2, 4):
         for workload in ("private-strong", "private-weak", "same-pte"):
-            new = root / f"perf-mc-wp-epoch-v2-h{harts}-{workload}"
-            old = root / f"perf-mc-wp-epoch-v1-h{harts}-{workload}"
             result.append((
                 "mc", workload,
-                Path(str(new) + "-wp-dirty") /
-                "dirtygen_perf_mc_wp_epoch_v2.elf",
-                Path(str(new) + "-shdlt") /
-                "dirtygen_perf_mc_wp_epoch_v2.elf",
-                Path(str(old) + "-wp-dirty") /
-                "dirtygen_perf_mc_wp_epoch.elf",
-                Path(str(old) + "-shdlt") /
-                "dirtygen_perf_mc_wp_epoch.elf"))
+                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
+                                      workload=workload, backend="wp-dirty") /
+                files.value("elf.wp_v2_mc"),
+                root / files.template("elf.wp_mc_dir", version="v2", harts=harts,
+                                      workload=workload, backend="shdlt") /
+                files.value("elf.wp_v2_mc"),
+                root / files.template("elf.wp_mc_dir", version="v1", harts=harts,
+                                      workload=workload, backend="wp-dirty") /
+                files.value("elf.wp_v1_mc"),
+                root / files.template("elf.wp_mc_dir", version="v1", harts=harts,
+                                      workload=workload, backend="shdlt") /
+                files.value("elf.wp_v1_mc")))
     return result
 
 

@@ -27,6 +27,7 @@ from tools.campaigns.perf import (
     command_record, find_repo_root, now, repository_states,
     toolchain_information, top_level_gitlinks,
 )
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-buffer-boundary-phase4-stress-campaign-v1"
@@ -123,7 +124,7 @@ def dirtygen_dir(root: Path) -> Path:
 def elf_path(root: Path, harts: int) -> Path:
     return (dirtygen_dir(root) / "build" /
             f"buffer-boundary-stress-v2-h{harts}" /
-            "dirtygen_buffer_boundary_mc.elf")
+            files.value("elf.buffer_boundary_mc"))
 
 
 def build_command(root: Path, harts: int) -> list[str]:
@@ -132,24 +133,7 @@ def build_command(root: Path, harts: int) -> list[str]:
 
 
 def source_paths() -> tuple[str, ...]:
-    return (
-        "ext/NaxSoftware/benchmarks/dirtygen/Makefile",
-        "ext/NaxSoftware/benchmarks/dirtygen/linker_buffer_boundary_mc.ld",
-        "ext/NaxSoftware/benchmarks/dirtygen/include/dirtygen_buffer_boundary_mc.h",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc.c",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_page_table.c",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_startup.S",
-        "ext/NaxSoftware/benchmarks/dirtygen/src/dirtygen_buffer_boundary_mc_guest.S",
-        "ext/NaxSoftware/benchmarks/dirtygen/tools/reporting/buffer_boundary.py",
-        "ext/NaxSoftware/benchmarks/dirtygen/tools/campaigns/buffer_stress.py",
-        "src/main/scala/vexiiriscv/memory/PteUpdatePlugin.scala",
-        "src/test/scala/vexiiriscv/memory/DirtyLogCapacityTester.scala",
-        "ext/riscv-isa-sim/riscv/mmu.cc",
-        "ext/riscv-isa-sim/riscv/mmu.h",
-        "ext/riscv-isa-sim/riscv/simif.h",
-        "ext/rvls/src/hart.cpp",
-        "ext/rvls/src/hart.hpp",
-    )
+    return files.value("buffer_stress.sources")
 
 
 def file_fingerprints(root: Path, paths: tuple[str, ...]) -> list[dict[str, Any]]:
@@ -157,16 +141,7 @@ def file_fingerprints(root: Path, paths: tuple[str, ...]) -> list[dict[str, Any]
 
 
 def protected_paths() -> tuple[str, ...]:
-    return (
-        "ext/NaxSoftware/benchmarks/dirtygen/SHDLT_ISA_CONSISTENCY_AUDIT.md",
-        "ext/NaxSoftware/benchmarks/dirtygen/SHDLT_DIRTYGEN_PERF_MC_REPORT.md",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_inputs.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_isa_consistency_results.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_inputs.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_dirtygen_perf_mc_phase3_results.json",
-        "ext/NaxSoftware/benchmarks/dirtygen/build/dirtygen.elf",
-        "ext/NaxSoftware/benchmarks/dirtygen/build/phase1/dirtygen_phase1.elf",
-    )
+    return files.value("buffer_stress.protected")
 
 
 def input_fingerprint(root: Path, artifacts: dict[int, dict[str, Any]],
@@ -459,15 +434,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("invalid experiment id")
     if args.limit is not None and not 1 <= args.limit <= 18:
         parser.error("--limit must be between 1 and 18")
+    if not args.dry_run and args.output_root is None:
+        parser.error("--output-root is required outside --dry-run")
     return args
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     root = find_repo_root(Path(__file__))
-    campaign = args.output_root or (
-        dirtygen_dir(root) / "build" / "campaign" /
-        "dirtygen-buffer-boundary-phase4" / args.experiment_id)
+    campaign = args.output_root
     schedule = campaign_schedule()
     if args.limit is not None:
         schedule = schedule[:args.limit]

@@ -21,6 +21,7 @@ from tools.audits import wp_epoch_timing as static_audit
 from tools.reporting import wp_epoch_timing as report
 from tools.campaigns import wp_epoch_gate as gate
 from tools.shared import provenance as phase4
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-dirtygen-wp-timing-phase8-gate-v2"
@@ -46,7 +47,7 @@ def single_selection(workload: str, value: int,
     return gate.Selection(
         "single", workload, value, 1, backend,
         f"perf-wp-epoch-v2-{workload}-{marker}{value}-{backend}",
-        "dirtygen_perf_wp_epoch_v2.elf")
+        files.value("elf.wp_v2_single"))
 
 
 def mc_selection(workload: str, harts: int,
@@ -54,7 +55,7 @@ def mc_selection(workload: str, harts: int,
     return gate.Selection(
         "mc", workload, None, harts, backend,
         f"perf-mc-wp-epoch-v2-h{harts}-{workload}-{backend}",
-        "dirtygen_perf_mc_wp_epoch_v2.elf")
+        files.value("elf.wp_v2_mc"))
 
 
 def all_build_pairs() -> list[tuple[str, gate.Selection, gate.Selection]]:

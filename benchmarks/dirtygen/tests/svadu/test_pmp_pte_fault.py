@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.isa.svadu_pmp_pte_fault import (  # noqa: E402
-    EXPECTED_SPIKE, parse_symbols, run, validate_trace,
+    APP, EXPECTED_SPIKE, parse_symbols, run, validate_trace,
 )
 
 
@@ -25,6 +25,9 @@ def trace(*extra: str) -> str:
 
 
 class PmpPteFaultOracleTest(unittest.TestCase):
+    def test_fixture_path_resolves_from_current_tree(self) -> None:
+        self.assertTrue((APP / "makefile").is_file())
+
     def test_rejects_wrong_expected_rvls_head_before_creating_output(self) -> None:
         def head(path: Path) -> str:
             if path.name == "riscv-isa-sim":
@@ -34,7 +37,7 @@ class PmpPteFaultOracleTest(unittest.TestCase):
             return "b" * 40
 
         with tempfile.TemporaryDirectory() as directory, patch(
-                "svadu_pmp_pte_fault.git_head", side_effect=head):
+                "tools.isa.svadu_pmp_pte_fault.git_head", side_effect=head):
             output = Path(directory) / "run"
             with self.assertRaisesRegex(ValueError, "Svadu Spike/RVLS heads"):
                 run(output, 1, "c" * 40)

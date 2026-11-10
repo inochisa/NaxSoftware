@@ -17,6 +17,7 @@ from typing import Any
 from tools.audits import wp_epoch as functional
 from tools.audits import wp_epoch_timing as timing
 from tools.audits import wp_measurement as measurement
+from tools.shared import input_files as files
 
 
 class AuditError(RuntimeError):
@@ -146,16 +147,18 @@ def audit_monotonic_rearm_block(block: str) -> dict[str, Any]:
 
 def _elf(root: Path, value: int, backend: str, optimized: bool) -> Path:
     marker = "-rearm-opt" if optimized else ""
-    image_marker = "_rearm_opt" if optimized else ""
-    folder = root / (
-        f"perf-wp-epoch-v2-measurement{marker}-unique-p{value}-{backend}")
-    return folder / f"dirtygen_perf_wp_epoch_v2_measurement{image_marker}.elf"
+    folder = root / files.template("elf.wp_measurement_single_dir", suffix=marker,
+                                   workload="unique", marker="p", value=value,
+                                   backend=backend)
+    return folder / files.value("elf.wp_optimized_single" if optimized else
+                                "elf.wp_measurement_single")
 
 
 def audit_mc_smoke(elf: Path, legacy_root: Path) -> dict[str, Any]:
     legacy = (legacy_root /
-              "perf-mc-wp-epoch-v2-measurement-h1-private-strong-wp-dirty" /
-              "dirtygen_perf_mc_wp_epoch_v2_measurement.elf")
+              files.template("elf.wp_measurement_mc_dir", suffix="", harts=1,
+                             workload="private-strong", backend="wp-dirty") /
+              files.value("elf.wp_measurement_mc"))
     if not elf.is_file() or not legacy.is_file():
         raise AuditError("missing optimized/legacy MC smoke ELF")
     if any("ctz" in name for name in functional.symbols(elf)):

@@ -26,6 +26,7 @@ from tools.campaigns.perf import elf_fingerprints as legacy_elf_fingerprints
 from tools.campaigns.perf import repository_states
 from tools.campaigns.perf_mc import (BLOCKS, IDENTIFIER, elf_path,
                                   find_repo_root)
+from tools.shared import input_files as files
 
 
 SCHEMA = "shdlt-dirtygen-perf-mc-phase3-campaign-v1"
@@ -40,11 +41,7 @@ H1_LEGACY = {
     "private-weak": (8, 32, "UNIQUE/32"),
     "same-pte": (0, 1, "UNIQUE/1"),
 }
-ORCHESTRATOR_UPGRADE_PATHS = {
-    "NaxSoftware:benchmarks/dirtygen/README.md",
-    "NaxSoftware:benchmarks/dirtygen/tests/test_perf_mc_matrix.py",
-    "NaxSoftware:benchmarks/dirtygen/tools/campaigns/perf_mc_matrix.py",
-}
+ORCHESTRATOR_UPGRADE_PATHS = set(files.value("perf_mc_matrix.upgrade_sources"))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -140,21 +137,18 @@ def sha256_file(path: Path) -> str:
 
 
 def source_fingerprint(root: Path, include_testbench: bool = False) -> dict[str, Any]:
-    vexii_paths = (
-        "src/main/scala/vexiiriscv/test/VexiiRiscvProbe.scala",
-        "src/main/scala/vexiiriscv/test/WhiteboxerPlugin.scala",
-    )
+    vexii_paths = files.value("perf_mc_matrix.vexii_sources")
     if include_testbench:
-        vexii_paths += ("src/main/scala/vexiiriscv/tester/TestBench.scala",)
+        vexii_paths += (files.value("perf_mc_matrix.testbench_source"),)
     scopes = {
         "VexiiRiscv": (root, vexii_paths),
         "NaxSoftware": (root / "ext" / "NaxSoftware", (
-            "benchmarks/dirtygen",
+            files.value("perf_mc_matrix.nax_scope"),
         )),
-        "Spike": (root / "ext" / "riscv-isa-sim", (
-            "riscv/mmu.cc", "riscv/mmu.h", "riscv/simif.h",
-        )),
-        "RVLS": (root / "ext" / "rvls", ("src", "bindings")),
+        "Spike": (root / "ext" / "riscv-isa-sim",
+                  files.value("perf_mc_matrix.spike_sources")),
+        "RVLS": (root / "ext" / "rvls",
+                 files.value("perf_mc_matrix.rvls_scopes")),
     }
     repositories = repository_states(root)
     result: dict[str, Any] = {}
@@ -779,15 +773,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--adopt-orchestrator-upgrade requires --resume")
     if not IDENTIFIER.fullmatch(args.experiment_id):
         parser.error("--experiment-id must be a simple identifier")
+    if not args.dry_run and args.output_root is None:
+        parser.error("--output-root is required outside --dry-run")
     return args
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     repo = find_repo_root(Path(__file__))
-    root = args.output_root or (repo / "ext" / "NaxSoftware" /
-        "benchmarks" / "dirtygen" / "build" / "campaign" /
-        "dirtygen-perf-mc-phase3" / args.experiment_id)
+    root = args.output_root
     if args.prepared_inputs is not None:
         root = root.resolve()
     schedule = selected_schedule(args.phase)
