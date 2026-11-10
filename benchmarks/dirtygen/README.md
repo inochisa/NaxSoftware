@@ -543,7 +543,8 @@ python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_shdlt_isa.py \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/families-new
 python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_shdlt_isa_mc.py \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/mc-new
-python3 -m unittest discover -s ext/NaxSoftware/benchmarks/dirtygen/tests
+python3 -m unittest discover -s ext/NaxSoftware/benchmarks/dirtygen/tests \
+  -t ext/NaxSoftware/benchmarks/dirtygen
 ```
 
 The first command covers 42 basic choices and 8 delayed producer/consumer
