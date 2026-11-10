@@ -201,49 +201,16 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
     }
 
 
-def _validated_samples_view(samples: dict[str, Any]) -> dict[str, Any]:
-    profile = samples["profile"]
-    sample_fields = (v2.SINGLE_SAMPLE_FIELDS if profile == "single"
-                     else v2.MC_SAMPLE_FIELDS)
-    begin = dict(samples["begin"])
-    begin.pop("validation_profile", None)
-    begin.pop("measurement_schema", None)
-    rows = []
-    harts = []
-    order = []
-    for row in samples["samples"]:
-        raw = dict(row)
-        raw.pop("harts", None)
-        raw.pop("collection_status", None)
-        raw.update({name: NOT_COLLECTED for name in NOT_COLLECTED_FIELDS
-                    if name in SINGLE_SAMPLE_FIELDS or
-                    name in MC_SAMPLE_FIELDS})
-        rows.append(_v2_record(raw, sample_fields))
-        order.append(("sample", row["sample"], None))
-        for hart in row.get("harts", []):
-            hraw = dict(hart)
-            hraw.pop("collection_status", None)
-            hraw.update({name: NOT_COLLECTED for name in NOT_COLLECTED_FIELDS
-                         if name in MC_HART_FIELDS})
-            harts.append(_v2_record(hraw, v2.MC_HART_FIELDS))
-            order.append(("hart", hart["sample"], hart["hart"]))
-    document = {"begin": begin, "samples": rows, "harts": harts,
-                "order": order, "end": dict(samples["end"])}
-    return v2.validate_console(
-        document, profile, samples["workload"], samples["value"],
-        samples["hart_count"], samples["backend"])
-
-
 def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) \
         -> dict[str, Any]:
-    result = v2.check_trace(stream, _validated_samples_view(samples), elf)
+    result = v2.check_trace(stream, samples, elf)
     result["schema"] = "shdlt-dirtygen-wp-measurement-trace-v1"
     result["validation_profile"] = "measurement"
     return result
 
 
 def trace_not_collected(samples: dict[str, Any]) -> dict[str, Any]:
-    result = v2.trace_not_collected(_validated_samples_view(samples))
+    result = v2.trace_not_collected(samples)
     result["schema"] = "shdlt-dirtygen-wp-measurement-trace-v1"
     result["validation_profile"] = "measurement"
     return result

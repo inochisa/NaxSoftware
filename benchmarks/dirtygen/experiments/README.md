@@ -67,3 +67,19 @@ python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/wor
 任务超时会终止其进程组并记录失败，不重试；其他在途任务自然结束。非零退出、启动失败或control损坏同样停止新发射。completed只表示全部任务退出0，paused表示尚有任务未发射，failed表示执行失败。不存在功能PASS、自动trace、parser调用或hash计算。
 
 当前只有假进程测试通过，尚未迁移旧campaign/ISA入口；不能把新入口存在等同于阶段3全范围闭合。旧工具中的实验特例与自动诊断逻辑仍待移除，不应与此入口串联成自动总控。
+
+## 独立console解析入口（阶段4迁移中）
+
+```sh
+python3 -m tools.reporting.parse --inputs /path/to/user.yaml --root /path/to/workspace
+```
+
+只读取parsing节，先检查所选source的执行记录：task_id、退出码、超时/中断、结束状态及console路径必须对应。然后复用既有解码器，输出其标准samples JSON，不包成新的campaign格式。当前支持WP ABI v1/v2、measurement单/多hart、NO_TRACKING reference及H1 random epoch/reference；尚未接入buffer和其他历史协议。
+
+WP协议用原UART前缀指定protocol，expected提供workload、value、hart_count、backend及warmup/measured。backend沿用现有parser参数`wp-dirty`/`shdlt`；实际UART大写身份仍由parser核对。NO_TRACKING用`shdlt-dirtygen-no-tracking-reference-v1`并提供profile，不成为epoch backend。
+
+H1 random另外显式提供input JSON路径，内容是已生成的meta/oracle/bitmap/last_values/sequence_sha256输入描述。解析只读取它，不在此重算序列/hash、不执行生成器；输入完整性另用文件工具检查，独立序列oracle另行审计。真实tracking结果仍来自console，不以该描述填补输出。
+
+任何source解析失败都不发布本次选定集合的结果，错误指出source及console；不补行或重跑。输出已存在拒绝覆盖，写入I/O中断后由人工处理可能留下的文件。没有采集或审核trace的入口不会输出trace PASS或将事件填零：该入口只产出samples；trace应独立审核，再由显式数据选择其结果。
+
+目前只删除了measurement进入trace适配时的第二次console校验和旧ABI重建；首次解析的历史校验链仍保留。其余冗余校验、stored-report loader及旧runner调用还未全部迁移，不能宣称阶段4全范围完成。

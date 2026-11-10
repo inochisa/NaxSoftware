@@ -1,0 +1,8 @@
+parsing:
+  sources:
+    - id: wp
+      execution_record: execution.json
+      console: console.txt
+      protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+      expected: {backend: wp-dirty, workload: repeat, value: 8, hart_count: 1, warmup: 1, measured: 5}
+      output: report.json

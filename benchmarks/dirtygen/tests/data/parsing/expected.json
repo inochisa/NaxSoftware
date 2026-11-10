@@ -1,0 +1,10 @@
+{
+  "samples": 6,
+  "workload_cycles": 10,
+  "harvest_cycles": 7,
+  "rearm_cycles": 5,
+  "pause_cycles": 35,
+  "epoch_cycles": 45,
+  "canonical_dirty_pages": 1,
+  "wp_faults": 1
+}
