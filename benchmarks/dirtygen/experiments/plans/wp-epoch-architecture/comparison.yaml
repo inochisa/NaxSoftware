@@ -1,0 +1,1099 @@
+paths_file: ../paths.yaml
+sources:
+- id: E0-single-h1-unique-1-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-1-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-8-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-8-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-32-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-32-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-32-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-32-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-128-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-128-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-unique-128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-1-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-1-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-8-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-8-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-128-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-128-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-4096-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-repeat-4096-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-single-h1-repeat-4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h1-private-strong-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-private-strong-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h1-private-strong-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-private-strong-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h2-private-strong-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-private-strong-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h2-private-strong-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-private-strong-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h4-private-strong-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-private-strong-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h4-private-strong-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-private-strong-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h1-private-weak-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-private-weak-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h1-private-weak-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-private-weak-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h2-private-weak-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-private-weak-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h2-private-weak-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-private-weak-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h4-private-weak-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-private-weak-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h4-private-weak-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-private-weak-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h1-same-pte-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-same-pte-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h1-same-pte-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h1-same-pte-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h2-same-pte-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-same-pte-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h2-same-pte-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h2-same-pte-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h4-same-pte-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-same-pte-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-mc-h4-same-pte-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E0-mc-h4-same-pte-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-1-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-1-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-8-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-8-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-32-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-32-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-32-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-32-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-128-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-128-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-unique-128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-1-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-1-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-8-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-8-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-128-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-128-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-4096-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-repeat-4096-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-single-h1-repeat-4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h1-private-strong-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-private-strong-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h1-private-strong-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-private-strong-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h2-private-strong-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-private-strong-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h2-private-strong-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-private-strong-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h4-private-strong-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-private-strong-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h4-private-strong-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-private-strong-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h1-private-weak-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-private-weak-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h1-private-weak-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-private-weak-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h2-private-weak-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-private-weak-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h2-private-weak-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-private-weak-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h4-private-weak-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-private-weak-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h4-private-weak-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-private-weak-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h1-same-pte-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-same-pte-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h1-same-pte-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h1-same-pte-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h2-same-pte-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-same-pte-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h2-same-pte-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h2-same-pte-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h4-same-pte-0-shdlt-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-same-pte-0-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-mc-h4-same-pte-0-wp-dirty-architecture
+  report: ${runs}/wp-epoch-architecture/runs/E1-mc-h4-same-pte-0-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+pairs:
+- id: E0-single-h1-unique-1-architecture
+  wp: E0-single-h1-unique-1-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-1-shdlt-architecture
+  equal_fields: &id001
+  - canonical_bitmap0
+  - canonical_bitmap1
+  - canonical_dirty_pages
+  - pte_errors
+  - data_errors
+  - rearm_pages
+  - hfence_acks
+  - reset_acks
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 1
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-unique-8-architecture
+  wp: E0-single-h1-unique-8-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-8-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 8
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-unique-32-architecture
+  wp: E0-single-h1-unique-32-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-32-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 32
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-unique-128-architecture
+  wp: E0-single-h1-unique-128-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-128-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 128
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-repeat-1-architecture
+  wp: E0-single-h1-repeat-1-wp-dirty-architecture
+  shdlt: E0-single-h1-repeat-1-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 1
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-repeat-8-architecture
+  wp: E0-single-h1-repeat-8-wp-dirty-architecture
+  shdlt: E0-single-h1-repeat-8-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 8
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-repeat-128-architecture
+  wp: E0-single-h1-repeat-128-wp-dirty-architecture
+  shdlt: E0-single-h1-repeat-128-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 128
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-repeat-4096-architecture
+  wp: E0-single-h1-repeat-4096-wp-dirty-architecture
+  shdlt: E0-single-h1-repeat-4096-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 4096
+    mode: architecture
+    seed: 2
+- id: E0-mc-h1-private-strong-0-architecture
+  wp: E0-mc-h1-private-strong-0-wp-dirty-architecture
+  shdlt: E0-mc-h1-private-strong-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: private-strong
+    hart_count: 1
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h2-private-strong-0-architecture
+  wp: E0-mc-h2-private-strong-0-wp-dirty-architecture
+  shdlt: E0-mc-h2-private-strong-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: private-strong
+    hart_count: 2
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h4-private-strong-0-architecture
+  wp: E0-mc-h4-private-strong-0-wp-dirty-architecture
+  shdlt: E0-mc-h4-private-strong-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: private-strong
+    hart_count: 4
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h1-private-weak-0-architecture
+  wp: E0-mc-h1-private-weak-0-wp-dirty-architecture
+  shdlt: E0-mc-h1-private-weak-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: private-weak
+    hart_count: 1
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h2-private-weak-0-architecture
+  wp: E0-mc-h2-private-weak-0-wp-dirty-architecture
+  shdlt: E0-mc-h2-private-weak-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: private-weak
+    hart_count: 2
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h4-private-weak-0-architecture
+  wp: E0-mc-h4-private-weak-0-wp-dirty-architecture
+  shdlt: E0-mc-h4-private-weak-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: private-weak
+    hart_count: 4
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h1-same-pte-0-architecture
+  wp: E0-mc-h1-same-pte-0-wp-dirty-architecture
+  shdlt: E0-mc-h1-same-pte-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: same-pte
+    hart_count: 1
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h2-same-pte-0-architecture
+  wp: E0-mc-h2-same-pte-0-wp-dirty-architecture
+  shdlt: E0-mc-h2-same-pte-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: same-pte
+    hart_count: 2
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E0-mc-h4-same-pte-0-architecture
+  wp: E0-mc-h4-same-pte-0-wp-dirty-architecture
+  shdlt: E0-mc-h4-same-pte-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: mc
+    workload: same-pte
+    hart_count: 4
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-1-architecture
+  wp: E1-single-h1-unique-1-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-1-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 1
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-8-architecture
+  wp: E1-single-h1-unique-8-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-8-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 8
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-32-architecture
+  wp: E1-single-h1-unique-32-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-32-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 32
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-128-architecture
+  wp: E1-single-h1-unique-128-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-128-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 128
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-repeat-1-architecture
+  wp: E1-single-h1-repeat-1-wp-dirty-architecture
+  shdlt: E1-single-h1-repeat-1-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 1
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-repeat-8-architecture
+  wp: E1-single-h1-repeat-8-wp-dirty-architecture
+  shdlt: E1-single-h1-repeat-8-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 8
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-repeat-128-architecture
+  wp: E1-single-h1-repeat-128-wp-dirty-architecture
+  shdlt: E1-single-h1-repeat-128-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 128
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-repeat-4096-architecture
+  wp: E1-single-h1-repeat-4096-wp-dirty-architecture
+  shdlt: E1-single-h1-repeat-4096-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: repeat
+    hart_count: 1
+    value: 4096
+    mode: architecture
+    seed: 2
+- id: E1-mc-h1-private-strong-0-architecture
+  wp: E1-mc-h1-private-strong-0-wp-dirty-architecture
+  shdlt: E1-mc-h1-private-strong-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: private-strong
+    hart_count: 1
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h2-private-strong-0-architecture
+  wp: E1-mc-h2-private-strong-0-wp-dirty-architecture
+  shdlt: E1-mc-h2-private-strong-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: private-strong
+    hart_count: 2
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h4-private-strong-0-architecture
+  wp: E1-mc-h4-private-strong-0-wp-dirty-architecture
+  shdlt: E1-mc-h4-private-strong-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: private-strong
+    hart_count: 4
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h1-private-weak-0-architecture
+  wp: E1-mc-h1-private-weak-0-wp-dirty-architecture
+  shdlt: E1-mc-h1-private-weak-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: private-weak
+    hart_count: 1
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h2-private-weak-0-architecture
+  wp: E1-mc-h2-private-weak-0-wp-dirty-architecture
+  shdlt: E1-mc-h2-private-weak-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: private-weak
+    hart_count: 2
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h4-private-weak-0-architecture
+  wp: E1-mc-h4-private-weak-0-wp-dirty-architecture
+  shdlt: E1-mc-h4-private-weak-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: private-weak
+    hart_count: 4
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h1-same-pte-0-architecture
+  wp: E1-mc-h1-same-pte-0-wp-dirty-architecture
+  shdlt: E1-mc-h1-same-pte-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: same-pte
+    hart_count: 1
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h2-same-pte-0-architecture
+  wp: E1-mc-h2-same-pte-0-wp-dirty-architecture
+  shdlt: E1-mc-h2-same-pte-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: same-pte
+    hart_count: 2
+    value: 0
+    mode: architecture
+    seed: 2
+- id: E1-mc-h4-same-pte-0-architecture
+  wp: E1-mc-h4-same-pte-0-wp-dirty-architecture
+  shdlt: E1-mc-h4-same-pte-0-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: mc
+    workload: same-pte
+    hart_count: 4
+    value: 0
+    mode: architecture
+    seed: 2

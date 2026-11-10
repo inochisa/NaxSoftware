@@ -1,0 +1,18 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/h1-random-gate/execution-state/execution.json
+  - ${runs}/h1-random-gate/runs/G-uniform_random-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-gate/runs/G-uniform_random-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-gate/runs/G-uniform_random-ws2-wp-dirty-rvls/report.json
+  - ${runs}/h1-random-gate/runs/G-uniform_random-ws2-shdlt-rvls/report.json
+  - ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-wp-dirty-rvls/report.json
+  - ${runs}/h1-random-gate/runs/G-round_robin_burst-ws2-shdlt-rvls/report.json
+  - ${runs}/h1-random-gate/runs/G-random_burst-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-gate/runs/G-random_burst-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-gate/runs/G-random_burst-ws2-wp-dirty-rvls/report.json
+  - ${runs}/h1-random-gate/runs/G-random_burst-ws2-shdlt-rvls/report.json
+  - ${runs}/h1-random-gate/lifecycles.json
+  manifest: ${runs}/h1-random-gate/result-files.json

@@ -1,0 +1,14 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/h1-random-ptw-tlb-gate/build.yaml
+  - ${plans}/h1-random-ptw-tlb-gate/execution.yaml
+  - ${plans}/h1-random-ptw-tlb-gate/parsing.yaml
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts/uniform_random-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts/uniform_random-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts/round_robin_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts/round_robin_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts/random_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-ptw-tlb-gate/artifacts/random_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
+  manifest: ${runs}/h1-random-ptw-tlb-gate/input-files.json

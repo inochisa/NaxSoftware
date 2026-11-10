@@ -1,15 +1,15 @@
 # 独立阶段的数据接口
 
-最终手动操作入口见 [MANUAL_VALIDATION.md](MANUAL_VALIDATION.md)。执行、解析、审计、分析和文件完整性检查各自独立；不提供自动串联的总控脚本。
+实际计划、目录初始化和控制文件操作统一见 [plans/README.md](plans/README.md)，当前测试范围索引见 [MANUAL_VALIDATION.md](MANUAL_VALIDATION.md)。本文只定义数据接口。执行、解析、审计、分析和文件完整性检查各自独立；不提供自动串联的总控脚本。
 
 `single.yaml`和`pair.yaml`是交接格式样例，不是可直接运行的已验证实验：输入ELF、完整CPU配置和运行目录必须由用户提供。独立执行器、解析入口和文件清单工具分别消费对应节；旧runner执行入口已退役，不再接受运行请求。
 
-执行/解析/files节由对应工具单独选择，不隐式调用另一个节。比较器和审计器使用各自独立YAML；可用的WP比较样例为`pair-comparison.yaml`，不再保留早期未实现的operation/scope抽象接口。`tools.shared.input_files.read(path)`只读取mapping，不生成计划、不计算hash、不判断实验PASS。
+执行/解析/files节由对应工具单独选择，不隐式调用另一个节。比较器和审计器使用各自独立YAML；可用的WP比较样例为`pair-comparison.yaml`。`tools.shared.input_files.read(path)`读取mapping，并在显式声明`paths_file`时绑定命名路径；不生成矩阵、不计算hash、不判断实验PASS。
 
 ## 路径与身份
 
-- 用户调用时显式提供一个workspace根目录；数据中的cwd、输入、输出和manifest路径均相对此根目录，绝对路径原样使用。命令argv内的相对路径遵循该任务cwd，不做模板替换或shell展开。
-- YAML文件位置不改变路径解释；argv用参数数组，env只覆盖列出的环境变量。
+- 当前交付计划声明`paths_file`，其位置相对计划文件；命名路径定义相对路径配置文件，并可引用此前定义的`${name}`。绑定结果为绝对路径，应用于argv、env、cwd、输入、输出和manifest。配置入口为`plans/paths.yaml`。
+- 未声明`paths_file`的旧数据保持原规则：输入/输出/cwd相对显式`--root`，argv中的相对路径相对任务cwd，YAML位置不改变解释。所有数据均不执行shell展开；argv是数组，env只覆盖列出的变量。
 - task ID对应执行记录及解析source ID。block/group ID只是用户选择的名称，不触发E0/E1、backend或suite隐藏规则。
 - 原有`input-files.yaml`仍是文件别名表，路径继续相对现有调用者传入的root。它不承担执行计划职责；注释中的历史build路径均指既有生成产物。
 - 文件绑定在每个进程中首次读取后固定。编辑YAML后开始新调用，不在同一次运行中热更新参数。`load(path)`提供一次读取后的映射，旧path/template/paths调用共享该读取结果；数据类型在加载边界判定一次，取单路径/列表时仍保留类型错误提示。
@@ -37,7 +37,7 @@
 
 ## 当前验收边界
 
-两份执行/解析样例可通过同一个YAML读取入口处理；测试用独立tests/data验证文件绑定和数据差异。交接测试使用假进程验证阶段隔离，并用真实比较器读取pair-comparison样例。没有验证样例中的示意Mill命令的硬件配置或实际运行；使用前必须由用户填入完整命令和输入。
+两份执行/解析样例用于接口演示，实际任务表位于`plans/`。测试用版本化`tests/data`和临时目录验证路径绑定、迁移及阶段隔离；交接测试使用假进程和真实比较器。交付计划尚未实际运行，路径与离线工具通过不构成硬件或全矩阵PASS。
 
 ## 独立文件清单工具（阶段2）
 
@@ -122,7 +122,7 @@ ELF审计器使用`--inputs DATA --root ROOT --output FILE`，只读取既有ELF
 `analysis.shdlt_contention --inputs DATA --root ROOT --output DIR`独立接收samples、trace、hart_count、boundaries.start/end及layout（tracked_gpa/log_base/hart_stride/tracked_pages）。边界PC来自用户选定ELF的符号，不通过时间猜测epoch。按实际sample数量检查完整区间；pending/错误归属/错误slot仍失败，没有accept事件时保留NOT_COLLECTED语义，mismatch不自动等于并发竞争。输出目录中的JSON/CSV均为生成产物。
 
 测试使用版本化合成数组/trace/符号数据，不依赖ignored历史构建目录；实际ELF未提供时不会启动隐式构建。下列分析CLI已与旧campaign认证加载链分离；全库最终验收另行进行。
-# Selected-result analysis
+## Selected-result analysis
 
 `tools/analysis/h1_random.py`, `h1_random_ptw_tlb.py`, and
 `wp_rearm_optimization.py` accept `--inputs PLAN --root ROOT --output NEW_DIRECTORY`.
@@ -165,7 +165,7 @@ same CLI flags. It retains each block's supplied statistics and summarizes obser
 physical events for every represented hart/workload/backend, without imposing a
 historical H2/H4 or I0–I3 matrix.
 
-### Selected-result analysis
+### WP and baseline performance comparison
 
 `wp_epoch_compare`, `perf_compare` and `perf_mc_compare` also use
 `--inputs PLAN.yaml --root ROOT --output OUTPUT`. Their prior campaign-loader

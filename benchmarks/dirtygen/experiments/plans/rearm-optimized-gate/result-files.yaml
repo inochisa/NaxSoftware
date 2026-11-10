@@ -1,0 +1,15 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/rearm-optimized-gate/execution-state/execution.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-architecture/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-architecture/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-rvls/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-rvls/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-architecture/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/report.json
+  - ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-rvls/report.json
+  - ${runs}/rearm-optimized-gate/comparison/comparison.json
+  - ${runs}/rearm-optimized-gate/lifecycles.json
+  manifest: ${runs}/rearm-optimized-gate/result-files.json

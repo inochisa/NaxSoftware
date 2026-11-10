@@ -1,0 +1,669 @@
+paths_file: ../paths.yaml
+sources:
+- id: E0-uniform_random-ws2-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-uniform_random-ws2-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-uniform_random-ws2-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-uniform_random-ws2-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-uniform_random-ws2
+  report: ${runs}/h1-random-no-tracking/runs/R-uniform_random-ws2-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-uniform_random-ws17-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-uniform_random-ws17-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-uniform_random-ws17-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-uniform_random-ws17-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-uniform_random-ws17
+  report: ${runs}/h1-random-no-tracking/runs/R-uniform_random-ws17-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-uniform_random-ws101-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-uniform_random-ws101-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-uniform_random-ws101-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-uniform_random-ws101-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-uniform_random-ws101
+  report: ${runs}/h1-random-no-tracking/runs/R-uniform_random-ws101-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-round_robin_burst-ws2-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws2-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-round_robin_burst-ws2-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws2-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-round_robin_burst-ws2
+  report: ${runs}/h1-random-no-tracking/runs/R-round_robin_burst-ws2-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-round_robin_burst-ws17-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws17-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-round_robin_burst-ws17-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws17-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-round_robin_burst-ws17
+  report: ${runs}/h1-random-no-tracking/runs/R-round_robin_burst-ws17-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-round_robin_burst-ws101-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws101-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-round_robin_burst-ws101-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws101-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-round_robin_burst-ws101
+  report: ${runs}/h1-random-no-tracking/runs/R-round_robin_burst-ws101-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-random_burst-ws2-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-random_burst-ws2-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-random_burst-ws2-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-random_burst-ws2-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-random_burst-ws2
+  report: ${runs}/h1-random-no-tracking/runs/R-random_burst-ws2-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-random_burst-ws17-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-random_burst-ws17-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-random_burst-ws17-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-random_burst-ws17-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-random_burst-ws17
+  report: ${runs}/h1-random-no-tracking/runs/R-random_burst-ws17-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-random_burst-ws101-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-random_burst-ws101-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-random_burst-ws101-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E0-random_burst-ws101-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: reference-random_burst-ws101
+  report: ${runs}/h1-random-no-tracking/runs/R-random_burst-ws101-no-tracking-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-uniform_random-ws2-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-uniform_random-ws2-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-uniform_random-ws2-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-uniform_random-ws2-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-uniform_random-ws17-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-uniform_random-ws17-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-uniform_random-ws17-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-uniform_random-ws17-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-uniform_random-ws101-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-uniform_random-ws101-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-uniform_random-ws101-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-uniform_random-ws101-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-round_robin_burst-ws2-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws2-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-round_robin_burst-ws2-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws2-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-round_robin_burst-ws17-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws17-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-round_robin_burst-ws17-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws17-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-round_robin_burst-ws101-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws101-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-round_robin_burst-ws101-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws101-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-random_burst-ws2-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-random_burst-ws2-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-random_burst-ws2-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-random_burst-ws2-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-random_burst-ws17-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-random_burst-ws17-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-random_burst-ws17-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-random_burst-ws17-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-random_burst-ws101-shdlt-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-random_burst-ws101-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-random_burst-ws101-wp-dirty-architecture
+  report: ${runs}/h1-random-architecture/runs/E1-random_burst-ws101-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+pairs:
+- block: E0
+  input: &id001
+    pattern: uniform_random
+    workload_seed: 2
+    simulation_seed: 2
+    sequence_sha256: 8547fac0b2e12566f6eb4d2ee7b54cd68c0ce0cdb48e70ac5eb3afc59da573fc
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 126
+    actual_page_switches: 506
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 1.009861932938856
+  wp: E0-uniform_random-ws2-wp-dirty-architecture
+  shdlt: E0-uniform_random-ws2-shdlt-architecture
+  reference: reference-uniform_random-ws2
+- block: E0
+  input: &id002
+    pattern: uniform_random
+    workload_seed: 17
+    simulation_seed: 2
+    sequence_sha256: d4a935c396cac3af344928d1b8d285e24eb50eb4478f009724f25604a544a394
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 123
+    actual_page_switches: 505
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 1.0118577075098814
+  wp: E0-uniform_random-ws17-wp-dirty-architecture
+  shdlt: E0-uniform_random-ws17-shdlt-architecture
+  reference: reference-uniform_random-ws17
+- block: E0
+  input: &id003
+    pattern: uniform_random
+    workload_seed: 101
+    simulation_seed: 2
+    sequence_sha256: f16ccd3e76db7e7bac2f26a4fbad23b9af7aeabd0ffc969ac95b6bbe6441c456
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 123
+    actual_page_switches: 510
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 1.0019569471624266
+  wp: E0-uniform_random-ws101-wp-dirty-architecture
+  shdlt: E0-uniform_random-ws101-shdlt-architecture
+  reference: reference-uniform_random-ws101
+- block: E0
+  input: &id004
+    pattern: round_robin_burst
+    workload_seed: 2
+    simulation_seed: 2
+    sequence_sha256: 5e9dcb6ad327149cd1a9f14a84b6218e47f1dbad94d0f5f8a5ef72a3898eaf22
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 114
+    actual_page_switches: 113
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.491228070175438
+  wp: E0-round_robin_burst-ws2-wp-dirty-architecture
+  shdlt: E0-round_robin_burst-ws2-shdlt-architecture
+  reference: reference-round_robin_burst-ws2
+- block: E0
+  input: &id005
+    pattern: round_robin_burst
+    workload_seed: 17
+    simulation_seed: 2
+    sequence_sha256: 138191aaed81dd98f4dd2f8235da55d3ab5c45690b7a13e0ba4f6cb5c6a011aa
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 112
+    actual_page_switches: 111
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.571428571428571
+  wp: E0-round_robin_burst-ws17-wp-dirty-architecture
+  shdlt: E0-round_robin_burst-ws17-shdlt-architecture
+  reference: reference-round_robin_burst-ws17
+- block: E0
+  input: &id006
+    pattern: round_robin_burst
+    workload_seed: 101
+    simulation_seed: 2
+    sequence_sha256: 763844fbe998f156c68d98d3dbb4478e35b07593017c4cbed9f65ba829479c88
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 115
+    actual_page_switches: 114
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.452173913043478
+  wp: E0-round_robin_burst-ws101-wp-dirty-architecture
+  shdlt: E0-round_robin_burst-ws101-shdlt-architecture
+  reference: reference-round_robin_burst-ws101
+- block: E0
+  input: &id007
+    pattern: random_burst
+    workload_seed: 2
+    simulation_seed: 2
+    sequence_sha256: 4aa00f9d1abd4dc2a9dc90da8f0f7773f2e54c6162899b1af8983b75b35ea870
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 81
+    actual_page_switches: 113
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.491228070175438
+  wp: E0-random_burst-ws2-wp-dirty-architecture
+  shdlt: E0-random_burst-ws2-shdlt-architecture
+  reference: reference-random_burst-ws2
+- block: E0
+  input: &id008
+    pattern: random_burst
+    workload_seed: 17
+    simulation_seed: 2
+    sequence_sha256: 290545cf16b5740a5534eae429ed9491be037cb414afd700b310020780cc6001
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 68
+    actual_page_switches: 110
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.612612612612613
+  wp: E0-random_burst-ws17-wp-dirty-architecture
+  shdlt: E0-random_burst-ws17-shdlt-architecture
+  reference: reference-random_burst-ws17
+- block: E0
+  input: &id009
+    pattern: random_burst
+    workload_seed: 101
+    simulation_seed: 2
+    sequence_sha256: 117093278f1dd7df7e4cf03a2f65ba321291c7f4f0855042cc2e7f0806809d8e
+    generator_version: h1-page-sequence-v1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 74
+    actual_page_switches: 112
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.530973451327434
+  wp: E0-random_burst-ws101-wp-dirty-architecture
+  shdlt: E0-random_burst-ws101-shdlt-architecture
+  reference: reference-random_burst-ws101
+- block: E1
+  input: *id001
+  wp: E1-uniform_random-ws2-wp-dirty-architecture
+  shdlt: E1-uniform_random-ws2-shdlt-architecture
+  reference: reference-uniform_random-ws2
+- block: E1
+  input: *id002
+  wp: E1-uniform_random-ws17-wp-dirty-architecture
+  shdlt: E1-uniform_random-ws17-shdlt-architecture
+  reference: reference-uniform_random-ws17
+- block: E1
+  input: *id003
+  wp: E1-uniform_random-ws101-wp-dirty-architecture
+  shdlt: E1-uniform_random-ws101-shdlt-architecture
+  reference: reference-uniform_random-ws101
+- block: E1
+  input: *id004
+  wp: E1-round_robin_burst-ws2-wp-dirty-architecture
+  shdlt: E1-round_robin_burst-ws2-shdlt-architecture
+  reference: reference-round_robin_burst-ws2
+- block: E1
+  input: *id005
+  wp: E1-round_robin_burst-ws17-wp-dirty-architecture
+  shdlt: E1-round_robin_burst-ws17-shdlt-architecture
+  reference: reference-round_robin_burst-ws17
+- block: E1
+  input: *id006
+  wp: E1-round_robin_burst-ws101-wp-dirty-architecture
+  shdlt: E1-round_robin_burst-ws101-shdlt-architecture
+  reference: reference-round_robin_burst-ws101
+- block: E1
+  input: *id007
+  wp: E1-random_burst-ws2-wp-dirty-architecture
+  shdlt: E1-random_burst-ws2-shdlt-architecture
+  reference: reference-random_burst-ws2
+- block: E1
+  input: *id008
+  wp: E1-random_burst-ws17-wp-dirty-architecture
+  shdlt: E1-random_burst-ws17-shdlt-architecture
+  reference: reference-random_burst-ws17
+- block: E1
+  input: *id009
+  wp: E1-random_burst-ws101-wp-dirty-architecture
+  shdlt: E1-random_burst-ws101-shdlt-architecture
+  reference: reference-random_burst-ws101

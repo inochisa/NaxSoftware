@@ -1,0 +1,40 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/perf-single/build.yaml
+  - ${plans}/perf-single/execution.yaml
+  - ${plans}/perf-single/parsing.yaml
+  - ${runs}/perf-single/artifacts/c0/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c1/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c3/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c2/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c4/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c5/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c7/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c6/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c8/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c9/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c11/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c10/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c12/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c13/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c15/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c14/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c16/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c17/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c19/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c18/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c20/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c21/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c23/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c22/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c24/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c25/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c27/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c26/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c28/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c29/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c31/dirtygen_perf.elf
+  - ${runs}/perf-single/artifacts/c30/dirtygen_perf.elf
+  manifest: ${runs}/perf-single/input-files.json

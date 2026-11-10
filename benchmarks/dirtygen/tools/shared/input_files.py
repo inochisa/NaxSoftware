@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 from functools import cache
 from pathlib import Path
 
@@ -13,11 +14,40 @@ CATALOG = Path(__file__).resolve().parents[2] / "input-files.yaml"
 
 
 def read(document: Path) -> dict:
-    """Read one user-supplied stage document; do not execute or resolve its paths."""
+    """Read data; optionally bind explicit ${name} paths from a shared YAML file."""
     result = yaml.safe_load(document.read_text(encoding="utf-8"))
     if not isinstance(result, dict):
         raise ValueError(f"expected a YAML mapping: {document}")
+    if "paths_file" in result:
+        bindings = path_bindings(document.parent / result.pop("paths_file"))
+        def expand(item):
+            if isinstance(item, str):
+                return substitute_paths(item, bindings)
+            if isinstance(item, list):
+                return [expand(value) for value in item]
+            if isinstance(item, dict):
+                return {key: expand(value) for key, value in item.items()}
+            return item
+        result = expand(result)
     return result
+
+
+def substitute_paths(text: str, bindings: dict[str, str]) -> str:
+    def replace(match):
+        name = match[1]
+        if name not in bindings:
+            raise ValueError(f"undefined path binding: {name}")
+        return bindings[name]
+    return re.sub(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}", replace, text)
+
+
+def path_bindings(document: Path) -> dict[str, str]:
+    """Relative paths are relative to this file, never the caller's cwd."""
+    document = document.resolve()
+    bindings = {}
+    for name, value in yaml.safe_load(document.read_text(encoding="utf-8"))["paths"].items():
+        bindings[name] = str((document.parent / substitute_paths(value, bindings)).resolve())
+    return bindings
 
 
 @cache
@@ -68,8 +98,10 @@ def paths(key: str, root: Path, catalog: Path = CATALOG) -> tuple[Path, ...]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("key")
+    parser.add_argument("--paths", type=Path, help="print a named root from a paths YAML")
     arguments = parser.parse_args()
-    selected = value(arguments.key)
+    selected = (path_bindings(arguments.paths)[arguments.key]
+                if arguments.paths else value(arguments.key))
     if not isinstance(selected, str):
         parser.error("the selected input is not one path")
     print(selected)

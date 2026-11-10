@@ -1,0 +1,22 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/rearm-legacy/execution-state/execution.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-shdlt-architecture/report.json
+  - ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-wp-dirty-architecture/report.json
+  - ${runs}/rearm-legacy/comparison/comparison.json
+  manifest: ${runs}/rearm-legacy/result-files.json

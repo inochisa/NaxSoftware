@@ -1,0 +1,1699 @@
+paths_file: ../paths.yaml
+sources:
+- id: I0-c0
+  report: ${runs}/perf-single/runs/I0-c0/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c1
+  report: ${runs}/perf-single/runs/I0-c1/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c3
+  report: ${runs}/perf-single/runs/I0-c3/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c2
+  report: ${runs}/perf-single/runs/I0-c2/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c4
+  report: ${runs}/perf-single/runs/I0-c4/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c5
+  report: ${runs}/perf-single/runs/I0-c5/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c7
+  report: ${runs}/perf-single/runs/I0-c7/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c6
+  report: ${runs}/perf-single/runs/I0-c6/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c8
+  report: ${runs}/perf-single/runs/I0-c8/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c9
+  report: ${runs}/perf-single/runs/I0-c9/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c11
+  report: ${runs}/perf-single/runs/I0-c11/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c10
+  report: ${runs}/perf-single/runs/I0-c10/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c12
+  report: ${runs}/perf-single/runs/I0-c12/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c13
+  report: ${runs}/perf-single/runs/I0-c13/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c15
+  report: ${runs}/perf-single/runs/I0-c15/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c14
+  report: ${runs}/perf-single/runs/I0-c14/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c16
+  report: ${runs}/perf-single/runs/I0-c16/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c17
+  report: ${runs}/perf-single/runs/I0-c17/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c19
+  report: ${runs}/perf-single/runs/I0-c19/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c18
+  report: ${runs}/perf-single/runs/I0-c18/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c20
+  report: ${runs}/perf-single/runs/I0-c20/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c21
+  report: ${runs}/perf-single/runs/I0-c21/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c23
+  report: ${runs}/perf-single/runs/I0-c23/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c22
+  report: ${runs}/perf-single/runs/I0-c22/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c24
+  report: ${runs}/perf-single/runs/I0-c24/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c25
+  report: ${runs}/perf-single/runs/I0-c25/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c27
+  report: ${runs}/perf-single/runs/I0-c27/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c26
+  report: ${runs}/perf-single/runs/I0-c26/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c28
+  report: ${runs}/perf-single/runs/I0-c28/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c29
+  report: ${runs}/perf-single/runs/I0-c29/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c31
+  report: ${runs}/perf-single/runs/I0-c31/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I0-c30
+  report: ${runs}/perf-single/runs/I0-c30/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c1
+  report: ${runs}/perf-single/runs/I1-c1/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c2
+  report: ${runs}/perf-single/runs/I1-c2/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c0
+  report: ${runs}/perf-single/runs/I1-c0/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c3
+  report: ${runs}/perf-single/runs/I1-c3/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c5
+  report: ${runs}/perf-single/runs/I1-c5/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c6
+  report: ${runs}/perf-single/runs/I1-c6/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c4
+  report: ${runs}/perf-single/runs/I1-c4/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c7
+  report: ${runs}/perf-single/runs/I1-c7/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c9
+  report: ${runs}/perf-single/runs/I1-c9/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c10
+  report: ${runs}/perf-single/runs/I1-c10/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c8
+  report: ${runs}/perf-single/runs/I1-c8/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c11
+  report: ${runs}/perf-single/runs/I1-c11/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c13
+  report: ${runs}/perf-single/runs/I1-c13/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c14
+  report: ${runs}/perf-single/runs/I1-c14/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c12
+  report: ${runs}/perf-single/runs/I1-c12/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c15
+  report: ${runs}/perf-single/runs/I1-c15/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c17
+  report: ${runs}/perf-single/runs/I1-c17/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c18
+  report: ${runs}/perf-single/runs/I1-c18/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c16
+  report: ${runs}/perf-single/runs/I1-c16/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c19
+  report: ${runs}/perf-single/runs/I1-c19/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c21
+  report: ${runs}/perf-single/runs/I1-c21/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c22
+  report: ${runs}/perf-single/runs/I1-c22/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c20
+  report: ${runs}/perf-single/runs/I1-c20/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c23
+  report: ${runs}/perf-single/runs/I1-c23/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c25
+  report: ${runs}/perf-single/runs/I1-c25/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c26
+  report: ${runs}/perf-single/runs/I1-c26/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c24
+  report: ${runs}/perf-single/runs/I1-c24/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c27
+  report: ${runs}/perf-single/runs/I1-c27/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c29
+  report: ${runs}/perf-single/runs/I1-c29/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c30
+  report: ${runs}/perf-single/runs/I1-c30/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c28
+  report: ${runs}/perf-single/runs/I1-c28/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I1-c31
+  report: ${runs}/perf-single/runs/I1-c31/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c2
+  report: ${runs}/perf-single/runs/I2-c2/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c3
+  report: ${runs}/perf-single/runs/I2-c3/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c1
+  report: ${runs}/perf-single/runs/I2-c1/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c0
+  report: ${runs}/perf-single/runs/I2-c0/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c6
+  report: ${runs}/perf-single/runs/I2-c6/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c7
+  report: ${runs}/perf-single/runs/I2-c7/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c5
+  report: ${runs}/perf-single/runs/I2-c5/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c4
+  report: ${runs}/perf-single/runs/I2-c4/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c10
+  report: ${runs}/perf-single/runs/I2-c10/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c11
+  report: ${runs}/perf-single/runs/I2-c11/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c9
+  report: ${runs}/perf-single/runs/I2-c9/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c8
+  report: ${runs}/perf-single/runs/I2-c8/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c14
+  report: ${runs}/perf-single/runs/I2-c14/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c15
+  report: ${runs}/perf-single/runs/I2-c15/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c13
+  report: ${runs}/perf-single/runs/I2-c13/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c12
+  report: ${runs}/perf-single/runs/I2-c12/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c18
+  report: ${runs}/perf-single/runs/I2-c18/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c19
+  report: ${runs}/perf-single/runs/I2-c19/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c17
+  report: ${runs}/perf-single/runs/I2-c17/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c16
+  report: ${runs}/perf-single/runs/I2-c16/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c22
+  report: ${runs}/perf-single/runs/I2-c22/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c23
+  report: ${runs}/perf-single/runs/I2-c23/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c21
+  report: ${runs}/perf-single/runs/I2-c21/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c20
+  report: ${runs}/perf-single/runs/I2-c20/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c26
+  report: ${runs}/perf-single/runs/I2-c26/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c27
+  report: ${runs}/perf-single/runs/I2-c27/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c25
+  report: ${runs}/perf-single/runs/I2-c25/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c24
+  report: ${runs}/perf-single/runs/I2-c24/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c30
+  report: ${runs}/perf-single/runs/I2-c30/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c31
+  report: ${runs}/perf-single/runs/I2-c31/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c29
+  report: ${runs}/perf-single/runs/I2-c29/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I2-c28
+  report: ${runs}/perf-single/runs/I2-c28/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c3
+  report: ${runs}/perf-single/runs/I3-c3/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c0
+  report: ${runs}/perf-single/runs/I3-c0/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c2
+  report: ${runs}/perf-single/runs/I3-c2/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c1
+  report: ${runs}/perf-single/runs/I3-c1/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c7
+  report: ${runs}/perf-single/runs/I3-c7/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c4
+  report: ${runs}/perf-single/runs/I3-c4/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c6
+  report: ${runs}/perf-single/runs/I3-c6/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c5
+  report: ${runs}/perf-single/runs/I3-c5/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c11
+  report: ${runs}/perf-single/runs/I3-c11/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c8
+  report: ${runs}/perf-single/runs/I3-c8/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c10
+  report: ${runs}/perf-single/runs/I3-c10/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c9
+  report: ${runs}/perf-single/runs/I3-c9/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c15
+  report: ${runs}/perf-single/runs/I3-c15/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c12
+  report: ${runs}/perf-single/runs/I3-c12/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c14
+  report: ${runs}/perf-single/runs/I3-c14/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c13
+  report: ${runs}/perf-single/runs/I3-c13/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c19
+  report: ${runs}/perf-single/runs/I3-c19/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c16
+  report: ${runs}/perf-single/runs/I3-c16/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c18
+  report: ${runs}/perf-single/runs/I3-c18/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c17
+  report: ${runs}/perf-single/runs/I3-c17/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c23
+  report: ${runs}/perf-single/runs/I3-c23/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c20
+  report: ${runs}/perf-single/runs/I3-c20/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c22
+  report: ${runs}/perf-single/runs/I3-c22/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c21
+  report: ${runs}/perf-single/runs/I3-c21/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c27
+  report: ${runs}/perf-single/runs/I3-c27/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c24
+  report: ${runs}/perf-single/runs/I3-c24/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c26
+  report: ${runs}/perf-single/runs/I3-c26/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c25
+  report: ${runs}/perf-single/runs/I3-c25/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c31
+  report: ${runs}/perf-single/runs/I3-c31/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c28
+  report: ${runs}/perf-single/runs/I3-c28/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c30
+  report: ${runs}/perf-single/runs/I3-c30/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: I3-c29
+  report: ${runs}/perf-single/runs/I3-c29/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+pairs:
+- id: I0-unique-1
+  baselines:
+    B0: I0-c0
+    B1: I0-c1
+    B3: I0-c3
+    B2: I0-c2
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: unique
+    value: 1
+    seed: 2
+- id: I0-unique-8
+  baselines:
+    B0: I0-c4
+    B1: I0-c5
+    B3: I0-c7
+    B2: I0-c6
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: unique
+    value: 8
+    seed: 2
+- id: I0-unique-32
+  baselines:
+    B0: I0-c8
+    B1: I0-c9
+    B3: I0-c11
+    B2: I0-c10
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: unique
+    value: 32
+    seed: 2
+- id: I0-unique-128
+  baselines:
+    B0: I0-c12
+    B1: I0-c13
+    B3: I0-c15
+    B2: I0-c14
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: unique
+    value: 128
+    seed: 2
+- id: I0-repeat-1
+  baselines:
+    B0: I0-c16
+    B1: I0-c17
+    B3: I0-c19
+    B2: I0-c18
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: repeat
+    value: 1
+    seed: 2
+- id: I0-repeat-8
+  baselines:
+    B0: I0-c20
+    B1: I0-c21
+    B3: I0-c23
+    B2: I0-c22
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: repeat
+    value: 8
+    seed: 2
+- id: I0-repeat-128
+  baselines:
+    B0: I0-c24
+    B1: I0-c25
+    B3: I0-c27
+    B2: I0-c26
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: repeat
+    value: 128
+    seed: 2
+- id: I0-repeat-4096
+  baselines:
+    B0: I0-c28
+    B1: I0-c29
+    B3: I0-c31
+    B2: I0-c30
+  equal_fields:
+  - operations
+  selection:
+    block: I0
+    workload: repeat
+    value: 4096
+    seed: 2
+- id: I1-unique-1
+  baselines:
+    B1: I1-c1
+    B2: I1-c2
+    B0: I1-c0
+    B3: I1-c3
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: unique
+    value: 1
+    seed: 2
+- id: I1-unique-8
+  baselines:
+    B1: I1-c5
+    B2: I1-c6
+    B0: I1-c4
+    B3: I1-c7
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: unique
+    value: 8
+    seed: 2
+- id: I1-unique-32
+  baselines:
+    B1: I1-c9
+    B2: I1-c10
+    B0: I1-c8
+    B3: I1-c11
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: unique
+    value: 32
+    seed: 2
+- id: I1-unique-128
+  baselines:
+    B1: I1-c13
+    B2: I1-c14
+    B0: I1-c12
+    B3: I1-c15
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: unique
+    value: 128
+    seed: 2
+- id: I1-repeat-1
+  baselines:
+    B1: I1-c17
+    B2: I1-c18
+    B0: I1-c16
+    B3: I1-c19
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: repeat
+    value: 1
+    seed: 2
+- id: I1-repeat-8
+  baselines:
+    B1: I1-c21
+    B2: I1-c22
+    B0: I1-c20
+    B3: I1-c23
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: repeat
+    value: 8
+    seed: 2
+- id: I1-repeat-128
+  baselines:
+    B1: I1-c25
+    B2: I1-c26
+    B0: I1-c24
+    B3: I1-c27
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: repeat
+    value: 128
+    seed: 2
+- id: I1-repeat-4096
+  baselines:
+    B1: I1-c29
+    B2: I1-c30
+    B0: I1-c28
+    B3: I1-c31
+  equal_fields:
+  - operations
+  selection:
+    block: I1
+    workload: repeat
+    value: 4096
+    seed: 2
+- id: I2-unique-1
+  baselines:
+    B2: I2-c2
+    B3: I2-c3
+    B1: I2-c1
+    B0: I2-c0
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: unique
+    value: 1
+    seed: 2
+- id: I2-unique-8
+  baselines:
+    B2: I2-c6
+    B3: I2-c7
+    B1: I2-c5
+    B0: I2-c4
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: unique
+    value: 8
+    seed: 2
+- id: I2-unique-32
+  baselines:
+    B2: I2-c10
+    B3: I2-c11
+    B1: I2-c9
+    B0: I2-c8
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: unique
+    value: 32
+    seed: 2
+- id: I2-unique-128
+  baselines:
+    B2: I2-c14
+    B3: I2-c15
+    B1: I2-c13
+    B0: I2-c12
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: unique
+    value: 128
+    seed: 2
+- id: I2-repeat-1
+  baselines:
+    B2: I2-c18
+    B3: I2-c19
+    B1: I2-c17
+    B0: I2-c16
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: repeat
+    value: 1
+    seed: 2
+- id: I2-repeat-8
+  baselines:
+    B2: I2-c22
+    B3: I2-c23
+    B1: I2-c21
+    B0: I2-c20
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: repeat
+    value: 8
+    seed: 2
+- id: I2-repeat-128
+  baselines:
+    B2: I2-c26
+    B3: I2-c27
+    B1: I2-c25
+    B0: I2-c24
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: repeat
+    value: 128
+    seed: 2
+- id: I2-repeat-4096
+  baselines:
+    B2: I2-c30
+    B3: I2-c31
+    B1: I2-c29
+    B0: I2-c28
+  equal_fields:
+  - operations
+  selection:
+    block: I2
+    workload: repeat
+    value: 4096
+    seed: 2
+- id: I3-unique-1
+  baselines:
+    B3: I3-c3
+    B0: I3-c0
+    B2: I3-c2
+    B1: I3-c1
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: unique
+    value: 1
+    seed: 2
+- id: I3-unique-8
+  baselines:
+    B3: I3-c7
+    B0: I3-c4
+    B2: I3-c6
+    B1: I3-c5
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: unique
+    value: 8
+    seed: 2
+- id: I3-unique-32
+  baselines:
+    B3: I3-c11
+    B0: I3-c8
+    B2: I3-c10
+    B1: I3-c9
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: unique
+    value: 32
+    seed: 2
+- id: I3-unique-128
+  baselines:
+    B3: I3-c15
+    B0: I3-c12
+    B2: I3-c14
+    B1: I3-c13
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: unique
+    value: 128
+    seed: 2
+- id: I3-repeat-1
+  baselines:
+    B3: I3-c19
+    B0: I3-c16
+    B2: I3-c18
+    B1: I3-c17
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: repeat
+    value: 1
+    seed: 2
+- id: I3-repeat-8
+  baselines:
+    B3: I3-c23
+    B0: I3-c20
+    B2: I3-c22
+    B1: I3-c21
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: repeat
+    value: 8
+    seed: 2
+- id: I3-repeat-128
+  baselines:
+    B3: I3-c27
+    B0: I3-c24
+    B2: I3-c26
+    B1: I3-c25
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: repeat
+    value: 128
+    seed: 2
+- id: I3-repeat-4096
+  baselines:
+    B3: I3-c31
+    B0: I3-c28
+    B2: I3-c30
+    B1: I3-c29
+  equal_fields:
+  - operations
+  selection:
+    block: I3
+    workload: repeat
+    value: 4096
+    seed: 2

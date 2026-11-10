@@ -1,0 +1,571 @@
+paths_file: ../paths.yaml
+execution:
+  jobs: 1
+  blocks:
+  - id: build
+    groups:
+    - id: serial
+      tasks:
+      - id: build-single-h1-unique-1-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-1-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=1
+        - all
+        cwd: ${workspace}
+        env: &id001
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-1-wp-dirty
+      - id: build-single-h1-unique-1-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-1-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-1-shdlt
+      - id: build-single-h1-unique-8-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-8-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=8
+        - PERF_EPOCH_OPERATIONS=8
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-8-wp-dirty
+      - id: build-single-h1-unique-8-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-8-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=8
+        - PERF_EPOCH_OPERATIONS=8
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-8-shdlt
+      - id: build-single-h1-unique-32-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-32-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=32
+        - PERF_EPOCH_OPERATIONS=32
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-32-wp-dirty
+      - id: build-single-h1-unique-32-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-32-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=32
+        - PERF_EPOCH_OPERATIONS=32
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-32-shdlt
+      - id: build-single-h1-unique-128-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-128-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=128
+        - PERF_EPOCH_OPERATIONS=128
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-128-wp-dirty
+      - id: build-single-h1-unique-128-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-unique-128-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=128
+        - PERF_EPOCH_OPERATIONS=128
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-unique-128-shdlt
+      - id: build-single-h1-repeat-1-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-1-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-1-wp-dirty
+      - id: build-single-h1-repeat-1-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-1-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-1-shdlt
+      - id: build-single-h1-repeat-8-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-8-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=8
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-8-wp-dirty
+      - id: build-single-h1-repeat-8-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-8-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=8
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-8-shdlt
+      - id: build-single-h1-repeat-128-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-128-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=128
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-128-wp-dirty
+      - id: build-single-h1-repeat-128-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-128-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=128
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-128-shdlt
+      - id: build-single-h1-repeat-4096-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-4096-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=4096
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-4096-wp-dirty
+      - id: build-single-h1-repeat-4096-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/single-h1-repeat-4096-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=1
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=4096
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/single-h1-repeat-4096-shdlt
+      - id: build-mc-h1-private-strong-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h1-private-strong-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=1
+        - PERF_MC_WORKLOAD_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h1-private-strong-0-wp-dirty
+      - id: build-mc-h1-private-strong-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h1-private-strong-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=1
+        - PERF_MC_WORKLOAD_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h1-private-strong-0-shdlt
+      - id: build-mc-h2-private-strong-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h2-private-strong-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=2
+        - PERF_MC_WORKLOAD_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h2-private-strong-0-wp-dirty
+      - id: build-mc-h2-private-strong-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h2-private-strong-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=2
+        - PERF_MC_WORKLOAD_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h2-private-strong-0-shdlt
+      - id: build-mc-h4-private-strong-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h4-private-strong-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=4
+        - PERF_MC_WORKLOAD_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h4-private-strong-0-wp-dirty
+      - id: build-mc-h4-private-strong-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h4-private-strong-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=4
+        - PERF_MC_WORKLOAD_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h4-private-strong-0-shdlt
+      - id: build-mc-h1-private-weak-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h1-private-weak-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=1
+        - PERF_MC_WORKLOAD_ID=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h1-private-weak-0-wp-dirty
+      - id: build-mc-h1-private-weak-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h1-private-weak-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=1
+        - PERF_MC_WORKLOAD_ID=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h1-private-weak-0-shdlt
+      - id: build-mc-h2-private-weak-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h2-private-weak-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=2
+        - PERF_MC_WORKLOAD_ID=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h2-private-weak-0-wp-dirty
+      - id: build-mc-h2-private-weak-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h2-private-weak-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=2
+        - PERF_MC_WORKLOAD_ID=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h2-private-weak-0-shdlt
+      - id: build-mc-h4-private-weak-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h4-private-weak-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=4
+        - PERF_MC_WORKLOAD_ID=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h4-private-weak-0-wp-dirty
+      - id: build-mc-h4-private-weak-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h4-private-weak-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=4
+        - PERF_MC_WORKLOAD_ID=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h4-private-weak-0-shdlt
+      - id: build-mc-h1-same-pte-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h1-same-pte-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=1
+        - PERF_MC_WORKLOAD_ID=2
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h1-same-pte-0-wp-dirty
+      - id: build-mc-h1-same-pte-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h1-same-pte-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=1
+        - PERF_MC_WORKLOAD_ID=2
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h1-same-pte-0-shdlt
+      - id: build-mc-h2-same-pte-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h2-same-pte-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=2
+        - PERF_MC_WORKLOAD_ID=2
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h2-same-pte-0-wp-dirty
+      - id: build-mc-h2-same-pte-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h2-same-pte-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=2
+        - PERF_MC_WORKLOAD_ID=2
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h2-same-pte-0-shdlt
+      - id: build-mc-h4-same-pte-0-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h4-same-pte-0-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_MC_HARTS=4
+        - PERF_MC_WORKLOAD_ID=2
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h4-same-pte-0-wp-dirty
+      - id: build-mc-h4-same-pte-0-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-mc-wp-epoch-v2-measurement
+        - BUILD_DIR=${runs}/wp-epoch-architecture/artifacts/mc-h4-same-pte-0-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_MC_HARTS=4
+        - PERF_MC_WORKLOAD_ID=2
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/wp-epoch-architecture/build-logs/mc-h4-same-pte-0-shdlt

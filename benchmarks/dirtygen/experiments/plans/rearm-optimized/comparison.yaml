@@ -1,0 +1,267 @@
+paths_file: ../paths.yaml
+sources:
+- id: E0-single-h1-unique-1-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-1-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-8-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-8-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-32-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-32-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-32-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-32-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-128-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E0-single-h1-unique-128-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E0-single-h1-unique-128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-1-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-1-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-8-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-8-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-32-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-32-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-32-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-32-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-128-shdlt-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+- id: E1-single-h1-unique-128-wp-dirty-architecture
+  report: ${runs}/rearm-optimized/runs/E1-single-h1-unique-128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+pairs:
+- id: E0-single-h1-unique-1-architecture
+  wp: E0-single-h1-unique-1-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-1-shdlt-architecture
+  equal_fields: &id001
+  - canonical_bitmap0
+  - canonical_bitmap1
+  - canonical_dirty_pages
+  - pte_errors
+  - data_errors
+  - rearm_pages
+  - hfence_acks
+  - reset_acks
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 1
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-unique-8-architecture
+  wp: E0-single-h1-unique-8-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-8-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 8
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-unique-32-architecture
+  wp: E0-single-h1-unique-32-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-32-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 32
+    mode: architecture
+    seed: 2
+- id: E0-single-h1-unique-128-architecture
+  wp: E0-single-h1-unique-128-wp-dirty-architecture
+  shdlt: E0-single-h1-unique-128-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E0
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 128
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-1-architecture
+  wp: E1-single-h1-unique-1-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-1-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 1
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-8-architecture
+  wp: E1-single-h1-unique-8-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-8-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 8
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-32-architecture
+  wp: E1-single-h1-unique-32-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-32-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 32
+    mode: architecture
+    seed: 2
+- id: E1-single-h1-unique-128-architecture
+  wp: E1-single-h1-unique-128-wp-dirty-architecture
+  shdlt: E1-single-h1-unique-128-shdlt-architecture
+  equal_fields: *id001
+  selection:
+    block: E1
+    profile: single
+    workload: unique
+    hart_count: 1
+    value: 128
+    mode: architecture
+    seed: 2

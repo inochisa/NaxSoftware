@@ -1,0 +1,13 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/buffer-pressure/build.yaml
+  - ${plans}/buffer-pressure/execution.yaml
+  - ${plans}/buffer-pressure/parsing.yaml
+  - ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+  - ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+  - ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+  - ${plans}/buffer-pressure/elf-bindings.yaml
+  - ${runs}/buffer-pressure/parsing.json
+  manifest: ${runs}/buffer-pressure/input-files.json

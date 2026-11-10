@@ -1,0 +1,56 @@
+paths_file: ../paths.yaml
+execution:
+  jobs: 1
+  blocks:
+  - id: build
+    groups:
+    - id: serial
+      tasks:
+      - id: build-h1
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=buffer-boundary
+        - BUILD_DIR=${runs}/buffer-pressure/artifacts/h1
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - BOUNDARY_MC_HARTS=1
+        - BOUNDARY_MC_PROFILE=3
+        - all
+        cwd: ${workspace}
+        env: &id001
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+        timeout_seconds: 3600
+        output: ${runs}/buffer-pressure/build-logs/h1
+      - id: build-h2
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=buffer-boundary
+        - BUILD_DIR=${runs}/buffer-pressure/artifacts/h2
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - BOUNDARY_MC_HARTS=2
+        - BOUNDARY_MC_PROFILE=3
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/buffer-pressure/build-logs/h2
+      - id: build-h4
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=buffer-boundary
+        - BUILD_DIR=${runs}/buffer-pressure/artifacts/h4
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - BOUNDARY_MC_HARTS=4
+        - BOUNDARY_MC_PROFILE=3
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/buffer-pressure/build-logs/h4

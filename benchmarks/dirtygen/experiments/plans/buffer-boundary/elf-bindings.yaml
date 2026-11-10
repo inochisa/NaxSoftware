@@ -1,0 +1,53 @@
+paths_file: ../paths.yaml
+documents:
+- template: ${plans}/buffer-boundary/parsing.yaml
+  output: ${runs}/buffer-boundary/parsing.json
+  bindings:
+  - elf: ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 0
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 1
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 2
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 3
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 4
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 5
+    - expected
+    - store_pc

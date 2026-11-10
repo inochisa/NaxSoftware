@@ -1,0 +1,46 @@
+paths_file: ../paths.yaml
+scope: H1/H2/H4 容量边界profile1/2，各architecture/RVLS。
+process_count: 6
+tasks:
+- id: G-h1-p0-architecture
+  block: G
+  group: h1-p0
+  mode: architecture
+  hart_count: 1
+  elf: ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+  trace: true
+- id: G-h1-p0-rvls
+  block: G
+  group: h1-p0
+  mode: rvls
+  hart_count: 1
+  elf: ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+  trace: true
+- id: G-h2-p0-architecture
+  block: G
+  group: h2-p0
+  mode: architecture
+  hart_count: 2
+  elf: ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+  trace: true
+- id: G-h2-p0-rvls
+  block: G
+  group: h2-p0
+  mode: rvls
+  hart_count: 2
+  elf: ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+  trace: true
+- id: G-h4-p0-architecture
+  block: G
+  group: h4-p0
+  mode: architecture
+  hart_count: 4
+  elf: ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+  trace: true
+- id: G-h4-p0-rvls
+  block: G
+  group: h4-p0
+  mode: rvls
+  hart_count: 4
+  elf: ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+  trace: true

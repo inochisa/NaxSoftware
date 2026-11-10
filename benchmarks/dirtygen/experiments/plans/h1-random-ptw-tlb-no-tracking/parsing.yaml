@@ -1,0 +1,93 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: R-uniform_random-ws2-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws2-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws2-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws2-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws2.yaml
+  - id: R-uniform_random-ws17-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws17-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws17-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws17-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws17.yaml
+  - id: R-uniform_random-ws101-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws101-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws101-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws101-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws101.yaml
+  - id: R-round_robin_burst-ws2-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws2-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws2-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws2-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws2.yaml
+  - id: R-round_robin_burst-ws17-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws17-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws17-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws17-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws17.yaml
+  - id: R-round_robin_burst-ws101-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws101-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws101-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws101-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws101.yaml
+  - id: R-random_burst-ws2-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws2-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws2-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws2-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws2.yaml
+  - id: R-random_burst-ws17-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws17-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws17-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws17-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws17.yaml
+  - id: R-random_burst-ws101-no-tracking-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws101-no-tracking-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws101-no-tracking-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_REFERENCE_V1
+    expected:
+      backend: no-tracking
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws101-no-tracking-architecture/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws101.yaml

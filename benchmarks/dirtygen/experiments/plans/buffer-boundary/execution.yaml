@@ -1,0 +1,325 @@
+paths_file: ../paths.yaml
+execution:
+  jobs: 1
+  blocks:
+  - id: G
+    groups:
+    - id: h1-p0
+      tasks:
+      - id: G-h1-p0-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --performance-counters
+        - '4'
+        - --load-elf
+        - ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '2000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-buffer-boundary-G-h1-p0-architecture
+        - --no-stdin
+        - --with-rvls-log
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/buffer-boundary/sim/G-h1-p0-architecture
+        timeout_seconds: 21600
+        output: ${runs}/buffer-boundary/runs/G-h1-p0-architecture
+      - id: G-h1-p0-rvls
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --performance-counters
+        - '4'
+        - --load-elf
+        - ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '2000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-buffer-boundary-G-h1-p0-rvls
+        - --no-stdin
+        - --with-rvls-log
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/buffer-boundary/sim/G-h1-p0-rvls
+        timeout_seconds: 21600
+        output: ${runs}/buffer-boundary/runs/G-h1-p0-rvls
+    - id: h2-p0
+      tasks:
+      - id: G-h2-p0-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '2'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --lsu-l1-coherency
+        - --performance-counters
+        - '4'
+        - --load-elf
+        - ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '2000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-buffer-boundary-G-h2-p0-architecture
+        - --no-stdin
+        - --with-rvls-log
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/buffer-boundary/sim/G-h2-p0-architecture
+        timeout_seconds: 21600
+        output: ${runs}/buffer-boundary/runs/G-h2-p0-architecture
+      - id: G-h2-p0-rvls
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '2'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --lsu-l1-coherency
+        - --performance-counters
+        - '4'
+        - --load-elf
+        - ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '2000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-buffer-boundary-G-h2-p0-rvls
+        - --no-stdin
+        - --with-rvls-log
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/buffer-boundary/sim/G-h2-p0-rvls
+        timeout_seconds: 21600
+        output: ${runs}/buffer-boundary/runs/G-h2-p0-rvls
+    - id: h4-p0
+      tasks:
+      - id: G-h4-p0-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '4'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --lsu-l1-coherency
+        - --performance-counters
+        - '4'
+        - --load-elf
+        - ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '2000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-buffer-boundary-G-h4-p0-architecture
+        - --no-stdin
+        - --with-rvls-log
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/buffer-boundary/sim/G-h4-p0-architecture
+        timeout_seconds: 21600
+        output: ${runs}/buffer-boundary/runs/G-h4-p0-architecture
+      - id: G-h4-p0-rvls
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '4'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --lsu-l1-coherency
+        - --performance-counters
+        - '4'
+        - --load-elf
+        - ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '2000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-buffer-boundary-G-h4-p0-rvls
+        - --no-stdin
+        - --with-rvls-log
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/buffer-boundary/sim/G-h4-p0-rvls
+        timeout_seconds: 21600
+        output: ${runs}/buffer-boundary/runs/G-h4-p0-rvls

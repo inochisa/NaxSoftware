@@ -20,27 +20,23 @@ CAS count or mismatch. This fixture records an observed mismatch if there is
 one; `NOT_OBSERVED` is not an ISA failure and does not claim that the RTL retry
 path was exercised. PMP/PMA PTE-write faults are outside this fixture.
 
-Build the independent Svadu Spike and RVLS branches first (the runner checks
-their exact HEADs), using the system toolchain:
+## Current execution boundary
+
+The former all-in-one `tools.isa.svadu_h2_observer` CLI is retired.
+Its trace-checking functions remain library helpers; it no longer builds an
+ELF, checks branch HEADs or launches architecture/RVLS runs.
+Explicit build and simulator commands must be supplied separately to the
+[staged executor](../../experiments/README.md). The delivered performance
+[plan catalog](../../experiments/plans/catalog.yaml) does not include this
+fixture; do not substitute a performance gate for its correctness test.
+
+From the dirtygen directory, run its offline checks with:
 
 ```sh
-make -C ext/riscv-isa-sim/build -j16 MARCH=rv64gc MABI=lp64d RISCV_PATH=/usr RISCV_NAME=riscv64-elf
-make -C ext/rvls -B -j16
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/svadu_h2_observer.py \
-  --output ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/svadu-h2-observer-local
+python3 -m unittest tests.svadu.test_shared_pte_observer tests.svadu.test_pmp_pte_fault -v
 ```
 
-Run from the VexiiRiscv workspace root. The output directory must not exist.
-The runner builds one ELF with `riscv64-elf-gcc`, runs architecture then RVLS
-through Mill/TestBench with separate named workspaces, checks the committed
-guest access order and PTE-CAS/store relationship, and preserves the ELF,
-disassembly, console, trace and `results.json` in the ignored output directory.
-Its offline negative tests can be run without simulation:
-
-```sh
-python3 -m unittest discover \
-  -s ext/NaxSoftware/benchmarks/dirtygen/tests/svadu -p 'test_*.py' -v
-```
+These use synthetic trace fixtures, not a new RTL/RVLS acceptance run.
 
 ## G-stage implicit PTE write denied by PMP
 
@@ -53,23 +49,17 @@ with store access fault. The M-mode oracle compares the precise guest PC,
 complete PTE, and target data. PMP CSR updates are followed by `SFENCE.VMA`
 and `HFENCE.GVMA`.
 
-The paired runner requires the independent Svadu Spike/RVLS branches and a
-rebuilt RVLS library. It saves the ELF, disassembly, console, raw trace,
-commands, hashes, and results in a new ignored directory, refusing overwrite:
-
-```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/svadu_pmp_pte_fault.py \
-  --output ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/svadu-pmp-pte-fault-local
-```
+The old `tools.isa.svadu_pmp_pte_fault` CLI is also retired. A new real run
+needs explicit build/execution data, followed by independent parsing,
+trace checking and file inventory. The source is under NaxSoftware
+`baremetal/hypervisor/slat_VS_39_ad_pmp_fault`; it is not part of the
+standalone dirtygen performance build.
 
 The trace oracle rejects a successful implicit PTE update or retirement of
 either faulting guest instruction. Failed physical attempts are diagnostics,
 not a required architectural count; firmware PASS and RVLS final drain remain
 hard requirements.
 
-Both paired runners retain their historical RVLS HEAD as the default. When
-testing a rewritten Svadu model, pass its exact commit with
-`--expected-rvls-head`; the result also records the loaded `rvls.so` SHA-256.
 The RTL may report `error=1,updated=1` when a CAS comparison hits but PMP
 denies the PTE write. RVLS must preserve those raw bits while treating the
 event as a failed, non-committing PTE update.

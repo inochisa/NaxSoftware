@@ -1,0 +1,24 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/buffer-pressure/execution-state/execution.json
+  - ${runs}/buffer-pressure/runs/G-h1-p0-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h1-p0-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h1-p1-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h1-p1-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h1-p2-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h1-p2-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h2-p0-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h2-p0-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h2-p1-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h2-p1-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h2-p2-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h2-p2-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h4-p0-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h4-p0-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h4-p1-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h4-p1-rvls/report.json
+  - ${runs}/buffer-pressure/runs/G-h4-p2-architecture/report.json
+  - ${runs}/buffer-pressure/runs/G-h4-p2-rvls/report.json
+  - ${runs}/buffer-pressure/lifecycles.json
+  manifest: ${runs}/buffer-pressure/result-files.json

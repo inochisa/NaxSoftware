@@ -1,0 +1,16 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/rearm-optimized/build.yaml
+  - ${plans}/rearm-optimized/execution.yaml
+  - ${plans}/rearm-optimized/parsing.yaml
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-1-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-1-shdlt/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-8-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-8-shdlt/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-32-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-32-shdlt/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-128-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  - ${runs}/rearm-optimized/artifacts/single-h1-unique-128-shdlt/dirtygen_perf_wp_epoch_v2_measurement_rearm_opt.elf
+  manifest: ${runs}/rearm-optimized/input-files.json

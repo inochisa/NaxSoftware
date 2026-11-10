@@ -1,0 +1,164 @@
+paths_file: ../paths.yaml
+execution:
+  jobs: 1
+  blocks:
+  - id: build
+    groups:
+    - id: serial
+      tasks:
+      - id: build-uniform_random-ws2-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/uniform_random-ws2-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=uniform_random
+        - RANDOM_WORKLOAD_SEED=2
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: &id001
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/uniform_random-ws2-no-tracking
+      - id: build-uniform_random-ws17-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/uniform_random-ws17-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=uniform_random
+        - RANDOM_WORKLOAD_SEED=17
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/uniform_random-ws17-no-tracking
+      - id: build-uniform_random-ws101-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/uniform_random-ws101-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=uniform_random
+        - RANDOM_WORKLOAD_SEED=101
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/uniform_random-ws101-no-tracking
+      - id: build-round_robin_burst-ws2-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/round_robin_burst-ws2-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=round_robin_burst
+        - RANDOM_WORKLOAD_SEED=2
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/round_robin_burst-ws2-no-tracking
+      - id: build-round_robin_burst-ws17-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/round_robin_burst-ws17-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=round_robin_burst
+        - RANDOM_WORKLOAD_SEED=17
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/round_robin_burst-ws17-no-tracking
+      - id: build-round_robin_burst-ws101-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/round_robin_burst-ws101-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=round_robin_burst
+        - RANDOM_WORKLOAD_SEED=101
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/round_robin_burst-ws101-no-tracking
+      - id: build-random_burst-ws2-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/random_burst-ws2-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=random_burst
+        - RANDOM_WORKLOAD_SEED=2
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/random_burst-ws2-no-tracking
+      - id: build-random_burst-ws17-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/random_burst-ws17-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=random_burst
+        - RANDOM_WORKLOAD_SEED=17
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/random_burst-ws17-no-tracking
+      - id: build-random_burst-ws101-no-tracking
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-random-no-tracking
+        - BUILD_DIR=${runs}/h1-random-no-tracking/artifacts/random_burst-ws101-no-tracking
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - RANDOM_PATTERN=random_burst
+        - RANDOM_WORKLOAD_SEED=101
+        - RANDOM_INPUT_ROOT=${runs}/random-inputs
+        - PERF_WP_BACKEND_ID=0
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/h1-random-no-tracking/build-logs/random_burst-ws101-no-tracking

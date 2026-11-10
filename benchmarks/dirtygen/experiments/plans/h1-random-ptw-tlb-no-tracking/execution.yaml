@@ -1,0 +1,474 @@
+paths_file: ../paths.yaml
+execution:
+  jobs: 1
+  blocks:
+  - id: R
+    groups:
+    - id: uniform_random-ws2
+      tasks:
+      - id: R-uniform_random-ws2-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/uniform_random-ws2-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-uniform_random-ws2-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-uniform_random-ws2-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws2-no-tracking-architecture
+    - id: uniform_random-ws17
+      tasks:
+      - id: R-uniform_random-ws17-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/uniform_random-ws17-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-uniform_random-ws17-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-uniform_random-ws17-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws17-no-tracking-architecture
+    - id: uniform_random-ws101
+      tasks:
+      - id: R-uniform_random-ws101-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/uniform_random-ws101-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-uniform_random-ws101-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-uniform_random-ws101-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws101-no-tracking-architecture
+    - id: round_robin_burst-ws2
+      tasks:
+      - id: R-round_robin_burst-ws2-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/round_robin_burst-ws2-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-round_robin_burst-ws2-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-round_robin_burst-ws2-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws2-no-tracking-architecture
+    - id: round_robin_burst-ws17
+      tasks:
+      - id: R-round_robin_burst-ws17-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/round_robin_burst-ws17-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-round_robin_burst-ws17-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-round_robin_burst-ws17-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws17-no-tracking-architecture
+    - id: round_robin_burst-ws101
+      tasks:
+      - id: R-round_robin_burst-ws101-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/round_robin_burst-ws101-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-round_robin_burst-ws101-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-round_robin_burst-ws101-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws101-no-tracking-architecture
+    - id: random_burst-ws2
+      tasks:
+      - id: R-random_burst-ws2-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/random_burst-ws2-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-random_burst-ws2-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-random_burst-ws2-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws2-no-tracking-architecture
+    - id: random_burst-ws17
+      tasks:
+      - id: R-random_burst-ws17-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/random_burst-ws17-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-random_burst-ws17-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-random_burst-ws17-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws17-no-tracking-architecture
+    - id: random_burst-ws101
+      tasks:
+      - id: R-random_burst-ws101-no-tracking-architecture
+        argv:
+        - mill
+        - --no-server
+        - Test[2.13.12].runMain
+        - vexiiriscv.tester.TestBench
+        - --xlen
+        - '64'
+        - --cpu-count
+        - '1'
+        - --physical-width
+        - '32'
+        - --reset-vector
+        - '0x80000000'
+        - --with-isa
+        - h,m,a,c,svadu,shdlt,zicntr
+        - --with-fetch-l1
+        - --with-lsu-l1
+        - --with-implicit-ptw-tlb
+        - --load-elf
+        - ${runs}/h1-random-ptw-tlb-no-tracking/artifacts/random_burst-ws101-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+        - --pass-symbol
+        - pass
+        - --fail-symbol
+        - fail
+        - --pass-policy
+        - all
+        - --fail-policy
+        - any
+        - --fail-after
+        - '20000000000'
+        - --dbus-ready-factor
+        - '1.01'
+        - --memory-latency
+        - '0'
+        - --seed
+        - '2'
+        - --name
+        - manual-h1-random-ptw-tlb-no-tracking-R-random_burst-ws101-no-tracking-architecture
+        - --no-stdin
+        - --no-rvls-check
+        cwd: ${workspace}
+        env:
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+          SPINAL_VERILATOR_FLAGS: --threads 2
+          SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-no-tracking/sim/R-random_burst-ws101-no-tracking-architecture
+        timeout_seconds: 21600
+        output: ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws101-no-tracking-architecture

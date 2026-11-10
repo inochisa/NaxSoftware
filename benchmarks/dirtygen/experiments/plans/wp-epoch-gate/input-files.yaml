@@ -1,0 +1,20 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/wp-epoch-gate/build.yaml
+  - ${plans}/wp-epoch-gate/execution.yaml
+  - ${plans}/wp-epoch-gate/parsing.yaml
+  - ${runs}/wp-epoch-gate/artifacts/single-h1-unique-128-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/single-h1-unique-128-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/single-h1-repeat-4096-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/single-h1-repeat-4096-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h2-private-weak-0-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h2-private-weak-0-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h4-private-weak-0-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h4-private-weak-0-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h2-same-pte-0-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h2-same-pte-0-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h4-same-pte-0-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  - ${runs}/wp-epoch-gate/artifacts/mc-h4-same-pte-0-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement.elf
+  manifest: ${runs}/wp-epoch-gate/input-files.json

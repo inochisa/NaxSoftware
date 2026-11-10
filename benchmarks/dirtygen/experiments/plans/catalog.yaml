@@ -1,0 +1,168 @@
+paths_file: paths.yaml
+scope: explicit dirtygen test-family plans; no simulations executed
+plans:
+- name: perf-single
+  description: 单hart UNIQUE 1/8/32/128与REPEAT 1/8/128/4096，B0–B3，I0–I3完整矩阵。
+  plan_dir: ${plans}/perf-single
+  run_root: ${runs}/perf-single
+  builds: 32
+  processes: 128
+  dependencies: []
+  analysis: perf_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: perf-mc-gate
+  description: PRIVATE_STRONG/PRIVATE_WEAK/SAME_PTE，H1/H2/H4；B2/B3 architecture/RVLS定向闸门。
+  plan_dir: ${plans}/perf-mc-gate
+  run_root: ${runs}/perf-mc-gate
+  builds: 18
+  processes: 36
+  dependencies: []
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: perf-mc-architecture
+  description: PRIVATE_STRONG/PRIVATE_WEAK/SAME_PTE，H1/H2/H4；B0–B3、I0–I3完整architecture矩阵（含各block H1）。
+  plan_dir: ${plans}/perf-mc-architecture
+  run_root: ${runs}/perf-mc-architecture
+  builds: 36
+  processes: 144
+  dependencies:
+  - perf-mc-gate
+  analysis: perf_mc_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: wp-epoch-gate
+  description: WP/SHDLT legacy measurement，architecture/RVLS gate。
+  plan_dir: ${plans}/wp-epoch-gate
+  run_root: ${runs}/wp-epoch-gate
+  builds: 12
+  processes: 24
+  dependencies: []
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: wp-epoch-architecture
+  description: WP/SHDLT legacy measurement，E0/E1 architecture性能采样。
+  plan_dir: ${plans}/wp-epoch-architecture
+  run_root: ${runs}/wp-epoch-architecture
+  builds: 34
+  processes: 68
+  dependencies:
+  - wp-epoch-gate
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: rearm-optimized-gate
+  description: WP/SHDLT optimized measurement，architecture/RVLS gate。
+  plan_dir: ${plans}/rearm-optimized-gate
+  run_root: ${runs}/rearm-optimized-gate
+  builds: 4
+  processes: 8
+  dependencies: []
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: rearm-optimized
+  description: WP/SHDLT optimized measurement，E0/E1 architecture性能采样。
+  plan_dir: ${plans}/rearm-optimized
+  run_root: ${runs}/rearm-optimized
+  builds: 8
+  processes: 16
+  dependencies:
+  - rearm-optimized-gate
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: rearm-legacy
+  description: WP/SHDLT legacy measurement，E0/E1 architecture性能采样。
+  plan_dir: ${plans}/rearm-legacy
+  run_root: ${runs}/rearm-legacy
+  builds: 8
+  processes: 16
+  dependencies:
+  - wp-epoch-gate
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: h1-random-gate
+  description: 三种随机页面模式，M128/N512/X[1,8]；seed2 architecture/RVLS gate。
+  plan_dir: ${plans}/h1-random-gate
+  run_root: ${runs}/h1-random-gate
+  builds: 6
+  processes: 12
+  dependencies:
+  - random-inputs
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: h1-random-architecture
+  description: 三种随机页面模式，M128/N512/X[1,8]；workload seeds 2/17/101；architecture。
+  plan_dir: ${plans}/h1-random-architecture
+  run_root: ${runs}/h1-random-architecture
+  builds: 18
+  processes: 36
+  dependencies:
+  - random-inputs
+  - h1-random-gate
+  - h1-random-no-tracking
+  analysis: h1_random
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: h1-random-no-tracking
+  description: 三种随机页面模式，M128/N512/X[1,8]；workload seeds 2/17/101；no-tracking。
+  plan_dir: ${plans}/h1-random-no-tracking
+  run_root: ${runs}/h1-random-no-tracking
+  builds: 9
+  processes: 9
+  dependencies:
+  - random-inputs
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: h1-random-ptw-tlb-gate
+  description: 三种随机页面模式，M128/N512/X[1,8]；seed2 architecture/RVLS gate。
+  plan_dir: ${plans}/h1-random-ptw-tlb-gate
+  run_root: ${runs}/h1-random-ptw-tlb-gate
+  builds: 6
+  processes: 12
+  dependencies:
+  - random-inputs
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: h1-random-ptw-tlb-architecture
+  description: 三种随机页面模式，M128/N512/X[1,8]；workload seeds 2/17/101；architecture。
+  plan_dir: ${plans}/h1-random-ptw-tlb-architecture
+  run_root: ${runs}/h1-random-ptw-tlb-architecture
+  builds: 18
+  processes: 36
+  dependencies:
+  - random-inputs
+  - h1-random-ptw-tlb-gate
+  - h1-random-ptw-tlb-no-tracking
+  analysis: h1_random
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: h1-random-ptw-tlb-no-tracking
+  description: 三种随机页面模式，M128/N512/X[1,8]；workload seeds 2/17/101；no-tracking。
+  plan_dir: ${plans}/h1-random-ptw-tlb-no-tracking
+  run_root: ${runs}/h1-random-ptw-tlb-no-tracking
+  builds: 9
+  processes: 9
+  dependencies:
+  - random-inputs
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: buffer-boundary
+  description: H1/H2/H4 容量边界profile1/2，各architecture/RVLS。
+  plan_dir: ${plans}/buffer-boundary
+  run_root: ${runs}/buffer-boundary
+  builds: 3
+  processes: 6
+  dependencies: []
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: buffer-pressure
+  description: H1/H2/H4 三种既有DBus/latency/seed压力配置，各architecture/RVLS。
+  plan_dir: ${plans}/buffer-pressure
+  run_root: ${runs}/buffer-pressure
+  builds: 3
+  processes: 18
+  dependencies: []
+  analysis: null
+  status: OFFLINE_CHECKED_NOT_RUN
+excluded:
+- historical PTE_SCAN experiments
+- FORCED_CAS
+- Linux/KVM
+- FPGA
+- random multi-hart
+- automatic historical campaign replay

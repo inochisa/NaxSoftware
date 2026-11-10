@@ -1,0 +1,44 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/perf-mc-architecture/build.yaml
+  - ${plans}/perf-mc-architecture/execution.yaml
+  - ${plans}/perf-mc-architecture/parsing.yaml
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-strong-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-strong-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-strong-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-strong-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-weak-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-weak-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-weak-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-private-weak-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-same-pte-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-same-pte-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-same-pte-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h1-same-pte-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-strong-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-strong-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-strong-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-strong-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-weak-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-weak-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-weak-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-private-weak-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-same-pte-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-same-pte-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-same-pte-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h2-same-pte-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-strong-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-strong-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-strong-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-strong-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-weak-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-weak-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-weak-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-private-weak-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-same-pte-b0/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-same-pte-b1/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-same-pte-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-architecture/artifacts/h4-same-pte-b2/dirtygen_perf_mc.elf
+  manifest: ${runs}/perf-mc-architecture/input-files.json

@@ -1,0 +1,26 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/h1-random-architecture/build.yaml
+  - ${plans}/h1-random-architecture/execution.yaml
+  - ${plans}/h1-random-architecture/parsing.yaml
+  - ${runs}/h1-random-architecture/artifacts/uniform_random-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/uniform_random-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/uniform_random-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/uniform_random-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/uniform_random-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/uniform_random-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/round_robin_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/round_robin_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/round_robin_burst-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/round_robin_burst-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/round_robin_burst-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/round_robin_burst-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/random_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/random_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/random_burst-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/random_burst-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/random_burst-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
+  - ${runs}/h1-random-architecture/artifacts/random_burst-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
+  manifest: ${runs}/h1-random-architecture/input-files.json

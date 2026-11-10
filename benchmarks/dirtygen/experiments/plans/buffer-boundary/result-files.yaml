@@ -1,0 +1,12 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/buffer-boundary/execution-state/execution.json
+  - ${runs}/buffer-boundary/runs/G-h1-p0-architecture/report.json
+  - ${runs}/buffer-boundary/runs/G-h1-p0-rvls/report.json
+  - ${runs}/buffer-boundary/runs/G-h2-p0-architecture/report.json
+  - ${runs}/buffer-boundary/runs/G-h2-p0-rvls/report.json
+  - ${runs}/buffer-boundary/runs/G-h4-p0-architecture/report.json
+  - ${runs}/buffer-boundary/runs/G-h4-p0-rvls/report.json
+  - ${runs}/buffer-boundary/lifecycles.json
+  manifest: ${runs}/buffer-boundary/result-files.json

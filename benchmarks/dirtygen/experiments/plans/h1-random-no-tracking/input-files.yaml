@@ -1,0 +1,17 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/h1-random-no-tracking/build.yaml
+  - ${plans}/h1-random-no-tracking/execution.yaml
+  - ${plans}/h1-random-no-tracking/parsing.yaml
+  - ${runs}/h1-random-no-tracking/artifacts/uniform_random-ws2-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/uniform_random-ws17-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/uniform_random-ws101-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/round_robin_burst-ws2-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/round_robin_burst-ws17-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/round_robin_burst-ws101-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/random_burst-ws2-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/random_burst-ws17-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  - ${runs}/h1-random-no-tracking/artifacts/random_burst-ws101-no-tracking/dirtygen_perf_wp_random_no_tracking.elf
+  manifest: ${runs}/h1-random-no-tracking/input-files.json

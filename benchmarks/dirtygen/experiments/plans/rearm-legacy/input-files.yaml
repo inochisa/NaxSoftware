@@ -1,0 +1,16 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/rearm-legacy/build.yaml
+  - ${plans}/rearm-legacy/execution.yaml
+  - ${plans}/rearm-legacy/parsing.yaml
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-8-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-8-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-32-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-32-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-128-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
+  - ${runs}/rearm-legacy/artifacts/single-h1-unique-128-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
+  manifest: ${runs}/rearm-legacy/input-files.json

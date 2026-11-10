@@ -1,0 +1,99 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: G-single-h1-unique-1-wp-dirty-architecture
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-architecture/report.json
+  - id: G-single-h1-unique-1-shdlt-architecture
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-architecture/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-architecture/report.json
+  - id: G-single-h1-unique-1-wp-dirty-rvls
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-rvls/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-rvls/report.json
+  - id: G-single-h1-unique-1-shdlt-rvls
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-rvls/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-rvls/report.json
+  - id: G-single-h1-unique-128-wp-dirty-architecture
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/report.json
+  - id: G-single-h1-unique-128-shdlt-architecture
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-architecture/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-architecture/report.json
+  - id: G-single-h1-unique-128-wp-dirty-rvls
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/report.json
+  - id: G-single-h1-unique-128-shdlt-rvls
+    execution_record: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-rvls/execution.json
+    console: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-rvls/report.json

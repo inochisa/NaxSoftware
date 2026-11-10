@@ -1,0 +1,79 @@
+paths_file: ../paths.yaml
+execution:
+  jobs: 1
+  blocks:
+  - id: build
+    groups:
+    - id: serial
+      tasks:
+      - id: build-single-h1-unique-1-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement-rearm-opt
+        - BUILD_DIR=${runs}/rearm-optimized-gate/artifacts/single-h1-unique-1-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=1
+        - all
+        cwd: ${workspace}
+        env: &id001
+          RISCV_PATH: /usr
+          RISCV_NAME: riscv64-elf
+          MAKEFLAGS: -j4
+        timeout_seconds: 3600
+        output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-1-wp-dirty
+      - id: build-single-h1-unique-1-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement-rearm-opt
+        - BUILD_DIR=${runs}/rearm-optimized-gate/artifacts/single-h1-unique-1-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=1
+        - PERF_EPOCH_OPERATIONS=1
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-1-shdlt
+      - id: build-single-h1-unique-128-wp-dirty
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement-rearm-opt
+        - BUILD_DIR=${runs}/rearm-optimized-gate/artifacts/single-h1-unique-128-wp-dirty
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=0
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=128
+        - PERF_EPOCH_OPERATIONS=128
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-128-wp-dirty
+      - id: build-single-h1-unique-128-shdlt
+        argv:
+        - make
+        - -C
+        - ${benchmark}
+        - SUITE=perf-wp-epoch-v2-measurement-rearm-opt
+        - BUILD_DIR=${runs}/rearm-optimized-gate/artifacts/single-h1-unique-128-shdlt
+        - TOOLCHAIN_PREFIX=riscv64-elf
+        - PERF_WP_BACKEND_ID=1
+        - PERF_EPOCH_PATTERN_ID=0
+        - PERF_EPOCH_PAGES=128
+        - PERF_EPOCH_OPERATIONS=128
+        - all
+        cwd: ${workspace}
+        env: *id001
+        timeout_seconds: 3600
+        output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-128-shdlt

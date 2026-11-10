@@ -1,0 +1,399 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: G-h1-private-strong-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-strong
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-architecture/report.json
+  - id: G-h1-private-strong-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-strong
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-architecture/report.json
+  - id: G-h1-private-strong-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-strong
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-rvls/report.json
+  - id: G-h1-private-strong-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-strong
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-rvls/report.json
+  - id: G-h1-private-weak-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-weak
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-architecture/report.json
+  - id: G-h1-private-weak-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-weak
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-architecture/report.json
+  - id: G-h1-private-weak-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-weak
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-rvls/report.json
+  - id: G-h1-private-weak-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: private-weak
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-rvls/report.json
+  - id: G-h1-same-pte-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: same-pte
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-architecture/report.json
+  - id: G-h1-same-pte-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: same-pte
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-architecture/report.json
+  - id: G-h1-same-pte-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: same-pte
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-rvls/report.json
+  - id: G-h1-same-pte-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 1
+      workload: same-pte
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-rvls/report.json
+  - id: G-h2-private-strong-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-strong
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-architecture/report.json
+  - id: G-h2-private-strong-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-strong
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-architecture/report.json
+  - id: G-h2-private-strong-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-strong
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-rvls/report.json
+  - id: G-h2-private-strong-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-strong
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-rvls/report.json
+  - id: G-h2-private-weak-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-weak
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-architecture/report.json
+  - id: G-h2-private-weak-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-weak
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-architecture/report.json
+  - id: G-h2-private-weak-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-weak
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-rvls/report.json
+  - id: G-h2-private-weak-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: private-weak
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-rvls/report.json
+  - id: G-h2-same-pte-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: same-pte
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-architecture/report.json
+  - id: G-h2-same-pte-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: same-pte
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-architecture/report.json
+  - id: G-h2-same-pte-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: same-pte
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-rvls/report.json
+  - id: G-h2-same-pte-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 2
+      workload: same-pte
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-rvls/report.json
+  - id: G-h4-private-strong-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-strong
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-architecture/report.json
+  - id: G-h4-private-strong-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-strong
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-architecture/report.json
+  - id: G-h4-private-strong-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-strong
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-rvls/report.json
+  - id: G-h4-private-strong-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-strong
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-rvls/report.json
+  - id: G-h4-private-weak-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-weak
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-architecture/report.json
+  - id: G-h4-private-weak-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-weak
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-architecture/report.json
+  - id: G-h4-private-weak-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-weak
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-rvls/report.json
+  - id: G-h4-private-weak-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: private-weak
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-rvls/report.json
+  - id: G-h4-same-pte-b2-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: same-pte
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-architecture/report.json
+  - id: G-h4-same-pte-b3-architecture
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-architecture/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: same-pte
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-architecture/report.json
+  - id: G-h4-same-pte-b2-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: same-pte
+      baseline: B2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-rvls/report.json
+  - id: G-h4-same-pte-b3-rvls
+    execution_record: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-rvls/execution.json
+    console: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_PERF_MC
+    expected:
+      hart_count: 4
+      workload: same-pte
+      baseline: B3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-rvls/report.json

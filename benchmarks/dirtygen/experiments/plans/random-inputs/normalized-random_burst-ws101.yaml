@@ -1,0 +1,595 @@
+meta:
+  bounded_sampling: reject r >= floor(2^64 / bound) * bound
+  burst_x_uniform_integer:
+  - 1
+  - 8
+  fixed_offset_bytes: 0
+  generator_version: h1-page-sequence-v1
+  hart_count: 1
+  operations: 512
+  page_size_bytes: 4096
+  pattern: RANDOM_BURST
+  pattern_id: 4
+  prng: SplitMix64
+  sample_sequence_reuse: same array for every repetition
+  schema: shdlt-dirtygen-h1-page-sequence-input-v1
+  sequence_bytes: 1024
+  sequence_encoding: 512 little-endian uint16 page IDs
+  sequence_sha256: 117093278f1dd7df7e4cf03a2f65ba321291c7f4f0855042cc2e7f0806809d8e
+  simulation_seed: 2
+  store_value: i+1 for zero-based operation index i
+  store_width_bits: 64
+  tracked_pages: 128
+  workload_seed: 101
+oracle:
+  actual_page_switches: 112
+  actual_run_lengths:
+  - 4
+  - 8
+  - 8
+  - 4
+  - 1
+  - 4
+  - 2
+  - 3
+  - 7
+  - 6
+  - 5
+  - 6
+  - 1
+  - 6
+  - 8
+  - 8
+  - 7
+  - 1
+  - 5
+  - 2
+  - 5
+  - 3
+  - 5
+  - 7
+  - 1
+  - 8
+  - 1
+  - 2
+  - 6
+  - 8
+  - 5
+  - 3
+  - 8
+  - 4
+  - 2
+  - 6
+  - 1
+  - 2
+  - 6
+  - 2
+  - 8
+  - 3
+  - 2
+  - 3
+  - 1
+  - 8
+  - 4
+  - 2
+  - 3
+  - 8
+  - 1
+  - 8
+  - 2
+  - 1
+  - 5
+  - 1
+  - 8
+  - 2
+  - 2
+  - 4
+  - 6
+  - 7
+  - 2
+  - 2
+  - 7
+  - 4
+  - 5
+  - 2
+  - 2
+  - 4
+  - 7
+  - 5
+  - 6
+  - 2
+  - 4
+  - 3
+  - 1
+  - 2
+  - 4
+  - 8
+  - 4
+  - 4
+  - 5
+  - 7
+  - 7
+  - 5
+  - 8
+  - 2
+  - 3
+  - 6
+  - 5
+  - 4
+  - 6
+  - 1
+  - 7
+  - 7
+  - 3
+  - 7
+  - 3
+  - 5
+  - 8
+  - 2
+  - 6
+  - 6
+  - 6
+  - 6
+  - 8
+  - 4
+  - 4
+  - 4
+  - 6
+  - 6
+  - 7
+  burst_x_actual_mean: 4.530973451327434
+  distinct_dirty_pages: 74
+  expected_bitmap0: 16662639220962768637
+  expected_bitmap1: 10368710054228219214
+  expected_values:
+  - 81
+  - null
+  - 241
+  - 385
+  - 439
+  - 232
+  - 391
+  - 316
+  - null
+  - 372
+  - 173
+  - null
+  - 407
+  - 171
+  - null
+  - null
+  - null
+  - 134
+  - null
+  - 181
+  - 170
+  - 12
+  - 434
+  - 318
+  - 499
+  - null
+  - null
+  - 360
+  - null
+  - null
+  - 414
+  - 305
+  - null
+  - 447
+  - 489
+  - null
+  - 52
+  - null
+  - null
+  - null
+  - null
+  - 290
+  - 512
+  - null
+  - 332
+  - null
+  - null
+  - 505
+  - 325
+  - null
+  - 224
+  - 380
+  - 396
+  - 461
+  - null
+  - null
+  - 253
+  - 117
+  - 367
+  - null
+  - null
+  - 294
+  - 189
+  - 240
+  - null
+  - 298
+  - 285
+  - 158
+  - null
+  - null
+  - 263
+  - null
+  - 493
+  - null
+  - 89
+  - null
+  - 212
+  - null
+  - 382
+  - null
+  - 449
+  - 328
+  - null
+  - 344
+  - null
+  - null
+  - 310
+  - null
+  - 424
+  - null
+  - null
+  - 31
+  - null
+  - null
+  - 150
+  - 400
+  - 421
+  - 58
+  - null
+  - 65
+  - 473
+  - null
+  - 485
+  - 467
+  - null
+  - 109
+  - 406
+  - 215
+  - null
+  - null
+  - null
+  - null
+  - 322
+  - null
+  - 455
+  - null
+  - null
+  - 104
+  - 431
+  - 274
+  - 340
+  - 223
+  - 481
+  - 142
+  - null
+  - null
+  - null
+  - 192
+  last_i:
+  - 80
+  - null
+  - 240
+  - 384
+  - 438
+  - 231
+  - 390
+  - 315
+  - null
+  - 371
+  - 172
+  - null
+  - 406
+  - 170
+  - null
+  - null
+  - null
+  - 133
+  - null
+  - 180
+  - 169
+  - 11
+  - 433
+  - 317
+  - 498
+  - null
+  - null
+  - 359
+  - null
+  - null
+  - 413
+  - 304
+  - null
+  - 446
+  - 488
+  - null
+  - 51
+  - null
+  - null
+  - null
+  - null
+  - 289
+  - 511
+  - null
+  - 331
+  - null
+  - null
+  - 504
+  - 324
+  - null
+  - 223
+  - 379
+  - 395
+  - 460
+  - null
+  - null
+  - 252
+  - 116
+  - 366
+  - null
+  - null
+  - 293
+  - 188
+  - 239
+  - null
+  - 297
+  - 284
+  - 157
+  - null
+  - null
+  - 262
+  - null
+  - 492
+  - null
+  - 88
+  - null
+  - 211
+  - null
+  - 381
+  - null
+  - 448
+  - 327
+  - null
+  - 343
+  - null
+  - null
+  - 309
+  - null
+  - 423
+  - null
+  - null
+  - 30
+  - null
+  - null
+  - 149
+  - 399
+  - 420
+  - 57
+  - null
+  - 64
+  - 472
+  - null
+  - 484
+  - 466
+  - null
+  - 108
+  - 405
+  - 214
+  - null
+  - null
+  - null
+  - null
+  - 321
+  - null
+  - 454
+  - null
+  - null
+  - 103
+  - 430
+  - 273
+  - 339
+  - 222
+  - 480
+  - 141
+  - null
+  - null
+  - null
+  - 191
+  operations: 512
+  pattern: RANDOM_BURST
+  schema: shdlt-dirtygen-h1-page-sequence-oracle-v1
+  sequence_sha256: 117093278f1dd7df7e4cf03a2f65ba321291c7f4f0855042cc2e7f0806809d8e
+  tracked_pages: 128
+  unvisited_pages:
+  - 1
+  - 8
+  - 11
+  - 14
+  - 15
+  - 16
+  - 18
+  - 25
+  - 26
+  - 28
+  - 29
+  - 32
+  - 35
+  - 37
+  - 38
+  - 39
+  - 40
+  - 43
+  - 45
+  - 46
+  - 49
+  - 54
+  - 55
+  - 59
+  - 60
+  - 64
+  - 68
+  - 69
+  - 71
+  - 73
+  - 75
+  - 77
+  - 79
+  - 82
+  - 84
+  - 85
+  - 87
+  - 89
+  - 90
+  - 92
+  - 93
+  - 98
+  - 101
+  - 104
+  - 108
+  - 109
+  - 110
+  - 111
+  - 113
+  - 115
+  - 116
+  - 124
+  - 125
+  - 126
+  workload_seed: 101
+bitmap:
+- 16662639220962768637
+- 10368710054228219214
+last_values:
+- 81
+- 0
+- 241
+- 385
+- 439
+- 232
+- 391
+- 316
+- 0
+- 372
+- 173
+- 0
+- 407
+- 171
+- 0
+- 0
+- 0
+- 134
+- 0
+- 181
+- 170
+- 12
+- 434
+- 318
+- 499
+- 0
+- 0
+- 360
+- 0
+- 0
+- 414
+- 305
+- 0
+- 447
+- 489
+- 0
+- 52
+- 0
+- 0
+- 0
+- 0
+- 290
+- 512
+- 0
+- 332
+- 0
+- 0
+- 505
+- 325
+- 0
+- 224
+- 380
+- 396
+- 461
+- 0
+- 0
+- 253
+- 117
+- 367
+- 0
+- 0
+- 294
+- 189
+- 240
+- 0
+- 298
+- 285
+- 158
+- 0
+- 0
+- 263
+- 0
+- 493
+- 0
+- 89
+- 0
+- 212
+- 0
+- 382
+- 0
+- 449
+- 328
+- 0
+- 344
+- 0
+- 0
+- 310
+- 0
+- 424
+- 0
+- 0
+- 31
+- 0
+- 0
+- 150
+- 400
+- 421
+- 58
+- 0
+- 65
+- 473
+- 0
+- 485
+- 467
+- 0
+- 109
+- 406
+- 215
+- 0
+- 0
+- 0
+- 0
+- 322
+- 0
+- 455
+- 0
+- 0
+- 104
+- 431
+- 274
+- 340
+- 223
+- 481
+- 142
+- 0
+- 0
+- 0
+- 192
+sequence_sha256: 117093278f1dd7df7e4cf03a2f65ba321291c7f4f0855042cc2e7f0806809d8e

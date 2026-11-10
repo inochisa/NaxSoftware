@@ -1,0 +1,20 @@
+paths_file: ../paths.yaml
+traces:
+- trace: ${runs}/buffer-pressure/sim/G-h1-p0-architecture/TestBenchDut/manual-buffer-pressure-G-h1-p0-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h1-p0-rvls/TestBenchDut/manual-buffer-pressure-G-h1-p0-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h1-p1-architecture/TestBenchDut/manual-buffer-pressure-G-h1-p1-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h1-p1-rvls/TestBenchDut/manual-buffer-pressure-G-h1-p1-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h1-p2-architecture/TestBenchDut/manual-buffer-pressure-G-h1-p2-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h1-p2-rvls/TestBenchDut/manual-buffer-pressure-G-h1-p2-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h2-p0-architecture/TestBenchDut/manual-buffer-pressure-G-h2-p0-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h2-p0-rvls/TestBenchDut/manual-buffer-pressure-G-h2-p0-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h2-p1-architecture/TestBenchDut/manual-buffer-pressure-G-h2-p1-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h2-p1-rvls/TestBenchDut/manual-buffer-pressure-G-h2-p1-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h2-p2-architecture/TestBenchDut/manual-buffer-pressure-G-h2-p2-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h2-p2-rvls/TestBenchDut/manual-buffer-pressure-G-h2-p2-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h4-p0-architecture/TestBenchDut/manual-buffer-pressure-G-h4-p0-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h4-p0-rvls/TestBenchDut/manual-buffer-pressure-G-h4-p0-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h4-p1-architecture/TestBenchDut/manual-buffer-pressure-G-h4-p1-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h4-p1-rvls/TestBenchDut/manual-buffer-pressure-G-h4-p1-rvls/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h4-p2-architecture/TestBenchDut/manual-buffer-pressure-G-h4-p2-architecture/tracer.log
+- trace: ${runs}/buffer-pressure/sim/G-h4-p2-rvls/TestBenchDut/manual-buffer-pressure-G-h4-p2-rvls/tracer.log

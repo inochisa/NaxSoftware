@@ -1,0 +1,1411 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: I0-c0
+    execution_record: ${runs}/perf-single/runs/I0-c0/execution.json
+    console: ${runs}/perf-single/runs/I0-c0/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 0
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c0/report.json
+  - id: I0-c1
+    execution_record: ${runs}/perf-single/runs/I0-c1/execution.json
+    console: ${runs}/perf-single/runs/I0-c1/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c1/report.json
+  - id: I0-c3
+    execution_record: ${runs}/perf-single/runs/I0-c3/execution.json
+    console: ${runs}/perf-single/runs/I0-c3/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c3/report.json
+  - id: I0-c2
+    execution_record: ${runs}/perf-single/runs/I0-c2/execution.json
+    console: ${runs}/perf-single/runs/I0-c2/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c2/report.json
+  - id: I0-c4
+    execution_record: ${runs}/perf-single/runs/I0-c4/execution.json
+    console: ${runs}/perf-single/runs/I0-c4/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c4/report.json
+  - id: I0-c5
+    execution_record: ${runs}/perf-single/runs/I0-c5/execution.json
+    console: ${runs}/perf-single/runs/I0-c5/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 5
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c5/report.json
+  - id: I0-c7
+    execution_record: ${runs}/perf-single/runs/I0-c7/execution.json
+    console: ${runs}/perf-single/runs/I0-c7/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 7
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c7/report.json
+  - id: I0-c6
+    execution_record: ${runs}/perf-single/runs/I0-c6/execution.json
+    console: ${runs}/perf-single/runs/I0-c6/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 6
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c6/report.json
+  - id: I0-c8
+    execution_record: ${runs}/perf-single/runs/I0-c8/execution.json
+    console: ${runs}/perf-single/runs/I0-c8/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 8
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c8/report.json
+  - id: I0-c9
+    execution_record: ${runs}/perf-single/runs/I0-c9/execution.json
+    console: ${runs}/perf-single/runs/I0-c9/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 9
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c9/report.json
+  - id: I0-c11
+    execution_record: ${runs}/perf-single/runs/I0-c11/execution.json
+    console: ${runs}/perf-single/runs/I0-c11/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 11
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c11/report.json
+  - id: I0-c10
+    execution_record: ${runs}/perf-single/runs/I0-c10/execution.json
+    console: ${runs}/perf-single/runs/I0-c10/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 10
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c10/report.json
+  - id: I0-c12
+    execution_record: ${runs}/perf-single/runs/I0-c12/execution.json
+    console: ${runs}/perf-single/runs/I0-c12/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 12
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c12/report.json
+  - id: I0-c13
+    execution_record: ${runs}/perf-single/runs/I0-c13/execution.json
+    console: ${runs}/perf-single/runs/I0-c13/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 13
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c13/report.json
+  - id: I0-c15
+    execution_record: ${runs}/perf-single/runs/I0-c15/execution.json
+    console: ${runs}/perf-single/runs/I0-c15/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 15
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c15/report.json
+  - id: I0-c14
+    execution_record: ${runs}/perf-single/runs/I0-c14/execution.json
+    console: ${runs}/perf-single/runs/I0-c14/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 14
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c14/report.json
+  - id: I0-c16
+    execution_record: ${runs}/perf-single/runs/I0-c16/execution.json
+    console: ${runs}/perf-single/runs/I0-c16/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 16
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c16/report.json
+  - id: I0-c17
+    execution_record: ${runs}/perf-single/runs/I0-c17/execution.json
+    console: ${runs}/perf-single/runs/I0-c17/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 17
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c17/report.json
+  - id: I0-c19
+    execution_record: ${runs}/perf-single/runs/I0-c19/execution.json
+    console: ${runs}/perf-single/runs/I0-c19/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 19
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c19/report.json
+  - id: I0-c18
+    execution_record: ${runs}/perf-single/runs/I0-c18/execution.json
+    console: ${runs}/perf-single/runs/I0-c18/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 18
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c18/report.json
+  - id: I0-c20
+    execution_record: ${runs}/perf-single/runs/I0-c20/execution.json
+    console: ${runs}/perf-single/runs/I0-c20/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 20
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c20/report.json
+  - id: I0-c21
+    execution_record: ${runs}/perf-single/runs/I0-c21/execution.json
+    console: ${runs}/perf-single/runs/I0-c21/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 21
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c21/report.json
+  - id: I0-c23
+    execution_record: ${runs}/perf-single/runs/I0-c23/execution.json
+    console: ${runs}/perf-single/runs/I0-c23/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 23
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c23/report.json
+  - id: I0-c22
+    execution_record: ${runs}/perf-single/runs/I0-c22/execution.json
+    console: ${runs}/perf-single/runs/I0-c22/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 22
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c22/report.json
+  - id: I0-c24
+    execution_record: ${runs}/perf-single/runs/I0-c24/execution.json
+    console: ${runs}/perf-single/runs/I0-c24/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 24
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c24/report.json
+  - id: I0-c25
+    execution_record: ${runs}/perf-single/runs/I0-c25/execution.json
+    console: ${runs}/perf-single/runs/I0-c25/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 25
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c25/report.json
+  - id: I0-c27
+    execution_record: ${runs}/perf-single/runs/I0-c27/execution.json
+    console: ${runs}/perf-single/runs/I0-c27/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 27
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c27/report.json
+  - id: I0-c26
+    execution_record: ${runs}/perf-single/runs/I0-c26/execution.json
+    console: ${runs}/perf-single/runs/I0-c26/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 26
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c26/report.json
+  - id: I0-c28
+    execution_record: ${runs}/perf-single/runs/I0-c28/execution.json
+    console: ${runs}/perf-single/runs/I0-c28/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 28
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c28/report.json
+  - id: I0-c29
+    execution_record: ${runs}/perf-single/runs/I0-c29/execution.json
+    console: ${runs}/perf-single/runs/I0-c29/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 29
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c29/report.json
+  - id: I0-c31
+    execution_record: ${runs}/perf-single/runs/I0-c31/execution.json
+    console: ${runs}/perf-single/runs/I0-c31/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 31
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c31/report.json
+  - id: I0-c30
+    execution_record: ${runs}/perf-single/runs/I0-c30/execution.json
+    console: ${runs}/perf-single/runs/I0-c30/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 30
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I0-c30/report.json
+  - id: I1-c1
+    execution_record: ${runs}/perf-single/runs/I1-c1/execution.json
+    console: ${runs}/perf-single/runs/I1-c1/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c1/report.json
+  - id: I1-c2
+    execution_record: ${runs}/perf-single/runs/I1-c2/execution.json
+    console: ${runs}/perf-single/runs/I1-c2/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c2/report.json
+  - id: I1-c0
+    execution_record: ${runs}/perf-single/runs/I1-c0/execution.json
+    console: ${runs}/perf-single/runs/I1-c0/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 0
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c0/report.json
+  - id: I1-c3
+    execution_record: ${runs}/perf-single/runs/I1-c3/execution.json
+    console: ${runs}/perf-single/runs/I1-c3/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c3/report.json
+  - id: I1-c5
+    execution_record: ${runs}/perf-single/runs/I1-c5/execution.json
+    console: ${runs}/perf-single/runs/I1-c5/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 5
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c5/report.json
+  - id: I1-c6
+    execution_record: ${runs}/perf-single/runs/I1-c6/execution.json
+    console: ${runs}/perf-single/runs/I1-c6/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 6
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c6/report.json
+  - id: I1-c4
+    execution_record: ${runs}/perf-single/runs/I1-c4/execution.json
+    console: ${runs}/perf-single/runs/I1-c4/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c4/report.json
+  - id: I1-c7
+    execution_record: ${runs}/perf-single/runs/I1-c7/execution.json
+    console: ${runs}/perf-single/runs/I1-c7/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 7
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c7/report.json
+  - id: I1-c9
+    execution_record: ${runs}/perf-single/runs/I1-c9/execution.json
+    console: ${runs}/perf-single/runs/I1-c9/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 9
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c9/report.json
+  - id: I1-c10
+    execution_record: ${runs}/perf-single/runs/I1-c10/execution.json
+    console: ${runs}/perf-single/runs/I1-c10/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 10
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c10/report.json
+  - id: I1-c8
+    execution_record: ${runs}/perf-single/runs/I1-c8/execution.json
+    console: ${runs}/perf-single/runs/I1-c8/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 8
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c8/report.json
+  - id: I1-c11
+    execution_record: ${runs}/perf-single/runs/I1-c11/execution.json
+    console: ${runs}/perf-single/runs/I1-c11/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 11
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c11/report.json
+  - id: I1-c13
+    execution_record: ${runs}/perf-single/runs/I1-c13/execution.json
+    console: ${runs}/perf-single/runs/I1-c13/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 13
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c13/report.json
+  - id: I1-c14
+    execution_record: ${runs}/perf-single/runs/I1-c14/execution.json
+    console: ${runs}/perf-single/runs/I1-c14/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 14
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c14/report.json
+  - id: I1-c12
+    execution_record: ${runs}/perf-single/runs/I1-c12/execution.json
+    console: ${runs}/perf-single/runs/I1-c12/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 12
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c12/report.json
+  - id: I1-c15
+    execution_record: ${runs}/perf-single/runs/I1-c15/execution.json
+    console: ${runs}/perf-single/runs/I1-c15/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 15
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c15/report.json
+  - id: I1-c17
+    execution_record: ${runs}/perf-single/runs/I1-c17/execution.json
+    console: ${runs}/perf-single/runs/I1-c17/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 17
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c17/report.json
+  - id: I1-c18
+    execution_record: ${runs}/perf-single/runs/I1-c18/execution.json
+    console: ${runs}/perf-single/runs/I1-c18/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 18
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c18/report.json
+  - id: I1-c16
+    execution_record: ${runs}/perf-single/runs/I1-c16/execution.json
+    console: ${runs}/perf-single/runs/I1-c16/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 16
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c16/report.json
+  - id: I1-c19
+    execution_record: ${runs}/perf-single/runs/I1-c19/execution.json
+    console: ${runs}/perf-single/runs/I1-c19/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 19
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c19/report.json
+  - id: I1-c21
+    execution_record: ${runs}/perf-single/runs/I1-c21/execution.json
+    console: ${runs}/perf-single/runs/I1-c21/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 21
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c21/report.json
+  - id: I1-c22
+    execution_record: ${runs}/perf-single/runs/I1-c22/execution.json
+    console: ${runs}/perf-single/runs/I1-c22/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 22
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c22/report.json
+  - id: I1-c20
+    execution_record: ${runs}/perf-single/runs/I1-c20/execution.json
+    console: ${runs}/perf-single/runs/I1-c20/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 20
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c20/report.json
+  - id: I1-c23
+    execution_record: ${runs}/perf-single/runs/I1-c23/execution.json
+    console: ${runs}/perf-single/runs/I1-c23/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 23
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c23/report.json
+  - id: I1-c25
+    execution_record: ${runs}/perf-single/runs/I1-c25/execution.json
+    console: ${runs}/perf-single/runs/I1-c25/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 25
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c25/report.json
+  - id: I1-c26
+    execution_record: ${runs}/perf-single/runs/I1-c26/execution.json
+    console: ${runs}/perf-single/runs/I1-c26/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 26
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c26/report.json
+  - id: I1-c24
+    execution_record: ${runs}/perf-single/runs/I1-c24/execution.json
+    console: ${runs}/perf-single/runs/I1-c24/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 24
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c24/report.json
+  - id: I1-c27
+    execution_record: ${runs}/perf-single/runs/I1-c27/execution.json
+    console: ${runs}/perf-single/runs/I1-c27/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 27
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c27/report.json
+  - id: I1-c29
+    execution_record: ${runs}/perf-single/runs/I1-c29/execution.json
+    console: ${runs}/perf-single/runs/I1-c29/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 29
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c29/report.json
+  - id: I1-c30
+    execution_record: ${runs}/perf-single/runs/I1-c30/execution.json
+    console: ${runs}/perf-single/runs/I1-c30/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 30
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c30/report.json
+  - id: I1-c28
+    execution_record: ${runs}/perf-single/runs/I1-c28/execution.json
+    console: ${runs}/perf-single/runs/I1-c28/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 28
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c28/report.json
+  - id: I1-c31
+    execution_record: ${runs}/perf-single/runs/I1-c31/execution.json
+    console: ${runs}/perf-single/runs/I1-c31/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 31
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I1-c31/report.json
+  - id: I2-c2
+    execution_record: ${runs}/perf-single/runs/I2-c2/execution.json
+    console: ${runs}/perf-single/runs/I2-c2/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c2/report.json
+  - id: I2-c3
+    execution_record: ${runs}/perf-single/runs/I2-c3/execution.json
+    console: ${runs}/perf-single/runs/I2-c3/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c3/report.json
+  - id: I2-c1
+    execution_record: ${runs}/perf-single/runs/I2-c1/execution.json
+    console: ${runs}/perf-single/runs/I2-c1/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c1/report.json
+  - id: I2-c0
+    execution_record: ${runs}/perf-single/runs/I2-c0/execution.json
+    console: ${runs}/perf-single/runs/I2-c0/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 0
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c0/report.json
+  - id: I2-c6
+    execution_record: ${runs}/perf-single/runs/I2-c6/execution.json
+    console: ${runs}/perf-single/runs/I2-c6/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 6
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c6/report.json
+  - id: I2-c7
+    execution_record: ${runs}/perf-single/runs/I2-c7/execution.json
+    console: ${runs}/perf-single/runs/I2-c7/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 7
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c7/report.json
+  - id: I2-c5
+    execution_record: ${runs}/perf-single/runs/I2-c5/execution.json
+    console: ${runs}/perf-single/runs/I2-c5/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 5
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c5/report.json
+  - id: I2-c4
+    execution_record: ${runs}/perf-single/runs/I2-c4/execution.json
+    console: ${runs}/perf-single/runs/I2-c4/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c4/report.json
+  - id: I2-c10
+    execution_record: ${runs}/perf-single/runs/I2-c10/execution.json
+    console: ${runs}/perf-single/runs/I2-c10/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 10
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c10/report.json
+  - id: I2-c11
+    execution_record: ${runs}/perf-single/runs/I2-c11/execution.json
+    console: ${runs}/perf-single/runs/I2-c11/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 11
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c11/report.json
+  - id: I2-c9
+    execution_record: ${runs}/perf-single/runs/I2-c9/execution.json
+    console: ${runs}/perf-single/runs/I2-c9/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 9
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c9/report.json
+  - id: I2-c8
+    execution_record: ${runs}/perf-single/runs/I2-c8/execution.json
+    console: ${runs}/perf-single/runs/I2-c8/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 8
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c8/report.json
+  - id: I2-c14
+    execution_record: ${runs}/perf-single/runs/I2-c14/execution.json
+    console: ${runs}/perf-single/runs/I2-c14/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 14
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c14/report.json
+  - id: I2-c15
+    execution_record: ${runs}/perf-single/runs/I2-c15/execution.json
+    console: ${runs}/perf-single/runs/I2-c15/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 15
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c15/report.json
+  - id: I2-c13
+    execution_record: ${runs}/perf-single/runs/I2-c13/execution.json
+    console: ${runs}/perf-single/runs/I2-c13/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 13
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c13/report.json
+  - id: I2-c12
+    execution_record: ${runs}/perf-single/runs/I2-c12/execution.json
+    console: ${runs}/perf-single/runs/I2-c12/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 12
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c12/report.json
+  - id: I2-c18
+    execution_record: ${runs}/perf-single/runs/I2-c18/execution.json
+    console: ${runs}/perf-single/runs/I2-c18/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 18
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c18/report.json
+  - id: I2-c19
+    execution_record: ${runs}/perf-single/runs/I2-c19/execution.json
+    console: ${runs}/perf-single/runs/I2-c19/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 19
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c19/report.json
+  - id: I2-c17
+    execution_record: ${runs}/perf-single/runs/I2-c17/execution.json
+    console: ${runs}/perf-single/runs/I2-c17/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 17
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c17/report.json
+  - id: I2-c16
+    execution_record: ${runs}/perf-single/runs/I2-c16/execution.json
+    console: ${runs}/perf-single/runs/I2-c16/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 16
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c16/report.json
+  - id: I2-c22
+    execution_record: ${runs}/perf-single/runs/I2-c22/execution.json
+    console: ${runs}/perf-single/runs/I2-c22/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 22
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c22/report.json
+  - id: I2-c23
+    execution_record: ${runs}/perf-single/runs/I2-c23/execution.json
+    console: ${runs}/perf-single/runs/I2-c23/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 23
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c23/report.json
+  - id: I2-c21
+    execution_record: ${runs}/perf-single/runs/I2-c21/execution.json
+    console: ${runs}/perf-single/runs/I2-c21/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 21
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c21/report.json
+  - id: I2-c20
+    execution_record: ${runs}/perf-single/runs/I2-c20/execution.json
+    console: ${runs}/perf-single/runs/I2-c20/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 20
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c20/report.json
+  - id: I2-c26
+    execution_record: ${runs}/perf-single/runs/I2-c26/execution.json
+    console: ${runs}/perf-single/runs/I2-c26/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 26
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c26/report.json
+  - id: I2-c27
+    execution_record: ${runs}/perf-single/runs/I2-c27/execution.json
+    console: ${runs}/perf-single/runs/I2-c27/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 27
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c27/report.json
+  - id: I2-c25
+    execution_record: ${runs}/perf-single/runs/I2-c25/execution.json
+    console: ${runs}/perf-single/runs/I2-c25/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 25
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c25/report.json
+  - id: I2-c24
+    execution_record: ${runs}/perf-single/runs/I2-c24/execution.json
+    console: ${runs}/perf-single/runs/I2-c24/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 24
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c24/report.json
+  - id: I2-c30
+    execution_record: ${runs}/perf-single/runs/I2-c30/execution.json
+    console: ${runs}/perf-single/runs/I2-c30/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 30
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c30/report.json
+  - id: I2-c31
+    execution_record: ${runs}/perf-single/runs/I2-c31/execution.json
+    console: ${runs}/perf-single/runs/I2-c31/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 31
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c31/report.json
+  - id: I2-c29
+    execution_record: ${runs}/perf-single/runs/I2-c29/execution.json
+    console: ${runs}/perf-single/runs/I2-c29/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 29
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c29/report.json
+  - id: I2-c28
+    execution_record: ${runs}/perf-single/runs/I2-c28/execution.json
+    console: ${runs}/perf-single/runs/I2-c28/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 28
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I2-c28/report.json
+  - id: I3-c3
+    execution_record: ${runs}/perf-single/runs/I3-c3/execution.json
+    console: ${runs}/perf-single/runs/I3-c3/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 3
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c3/report.json
+  - id: I3-c0
+    execution_record: ${runs}/perf-single/runs/I3-c0/execution.json
+    console: ${runs}/perf-single/runs/I3-c0/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 0
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c0/report.json
+  - id: I3-c2
+    execution_record: ${runs}/perf-single/runs/I3-c2/execution.json
+    console: ${runs}/perf-single/runs/I3-c2/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c2/report.json
+  - id: I3-c1
+    execution_record: ${runs}/perf-single/runs/I3-c1/execution.json
+    console: ${runs}/perf-single/runs/I3-c1/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c1/report.json
+  - id: I3-c7
+    execution_record: ${runs}/perf-single/runs/I3-c7/execution.json
+    console: ${runs}/perf-single/runs/I3-c7/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 7
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c7/report.json
+  - id: I3-c4
+    execution_record: ${runs}/perf-single/runs/I3-c4/execution.json
+    console: ${runs}/perf-single/runs/I3-c4/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c4/report.json
+  - id: I3-c6
+    execution_record: ${runs}/perf-single/runs/I3-c6/execution.json
+    console: ${runs}/perf-single/runs/I3-c6/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 6
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c6/report.json
+  - id: I3-c5
+    execution_record: ${runs}/perf-single/runs/I3-c5/execution.json
+    console: ${runs}/perf-single/runs/I3-c5/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 5
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c5/report.json
+  - id: I3-c11
+    execution_record: ${runs}/perf-single/runs/I3-c11/execution.json
+    console: ${runs}/perf-single/runs/I3-c11/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 11
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c11/report.json
+  - id: I3-c8
+    execution_record: ${runs}/perf-single/runs/I3-c8/execution.json
+    console: ${runs}/perf-single/runs/I3-c8/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 8
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c8/report.json
+  - id: I3-c10
+    execution_record: ${runs}/perf-single/runs/I3-c10/execution.json
+    console: ${runs}/perf-single/runs/I3-c10/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 10
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c10/report.json
+  - id: I3-c9
+    execution_record: ${runs}/perf-single/runs/I3-c9/execution.json
+    console: ${runs}/perf-single/runs/I3-c9/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 9
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c9/report.json
+  - id: I3-c15
+    execution_record: ${runs}/perf-single/runs/I3-c15/execution.json
+    console: ${runs}/perf-single/runs/I3-c15/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 15
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c15/report.json
+  - id: I3-c12
+    execution_record: ${runs}/perf-single/runs/I3-c12/execution.json
+    console: ${runs}/perf-single/runs/I3-c12/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 12
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c12/report.json
+  - id: I3-c14
+    execution_record: ${runs}/perf-single/runs/I3-c14/execution.json
+    console: ${runs}/perf-single/runs/I3-c14/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 14
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c14/report.json
+  - id: I3-c13
+    execution_record: ${runs}/perf-single/runs/I3-c13/execution.json
+    console: ${runs}/perf-single/runs/I3-c13/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 13
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c13/report.json
+  - id: I3-c19
+    execution_record: ${runs}/perf-single/runs/I3-c19/execution.json
+    console: ${runs}/perf-single/runs/I3-c19/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 19
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c19/report.json
+  - id: I3-c16
+    execution_record: ${runs}/perf-single/runs/I3-c16/execution.json
+    console: ${runs}/perf-single/runs/I3-c16/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 16
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c16/report.json
+  - id: I3-c18
+    execution_record: ${runs}/perf-single/runs/I3-c18/execution.json
+    console: ${runs}/perf-single/runs/I3-c18/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 18
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c18/report.json
+  - id: I3-c17
+    execution_record: ${runs}/perf-single/runs/I3-c17/execution.json
+    console: ${runs}/perf-single/runs/I3-c17/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 17
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c17/report.json
+  - id: I3-c23
+    execution_record: ${runs}/perf-single/runs/I3-c23/execution.json
+    console: ${runs}/perf-single/runs/I3-c23/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 23
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c23/report.json
+  - id: I3-c20
+    execution_record: ${runs}/perf-single/runs/I3-c20/execution.json
+    console: ${runs}/perf-single/runs/I3-c20/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 20
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c20/report.json
+  - id: I3-c22
+    execution_record: ${runs}/perf-single/runs/I3-c22/execution.json
+    console: ${runs}/perf-single/runs/I3-c22/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 22
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c22/report.json
+  - id: I3-c21
+    execution_record: ${runs}/perf-single/runs/I3-c21/execution.json
+    console: ${runs}/perf-single/runs/I3-c21/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 21
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c21/report.json
+  - id: I3-c27
+    execution_record: ${runs}/perf-single/runs/I3-c27/execution.json
+    console: ${runs}/perf-single/runs/I3-c27/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 27
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c27/report.json
+  - id: I3-c24
+    execution_record: ${runs}/perf-single/runs/I3-c24/execution.json
+    console: ${runs}/perf-single/runs/I3-c24/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 24
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c24/report.json
+  - id: I3-c26
+    execution_record: ${runs}/perf-single/runs/I3-c26/execution.json
+    console: ${runs}/perf-single/runs/I3-c26/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 26
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c26/report.json
+  - id: I3-c25
+    execution_record: ${runs}/perf-single/runs/I3-c25/execution.json
+    console: ${runs}/perf-single/runs/I3-c25/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 25
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c25/report.json
+  - id: I3-c31
+    execution_record: ${runs}/perf-single/runs/I3-c31/execution.json
+    console: ${runs}/perf-single/runs/I3-c31/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 31
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c31/report.json
+  - id: I3-c28
+    execution_record: ${runs}/perf-single/runs/I3-c28/execution.json
+    console: ${runs}/perf-single/runs/I3-c28/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 28
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c28/report.json
+  - id: I3-c30
+    execution_record: ${runs}/perf-single/runs/I3-c30/execution.json
+    console: ${runs}/perf-single/runs/I3-c30/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 30
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c30/report.json
+  - id: I3-c29
+    execution_record: ${runs}/perf-single/runs/I3-c29/execution.json
+    console: ${runs}/perf-single/runs/I3-c29/console.log
+    protocol: SHDLT_DIRTYGEN_PERF
+    expected:
+      suite: isolated
+      schedule: legacy
+      config_id: 29
+      warmup: 1
+      measured: 5
+    output: ${runs}/perf-single/runs/I3-c29/report.json

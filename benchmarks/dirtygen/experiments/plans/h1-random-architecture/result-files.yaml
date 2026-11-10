@@ -1,0 +1,42 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/h1-random-architecture/execution-state/execution.json
+  - ${runs}/h1-random-architecture/runs/E0-uniform_random-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-uniform_random-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-uniform_random-ws17-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-uniform_random-ws17-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-uniform_random-ws101-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-uniform_random-ws101-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws17-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws17-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws101-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-round_robin_burst-ws101-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-random_burst-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-random_burst-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-random_burst-ws17-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-random_burst-ws17-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-random_burst-ws101-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E0-random_burst-ws101-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-uniform_random-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-uniform_random-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-uniform_random-ws17-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-uniform_random-ws17-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-uniform_random-ws101-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-uniform_random-ws101-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws17-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws17-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws101-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-round_robin_burst-ws101-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-random_burst-ws2-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-random_burst-ws2-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-random_burst-ws17-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-random_burst-ws17-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-random_burst-ws101-shdlt-architecture/report.json
+  - ${runs}/h1-random-architecture/runs/E1-random_burst-ws101-wp-dirty-architecture/report.json
+  - ${runs}/h1-random-architecture/comparison/results.json
+  manifest: ${runs}/h1-random-architecture/result-files.json

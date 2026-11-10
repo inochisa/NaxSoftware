@@ -1,0 +1,165 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: G-h1-p0-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h1-p0-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h1-p0-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h1-p0-architecture/report.json
+  - id: G-h1-p0-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h1-p0-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h1-p0-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h1-p0-rvls/report.json
+  - id: G-h1-p1-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h1-p1-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h1-p1-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h1-p1-architecture/report.json
+  - id: G-h1-p1-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h1-p1-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h1-p1-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h1-p1-rvls/report.json
+  - id: G-h1-p2-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h1-p2-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h1-p2-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h1-p2-architecture/report.json
+  - id: G-h1-p2-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h1-p2-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h1-p2-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h1-p2-rvls/report.json
+  - id: G-h2-p0-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h2-p0-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h2-p0-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h2-p0-architecture/report.json
+  - id: G-h2-p0-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h2-p0-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h2-p0-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h2-p0-rvls/report.json
+  - id: G-h2-p1-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h2-p1-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h2-p1-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h2-p1-architecture/report.json
+  - id: G-h2-p1-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h2-p1-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h2-p1-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h2-p1-rvls/report.json
+  - id: G-h2-p2-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h2-p2-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h2-p2-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h2-p2-architecture/report.json
+  - id: G-h2-p2-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h2-p2-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h2-p2-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h2-p2-rvls/report.json
+  - id: G-h4-p0-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h4-p0-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h4-p0-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h4-p0-architecture/report.json
+  - id: G-h4-p0-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h4-p0-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h4-p0-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h4-p0-rvls/report.json
+  - id: G-h4-p1-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h4-p1-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h4-p1-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h4-p1-architecture/report.json
+  - id: G-h4-p1-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h4-p1-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h4-p1-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h4-p1-rvls/report.json
+  - id: G-h4-p2-architecture
+    execution_record: ${runs}/buffer-pressure/runs/G-h4-p2-architecture/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h4-p2-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h4-p2-architecture/report.json
+  - id: G-h4-p2-rvls
+    execution_record: ${runs}/buffer-pressure/runs/G-h4-p2-rvls/execution.json
+    console: ${runs}/buffer-pressure/runs/G-h4-p2-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 3
+      store_pc: null
+    output: ${runs}/buffer-pressure/runs/G-h4-p2-rvls/report.json

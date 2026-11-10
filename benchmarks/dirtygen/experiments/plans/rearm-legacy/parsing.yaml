@@ -1,0 +1,195 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: E0-single-h1-unique-1-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-wp-dirty-architecture/report.json
+  - id: E0-single-h1-unique-1-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-shdlt-architecture/report.json
+  - id: E0-single-h1-unique-8-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 8
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-wp-dirty-architecture/report.json
+  - id: E0-single-h1-unique-8-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 8
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-shdlt-architecture/report.json
+  - id: E0-single-h1-unique-32-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 32
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-wp-dirty-architecture/report.json
+  - id: E0-single-h1-unique-32-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 32
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-shdlt-architecture/report.json
+  - id: E0-single-h1-unique-128-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-wp-dirty-architecture/report.json
+  - id: E0-single-h1-unique-128-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-shdlt-architecture/report.json
+  - id: E1-single-h1-unique-1-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-shdlt-architecture/report.json
+  - id: E1-single-h1-unique-1-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-wp-dirty-architecture/report.json
+  - id: E1-single-h1-unique-8-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 8
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-shdlt-architecture/report.json
+  - id: E1-single-h1-unique-8-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 8
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-wp-dirty-architecture/report.json
+  - id: E1-single-h1-unique-32-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 32
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-shdlt-architecture/report.json
+  - id: E1-single-h1-unique-32-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 32
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-wp-dirty-architecture/report.json
+  - id: E1-single-h1-unique-128-shdlt-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-shdlt-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-shdlt-architecture/report.json
+  - id: E1-single-h1-unique-128-wp-dirty-architecture
+    execution_record: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-wp-dirty-architecture/execution.json
+    console: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-wp-dirty-architecture/report.json

@@ -1,0 +1,123 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: G-uniform_random-ws2-wp-dirty-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-architecture/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws2.yaml
+  - id: G-uniform_random-ws2-shdlt-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: shdlt
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-architecture/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws2.yaml
+  - id: G-uniform_random-ws2-wp-dirty-rvls
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-rvls/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-rvls/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws2.yaml
+  - id: G-uniform_random-ws2-shdlt-rvls
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-rvls/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: shdlt
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-rvls/report.json
+    input: ${plans}/random-inputs/normalized-uniform_random-ws2.yaml
+  - id: G-round_robin_burst-ws2-wp-dirty-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-architecture/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws2.yaml
+  - id: G-round_robin_burst-ws2-shdlt-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: shdlt
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-architecture/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws2.yaml
+  - id: G-round_robin_burst-ws2-wp-dirty-rvls
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-rvls/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-rvls/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws2.yaml
+  - id: G-round_robin_burst-ws2-shdlt-rvls
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-rvls/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: shdlt
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-rvls/report.json
+    input: ${plans}/random-inputs/normalized-round_robin_burst-ws2.yaml
+  - id: G-random_burst-ws2-wp-dirty-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-architecture/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws2.yaml
+  - id: G-random_burst-ws2-shdlt-architecture
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-architecture/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: shdlt
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-architecture/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws2.yaml
+  - id: G-random_burst-ws2-wp-dirty-rvls
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-rvls/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-rvls/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws2.yaml
+  - id: G-random_burst-ws2-shdlt-rvls
+    execution_record: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-rvls/execution.json
+    console: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
+    expected:
+      backend: shdlt
+      warmup: 1
+      measured: 5
+    output: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-rvls/report.json
+    input: ${plans}/random-inputs/normalized-random_burst-ws2.yaml

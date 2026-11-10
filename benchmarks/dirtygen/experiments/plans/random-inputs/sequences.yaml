@@ -1,0 +1,82 @@
+sequences:
+- directory: uniform_random-ws2
+  pattern: UNIFORM_RANDOM
+  workload_seed: 2
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: uniform_random-ws17
+  pattern: UNIFORM_RANDOM
+  workload_seed: 17
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: uniform_random-ws101
+  pattern: UNIFORM_RANDOM
+  workload_seed: 101
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: round_robin_burst-ws2
+  pattern: ROUND_ROBIN_BURST
+  workload_seed: 2
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: round_robin_burst-ws17
+  pattern: ROUND_ROBIN_BURST
+  workload_seed: 17
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: round_robin_burst-ws101
+  pattern: ROUND_ROBIN_BURST
+  workload_seed: 101
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: random_burst-ws2
+  pattern: RANDOM_BURST
+  workload_seed: 2
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: random_burst-ws17
+  pattern: RANDOM_BURST
+  workload_seed: 17
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8
+- directory: random_burst-ws101
+  pattern: RANDOM_BURST
+  workload_seed: 101
+  simulation_seed: 2
+  tracked_pages: 128
+  operations: 512
+  burst_x_uniform_integer:
+  - 1
+  - 8

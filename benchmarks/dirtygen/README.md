@@ -7,10 +7,16 @@ checks are separate invocations.
 
 Current manual commands and matrix coverage are documented in
 [experiments/MANUAL_VALIDATION.md](experiments/MANUAL_VALIDATION.md).
+Actual command plans and project-root setup are in
+[experiments/plans/README.md](experiments/plans/README.md); named directories
+are configured once in `experiments/plans/paths.yaml`.
 Historical runner commands in old reports describe their recorded commits,
 not current executable entrypoints.
 
-## Architectural scope
+## Core correctness-image scope
+
+This list describes the original core image, not every target. MC and random
+profiles have their own sections and explicit plans.
 
 - one hart;
 - M -> HS -> VS;
@@ -182,24 +188,11 @@ dirtygen.map
 
 ## VexiiRiscv simulation
 
-From the VexiiRiscv repository root:
-
-```bash
-mill -i Test.2_13_12.runMain vexiiriscv.tester.TestBench \
-  --xlen 64 \
-  --reset-vector 0x80000000 \
-  --with-isa h,svadu,shdlt,zicntr \
-  --with-lsu-l1 \
-  --load-elf benchmarks/dirtygen/build/dirtygen.elf \
-  --pass-symbol pass \
-  --fail-symbol fail \
-  --fail-after 2000000000 \
-  --name dirtygen_standalone
-```
-
-RVLS must remain enabled for the main correctness image.  The independent
-performance runner supports paired architecture-only and RVLS diagnostic
-runs without changing the firmware or CPU parameters.
+Use the explicit build/execution plans in [the run manual](experiments/plans/README.md).
+They contain full Mill/TestBench arguments, named workspaces and per-task trace
+policy. Architecture and RVLS are separate tasks, not modes inferred from paths.
+The original core correctness image still requires its own explicit configuration
+and RVLS; the performance plans do not replace that test.
 
 ## Performance reporting and campaign runner
 
@@ -231,7 +224,7 @@ python3 -m tools.campaigns.execute --plan USER_PLAN.yaml \
 ```
 
 See [experiments/README.md](experiments/README.md) for the data contract.
-The executor runs each task's literal argv, cwd and environment, records
+After explicit YAML path binding, the executor runs each task's argv, cwd and environment, records
 console and exit status, and does not choose a suite or interpret results.
 Commands run serially within a group; groups may run concurrently up to
 `jobs`; blocks have a global barrier. Supply independent build/output
@@ -418,7 +411,7 @@ NaxSoftware Sv39x4 hypervisor tests.  This package freezes the required pieces
 behind a standalone audit boundary and removes all build-time dependency on
 that runtime.  The implementation remains covered by the repository MIT
 license; see `LICENSE`.
-# Phase-2 ISA consistency profile
+## Historical Phase-2 ISA consistency profile
 
 The corrected smoke/race/CTC suites require `PROFILE=isa`; their default remains
 legacy. See [SHDLT_ISA_CONSISTENCY_AUDIT.md](SHDLT_ISA_CONSISTENCY_AUDIT.md).
@@ -434,8 +427,8 @@ The v2 comparison tooling rejects v1 input and incompatible timing contracts.
 These runs are correctness validation, not a complete performance recollection.
 
 See [the Spike minimal regressions](tests/isa/spike/README.md) for the independent
-12-case existing-Spike check. Current RVLS source integration remains unverified;
-all Phase-2 RTL validation uses `--no-rvls-check`, including runs retaining trace.
+12-case existing-Spike check. The historical Phase-2 report defines its own
+RVLS scope and trace policy; it is not a statement about current integration status.
 
 ## H1 random-page and burst measurement
 
@@ -451,14 +444,17 @@ segment. Page switches do not end the dirty epoch.
 `perf-wp-random-epoch` selects measurement WP_DIRTY or SHDLT with optimized
 common rearm; `perf-wp-random-no-tracking` uses the same guest and sequence as a
 `GUEST_WORKLOAD_ONLY / REFERENCE_ONLY` reference. The host generator is SplitMix64
-with rejection sampling; saved arrays and independently derived oracles live
-under `build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences/`.
+with rejection sampling. Prepare new arrays and independently derived oracles
+using [random-inputs](experiments/plans/random-inputs/README.md).
+These are generated artifacts under the configured `runs` directory.
 
-The recorded architecture matrix has 36 sources and 90 measured WP/SHDLT pairs.
+The historical recorded architecture matrix has 36 sources and 90 measured WP/SHDLT pairs.
 Six compatible E0/seed-2 architecture sources are reused from the 12-process
 architecture/RVLS gate; nine NO_TRACKING sources provide 45 original measured
 reference observations. RVLS timings do not enter the architecture comparison.
 Reference reuse across blocks does not create new random inputs or samples.
+The new plans instead list all tasks explicitly and do not import gate samples
+automatically. They remain NOT_RUN until actually executed by the user.
 
 Run the directly related offline regressions from this directory:
 

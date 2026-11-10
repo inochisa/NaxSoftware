@@ -1,0 +1,149 @@
+paths_file: ../paths.yaml
+documents:
+- template: ${plans}/buffer-pressure/parsing.yaml
+  output: ${runs}/buffer-pressure/parsing.json
+  bindings:
+  - elf: ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 0
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 1
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 2
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 3
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 4
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 5
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 6
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 7
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 8
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 9
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 10
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h2/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 11
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 12
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 13
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 14
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 15
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 16
+    - expected
+    - store_pc
+  - elf: ${runs}/buffer-pressure/artifacts/h4/dirtygen_buffer_boundary_mc.elf
+    symbol: boundary_mc_store
+    path:
+    - parsing
+    - sources
+    - 17
+    - expected
+    - store_pc

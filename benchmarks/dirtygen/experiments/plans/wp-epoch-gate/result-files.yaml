@@ -1,0 +1,31 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/wp-epoch-gate/execution-state/execution.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-architecture/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-rvls/report.json
+  - ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-rvls/report.json
+  - ${runs}/wp-epoch-gate/comparison/comparison.json
+  - ${runs}/wp-epoch-gate/lifecycles.json
+  manifest: ${runs}/wp-epoch-gate/result-files.json

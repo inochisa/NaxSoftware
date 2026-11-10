@@ -1,0 +1,26 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${plans}/paths.yaml
+  - ${plans}/perf-mc-gate/build.yaml
+  - ${plans}/perf-mc-gate/execution.yaml
+  - ${plans}/perf-mc-gate/parsing.yaml
+  - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h1-private-weak-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h1-private-weak-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h1-same-pte-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h1-same-pte-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h2-private-strong-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h2-private-strong-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h2-private-weak-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h2-private-weak-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h2-same-pte-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h2-same-pte-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h4-private-strong-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h4-private-strong-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h4-private-weak-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h4-private-weak-b3/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h4-same-pte-b2/dirtygen_perf_mc.elf
+  - ${runs}/perf-mc-gate/artifacts/h4-same-pte-b3/dirtygen_perf_mc.elf
+  manifest: ${runs}/perf-mc-gate/input-files.json

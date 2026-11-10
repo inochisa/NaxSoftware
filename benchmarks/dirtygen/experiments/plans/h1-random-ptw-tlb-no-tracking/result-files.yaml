@@ -1,0 +1,14 @@
+paths_file: ../paths.yaml
+files:
+  inputs:
+  - ${runs}/h1-random-ptw-tlb-no-tracking/execution-state/execution.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws2-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws17-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-uniform_random-ws101-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws2-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws17-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-round_robin_burst-ws101-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws2-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws17-no-tracking-architecture/report.json
+  - ${runs}/h1-random-ptw-tlb-no-tracking/runs/R-random_burst-ws101-no-tracking-architecture/report.json
+  manifest: ${runs}/h1-random-ptw-tlb-no-tracking/result-files.json

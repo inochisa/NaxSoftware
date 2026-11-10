@@ -1,0 +1,291 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: G-single-h1-unique-128-wp-dirty-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/report.json
+  - id: G-single-h1-unique-128-shdlt-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-architecture/report.json
+  - id: G-single-h1-unique-128-wp-dirty-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/report.json
+  - id: G-single-h1-unique-128-shdlt-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 128
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-unique-128-shdlt-rvls/report.json
+  - id: G-single-h1-repeat-4096-wp-dirty-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: repeat
+      value: 4096
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-architecture/report.json
+  - id: G-single-h1-repeat-4096-shdlt-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: repeat
+      value: 4096
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-architecture/report.json
+  - id: G-single-h1-repeat-4096-wp-dirty-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: repeat
+      value: 4096
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-wp-dirty-rvls/report.json
+  - id: G-single-h1-repeat-4096-shdlt-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: repeat
+      value: 4096
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-single-h1-repeat-4096-shdlt-rvls/report.json
+  - id: G-mc-h2-private-weak-0-wp-dirty-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: private-weak
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-architecture/report.json
+  - id: G-mc-h2-private-weak-0-shdlt-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: private-weak
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-architecture/report.json
+  - id: G-mc-h2-private-weak-0-wp-dirty-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: private-weak
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-wp-dirty-rvls/report.json
+  - id: G-mc-h2-private-weak-0-shdlt-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: private-weak
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-private-weak-0-shdlt-rvls/report.json
+  - id: G-mc-h4-private-weak-0-wp-dirty-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: private-weak
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-architecture/report.json
+  - id: G-mc-h4-private-weak-0-shdlt-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: private-weak
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-architecture/report.json
+  - id: G-mc-h4-private-weak-0-wp-dirty-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: private-weak
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-wp-dirty-rvls/report.json
+  - id: G-mc-h4-private-weak-0-shdlt-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: private-weak
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-private-weak-0-shdlt-rvls/report.json
+  - id: G-mc-h2-same-pte-0-wp-dirty-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: same-pte
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-architecture/report.json
+  - id: G-mc-h2-same-pte-0-shdlt-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: same-pte
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-architecture/report.json
+  - id: G-mc-h2-same-pte-0-wp-dirty-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: same-pte
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-wp-dirty-rvls/report.json
+  - id: G-mc-h2-same-pte-0-shdlt-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: same-pte
+      value: null
+      hart_count: 2
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h2-same-pte-0-shdlt-rvls/report.json
+  - id: G-mc-h4-same-pte-0-wp-dirty-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: same-pte
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-architecture/report.json
+  - id: G-mc-h4-same-pte-0-shdlt-architecture
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-architecture/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: same-pte
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-architecture/report.json
+  - id: G-mc-h4-same-pte-0-wp-dirty-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: same-pte
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-wp-dirty-rvls/report.json
+  - id: G-mc-h4-same-pte-0-shdlt-rvls
+    execution_record: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-rvls/execution.json
+    console: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-rvls/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: same-pte
+      value: null
+      hart_count: 4
+      warmup: 1
+      measured: 5
+    output: ${runs}/wp-epoch-gate/runs/G-mc-h4-same-pte-0-shdlt-rvls/report.json

@@ -1,0 +1,6 @@
+# Paths are relative to this file. References use earlier entries only.
+paths:
+  workspace: ../../../../../..
+  benchmark: ../..
+  plans: .
+  runs: ${benchmark}/build/manual-plans-v1

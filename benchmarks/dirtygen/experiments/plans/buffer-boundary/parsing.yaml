@@ -1,0 +1,57 @@
+paths_file: ../paths.yaml
+parsing:
+  sources:
+  - id: G-h1-p0-architecture
+    execution_record: ${runs}/buffer-boundary/runs/G-h1-p0-architecture/execution.json
+    console: ${runs}/buffer-boundary/runs/G-h1-p0-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 1
+      store_pc: null
+    output: ${runs}/buffer-boundary/runs/G-h1-p0-architecture/report.json
+  - id: G-h1-p0-rvls
+    execution_record: ${runs}/buffer-boundary/runs/G-h1-p0-rvls/execution.json
+    console: ${runs}/buffer-boundary/runs/G-h1-p0-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 1
+      profile: 1
+      store_pc: null
+    output: ${runs}/buffer-boundary/runs/G-h1-p0-rvls/report.json
+  - id: G-h2-p0-architecture
+    execution_record: ${runs}/buffer-boundary/runs/G-h2-p0-architecture/execution.json
+    console: ${runs}/buffer-boundary/runs/G-h2-p0-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 2
+      store_pc: null
+    output: ${runs}/buffer-boundary/runs/G-h2-p0-architecture/report.json
+  - id: G-h2-p0-rvls
+    execution_record: ${runs}/buffer-boundary/runs/G-h2-p0-rvls/execution.json
+    console: ${runs}/buffer-boundary/runs/G-h2-p0-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 2
+      profile: 2
+      store_pc: null
+    output: ${runs}/buffer-boundary/runs/G-h2-p0-rvls/report.json
+  - id: G-h4-p0-architecture
+    execution_record: ${runs}/buffer-boundary/runs/G-h4-p0-architecture/execution.json
+    console: ${runs}/buffer-boundary/runs/G-h4-p0-architecture/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 2
+      store_pc: null
+    output: ${runs}/buffer-boundary/runs/G-h4-p0-architecture/report.json
+  - id: G-h4-p0-rvls
+    execution_record: ${runs}/buffer-boundary/runs/G-h4-p0-rvls/execution.json
+    console: ${runs}/buffer-boundary/runs/G-h4-p0-rvls/console.log
+    protocol: SHDLT_BUFFER_BOUNDARY
+    expected:
+      hart_count: 4
+      profile: 2
+      store_pc: null
+    output: ${runs}/buffer-boundary/runs/G-h4-p0-rvls/report.json
