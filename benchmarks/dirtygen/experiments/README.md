@@ -36,3 +36,20 @@
 ## 当前验收边界
 
 两份样例可通过同一个YAML入口读取；测试用独立tests/data内容验证文件绑定和数据差异，不导入campaign、不执行样例命令。还未验证这些示意命令的硬件配置、实际运行或跨阶段CLI；这些不是阶段1的PASS声明。
+
+## 独立文件清单工具（阶段2）
+
+从`benchmarks/dirtygen`目录调用；以下路径由用户选择，不会启动其他阶段：
+
+```sh
+python3 -m tools.audits.files generate --inputs /path/to/plan.yaml --root /path/to/workspace
+python3 -m tools.audits.files verify --manifest /path/to/workspace/output/files.json --root /path/to/workspace
+```
+
+生成读取YAML的`files.inputs`和`files.manifest`。也可用`--output`显式指定清单（相对当前工作目录）；输出父目录须已存在，已有文件拒绝覆盖。输入只支持明确文件列表，不扫描目录、不展开glob、不寻找替代文件。文件顺序按用户列表保留，重复/自引用拒绝。
+
+生成格式为`{"files": [{"path": "...", "sha256": "..."}]}`。核验同时接受`files`路径/hash映射，或通过`--field output_sha256`选择既有results中的输出映射；不递归猜测其他嵌套manifest。所有记录中的相对文件路径均依据显式`--root`，不是清单所在位置。
+
+核验只向stdout输出JSON：`scope=FILE_INTEGRITY_ONLY`、总体PASS/FAIL及逐文件MATCH/MISMATCH/UNREADABLE。退出0表示选定文件全部匹配，1表示失败；格式/文件读取错误写stderr并退出1。它不会改清单、刷新期望hash、删除文件或检查实验状态。历史实验FAIL与文件完整性PASS可以同时成立。
+
+生成失败不会因输入缺失留下清单；写文件本身若被中断可能留下不完整文件，下一次仍拒绝覆盖，由用户检查处理。输入文件须在静止状态下核验；工具不提供运行中快照或锁定。
