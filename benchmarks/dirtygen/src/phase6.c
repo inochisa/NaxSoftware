@@ -7,6 +7,12 @@
 #define DATA_PAYLOAD UINT64_C(0x1122334455667788)
 #define SATP_MODE_SV39 (UINT64_C(8) << 60)
 
+#ifdef DIRTYGEN_PHASE6_LEVEL
+#define PHASE6_PREFIX "SHDLT_PHASE6_LEVEL"
+#else
+#define PHASE6_PREFIX "SHDLT_PHASE6"
+#endif
+
 #define STATUS_CAUSE (UINT64_C(1) << 0)
 #define STATUS_VS_PTE_INITIAL (UINT64_C(1) << 1)
 #define STATUS_VS_PTE_FINAL (UINT64_C(1) << 2)
@@ -110,7 +116,7 @@ void phase6_init(void) {
   volatile uint64_t *words = (volatile uint64_t *)&result;
   for (uint32_t i = 0; i < sizeof(result) / sizeof(uint64_t); i++) words[i] = 0;
 
-  puts_phase6("SHDLT_PHASE6_BEGIN");
+  puts_phase6(PHASE6_PREFIX "_BEGIN");
   field("cases", PHASE6_CASE_COUNT);
   putc_phase6('\n');
 }
@@ -202,7 +208,7 @@ uint32_t phase6_record(void) {
   }
   if (result.buffer_errors != 0) result.status |= STATUS_BUFFER;
 
-  puts_phase6("SHDLT_PHASE6 case=implicit_vs_pte_store");
+  puts_phase6(PHASE6_PREFIX " case=implicit_vs_pte_store");
   field("id", PHASE6_CASE_IMPLICIT_VS_PTE_STORE);
   field("status", result.status);
   field("expected_cause", result.expected_cause);
@@ -227,7 +233,7 @@ uint32_t phase6_record(void) {
 }
 
 uint32_t phase6_finish(void) {
-  puts_phase6("SHDLT_PHASE6_END");
+  puts_phase6(PHASE6_PREFIX "_END");
   field("cases", PHASE6_CASE_COUNT);
   field("failures", failures);
   field("status", failures != 0);

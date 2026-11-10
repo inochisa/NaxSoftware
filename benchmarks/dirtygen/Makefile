@@ -2,6 +2,7 @@ TOOLCHAIN_PREFIX ?= riscv64-elf
 CC := $(TOOLCHAIN_PREFIX)-gcc
 OBJCOPY := $(TOOLCHAIN_PREFIX)-objcopy
 OBJDUMP := $(TOOLCHAIN_PREFIX)-objdump
+SPIKE ?= ../../../riscv-isa-sim/build/spike
 
 SUITE ?= dirtygen
 RANDOM_PATTERN ?= uniform_random
@@ -21,6 +22,13 @@ else ifeq ($(SUITE),phase6)
 BUILD_DIR ?= build/phase6
 IMAGE_NAME := dirtygen_phase6
 SUITE_CPPFLAGS := -DDIRTYGEN_PHASE6
+C_SOURCES := \
+  src/phase6.c \
+  src/page_table.c
+else ifeq ($(SUITE),phase6-level)
+BUILD_DIR ?= build/phase6-level
+IMAGE_NAME := dirtygen_phase6_level
+SUITE_CPPFLAGS := -DDIRTYGEN_PHASE6 -DDIRTYGEN_PHASE6_LEVEL
 C_SOURCES := \
   src/phase6.c \
   src/page_table.c
@@ -393,7 +401,7 @@ DEPS := $(OBJECTS:.o=.d)
 .PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-wp-no-tracking perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-wp-epoch-v2-measurement perf-wp-epoch-v2-measurement-rearm-opt prepare-h1-random-inputs perf-wp-random-epoch perf-wp-random-no-tracking perf-mc perf-mc-wp-no-tracking perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-wp-epoch-v2-measurement perf-mc-wp-epoch-v2-measurement-rearm-opt perf-mc-prefilled buffer-mc \
         buffer-boundary-h1 buffer-boundary-mc buffer-boundary-stress clean report \
         perf-report perf-mc-report \
-        test-report test-phase1-report test-phase6-report \
+        test-report test-phase1-report test-phase6-report test-shdlt-level-spike \
         test-perf-report test-perf-campaign test-perf-compare \
         test-perf-mc-report test-perf-mc-campaign test-perf-mc-compare \
         test-buffer-mc-report test-buffer-boundary-report test-epoch-common \
@@ -410,6 +418,31 @@ phase1:
 
 phase6:
 	$(MAKE) SUITE=phase6 BUILD_DIR=build/phase6 all
+
+.PHONY: phase6-level
+phase6-level:
+	$(MAKE) SUITE=phase6-level BUILD_DIR=build/phase6-level all
+
+test-shdlt-level-spike:
+	@mkdir -p build/shdlt-level
+	@set -eu; for item in 64-0 64-1 64-2 32-0 32-1; do \
+		xlen=$${item%-*}; level=$${item#*-}; \
+		if [ "$$xlen" = 64 ]; then abi=lp64; else abi=ilp32; fi; \
+		$(CC) -march=rv$${xlen}iah_zicsr -mabi=$$abi -nostdlib -nostartfiles \
+			-static -fno-pie -no-pie -Wl,--no-relax,--build-id=none \
+			-Wl,-T,tests/isa/spike/link.ld -DLEVEL=$$level \
+			tests/isa/spike/shdlt_level.S -o build/shdlt-level/rv$${xlen}-l$${level}.elf; \
+		timeout 20 $(SPIKE) --isa=rv$${xlen}iah_zicsr_svadu_shdlt -m128 \
+			build/shdlt-level/rv$${xlen}-l$${level}.elf; \
+		echo "PASS rv$${xlen} level $$level"; \
+	done
+	@$(CC) -march=rv64iah_zicsr -mabi=lp64 -nostdlib -nostartfiles \
+		-static -fno-pie -no-pie -Wl,--no-relax,--build-id=none \
+		-Wl,-T,tests/isa/spike/link.ld -DLEVEL=0 -DNAPOT=1 \
+		tests/isa/spike/shdlt_level.S -o build/shdlt-level/rv64-napot.elf
+	@timeout 20 $(SPIKE) --isa=rv64iah_zicsr_svadu_svnapot_shdlt -m128 \
+		build/shdlt-level/rv64-napot.elf
+	@echo "PASS rv64 NAPOT"
 
 perf:
 	$(MAKE) SUITE=perf BUILD_DIR=build/perf \

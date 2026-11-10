@@ -8,6 +8,7 @@ from typing import Any, TextIO
 
 
 PREFIX = "SHDLT_PHASE6"
+LEVEL_PREFIX = "SHDLT_PHASE6_LEVEL"
 CASE_NAME = "implicit_vs_pte_store"
 PTE_V = 0x01
 PTE_R = 0x02
@@ -21,6 +22,7 @@ GSTAGE_PT_FLAGS_BEFORE = PTE_V | PTE_R | PTE_W | PTE_U | PTE_A
 GSTAGE_DATA_FLAGS = GSTAGE_PT_FLAGS_BEFORE | PTE_D
 EXPECTED_CAUSE = 10
 EXPECTED_LOG_ENTRY = 0x202000
+LEVEL_EXPECTED_LOG_ENTRY = 0x200002
 EXPECTED_DATA_BEFORE = 0xA60D1C0000000000
 EXPECTED_DATA_AFTER = 0x1122334455667788
 
@@ -70,14 +72,21 @@ class Phase6Report:
     begin: dict[str, Any] | None = None
     cases: list[dict[str, Any]] = field(default_factory=list)
     end: dict[str, Any] | None = None
+    profile: str = "legacy"
 
     def validate(self) -> None:
+        if self.profile not in ("legacy", "level"):
+            raise ValueError(f"unknown Phase-6 profile {self.profile!r}")
+        prefix = PREFIX if self.profile == "legacy" else LEVEL_PREFIX
+        expected_log_entry = (
+            EXPECTED_LOG_ENTRY if self.profile == "legacy" else LEVEL_EXPECTED_LOG_ENTRY
+        )
         if self.begin is None:
-            raise ValueError("missing SHDLT_PHASE6_BEGIN")
+            raise ValueError(f"missing {prefix}_BEGIN")
         if self.end is None:
-            raise ValueError("missing SHDLT_PHASE6_END")
-        if _required_int(self.begin, "cases", "SHDLT_PHASE6_BEGIN") != 1:
-            raise ValueError("SHDLT_PHASE6_BEGIN has the wrong case count")
+            raise ValueError(f"missing {prefix}_END")
+        if _required_int(self.begin, "cases", f"{prefix}_BEGIN") != 1:
+            raise ValueError(f"{prefix}_BEGIN has the wrong case count")
         if len(self.cases) != 1:
             raise ValueError(f"expected 1 Phase-6 case, found {len(self.cases)}")
 
@@ -91,8 +100,8 @@ class Phase6Report:
             ("actual_cause", EXPECTED_CAUSE),
             ("idx_before", 0),
             ("idx_after", 1),
-            ("expected_log_entry", EXPECTED_LOG_ENTRY),
-            ("actual_log_entry", EXPECTED_LOG_ENTRY),
+            ("expected_log_entry", expected_log_entry),
+            ("actual_log_entry", expected_log_entry),
             ("buffer_errors", 0),
         ):
             actual = _required_int(record, key, CASE_NAME)
@@ -129,33 +138,39 @@ class Phase6Report:
                 raise ValueError(f"{CASE_NAME} {key}={actual}, expected {expected}")
 
         for key, expected in (("cases", 1), ("failures", 0), ("status", 0)):
-            actual = _required_int(self.end, key, "SHDLT_PHASE6_END")
+            actual = _required_int(self.end, key, f"{prefix}_END")
             if actual != expected:
                 raise ValueError(
-                    f"SHDLT_PHASE6_END {key}={actual}, expected {expected}"
+                    f"{prefix}_END {key}={actual}, expected {expected}"
                 )
 
     def as_dict(self) -> dict[str, Any]:
         return {"begin": self.begin, "cases": self.cases, "end": self.end}
 
 
-def parse_lines(stream: TextIO) -> Phase6Report:
-    report = Phase6Report()
+def parse_lines(stream: TextIO, *, profile: str = "legacy") -> Phase6Report:
+    if profile not in ("legacy", "level"):
+        raise ValueError(f"unknown Phase-6 profile {profile!r}")
+    prefix = PREFIX if profile == "legacy" else LEVEL_PREFIX
+    other_prefix = LEVEL_PREFIX if profile == "legacy" else PREFIX
+    report = Phase6Report(profile=profile)
     for line in stream:
         start = line.find(PREFIX)
         if start < 0:
             continue
         tokens = line[start:].strip().split()
         tag = tokens[0]
-        if tag == f"{PREFIX}_BEGIN":
+        if tag in (other_prefix, f"{other_prefix}_BEGIN", f"{other_prefix}_END"):
+            raise ValueError(f"wrong Phase-6 profile prefix: {tag}")
+        if tag == f"{prefix}_BEGIN":
             if report.begin is not None:
-                raise ValueError("duplicate SHDLT_PHASE6_BEGIN")
+                raise ValueError(f"duplicate {prefix}_BEGIN")
             report.begin = _fields(tokens[1:], tag)
-        elif tag == f"{PREFIX}_END":
+        elif tag == f"{prefix}_END":
             if report.end is not None:
-                raise ValueError("duplicate SHDLT_PHASE6_END")
+                raise ValueError(f"duplicate {prefix}_END")
             report.end = _fields(tokens[1:], tag)
-        elif tag == PREFIX:
+        elif tag == prefix:
             report.cases.append(_fields(tokens[1:], tag))
     return report
 
@@ -164,11 +179,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate SHDLT Phase-6 output")
     parser.add_argument("log", type=Path)
     parser.add_argument("--format", choices=("table", "json"), default="table")
+    parser.add_argument("--profile", choices=("legacy", "level"), default="legacy")
     args = parser.parse_args()
 
     try:
         with args.log.open(encoding="utf-8", errors="replace") as stream:
-            report = parse_lines(stream)
+            report = parse_lines(stream, profile=args.profile)
         report.validate()
     except (OSError, ValueError) as error:
         print(f"phase6 report error: {error}", file=sys.stderr)
@@ -183,7 +199,7 @@ def main() -> int:
             f"{record['case']}: PASS cause={record['actual_cause']} "
             f"log=0x{record['actual_log_entry']:x} idx={record['idx_after']}"
         )
-        print("Phase 6: PASS")
+        print("Phase 6: PASS" if args.profile == "legacy" else "Phase 6 level: PASS")
     return 0
 
 

@@ -15,6 +15,12 @@ SHDLT_PHASE6_END cases=0x1 failures=0x0 status=0x0
 """
 
 
+def level_log() -> str:
+    return valid_log().replace("SHDLT_PHASE6", "SHDLT_PHASE6_LEVEL").replace(
+        "0x202000", "0x200002"
+    )
+
+
 class Phase6ReportTest(unittest.TestCase):
     def parse_valid(self):
         report = phase6_report.parse_lines(io.StringIO(valid_log()))
@@ -24,6 +30,27 @@ class Phase6ReportTest(unittest.TestCase):
     def test_valid_report(self):
         report = self.parse_valid()
         self.assertEqual(len(report.cases), 1)
+
+    def test_level_record_accepts_aligned_superpage_and_rejects_old_word(self):
+        report = phase6_report.parse_lines(io.StringIO(level_log()), profile="level")
+        report.validate()
+        self.assertEqual(report.cases[0]["actual_log_entry"], 0x200002)
+        for bad in (
+            level_log().replace("actual_log_entry=0x200002", "actual_log_entry=0x202000"),
+            level_log().replace("expected_log_entry=0x200002", "expected_log_entry=0x202000"),
+        ):
+            with self.assertRaisesRegex(ValueError, "log_entry"):
+                phase6_report.parse_lines(io.StringIO(bad), profile="level").validate()
+
+    def test_phase6_profiles_reject_each_others_uart(self):
+        for stream, profile in ((level_log(), "legacy"), (valid_log(), "level")):
+            with self.assertRaisesRegex(ValueError, "wrong Phase-6 profile prefix"):
+                phase6_report.parse_lines(io.StringIO(stream), profile=profile)
+        old_prefix_new_word = valid_log().replace(
+            "actual_log_entry=0x202000", "actual_log_entry=0x200002"
+        )
+        with self.assertRaisesRegex(ValueError, "actual_log_entry"):
+            phase6_report.parse_lines(io.StringIO(old_prefix_new_word)).validate()
 
     def test_wrong_cause_is_rejected(self):
         report = phase6_report.parse_lines(
