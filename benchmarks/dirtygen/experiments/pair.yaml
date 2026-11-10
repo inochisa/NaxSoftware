@@ -1,38 +1,61 @@
-# Independent interface example. Commands/paths are user-editable, not suite names.
 paths_file: plans/paths.yaml
 execution:
   stage: run
-  blocks:
-    - id: E1
-      groups:
-        - id: pair
-          tasks:
-            - id: shdlt
-              argv: [bash, '${mill}', --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/shdlt.elf]
-              cwd: .
-              env: {}
-              timeout_seconds: 10800
-              output: output/shdlt
-            - id: wp
-              argv: [bash, '${mill}', --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/wp.elf]
-              cwd: .
-              env: {}
-              timeout_seconds: 10800
-              output: output/wp
+  tasks:
+  - id: shdlt
+    argv:
+    - bash
+    - ${mill}
+    - --no-server
+    - Test[].runMain
+    - vexiiriscv.tester.TestBench
+    - --load-elf
+    - inputs/shdlt.elf
+    cwd: .
+    env: {}
+    timeout_seconds: 10800
+    output: output/shdlt
+  - id: wp
+    argv:
+    - bash
+    - ${mill}
+    - --no-server
+    - Test[].runMain
+    - vexiiriscv.tester.TestBench
+    - --load-elf
+    - inputs/wp.elf
+    cwd: .
+    env: {}
+    timeout_seconds: 10800
+    output: output/wp
 parsing:
   sources:
-    - id: shdlt
-      execution_record: output/shdlt/execution.json
-      console: output/shdlt/console.log
-      protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
-      expected: {backend: shdlt, workload: unique, value: 1, hart_count: 1, warmup: 1, measured: 5}
-      output: output/shdlt/report.json
-    - id: wp
-      execution_record: output/wp/execution.json
-      console: output/wp/console.log
-      protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
-      expected: {backend: wp-dirty, workload: unique, value: 1, hart_count: 1, warmup: 1, measured: 5}
-      output: output/wp/report.json
+  - id: shdlt
+    execution_record: output/shdlt/execution.json
+    console: output/shdlt/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: output/shdlt/report.json
+  - id: wp
+    execution_record: output/wp/execution.json
+    console: output/wp/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: unique
+      value: 1
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: output/wp/report.json
 files:
-  inputs: [output/shdlt/report.json, output/wp/report.json]
+  inputs:
+  - output/shdlt/report.json
+  - output/wp/report.json
   manifest: output/files.json

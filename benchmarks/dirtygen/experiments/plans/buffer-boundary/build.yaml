@@ -13,60 +13,52 @@ execution:
   - ${runs}/buffer-boundary/comparison
   - ${runs}/buffer-boundary/lifecycles.json
   - ${runs}/buffer-boundary/result-files.json
-  blocks:
-  - id: build
-    groups:
-    - id: build-h1
-      tasks:
-      - id: build-h1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=buffer-boundary
-        - BUILD_DIR=${runs}/buffer-boundary/artifacts/h1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - BOUNDARY_MC_HARTS=1
-        - BOUNDARY_MC_PROFILE=1
-        - all
-        cwd: ${workspace}
-        env: &id001
-          RISCV_PATH: /usr
-          RISCV_NAME: riscv64-elf
-          MAKEFLAGS: -j4
-        timeout_seconds: 3600
-        output: ${runs}/buffer-boundary/build-logs/h1
-    - id: build-h2
-      tasks:
-      - id: build-h2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=buffer-boundary
-        - BUILD_DIR=${runs}/buffer-boundary/artifacts/h2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - BOUNDARY_MC_HARTS=2
-        - BOUNDARY_MC_PROFILE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/buffer-boundary/build-logs/h2
-    - id: build-h4
-      tasks:
-      - id: build-h4
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=buffer-boundary
-        - BUILD_DIR=${runs}/buffer-boundary/artifacts/h4
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - BOUNDARY_MC_HARTS=4
-        - BOUNDARY_MC_PROFILE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/buffer-boundary/build-logs/h4
+  tasks:
+  - id: build-h1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=buffer-boundary
+    - BUILD_DIR=${runs}/buffer-boundary/artifacts/h1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - BOUNDARY_MC_HARTS=1
+    - BOUNDARY_MC_PROFILE=1
+    - all
+    cwd: ${workspace}
+    env: &id001
+      RISCV_PATH: /usr
+      RISCV_NAME: riscv64-elf
+      MAKEFLAGS: -j4
+    timeout_seconds: 3600
+    output: ${runs}/buffer-boundary/build-logs/h1
+  - id: build-h2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=buffer-boundary
+    - BUILD_DIR=${runs}/buffer-boundary/artifacts/h2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - BOUNDARY_MC_HARTS=2
+    - BOUNDARY_MC_PROFILE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/buffer-boundary/build-logs/h2
+  - id: build-h4
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=buffer-boundary
+    - BUILD_DIR=${runs}/buffer-boundary/artifacts/h4
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - BOUNDARY_MC_HARTS=4
+    - BOUNDARY_MC_PROFILE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/buffer-boundary/build-logs/h4

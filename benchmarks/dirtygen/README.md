@@ -226,12 +226,12 @@ python3 -m tools.campaigns.execute --stage run --plan USER_PLAN.yaml \
 See [experiments/README.md](experiments/README.md) for the data contract.
 After explicit YAML path binding, the executor runs each task's argv, cwd and environment, records
 console and exit status, and does not choose a suite or interpret results.
-Commands run serially within a group; groups may run concurrently up to
-the required control file's `jobs`; blocks have a global barrier. Supply independent build/output
+Independent commands use the flat `execution.tasks` list, with concurrency controlled only by
+the required control file's `jobs`; there are no backend/mode/block barriers. Supply independent build/output
 workspaces and simulator names in the command data when running concurrently.
 
 Required control JSON is `{"jobs": N}`, with any nonnegative integer N.
-It is the only group-concurrency setting; plans must not define `execution.jobs`.
+It is the only task-concurrency setting; plans must not define `execution.jobs`.
 Zero, SIGINT or SIGTERM stops new tasks and drains those already running.
 A paused run can be continued with the same plan and `--resume`.
 The required `--stage build|run` must match `execution.stage`. Explicit

@@ -10,15 +10,15 @@
 
 - 当前交付计划声明`paths_file`，其位置相对计划文件；命名路径定义相对路径配置文件，并可引用此前定义的`${name}`。绑定结果为绝对路径，应用于argv、env、cwd、输入、输出和manifest。配置入口为`plans/paths.yaml`。
 - 未声明`paths_file`的旧数据保持原规则：输入/输出/cwd相对显式`--root`，argv中的相对路径相对任务cwd，YAML位置不改变解释。所有数据均不执行shell展开；argv是数组，env只覆盖列出的变量。
-- task ID对应执行记录及解析source ID。block/group ID只是用户选择的名称，不触发E0/E1、backend或suite隐藏规则。
+- task ID对应执行记录及解析source ID。E0/E1、I0–I3及backend/mode标签用于结果关联，不触发执行依赖。
 - 原有`input-files.yaml`仍是文件别名表，路径继续相对现有调用者传入的root。它不承担执行计划职责；注释中的历史build路径均指既有生成产物。
 - 文件绑定在每个进程中首次读取后固定。编辑YAML后开始新调用，不在同一次运行中热更新参数。`load(path)`提供一次读取后的映射，旧path/template/paths调用共享该读取结果；数据类型在加载边界判定一次，取单路径/列表时仍保留类型错误提示。
 
 ## 执行
 
-`control.json`的`jobs`是唯一的group并发控制；计划中不得设置`execution.jobs`。blocks依次执行，block内groups可并行，每组tasks按列表顺序串行。只支持这一层次，不支持任意DAG。任务数量从列表得到，不另存预期总数。
+`execution.tasks`是扁平的独立任务列表。`control.json`的`jobs`是唯一的任务并发控制；计划中不得设置`execution.jobs`。任务按列表顺序提交，没有组内串行或block barrier，也不提供任意DAG。任务数量从列表得到，不另存预期总数。输入准备、构建和gate放行仍由用户在阶段之间完成。
 
-任务提供id、argv、cwd、env、timeout_seconds和独立output目录。输出已存在则停止，不能自动覆盖；任务非零退出/超时后停止新发射，在途任务收尾。暂停只停止新发射，包括组内下一task。恢复使用下述显式resume，不从历史目录猜测。
+任务提供id、argv、cwd、env、timeout_seconds和独立output目录。输出已存在则停止，不能自动覆盖；任务非零退出/超时后停止新发射，在途任务收尾。暂停只停止新发射。恢复使用下述显式resume，不从历史目录猜测。
 
 每个任务写execution.json及console.log。execution.json仅记录：task_id、实际argv/cwd/env覆盖、started_at、ended_at、exit_code（无法取得则null）、timed_out、interrupted、console路径。不记录功能PASS、hash或解析结果。不能把退出0当作固件正确。
 
@@ -71,7 +71,9 @@ python3 -m tools.campaigns.execute --stage run --plan /path/to/user.yaml --root 
 且不得包含control文件或仍标为running的状态目录。完整规则和命令只在
 [运行手册](plans/README.md)维护；样例没有restart_paths时不提供重做功能。
 
-必须传入`--control /path/to/control.json`，例如`{"jobs": 3}`。jobs允许任意非负整数，没有计划侧并发上限；实际发射量不超过剩余可运行group数。执行中调高会发射更多组，调低不杀在途组，等已有组收尾后再按新额度发射。设为0或发送SIGINT/SIGTERM后不再发射（包括组内后续子任务），等待在途任务完成后退出。恢复须由用户将control恢复正数并显式加入`--resume`，仅接受paused、相同计划/root、各组已完成前缀及一致执行记录；running/failed/completed拒绝恢复。执行记录只证明命令运行事实，不是源码/文件完整性证据。
+必须传入`--control /path/to/control.json`，例如`{"jobs": 3}`。jobs允许任意非负整数，没有计划侧并发上限；实际发射量不超过剩余任务数。执行中调高会发射更多任务，调低不杀在途任务，等其收尾后再按新额度发射。设为0或发送SIGINT/SIGTERM后不再发射，等待在途任务完成后退出。恢复须由用户将control恢复正数并显式加入`--resume`，仅接受paused、相同计划/root及一致的成功执行记录；running/failed/completed拒绝恢复。执行记录只证明命令运行事实，不是源码/文件完整性证据。
+
+仅为恢复既有运行保留旧`blocks/groups/tasks`格式及其原顺序约束；不能与新的`execution.tasks`混用。暂停恢复允许任务列表及其他属性完全不变的旧格式→扁平格式迁移，先验证旧执行记录，再保存schedule_history并切换剩余任务调度；不允许人工改写保存的计划。其他计划变化仍拒绝恢复。
 
 任务超时会终止其进程组并记录失败，不重试；其他在途任务自然结束。非零退出、启动失败或control损坏同样停止新发射。completed只表示全部任务退出0，paused表示尚有任务未发射，failed表示执行失败。不存在功能PASS、自动trace、parser调用或hash计算。
 

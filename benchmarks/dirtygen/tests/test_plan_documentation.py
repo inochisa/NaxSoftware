@@ -25,9 +25,9 @@ class PlanDocumentationTest(unittest.TestCase):
                 self.assertEqual(run_plan["stage"], "run")
                 self.assertIn(str(Path(entry["run_root"]) / "artifacts"), build_plan["restart_paths"])
                 self.assertNotIn(str(Path(entry["run_root"]) / "artifacts"), run_plan["restart_paths"])
-                for block in build_plan["blocks"]:
-                    for group in block["groups"]:
-                        self.assertEqual(len(group["tasks"]), 1)
+                for plan in (build_plan, run_plan):
+                    self.assertNotIn("blocks", plan)
+                    self.assertEqual(tasks(plan), plan["tasks"])
                 outputs = [task["output"] for task in builds]
                 self.assertEqual(len(outputs), len(set(outputs)))
                 self.assertEqual(len(builds), entry["builds"])

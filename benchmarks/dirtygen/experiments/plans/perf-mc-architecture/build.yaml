@@ -13,657 +13,583 @@ execution:
   - ${runs}/perf-mc-architecture/comparison
   - ${runs}/perf-mc-architecture/lifecycles.json
   - ${runs}/perf-mc-architecture/result-files.json
-  blocks:
-  - id: build
-    groups:
-    - id: build-h1-private-strong-b0
-      tasks:
-      - id: build-h1-private-strong-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: &id001
-          RISCV_PATH: /usr
-          RISCV_NAME: riscv64-elf
-          MAKEFLAGS: -j4
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b0
-    - id: build-h1-private-strong-b1
-      tasks:
-      - id: build-h1-private-strong-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b1
-    - id: build-h1-private-strong-b3
-      tasks:
-      - id: build-h1-private-strong-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b3
-    - id: build-h1-private-strong-b2
-      tasks:
-      - id: build-h1-private-strong-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b2
-    - id: build-h1-private-weak-b0
-      tasks:
-      - id: build-h1-private-weak-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b0
-    - id: build-h1-private-weak-b1
-      tasks:
-      - id: build-h1-private-weak-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b1
-    - id: build-h1-private-weak-b3
-      tasks:
-      - id: build-h1-private-weak-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b3
-    - id: build-h1-private-weak-b2
-      tasks:
-      - id: build-h1-private-weak-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b2
-    - id: build-h1-same-pte-b0
-      tasks:
-      - id: build-h1-same-pte-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b0
-    - id: build-h1-same-pte-b1
-      tasks:
-      - id: build-h1-same-pte-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b1
-    - id: build-h1-same-pte-b3
-      tasks:
-      - id: build-h1-same-pte-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b3
-    - id: build-h1-same-pte-b2
-      tasks:
-      - id: build-h1-same-pte-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=1
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b2
-    - id: build-h2-private-strong-b0
-      tasks:
-      - id: build-h2-private-strong-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b0
-    - id: build-h2-private-strong-b1
-      tasks:
-      - id: build-h2-private-strong-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b1
-    - id: build-h2-private-strong-b3
-      tasks:
-      - id: build-h2-private-strong-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b3
-    - id: build-h2-private-strong-b2
-      tasks:
-      - id: build-h2-private-strong-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b2
-    - id: build-h2-private-weak-b0
-      tasks:
-      - id: build-h2-private-weak-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b0
-    - id: build-h2-private-weak-b1
-      tasks:
-      - id: build-h2-private-weak-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b1
-    - id: build-h2-private-weak-b3
-      tasks:
-      - id: build-h2-private-weak-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b3
-    - id: build-h2-private-weak-b2
-      tasks:
-      - id: build-h2-private-weak-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b2
-    - id: build-h2-same-pte-b0
-      tasks:
-      - id: build-h2-same-pte-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b0
-    - id: build-h2-same-pte-b1
-      tasks:
-      - id: build-h2-same-pte-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b1
-    - id: build-h2-same-pte-b3
-      tasks:
-      - id: build-h2-same-pte-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b3
-    - id: build-h2-same-pte-b2
-      tasks:
-      - id: build-h2-same-pte-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=2
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b2
-    - id: build-h4-private-strong-b0
-      tasks:
-      - id: build-h4-private-strong-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b0
-    - id: build-h4-private-strong-b1
-      tasks:
-      - id: build-h4-private-strong-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b1
-    - id: build-h4-private-strong-b3
-      tasks:
-      - id: build-h4-private-strong-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b3
-    - id: build-h4-private-strong-b2
-      tasks:
-      - id: build-h4-private-strong-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=0
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b2
-    - id: build-h4-private-weak-b0
-      tasks:
-      - id: build-h4-private-weak-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b0
-    - id: build-h4-private-weak-b1
-      tasks:
-      - id: build-h4-private-weak-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b1
-    - id: build-h4-private-weak-b3
-      tasks:
-      - id: build-h4-private-weak-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b3
-    - id: build-h4-private-weak-b2
-      tasks:
-      - id: build-h4-private-weak-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=1
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b2
-    - id: build-h4-same-pte-b0
-      tasks:
-      - id: build-h4-same-pte-b0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=0
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b0
-    - id: build-h4-same-pte-b1
-      tasks:
-      - id: build-h4-same-pte-b1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b1
-    - id: build-h4-same-pte-b3
-      tasks:
-      - id: build-h4-same-pte-b3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b3
-    - id: build-h4-same-pte-b2
-      tasks:
-      - id: build-h4-same-pte-b2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf-mc
-        - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_MC_HARTS=4
-        - PERF_MC_WORKLOAD_ID=2
-        - PERF_MC_BASELINE=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b2
+  tasks:
+  - id: build-h1-private-strong-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: &id001
+      RISCV_PATH: /usr
+      RISCV_NAME: riscv64-elf
+      MAKEFLAGS: -j4
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b0
+  - id: build-h1-private-strong-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b1
+  - id: build-h1-private-strong-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b3
+  - id: build-h1-private-strong-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-strong-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-strong-b2
+  - id: build-h1-private-weak-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b0
+  - id: build-h1-private-weak-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b1
+  - id: build-h1-private-weak-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b3
+  - id: build-h1-private-weak-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-private-weak-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-private-weak-b2
+  - id: build-h1-same-pte-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b0
+  - id: build-h1-same-pte-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b1
+  - id: build-h1-same-pte-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b3
+  - id: build-h1-same-pte-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h1-same-pte-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h1-same-pte-b2
+  - id: build-h2-private-strong-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b0
+  - id: build-h2-private-strong-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b1
+  - id: build-h2-private-strong-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b3
+  - id: build-h2-private-strong-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-strong-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-strong-b2
+  - id: build-h2-private-weak-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b0
+  - id: build-h2-private-weak-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b1
+  - id: build-h2-private-weak-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b3
+  - id: build-h2-private-weak-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-private-weak-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-private-weak-b2
+  - id: build-h2-same-pte-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b0
+  - id: build-h2-same-pte-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b1
+  - id: build-h2-same-pte-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b3
+  - id: build-h2-same-pte-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h2-same-pte-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h2-same-pte-b2
+  - id: build-h4-private-strong-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b0
+  - id: build-h4-private-strong-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b1
+  - id: build-h4-private-strong-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b3
+  - id: build-h4-private-strong-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-strong-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=0
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-strong-b2
+  - id: build-h4-private-weak-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b0
+  - id: build-h4-private-weak-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b1
+  - id: build-h4-private-weak-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b3
+  - id: build-h4-private-weak-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-private-weak-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=1
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-private-weak-b2
+  - id: build-h4-same-pte-b0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=0
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b0
+  - id: build-h4-same-pte-b1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b1
+  - id: build-h4-same-pte-b3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b3
+  - id: build-h4-same-pte-b2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc
+    - BUILD_DIR=${runs}/perf-mc-architecture/artifacts/h4-same-pte-b2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD_ID=2
+    - PERF_MC_BASELINE=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-mc-architecture/build-logs/h4-same-pte-b2

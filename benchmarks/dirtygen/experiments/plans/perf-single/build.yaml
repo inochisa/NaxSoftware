@@ -13,521 +13,455 @@ execution:
   - ${runs}/perf-single/comparison
   - ${runs}/perf-single/lifecycles.json
   - ${runs}/perf-single/result-files.json
-  blocks:
-  - id: build
-    groups:
-    - id: build-c0
-      tasks:
-      - id: build-c0
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c0
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=0
-        - all
-        cwd: ${workspace}
-        env: &id001
-          RISCV_PATH: /usr
-          RISCV_NAME: riscv64-elf
-          MAKEFLAGS: -j4
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c0
-    - id: build-c1
-      tasks:
-      - id: build-c1
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c1
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=1
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c1
-    - id: build-c3
-      tasks:
-      - id: build-c3
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c3
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=3
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c3
-    - id: build-c2
-      tasks:
-      - id: build-c2
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c2
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=2
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c2
-    - id: build-c4
-      tasks:
-      - id: build-c4
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c4
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=4
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c4
-    - id: build-c5
-      tasks:
-      - id: build-c5
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c5
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=5
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c5
-    - id: build-c7
-      tasks:
-      - id: build-c7
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c7
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=7
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c7
-    - id: build-c6
-      tasks:
-      - id: build-c6
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c6
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=6
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c6
-    - id: build-c8
-      tasks:
-      - id: build-c8
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c8
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=8
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c8
-    - id: build-c9
-      tasks:
-      - id: build-c9
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c9
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=9
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c9
-    - id: build-c11
-      tasks:
-      - id: build-c11
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c11
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=11
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c11
-    - id: build-c10
-      tasks:
-      - id: build-c10
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c10
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=10
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c10
-    - id: build-c12
-      tasks:
-      - id: build-c12
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c12
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=12
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c12
-    - id: build-c13
-      tasks:
-      - id: build-c13
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c13
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=13
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c13
-    - id: build-c15
-      tasks:
-      - id: build-c15
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c15
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=15
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c15
-    - id: build-c14
-      tasks:
-      - id: build-c14
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c14
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=14
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c14
-    - id: build-c16
-      tasks:
-      - id: build-c16
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c16
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=16
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c16
-    - id: build-c17
-      tasks:
-      - id: build-c17
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c17
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=17
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c17
-    - id: build-c19
-      tasks:
-      - id: build-c19
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c19
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=19
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c19
-    - id: build-c18
-      tasks:
-      - id: build-c18
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c18
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=18
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c18
-    - id: build-c20
-      tasks:
-      - id: build-c20
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c20
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=20
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c20
-    - id: build-c21
-      tasks:
-      - id: build-c21
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c21
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=21
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c21
-    - id: build-c23
-      tasks:
-      - id: build-c23
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c23
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=23
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c23
-    - id: build-c22
-      tasks:
-      - id: build-c22
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c22
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=22
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c22
-    - id: build-c24
-      tasks:
-      - id: build-c24
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c24
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=24
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c24
-    - id: build-c25
-      tasks:
-      - id: build-c25
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c25
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=25
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c25
-    - id: build-c27
-      tasks:
-      - id: build-c27
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c27
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=27
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c27
-    - id: build-c26
-      tasks:
-      - id: build-c26
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c26
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=26
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c26
-    - id: build-c28
-      tasks:
-      - id: build-c28
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c28
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=28
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c28
-    - id: build-c29
-      tasks:
-      - id: build-c29
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c29
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=29
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c29
-    - id: build-c31
-      tasks:
-      - id: build-c31
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c31
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=31
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c31
-    - id: build-c30
-      tasks:
-      - id: build-c30
-        argv:
-        - make
-        - -C
-        - ${benchmark}
-        - SUITE=perf
-        - BUILD_DIR=${runs}/perf-single/artifacts/c30
-        - TOOLCHAIN_PREFIX=riscv64-elf
-        - PERF_ISOLATED_CONFIG=30
-        - all
-        cwd: ${workspace}
-        env: *id001
-        timeout_seconds: 3600
-        output: ${runs}/perf-single/build-logs/c30
+  tasks:
+  - id: build-c0
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c0
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=0
+    - all
+    cwd: ${workspace}
+    env: &id001
+      RISCV_PATH: /usr
+      RISCV_NAME: riscv64-elf
+      MAKEFLAGS: -j4
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c0
+  - id: build-c1
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c1
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=1
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c1
+  - id: build-c3
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c3
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=3
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c3
+  - id: build-c2
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c2
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=2
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c2
+  - id: build-c4
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c4
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=4
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c4
+  - id: build-c5
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c5
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=5
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c5
+  - id: build-c7
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c7
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=7
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c7
+  - id: build-c6
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c6
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=6
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c6
+  - id: build-c8
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c8
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=8
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c8
+  - id: build-c9
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c9
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=9
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c9
+  - id: build-c11
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c11
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=11
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c11
+  - id: build-c10
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c10
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=10
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c10
+  - id: build-c12
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c12
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=12
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c12
+  - id: build-c13
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c13
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=13
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c13
+  - id: build-c15
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c15
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=15
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c15
+  - id: build-c14
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c14
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=14
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c14
+  - id: build-c16
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c16
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=16
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c16
+  - id: build-c17
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c17
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=17
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c17
+  - id: build-c19
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c19
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=19
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c19
+  - id: build-c18
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c18
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=18
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c18
+  - id: build-c20
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c20
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=20
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c20
+  - id: build-c21
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c21
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=21
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c21
+  - id: build-c23
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c23
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=23
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c23
+  - id: build-c22
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c22
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=22
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c22
+  - id: build-c24
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c24
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=24
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c24
+  - id: build-c25
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c25
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=25
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c25
+  - id: build-c27
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c27
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=27
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c27
+  - id: build-c26
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c26
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=26
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c26
+  - id: build-c28
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c28
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=28
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c28
+  - id: build-c29
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c29
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=29
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c29
+  - id: build-c31
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c31
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=31
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c31
+  - id: build-c30
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf
+    - BUILD_DIR=${runs}/perf-single/artifacts/c30
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_ISOLATED_CONFIG=30
+    - all
+    cwd: ${workspace}
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/perf-single/build-logs/c30

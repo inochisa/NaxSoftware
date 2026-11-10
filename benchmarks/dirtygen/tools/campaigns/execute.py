@@ -29,8 +29,17 @@ def now():
 
 
 def tasks(plan):
+    if "tasks" in plan:
+        return plan["tasks"]
     return [task for block in plan["blocks"] for group in block["groups"]
             for task in group["tasks"]]
+
+
+def batches(plan):
+    if "tasks" in plan:
+        return [[{"tasks": [task]} for task in plan["tasks"]]]
+    # Preserve scheduling of paused legacy plans; new plans use independent tasks.
+    return [block["groups"] for block in plan["blocks"]]
 
 
 def output_conflict(stage, path, task_id=None):
@@ -76,6 +85,8 @@ def show_task_failure(stage, row, reason):
 
 
 def validate(plan, root, output):
+    if ("tasks" in plan) == ("blocks" in plan):
+        raise ValueError("execution requires tasks (or legacy blocks), not both")
     if plan["stage"] not in ("build", "run"):
         raise ValueError("execution.stage must be build or run")
     if "jobs" in plan:
@@ -112,15 +123,20 @@ def execute(plan, root, output, *, control, resume=False):
     state_path = output / "execution.json"
     if resume:
         state = read(state_path)
-        if state["status"] != "paused" or state["plan"] != plan or state["root"] != str(root):
+        saved_plan = state["plan"]
+        flattening = ("blocks" in saved_plan and "tasks" in plan
+                      and tasks(saved_plan) == all_tasks
+                      and {k: v for k, v in saved_plan.items() if k != "blocks"}
+                      == {k: v for k, v in plan.items() if k != "tasks"})
+        if state["status"] != "paused" or (saved_plan != plan and not flattening) or state["root"] != str(root):
             raise ValueError(f"[RESUME_REJECTED] {state_path}: status={state['status']}; "
                              "resume requires a paused run with the same plan and root. "
                              f"修复失败原因后重做请使用 {'--rebuild' if stage == 'build' else '--rerun'}，不要修改旧状态伪装成功。")
         # A completed prefix in each group is the only safe continuation.
         earlier_block_pending = False
-        for block in plan["blocks"]:
+        for groups in batches(saved_plan):
             block_pending = False
-            for group in block["groups"]:
+            for group in groups:
                 pending = False
                 for task in group["tasks"]:
                     row = state["tasks"].get(task["id"])
@@ -141,6 +157,13 @@ def execute(plan, root, output, *, control, resume=False):
             raise output_conflict(stage, root / task["output"], task["id"])
     if not resume:
         output.mkdir(parents=True, exist_ok=False)
+    elif state["plan"] != plan:
+        state.setdefault("schedule_history", []).append({
+            "changed_at": now(), "reason": "legacy_groups_to_independent_tasks",
+            "plan": state["plan"], "completed_task_ids": list(state["tasks"])})
+        state["plan"] = plan
+        print(f"[{stage}] SCHEDULE MIGRATED: preserved {len(state['tasks'])} completed tasks; "
+              "remaining tasks use flat scheduling", flush=True)
     state["status"] = "running"
     write_record(state_path, state)
     stop, lock = threading.Event(), threading.Lock()
@@ -229,13 +252,12 @@ def execute(plan, root, output, *, control, resume=False):
         for sig in (signal.SIGINT, signal.SIGTERM):
             previous[sig] = signal.signal(sig, lambda *_: stop.set())
     try:
-        for block in plan["blocks"]:
+        for groups in batches(plan):
             if stop.is_set():
                 break
-            print(f"[{stage}] BLOCK {block['id']} groups={len(block['groups'])}", flush=True)
-            if not block["groups"]:
+            if not groups:
                 continue
-            run_dynamic_batch(block["groups"], len(block["groups"]), stop, run_group,
+            run_dynamic_batch(groups, len(groups), stop, run_group,
                               limit, failed, poll_seconds=0.05)
     except Exception as error:
         failed(None, error)

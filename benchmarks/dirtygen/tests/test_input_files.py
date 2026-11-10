@@ -28,7 +28,7 @@ class InputFilesTest(unittest.TestCase):
         examples = Path(__file__).resolve().parents[1] / "experiments"
         for name, ids, timeout, measured in self.expected["plans"]:
             document = input_files.read(examples / f"{name}.yaml")
-            tasks = document["execution"]["blocks"][0]["groups"][0]["tasks"]
+            tasks = document["execution"]["tasks"]
             self.assertEqual([task["id"] for task in tasks], ids)
             self.assertNotIn("jobs", document["execution"])
             self.assertEqual(tasks[0]["timeout_seconds"], timeout)
