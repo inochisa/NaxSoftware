@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "tools" / "dirtygen_perf_mc_report.py"
+MODULE_PATH = Path(__file__).resolve().parents[1] / "tools" / "reporting" / "dirtygen_perf_mc_report.py"
 SPEC = importlib.util.spec_from_file_location("dirtygen_perf_mc_report", MODULE_PATH)
 mc = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None

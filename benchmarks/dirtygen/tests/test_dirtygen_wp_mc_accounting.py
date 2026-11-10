@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from tools import dirtygen_wp_epoch_report as report
+from tools.reporting import dirtygen_wp_epoch_report as report
 
 
 def valid_same_pte_document(bitmap_winner: int = 0,

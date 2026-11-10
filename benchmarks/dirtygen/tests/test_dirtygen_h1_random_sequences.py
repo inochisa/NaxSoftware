@@ -11,8 +11,8 @@ from unittest import mock
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import audit_dirtygen_h1_random_sequences as oracle
-import generate_dirtygen_h1_random_sequences as generator
+from tools.audits import audit_dirtygen_h1_random_sequences as oracle
+from tools.inputs import generate_dirtygen_h1_random_sequences as generator
 
 
 class FakeRng:

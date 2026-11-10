@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import run_dirtygen_h1_random_phase4 as phase4
+from tools.campaigns import run_dirtygen_h1_random_phase4 as phase4
 
 
 def normalized_samples(pattern: str = "UNIFORM_RANDOM") -> list[dict]:

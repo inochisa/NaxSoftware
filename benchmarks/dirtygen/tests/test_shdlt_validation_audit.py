@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import shdlt_validation_audit as audit
+from tools.audits import shdlt_validation_audit as audit
 
 
 def matrix_document():

@@ -7,7 +7,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-from dirtygen_buffer_boundary_report import (  # noqa: E402
+from tools.reporting.dirtygen_buffer_boundary_report import (  # noqa: E402
     ABI_VERSION, EXACT_FULL_FAULT, FULL_PREDIRTY_BYPASS, LAST_SLOT_COMMIT,
     PROFILE_H1, PROFILE_MULTI, PROFILE_STRESS, STRESS_ABI_VERSION,
     RESERVED_SIZE_WARL, STALE_D_FULL_OBSERVERS,

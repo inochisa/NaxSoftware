@@ -12,7 +12,7 @@ from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
-MODULE_PATH = TOOLS / "run_dirtygen_perf_mc.py"
+MODULE_PATH = TOOLS / "campaigns" / "run_dirtygen_perf_mc.py"
 SPEC = importlib.util.spec_from_file_location("run_dirtygen_perf_mc", MODULE_PATH)
 runner = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None

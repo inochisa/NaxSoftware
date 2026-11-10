@@ -12,8 +12,8 @@ import sys
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import analyze_dirtygen_wp_rearm_optimization as analysis
-import run_dirtygen_wp_validation_overhead as campaign
+from tools.analysis import analyze_dirtygen_wp_rearm_optimization as analysis
+from tools.campaigns import run_dirtygen_wp_validation_overhead as campaign
 
 
 def timing(seed: int = 100) -> dict:

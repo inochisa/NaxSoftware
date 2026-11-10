@@ -12,8 +12,8 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import dirtygen_h1_random_trace as trace
-import run_dirtygen_h1_random_gate as gate
+from tools.trace import dirtygen_h1_random_trace as trace
+from tools.campaigns import run_dirtygen_h1_random_gate as gate
 
 
 LAYOUT = {"epoch_start": 0x1000, "timed_start": 0x10,

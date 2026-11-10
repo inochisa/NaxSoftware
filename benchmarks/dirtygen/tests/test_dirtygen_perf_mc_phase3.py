@@ -9,7 +9,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
-import run_dirtygen_perf_mc_phase3 as phase3
+from tools.campaigns import run_dirtygen_perf_mc_phase3 as phase3
 
 
 class Phase3CampaignTest(unittest.TestCase):

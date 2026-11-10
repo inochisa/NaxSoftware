@@ -12,11 +12,11 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import audit_dirtygen_h1_random_elf as static
-import dirtygen_h1_random_report as report
-import dirtygen_wp_measurement_report as old_measurement
-import prepare_dirtygen_h1_random_input as prepare_input
-import prepare_dirtygen_h1_random_phase2 as phase2
+from tools.audits import audit_dirtygen_h1_random_elf as static
+from tools.reporting import dirtygen_h1_random_report as report
+from tools.reporting import dirtygen_wp_measurement_report as old_measurement
+from tools.inputs import prepare_dirtygen_h1_random_input as prepare_input
+from tools.inputs import prepare_dirtygen_h1_random_phase2 as phase2
 
 BENCH = Path(__file__).resolve().parents[1]
 FROZEN = (BENCH / "build/wp-dirty/h1-random-burst-v1-20261010/"

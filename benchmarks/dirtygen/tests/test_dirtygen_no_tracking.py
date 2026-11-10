@@ -14,9 +14,10 @@ TOOLS = TESTS.parent / "tools"
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(TOOLS))
 
-import audit_dirtygen_no_tracking as audit
-import dirtygen_no_tracking_report as reference
-import run_dirtygen_no_tracking_phase9 as phase9
+from tools.audits import audit_dirtygen_no_tracking as audit
+from tools.audits import mc_boot
+from tools.reporting import dirtygen_no_tracking_report as reference
+from tools.campaigns import run_dirtygen_no_tracking_phase9 as phase9
 from test_dirtygen_perf_mc_report import render_report, valid_report
 from test_dirtygen_perf_report import valid_log
 
@@ -86,6 +87,25 @@ class NoTrackingReportTest(unittest.TestCase):
 
 
 class NoTrackingStaticAuditTest(unittest.TestCase):
+    def test_mc_boot_requires_immediate_fence_i(self) -> None:
+        start = (
+            "80000000 <_start>:\n"
+            " 80000000: 0062f663 bgeu t0,t1,80000100 <dirtygen_perf_mc_park>\n"
+            " 80000004: 100080e7 jalr ra # <dirtygen_perf_mc_boot>\n"
+            " 80000008: 0000100f .word 0x0000100f\n"
+            " 8000000c: 30200073 mret\n\n"
+        )
+        self.assertEqual(mc_boot.validate_mc_start_disassembly(start)[
+            "fence_i_instruction"], 2)
+        with self.assertRaises(mc_boot.AuditError):
+            mc_boot.validate_mc_start_disassembly(
+                start.replace("0000100f", "00000013"))
+        with self.assertRaises(mc_boot.AuditError):
+            mc_boot.validate_mc_start_disassembly(start.replace(
+                " 80000008: 0000100f .word 0x0000100f\n",
+                " 80000008: 00000013 nop\n"
+                " 8000000a: 0000100f .word 0x0000100f\n"))
+
     def test_mc_selection_requires_b0_and_exact_shape(self) -> None:
         values = (0x5348444C544D4331, 2, 4, 2, 0, 6, 0, 0)
         data = b"".join(value.to_bytes(8, "little") for value in values)

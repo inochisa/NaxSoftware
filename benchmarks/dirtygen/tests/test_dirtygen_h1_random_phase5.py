@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import analyze_dirtygen_h1_random_phase5 as phase5
+from tools.analysis import analyze_dirtygen_h1_random_phase5 as phase5
 
 
 def sample(backend: str, repetition: int = 0, workload: int = 1000) -> dict:

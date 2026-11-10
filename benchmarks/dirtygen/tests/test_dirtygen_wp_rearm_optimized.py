@@ -8,7 +8,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import audit_dirtygen_wp_rearm_optimized as audit
+from tools.audits import audit_dirtygen_wp_rearm_optimized as audit
 
 
 def selection(profile: str, backend: int = 0, impl: int = 1) -> bytes:

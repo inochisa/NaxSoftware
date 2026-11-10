@@ -32,7 +32,7 @@ Do not add unfenced software-PTE-write variants to this acceptance matrix.
 From the VexiiRiscv root, using an **existing** Spike executable:
 
 ```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/run_spike_isa_minimals.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_spike_isa_minimals.py \
   --spike /path/to/spike \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/spike-new
 ```

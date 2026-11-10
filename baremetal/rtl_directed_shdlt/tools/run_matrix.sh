@@ -211,7 +211,7 @@ run_one() {
   fi
   case "$family" in
     dirtygen)
-      python3 "$repo_root/ext/NaxSoftware/benchmarks/dirtygen/tools/dirtygen_report.py" "$log" --format json >"$result_dir/$run_id.arch.json"
+      python3 "$repo_root/ext/NaxSoftware/benchmarks/dirtygen/tools/reporting/dirtygen_report.py" "$log" --format json >"$result_dir/$run_id.arch.json"
       ;;
     race)
       python3 "$repo_root/ext/NaxSoftware/baremetal/multicore_race_shdlt/tools/race_report.py" "$log" --format json >"$result_dir/$run_id.arch.json"

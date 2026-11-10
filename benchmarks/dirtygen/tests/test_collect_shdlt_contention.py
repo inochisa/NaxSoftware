@@ -7,8 +7,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from collect_shdlt_contention import AttributionError, parse_trace, summarize
-from dirtygen_perf_mc_report import HART_STRIDE, LOG_BASE, PTE_BASE, TRACKED_GPA
+from tools.analysis.collect_shdlt_contention import AttributionError, parse_trace, summarize
+from tools.reporting.dirtygen_perf_mc_report import HART_STRIDE, LOG_BASE, PTE_BASE, TRACKED_GPA
 
 
 def fixture():

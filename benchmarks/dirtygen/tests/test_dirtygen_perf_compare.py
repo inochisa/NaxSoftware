@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import dirtygen_perf_compare
-import dirtygen_perf_report
+from tools.analysis import dirtygen_perf_compare
+from tools.reporting import dirtygen_perf_report
 
 
 def sample(config, warmup, repetition):

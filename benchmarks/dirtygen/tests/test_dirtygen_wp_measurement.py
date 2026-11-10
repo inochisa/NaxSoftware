@@ -11,9 +11,9 @@ TOOLS = TESTS.parent / "tools"
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(TOOLS))
 
-import dirtygen_wp_epoch_timing_report as validated
-import dirtygen_wp_measurement_report as measurement
-import audit_dirtygen_wp_measurement as audit
+from tools.reporting import dirtygen_wp_epoch_timing_report as validated
+from tools.reporting import dirtygen_wp_measurement_report as measurement
+from tools.audits import audit_dirtygen_wp_measurement as audit
 from test_dirtygen_wp_epoch_timing import v2_document
 
 

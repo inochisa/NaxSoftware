@@ -53,12 +53,14 @@ src/dirtygen_perf_mc_epoch.c  multi-hart dirty-epoch coordinator
 src/dirtygen_epoch.c          shared scan/log normalization and D-bit rearm
 src/dirty_log_check.c    exact GPA-set checking
 src/dirty_log_random.c   deterministic reference pattern
-tools/dirtygen_report.py ABI v4/v5 parser and validator
-tools/phase1_report.py   Phase-1 report validator
-tools/phase6_report.py   Phase-6 report validator
-tools/dirtygen_perf_report.py  performance validator and CSV/JSON exporter
-tools/run_dirtygen_perf.py     reproducible single-run campaign driver
-tools/dirtygen_perf_compare.py paired B0--B3 comparison and robust statistics
+tools/reporting/dirtygen_report.py ABI v4/v5 parser and validator
+tools/reporting/phase1_report.py   Phase-1 report validator
+tools/reporting/phase6_report.py   Phase-6 report validator
+tools/reporting/dirtygen_perf_report.py  performance validator and CSV/JSON exporter
+tools/campaigns/run_dirtygen_perf.py     reproducible single-run campaign driver
+tools/analysis/dirtygen_perf_compare.py paired B0--B3 comparison and robust statistics
+tools/{reporting,campaigns,analysis,audits,inputs,isa,trace,shared}/
+                        current tools grouped by use; no old-path wrappers
 tests/test_dirtygen_report.py
 tests/test_phase1_report.py
 tests/test_phase6_report.py
@@ -69,6 +71,8 @@ tests/test_dirtygen_perf_compare.py
 
 No source, header, linker script, or make fragment outside this directory is
 used by the build.
+All `build/` paths mentioned here or in historical reports denote generated
+ELFs, traces, logs, manifests, or analysis output; they are not source inputs.
 
 ## Build
 
@@ -199,7 +203,7 @@ Validate a captured full or smoke console and generate raw plus measured-only
 CSV/JSON outputs with:
 
 ```bash
-python3 tools/dirtygen_perf_report.py console.log \
+python3 tools/reporting/dirtygen_perf_report.py console.log \
   --suite smoke --schedule-id S0 \
   --output-dir build/campaign/example/report
 make perf-report LOG=console.log PERF_SUITE=smoke PERF_SCHEDULE=S0
@@ -213,7 +217,7 @@ not use cycle values or relative performance as correctness predicates.
 Inspect a reproducible campaign command without building or running anything:
 
 ```bash
-python3 tools/run_dirtygen_perf.py \
+python3 tools/campaigns/run_dirtygen_perf.py \
   --suite smoke --mode rvls --schedule-id S0 --seed 2 --dry-run
 ```
 
@@ -228,7 +232,7 @@ metadata, and trace source paths include both schedule and seed.
 The isolated suite starts exactly one config/baseline in a fresh process:
 
 ```bash
-python3 tools/run_dirtygen_perf.py \
+python3 tools/campaigns/run_dirtygen_perf.py \
   --suite isolated --mode architecture --config-id 12 \
   --experiment-id unique128-isolation --isolation-block-id I0 --seed 2
 ```
@@ -266,7 +270,7 @@ directory; a missing or stale tracer is a campaign failure.
 Generate paired B0--B3 comparisons from one or more successful campaigns:
 
 ```bash
-python3 tools/dirtygen_perf_compare.py \
+python3 tools/analysis/dirtygen_perf_compare.py \
   --input build/campaign/run/report/samples.json \
           build/campaign/run/metadata.json \
   --output-dir build/campaign/run/comparison
@@ -300,7 +304,7 @@ selection at a time for 1, 2, or 4 harts:
 make perf-mc PERF_MC_HARTS=2 \
   PERF_MC_WORKLOAD=private-weak PERF_MC_BASELINE=3
 
-python3 tools/run_dirtygen_perf_mc.py \
+python3 tools/campaigns/run_dirtygen_perf_mc.py \
   --hart-count 2 --workload private-weak --baseline B3 \
   --isolation-block-id I0 --experiment-id example \
   --mode architecture --seed 2 --dry-run
@@ -329,7 +333,7 @@ B2/B3:
 ```bash
 make perf-mc-prefilled PERF_MC_HARTS=4 PERF_MC_BASELINE=3
 
-python3 tools/run_dirtygen_perf_mc.py \
+python3 tools/campaigns/run_dirtygen_perf_mc.py \
   --hart-count 4 --workload prefilled-same-pte --baseline B3 \
   --isolation-block-id I0 --experiment-id prefilled-example \
   --mode rvls --seed 2 --dry-run
@@ -348,7 +352,7 @@ records a separate SHA256 for the exact timed-window bytes.
 Fresh-process MC campaigns are compared with the dedicated tool:
 
 ```bash
-python3 tools/dirtygen_perf_mc_compare.py \
+python3 tools/analysis/dirtygen_perf_mc_compare.py \
   --input RUN/report/samples.json RUN/metadata.json \
   --input OTHER/report/samples.json OTHER/metadata.json \
   --output-dir build/campaign/mc-comparison
@@ -375,107 +379,11 @@ never overwritten. Cycle values and their signs remain descriptive only.
 
 ## Dirty-epoch firmware profiles
 
-PTE_SCAN_SERIAL is a historical exploratory Svadu D-bit scan baseline.
-It is not the primary no-SHDLT dirty-logging baseline.
-
-The independent epoch ABI v1 images compare serial PTE scanning with SHDLT
-log harvesting while preserving the existing guest payloads and counter
-windows:
-
-```bash
-make perf-epoch PERF_EPOCH_PATTERN=unique PERF_EPOCH_VALUE=128 \
-  PERF_EPOCH_BACKEND=pte-scan-serial
-make perf-epoch PERF_EPOCH_PATTERN=repeat PERF_EPOCH_VALUE=4096 \
-  PERF_EPOCH_BACKEND=shdlt-log
-make perf-mc-epoch PERF_MC_HARTS=4 PERF_MC_WORKLOAD=private-weak \
-  PERF_EPOCH_BACKEND=shdlt-log
-```
-
-Single-hart output is stored under `build/perf-epoch-v1-*` as
-`dirtygen_perf_epoch.elf`; multi-hart output is stored under
-`build/perf-mc-epoch-v1-*` as `dirtygen_perf_mc_epoch.elf`. The UART records
-use the distinct `SHDLT_DIRTYGEN_PERF_EPOCH_*` and
-`SHDLT_DIRTYGEN_PERF_MC_EPOCH_*` prefixes. Backend values are
-`PTE_SCAN_SERIAL=0` and `SHDLT_LOG=1`; their derived runtime modes are B2 and
-B3, respectively, rather than a new baseline number.
-
-Both profiles construct 128 tracked D=0 leaves once, execute one warmup and
-five measured workloads, normalize the discovered dirty pages, and call the
-same `dirtygen_epoch_rearm_from_bitmap()` implementation. Hart 0 is the sole
-software PTE writer while all participating harts are quiescent. It release
-publishes the PTE changes, every hart acquire-observes the publication and
-executes a local `HFENCE.GVMA`, and all logger resets complete before resume.
-PTE scan always snapshots all 128 entries. SHDLT discovery copies only
-`[0, INDEX)` and validates reserved bits before deriving a GPA.
-
-The epoch records include workload and phase cycles, canonical and expected
-bitmaps, all three INDEX observations, HFENCE/reset acknowledgements, and
-PTE/data/log oracles. Oracle work and complete post-rearm checks are outside
-the epoch interval. The common host-side data-plane test is available as
-`make test-epoch-common`.
-
-`dirtygen_epoch_report.py` strictly validates either epoch UART namespace.
-With trace evidence it also correlates each PTE CAS and physical logger attempt
-with per-hart sample and timed-window markers. Scan runs reject every logger
-attempt; log runs require committed entries to be inside INDEX and permit only
-trace-proven superseded attempts outside the architectural stream.
-`run_dirtygen_epoch.py` builds and runs one fresh backend selection and records
-source, command, CPU, ELF, selection and code-window fingerprints. Its default
-`--trace-mode required` preserves the RVLS/phase-3 behavior. The explicit
-architecture-only `--trace-mode disabled` omits trace collection and labels the
-result `NOT_COLLECTED`; it is not a lifecycle PASS.
-
-Run and compare one E0 pair with:
-
-```bash
-python3 tools/run_dirtygen_epoch.py --profile single --workload unique \
-  --value 128 --hart-count 1 --backend pte-scan-serial \
-  --epoch-block-id E0 --experiment-id example --mode architecture
-python3 tools/run_dirtygen_epoch.py --profile single --workload unique \
-  --value 128 --hart-count 1 --backend shdlt-log \
-  --epoch-block-id E0 --experiment-id example --mode architecture
-python3 tools/dirtygen_epoch_compare.py --input RUN_SCAN --input RUN_LOG \
-  --output-dir build/campaign/epoch-comparison
-```
-
-E0 orders scan then log and E1 reverses that order. The comparison pairs equal
-measured repetitions before calculating runtime overhead, harvest/pause
-savings and net epoch gain. It reports median, range, MAD and inclusive IQR;
-cycle magnitudes and signs are descriptive, never correctness thresholds.
-`run_dirtygen_epoch_phase3.py --phase stage3` schedules the six-process
-architecture smoke followed by the twelve-process RVLS smoke with fail-fast
-barriers and fingerprint-checked resume. Its separate `full-architecture`
-schedule contains the deferred 68 E0/E1 processes. Existing `perf`, `perf-mc`,
-and `perf-mc-prefilled` ABIs and output paths remain unchanged.
-
-`run_dirtygen_epoch_phase4.py` executes that complete architecture matrix with
-four pair workers by default. It prebuilds and freezes all 34 ELFs, runs the two
-backends serially within each pair, completes E0 before E1, and does not collect
-trace on passing primary runs. Concurrent configurations use private
-`SPINALSIM_WORKSPACE` directories and reflinked private Mill output trees; a
-unique `--name` alone is not treated as sufficient compile isolation. On the
-first failure it stops launching work,
-waits for already active processes, performs exactly one trace-enabled replay
-of the first failing selection, and leaves the campaign failed. The final
-comparison contains 68 sources, 34 groups and 170 measured pairings;
-`collect_dirtygen_epoch_phase4.py` combines the five E0 and five E1 pairings for
-each of the 17 workload selections.
-
-Version-2 campaigns also create an atomic `launch-control.json`. The configured
-`--jobs` remains the immutable maximum and resume fingerprint, while the live
-desired limit can be changed without cancelling active pairs:
-
-```bash
-python3 tools/control_dirtygen_epoch_phase4.py --output-root CAMPAIGN --pause
-python3 tools/control_dirtygen_epoch_phase4.py --output-root CAMPAIGN --jobs 1
-python3 tools/control_dirtygen_epoch_phase4.py --output-root CAMPAIGN --show
-```
-
-Pausing sets the desired limit to zero and prevents new pair or diagnostic
-launches; already running pairs finish normally. Lowering the limit likewise
-never kills work, and the scheduler records every observed generation change
-in the manifest. Malformed, missing or campaign-mismatched control data fails
-closed.
+PTE_SCAN_SERIAL is a historical exploratory Svadu D-bit scan baseline, not the
+primary no-SHDLT dirty-logging baseline. Its retired build targets and campaign
+commands remain available in the tested Git history (for example, commit
+`6457c6baa3be20e1cc38d87d34b0b49d95f533d9`); they are not current tools.
+Current WP_DIRTY/SHDLT and random-access workflows are documented below.
 
 ### Phase-3 RVLS gate and architecture campaign
 
@@ -493,10 +401,10 @@ and RVLS scopes. `--resume` is accepted only when that fingerprint and the
 entire schedule still match:
 
 ```bash
-python3 tools/run_dirtygen_perf_mc_phase3.py \
+python3 tools/campaigns/run_dirtygen_perf_mc_phase3.py \
   --phase rvls-gate --experiment-id phase3-20260908 --jobs 3
 
-python3 tools/run_dirtygen_perf_mc_phase3.py \
+python3 tools/campaigns/run_dirtygen_perf_mc_phase3.py \
   --phase architecture --experiment-id phase3-20260908-architecture --jobs 6
 ```
 
@@ -513,14 +421,14 @@ export RISCV_PATH=/usr RISCV_NAME=riscv64-elf MARCH=rv64gc MABI=lp64d
 export SPINAL_VERILATOR_FLAGS='--threads 4'
 PERF_MC_CAMPAIGN_ROOT=build/campaign/dirtygen-perf-mc-phase3/paper-contention-new
 
-python3 tools/prepare_dirtygen_perf_mc_phase3.py prepare \
+python3 tools/campaigns/prepare_dirtygen_perf_mc_phase3.py prepare \
   --phase architecture --experiment-id paper-contention-new --seed 2 \
   --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT"
-python3 tools/run_dirtygen_perf_mc_phase3.py \
+python3 tools/campaigns/run_dirtygen_perf_mc_phase3.py \
   --phase architecture --experiment-id paper-contention-new --seed 2 \
   --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT" \
   --prepared-inputs "$PERF_MC_CAMPAIGN_ROOT/prepared-inputs.json"
-python3 tools/prepare_dirtygen_perf_mc_phase3.py verify \
+python3 tools/campaigns/prepare_dirtygen_perf_mc_phase3.py verify \
   --output-root "$PERF_MC_CAMPAIGN_ROOT"
 ```
 
@@ -550,7 +458,7 @@ reported as incomplete verification, never as an architectural failure.
 The RVLS callback minimum is independent of RTL simulation:
 
 ```bash
-python3 tools/run_rvls_pte_cas_minimal.py
+python3 tools/isa/run_rvls_pte_cas_minimal.py
 ```
 
 It covers a full-width mismatch retry, observer refresh, software-epoch state
@@ -567,7 +475,7 @@ campaign inputs without committing their ignored build products.  From the
 VexiiRiscv repository root, reproduce the audit with:
 
 ```bash
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/shdlt_validation_audit.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/audits/shdlt_validation_audit.py \
   --manifest ext/NaxSoftware/benchmarks/dirtygen/audit/shdlt_validation_inputs.json \
   --output-dir ext/NaxSoftware/benchmarks/dirtygen/build/campaign/shdlt-validation-audit
 ```
@@ -604,9 +512,9 @@ fault metadata, and buffer-sentinel invariants.
 ## Report validation
 
 ```bash
-python3 tools/dirtygen_report.py /path/to/simulation.log --format table
-python3 tools/dirtygen_report.py /path/to/simulation.log --format csv
-python3 tools/dirtygen_report.py /path/to/simulation.log --format json
+python3 tools/reporting/dirtygen_report.py /path/to/simulation.log --format table
+python3 tools/reporting/dirtygen_report.py /path/to/simulation.log --format csv
+python3 tools/reporting/dirtygen_report.py /path/to/simulation.log --format json
 make test-report
 ```
 
@@ -630,10 +538,10 @@ Do not refresh the old binary manifest or overwrite its ELF files.
 From the VexiiRiscv root (run the simulator commands sequentially):
 
 ```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/run_shdlt_isa.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_shdlt_isa.py \
   --verify-legacy --stress \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/families-new
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/run_shdlt_isa_mc.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_shdlt_isa_mc.py \
   --output-root ext/NaxSoftware/benchmarks/dirtygen/build/isa-consistency/mc-new
 python3 -m unittest discover -s ext/NaxSoftware/benchmarks/dirtygen/tests
 ```
@@ -685,7 +593,7 @@ closure and preserves the original failed manifest. Analyze that closure without
 simulation, console replay or ELF rebuilding, using a fresh output directory:
 
 ```sh
-python3 tools/analyze_dirtygen_h1_random_phase5.py \
+python3 tools/analysis/analyze_dirtygen_h1_random_phase5.py \
   --output build/wp-dirty/h1-random-burst-v1-20261010/comparison-new
 ```
 

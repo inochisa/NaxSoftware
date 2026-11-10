@@ -65,19 +65,6 @@ C_SOURCES := \
   src/dirtygen_perf_selection.c \
   src/dirty_log_check.c \
   src/page_table.c
-else ifeq ($(SUITE),perf-epoch)
-BUILD_DIR ?= build/perf-epoch-v1-unique-p1-pte-scan-serial
-IMAGE_NAME := dirtygen_perf_epoch
-SUITE_CPPFLAGS := -DDIRTYGEN_PERF -DDIRTYGEN_PERF_EPOCH \
-                  -DDIRTYGEN_PERF_EPOCH_PATTERN=$(PERF_EPOCH_PATTERN_ID) \
-                  -DDIRTYGEN_PERF_EPOCH_PAGES=$(PERF_EPOCH_PAGES) \
-                  -DDIRTYGEN_PERF_EPOCH_OPERATIONS=$(PERF_EPOCH_OPERATIONS) \
-                  -DDIRTYGEN_PERF_EPOCH_BACKEND=$(PERF_EPOCH_BACKEND_ID)
-C_SOURCES := \
-  src/dirtygen_perf_epoch.c \
-  src/dirtygen_perf_epoch_selection.c \
-  src/dirtygen_epoch.c \
-  src/page_table.c
 else ifeq ($(SUITE),perf-wp-epoch)
 BUILD_DIR ?= build/perf-wp-epoch-v1-unique-p1-wp-dirty
 IMAGE_NAME := dirtygen_perf_wp_epoch
@@ -209,25 +196,6 @@ C_SOURCES := \
   src/dirtygen_perf_mc.c \
   src/dirtygen_perf_mc_page_table.c \
   src/dirtygen_perf_mc_selection.c
-ASM_SOURCES := \
-  src/dirtygen_perf_mc_startup.S \
-  src/dirtygen_perf_mc_guest.S
-else ifeq ($(SUITE),perf-mc-epoch)
-BUILD_DIR ?= build/perf-mc-epoch-v1-h1-private-strong-pte-scan-serial
-IMAGE_NAME := dirtygen_perf_mc_epoch
-ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
-SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
-SUITE_LDFLAGS := -Wl,--build-id=none
-SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_EPOCH \
-                  -DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) \
-                  -DDIRTYGEN_PERF_MC_WORKLOAD=$(PERF_MC_WORKLOAD_ID) \
-                  -DDIRTYGEN_PERF_EPOCH_BACKEND=$(PERF_EPOCH_BACKEND_ID)
-LINKER_SCRIPT := linker_perf_mc.ld
-C_SOURCES := \
-  src/dirtygen_perf_mc_epoch.c \
-  src/dirtygen_perf_mc_page_table.c \
-  src/dirtygen_perf_mc_epoch_selection.c \
-  src/dirtygen_epoch.c
 ASM_SOURCES := \
   src/dirtygen_perf_mc_startup.S \
   src/dirtygen_perf_mc_guest.S
@@ -398,7 +366,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(C_SOURCES)) \
            $(patsubst src/%.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES))
 DEPS := $(OBJECTS:.o=.d)
 
-.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-wp-no-tracking perf-epoch perf-wp-epoch perf-wp-epoch-v2 perf-wp-epoch-v2-measurement perf-wp-epoch-v2-measurement-rearm-opt prepare-h1-random-inputs perf-wp-random-epoch perf-wp-random-no-tracking perf-mc perf-mc-wp-no-tracking perf-mc-epoch perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-wp-epoch-v2-measurement perf-mc-wp-epoch-v2-measurement-rearm-opt perf-mc-prefilled buffer-mc \
+.PHONY: all phase1 phase6 perf perf-rvls-smoke perf-isolated perf-wp-no-tracking perf-wp-epoch perf-wp-epoch-v2 perf-wp-epoch-v2-measurement perf-wp-epoch-v2-measurement-rearm-opt prepare-h1-random-inputs perf-wp-random-epoch perf-wp-random-no-tracking perf-mc perf-mc-wp-no-tracking perf-mc-wp-epoch perf-mc-wp-epoch-v2 perf-mc-wp-epoch-v2-measurement perf-mc-wp-epoch-v2-measurement-rearm-opt perf-mc-prefilled buffer-mc \
         buffer-boundary-h1 buffer-boundary-mc buffer-boundary-stress clean report \
         perf-report perf-mc-report \
         test-report test-phase1-report test-phase6-report test-shdlt-level-spike \
@@ -478,33 +446,14 @@ perf-wp-no-tracking:
 
 PERF_EPOCH_PATTERN ?= unique
 PERF_EPOCH_VALUE ?= 1
-PERF_EPOCH_BACKEND ?= pte-scan-serial
 PERF_EPOCH_PATTERN_ID_unique := 0
 PERF_EPOCH_PATTERN_ID_repeat := 1
 PERF_EPOCH_PATTERN_ID := $(PERF_EPOCH_PATTERN_ID_$(PERF_EPOCH_PATTERN))
-PERF_EPOCH_BACKEND_ID_pte-scan-serial := 0
-PERF_EPOCH_BACKEND_ID_shdlt-log := 1
-PERF_EPOCH_BACKEND_ID := $(PERF_EPOCH_BACKEND_ID_$(PERF_EPOCH_BACKEND))
 
 PERF_WP_BACKEND ?= wp-dirty
 PERF_WP_BACKEND_ID_wp-dirty := 0
 PERF_WP_BACKEND_ID_shdlt := 1
 PERF_WP_BACKEND_ID := $(PERF_WP_BACKEND_ID_$(PERF_WP_BACKEND))
-
-perf-epoch:
-	@test -n "$(PERF_EPOCH_PATTERN_ID)" || { \
-		echo "PERF_EPOCH_PATTERN must be unique or repeat"; exit 2; }
-	@test -n "$(PERF_EPOCH_BACKEND_ID)" || { \
-		echo "PERF_EPOCH_BACKEND must be pte-scan-serial or shdlt-log"; exit 2; }
-	@case "$(PERF_EPOCH_PATTERN):$(PERF_EPOCH_VALUE)" in \
-		unique:1|unique:8|unique:32|unique:128|repeat:1|repeat:8|repeat:128|repeat:4096) ;; \
-		*) echo "invalid PERF_EPOCH_PATTERN/PERF_EPOCH_VALUE combination"; exit 2;; esac
-	$(MAKE) SUITE=perf-epoch \
-		BUILD_DIR=build/perf-epoch-v1-$(PERF_EPOCH_PATTERN)-$(if $(filter unique,$(PERF_EPOCH_PATTERN)),p,o)$(PERF_EPOCH_VALUE)-$(PERF_EPOCH_BACKEND) \
-		PERF_EPOCH_PATTERN_ID=$(PERF_EPOCH_PATTERN_ID) \
-		PERF_EPOCH_PAGES=$(if $(filter unique,$(PERF_EPOCH_PATTERN)),$(PERF_EPOCH_VALUE),1) \
-		PERF_EPOCH_OPERATIONS=$(PERF_EPOCH_VALUE) \
-		PERF_EPOCH_BACKEND_ID=$(PERF_EPOCH_BACKEND_ID) all
 
 perf-wp-epoch:
 	@test -n "$(PERF_EPOCH_PATTERN_ID)" || { \
@@ -570,9 +519,9 @@ prepare-h1-random-inputs:
 	@test ! -e "$(RANDOM_INPUT_ROOT)" || { \
 		echo "refusing to overwrite $(RANDOM_INPUT_ROOT)"; exit 2; }
 	mkdir -p $(dir $(RANDOM_INPUT_ROOT))
-	python3 tools/generate_dirtygen_h1_random_sequences.py \
+	python3 tools/inputs/generate_dirtygen_h1_random_sequences.py \
 		--output-root $(RANDOM_INPUT_ROOT)
-	python3 tools/audit_dirtygen_h1_random_sequences.py \
+	python3 tools/audits/audit_dirtygen_h1_random_sequences.py \
 		--input-root $(RANDOM_INPUT_ROOT)
 
 perf-wp-random-epoch:
@@ -626,19 +575,6 @@ perf-mc-wp-no-tracking:
 		PERF_MC_HARTS=$(PERF_MC_HARTS) \
 		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
 		PERF_MC_BASELINE=0 all
-
-perf-mc-epoch:
-	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
-		echo "PERF_MC_HARTS must be 1, 2, or 4"; exit 2;; esac
-	@test -n "$(PERF_MC_WORKLOAD_ID)" || { \
-		echo "PERF_MC_WORKLOAD must be private-strong, private-weak, or same-pte"; exit 2; }
-	@test -n "$(PERF_EPOCH_BACKEND_ID)" || { \
-		echo "PERF_EPOCH_BACKEND must be pte-scan-serial or shdlt-log"; exit 2; }
-	$(MAKE) SUITE=perf-mc-epoch \
-		BUILD_DIR=build/perf-mc-epoch-v1-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)-$(PERF_EPOCH_BACKEND) \
-		PERF_MC_HARTS=$(PERF_MC_HARTS) \
-		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
-		PERF_EPOCH_BACKEND_ID=$(PERF_EPOCH_BACKEND_ID) all
 
 perf-mc-wp-epoch:
 	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
@@ -764,7 +700,7 @@ test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 
 test-wp-epoch-tools:
 	python3 -m unittest -v tests.test_dirtygen_wp_epoch \
-		tests.test_dirtygen_wp_epoch_phase4 \
+		tests.test_dirtygen_wp_single_oracle \
 		tests.test_dirtygen_wp_epoch_timing \
 		tests.test_dirtygen_wp_epoch_compare \
 		tests.test_dirtygen_wp_mc_accounting \
@@ -789,9 +725,7 @@ test-h1-random-tools:
 		tests.test_dirtygen_h1_random_ptw_tlb
 
 test-epoch-tools:
-	python3 -m unittest -v tests.test_dirtygen_epoch_report \
-		tests.test_dirtygen_epoch_compare \
-		tests.test_dirtygen_epoch_phase4
+	python3 -m unittest -v tests.test_dirtygen_epoch_report
 
 build/epoch-host-test/dirtygen_epoch_common_test: \
 		src/dirtygen_epoch.c tests/dirtygen_epoch_common_test.c \
@@ -890,8 +824,8 @@ $(BUILD_DIR)/%.o: src/%.S | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(ASFLAGS) -MMD -MP -c $< -o $@
 
 ifneq ($(filter $(SUITE),perf-wp-random-epoch perf-wp-random-no-tracking),)
-$(BUILD_DIR)/dirtygen_random_input.h: $(RANDOM_INPUT_DIR)/input.json $(RANDOM_SEQUENCE_BIN) tools/prepare_dirtygen_h1_random_input.py | $(BUILD_DIR)
-	python3 tools/prepare_dirtygen_h1_random_input.py \
+$(BUILD_DIR)/dirtygen_random_input.h: $(RANDOM_INPUT_DIR)/input.json $(RANDOM_SEQUENCE_BIN) tools/inputs/prepare_dirtygen_h1_random_input.py | $(BUILD_DIR)
+	python3 tools/inputs/prepare_dirtygen_h1_random_input.py \
 		--input-dir $(RANDOM_INPUT_DIR) --pattern $(RANDOM_PATTERN) \
 		--seed $(RANDOM_WORKLOAD_SEED) --output $@
 
@@ -904,12 +838,12 @@ $(BUILD_DIR):
 
 report:
 	@test -n "$(LOG)" || { echo "usage: make report LOG=/path/to/log"; exit 2; }
-	python3 tools/dirtygen_report.py "$(LOG)" --format table
+	python3 tools/reporting/dirtygen_report.py "$(LOG)" --format table
 
 perf-report:
 	@test -n "$(LOG)" || { echo "usage: make perf-report LOG=/path/to/log PERF_SUITE=full|smoke|sensitivity [PERF_SCHEDULE=legacy|S0|S1|S2|S3]"; exit 2; }
 	@test -n "$(PERF_SUITE)" || { echo "PERF_SUITE must be full, smoke, or sensitivity"; exit 2; }
-	python3 tools/dirtygen_perf_report.py "$(LOG)" \
+	python3 tools/reporting/dirtygen_perf_report.py "$(LOG)" \
 		--suite "$(PERF_SUITE)" \
 		--schedule-id "$(or $(PERF_SCHEDULE),legacy)" --format table
 
@@ -917,7 +851,7 @@ perf-mc-report:
 	@test -n "$(LOG)" || { echo "usage: make perf-mc-report LOG=/path/to/console TRACE=/path/to/tracer ELF=/path/to/elf PERF_MC_HARTS=1|2|4 PERF_MC_WORKLOAD=private-strong|private-weak|same-pte|prefilled-same-pte PERF_MC_BASELINE=B0|B1|B2|B3"; exit 2; }
 	@test -n "$(TRACE)" || { echo "TRACE is required"; exit 2; }
 	@test -n "$(ELF)" || { echo "ELF is required"; exit 2; }
-	python3 tools/dirtygen_perf_mc_report.py "$(LOG)" \
+	python3 tools/reporting/dirtygen_perf_mc_report.py "$(LOG)" \
 		--hart-count "$(PERF_MC_HARTS)" --workload "$(PERF_MC_WORKLOAD)" \
 		--baseline "$(PERF_MC_BASELINE)" --tracer "$(TRACE)" --elf "$(ELF)"
 

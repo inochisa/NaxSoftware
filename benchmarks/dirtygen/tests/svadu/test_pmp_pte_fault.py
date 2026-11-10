@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from run_svadu_pmp_pte_fault import (  # noqa: E402
+from tools.isa.run_svadu_pmp_pte_fault import (  # noqa: E402
     EXPECTED_SPIKE, parse_symbols, run, validate_trace,
 )
 

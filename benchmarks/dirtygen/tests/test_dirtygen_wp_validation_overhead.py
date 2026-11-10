@@ -13,7 +13,7 @@ from unittest import mock
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import run_dirtygen_wp_validation_overhead as campaign
+from tools.campaigns import run_dirtygen_wp_validation_overhead as campaign
 
 
 def fake_artifacts() -> dict:

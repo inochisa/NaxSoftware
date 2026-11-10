@@ -7,7 +7,7 @@ import sys
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-from run_dirtygen_buffer_stress_phase4 import (  # noqa: E402
+from tools.campaigns.run_dirtygen_buffer_stress_phase4 import (  # noqa: E402
     LOADS, Selection, campaign_schedule, cpu_config, pair_document, write_json,
 )
 

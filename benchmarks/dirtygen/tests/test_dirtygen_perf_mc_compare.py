@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
-import dirtygen_perf_mc_compare as compare
-import dirtygen_perf_mc_report as mc
+from tools.analysis import dirtygen_perf_mc_compare as compare
+from tools.reporting import dirtygen_perf_mc_report as mc
 from test_dirtygen_perf_mc_report import EPOCH_START, EPOCH_END, trace_for, valid_report
 
 

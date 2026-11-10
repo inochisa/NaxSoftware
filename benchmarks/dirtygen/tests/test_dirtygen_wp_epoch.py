@@ -10,9 +10,9 @@ from unittest import mock
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import audit_dirtygen_wp_epoch as audit
-import dirtygen_wp_epoch_report as report
-import run_dirtygen_wp_epoch_gate as gate
+from tools.audits import audit_dirtygen_wp_epoch as audit
+from tools.reporting import dirtygen_wp_epoch_report as report
+from tools.campaigns import run_dirtygen_wp_epoch_gate as gate
 
 
 class StaticHelpersTest(unittest.TestCase):

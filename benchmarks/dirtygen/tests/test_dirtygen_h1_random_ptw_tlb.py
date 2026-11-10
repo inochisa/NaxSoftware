@@ -10,9 +10,9 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-import analyze_dirtygen_h1_random_ptw_tlb as compare
-import run_dirtygen_h1_random_gate as gate
-import run_dirtygen_h1_random_phase4 as phase4
+from tools.analysis import analyze_dirtygen_h1_random_ptw_tlb as compare
+from tools.campaigns import run_dirtygen_h1_random_gate as gate
+from tools.campaigns import run_dirtygen_h1_random_phase4 as phase4
 
 
 def sample(backend: str = "WP_DIRTY", repetition: int = 0) -> dict:

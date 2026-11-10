@@ -14,10 +14,10 @@ TOOLS = TESTS.parent / "tools"
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(TOOLS))
 
-import dirtygen_wp_epoch_compare as compare
-import dirtygen_wp_epoch_timing_report as timing
-import control_dirtygen_wp_epoch_campaign as control
-import run_dirtygen_wp_epoch_campaign as campaign
+from tools.analysis import dirtygen_wp_epoch_compare as compare
+from tools.reporting import dirtygen_wp_epoch_timing_report as timing
+from tools.campaigns import control_dirtygen_wp_epoch_campaign as control
+from tools.campaigns import run_dirtygen_wp_epoch_campaign as campaign
 from test_dirtygen_wp_epoch_timing import encode, v2_document
 
 

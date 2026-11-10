@@ -7,7 +7,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
-from dirtygen_buffer_mc_report import (  # noqa: E402
+from tools.reporting.dirtygen_buffer_mc_report import (  # noqa: E402
     CAPACITY, CASE, HART_COUNT, LOG_BASE, LOG_STRIDE, PTE_CLEAN, PTE_DIRTY,
     RUNS, TRACKED_GPA, BufferMcReport, ReportError, check_trace,
     expected_value, logger_control, parse_lines, sentinel,

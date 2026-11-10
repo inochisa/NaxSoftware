@@ -26,7 +26,7 @@ their exact HEADs), using the system toolchain:
 ```sh
 make -C ext/riscv-isa-sim/build -j16 MARCH=rv64gc MABI=lp64d RISCV_PATH=/usr RISCV_NAME=riscv64-elf
 make -C ext/rvls -B -j16
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/run_svadu_h2_observer.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_svadu_h2_observer.py \
   --output ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/svadu-h2-observer-local
 ```
 
@@ -58,7 +58,7 @@ rebuilt RVLS library. It saves the ELF, disassembly, console, raw trace,
 commands, hashes, and results in a new ignored directory, refusing overwrite:
 
 ```sh
-python3 ext/NaxSoftware/benchmarks/dirtygen/tools/run_svadu_pmp_pte_fault.py \
+python3 ext/NaxSoftware/benchmarks/dirtygen/tools/isa/run_svadu_pmp_pte_fault.py \
   --output ext/NaxSoftware/benchmarks/dirtygen/build/wp-dirty/svadu-pmp-pte-fault-local
 ```
 

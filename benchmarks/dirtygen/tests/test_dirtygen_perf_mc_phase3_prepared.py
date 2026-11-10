@@ -9,9 +9,9 @@ from unittest import mock
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
-import prepare_dirtygen_perf_mc_phase3 as prepared
-import run_dirtygen_perf_mc as leaf
-import run_dirtygen_perf_mc_phase3 as phase3
+from tools.campaigns import prepare_dirtygen_perf_mc_phase3 as prepared
+from tools.campaigns import run_dirtygen_perf_mc as leaf
+from tools.campaigns import run_dirtygen_perf_mc_phase3 as phase3
 
 
 class PreparedPhase3Test(unittest.TestCase):

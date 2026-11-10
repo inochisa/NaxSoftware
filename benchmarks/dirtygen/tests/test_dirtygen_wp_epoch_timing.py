@@ -13,11 +13,11 @@ TOOLS = TESTS.parent / "tools"
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(TOOLS))
 
-import dirtygen_wp_epoch_report as v1
-import dirtygen_wp_epoch_timing_report as v2
-import audit_dirtygen_wp_epoch_timing as audit
-import run_dirtygen_wp_epoch_phase8 as phase8
-from test_dirtygen_wp_epoch_phase4 import valid_document
+from tools.reporting import dirtygen_wp_epoch_report as v1
+from tools.reporting import dirtygen_wp_epoch_timing_report as v2
+from tools.audits import audit_dirtygen_wp_epoch_timing as audit
+from tools.campaigns import run_dirtygen_wp_epoch_phase8 as phase8
+from test_dirtygen_wp_single_oracle import valid_document
 from test_dirtygen_wp_mc_accounting import valid_same_pte_document
 
 

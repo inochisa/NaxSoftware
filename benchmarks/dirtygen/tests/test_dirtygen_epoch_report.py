@@ -7,7 +7,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
-import dirtygen_epoch_report as report
+from tools.reporting import dirtygen_epoch_report as report
 
 
 def single_sample(sample=0, backend="pte-scan-serial", pages=1):

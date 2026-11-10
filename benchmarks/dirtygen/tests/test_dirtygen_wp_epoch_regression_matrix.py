@@ -11,11 +11,11 @@ from tests.test_dirtygen_epoch_report import mc_document, trace_lines
 from tests.test_dirtygen_wp_epoch_compare import pair_item
 from tests.test_dirtygen_wp_epoch_timing import v2_document
 
-from tools import dirtygen_epoch_report as legacy
-from tools import dirtygen_wp_epoch_compare as compare
-from tools import dirtygen_wp_epoch_report as v1
-from tools import dirtygen_wp_epoch_timing_report as v2
-from tools import run_dirtygen_wp_epoch_campaign as campaign
+from tools.reporting import dirtygen_epoch_report as legacy
+from tools.analysis import dirtygen_wp_epoch_compare as compare
+from tools.reporting import dirtygen_wp_epoch_report as v1
+from tools.reporting import dirtygen_wp_epoch_timing_report as v2
+from tools.campaigns import run_dirtygen_wp_epoch_campaign as campaign
 
 
 def validate_single(document: dict) -> None:
