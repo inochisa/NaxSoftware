@@ -248,3 +248,12 @@ No buffer-full campaign, forced worst-case CAS experiment, Linux/KVM, FPGA, or
 other ISA-extension experiment was started. Phase 3 stops at the completed
 RVLS repair, directed gate, compatibility check, and 576-sample H2/H4
 architecture matrix (648 samples including H1 references).
+
+## Script-path provenance
+
+The reproduction commands above retain their historical script paths. Those
+paths are present at NaxSoftware commit
+`5df4ef5e4656ba0984bed96095380004f70dcb65`; purpose-based names start at
+`f769dece0cbf5a86331fa2952c635bb18f083023`. These commits locate scripts,
+not a new test run. The frozen audit SHA refers to this report before this note
+and remains verifiable from the `f769dec` Git tree.

@@ -109,3 +109,11 @@ matrices and deliberate record corruptions.
 - NaxSoftware headers, startup, page-table helpers, linker scripts, and make
   fragments;
 - RTL, RVLS, Spike, TestBench, and FPGA modifications.
+
+## Script-path provenance
+
+The script paths above are historical. They are present at NaxSoftware commit
+`5df4ef5e4656ba0984bed96095380004f70dcb65`; purpose-based names start at
+`f769dece0cbf5a86331fa2952c635bb18f083023`. These commits locate scripts,
+not a new test run. The frozen audit SHA refers to this report before this note
+and remains verifiable from the `f769dec` Git tree.

@@ -256,3 +256,12 @@ because architectural payload checks pass.
 Phase 2 stops here. No full performance resampling, forced worst-case CAS
 campaign, Linux/KVM run, or FPGA phase was started. RTL, Spike, RVLS, the
 SHDLT draft and top-level gitlinks were not changed by this phase.
+
+## Script-path provenance
+
+The reproduction commands above retain their historical script paths. Those
+paths are present at NaxSoftware commit
+`5df4ef5e4656ba0984bed96095380004f70dcb65`; purpose-based names start at
+`f769dece0cbf5a86331fa2952c635bb18f083023`. These commits locate scripts,
+not a new test run. The frozen audit SHA refers to this report before this note
+and remains verifiable from the `f769dec` Git tree.
