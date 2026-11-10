@@ -3,6 +3,8 @@ version: 1
 # Paths are relative to the root passed by each tool, unless absolute.
 # This file lists inputs only. Output names and directories belong to the CLI
 # or to the producing run's artifact contract.
+# build/ entries below name generated historical artifacts, not source fixtures.
+# Independent stage handoff examples and path rules: experiments/README.md.
 inputs:
   random.phase_root: build/wp-dirty/h1-random-burst-v1-20261010
   random.phase1: build/wp-dirty/h1-random-burst-v1-20261010/phase1-sequences

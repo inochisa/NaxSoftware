@@ -1,0 +1,5 @@
+version: 1
+inputs:
+  console: captures/second.log
+  reports: [results/wp.json, results/shdlt.json]
+  elf: 'programs/{backend}/test.elf'

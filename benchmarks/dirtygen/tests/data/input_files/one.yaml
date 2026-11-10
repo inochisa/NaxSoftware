@@ -1,0 +1,5 @@
+version: 1
+inputs:
+  console: raw/first.log
+  reports: [parsed/first.json]
+  elf: 'images/{backend}.elf'

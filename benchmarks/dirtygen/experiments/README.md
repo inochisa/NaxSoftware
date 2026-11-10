@@ -1,0 +1,38 @@
+# 独立阶段的数据接口
+
+`single.yaml`和`pair.yaml`是交接格式样例，不是可直接运行的已验证实验：输入ELF、完整CPU配置和运行目录必须由用户提供。阶段1只读取数据，不解释命令或执行任何阶段。执行器、独立解析和文件清单CLI将在后续阶段实现；旧runner尚不接受此格式。
+
+每个顶层节由对应工具单独选择，不隐式调用另一个节。也可将各节分别存为独立YAML文件。`tools.shared.input_files.read(path)`只读取mapping，不生成计划、不计算hash、不判断实验PASS。
+
+## 路径与身份
+
+- 用户调用时显式提供一个workspace根目录；数据中的cwd、输入、输出和manifest路径均相对此根目录，绝对路径原样使用。命令argv内的相对路径遵循该任务cwd，不做模板替换或shell展开。
+- YAML文件位置不改变路径解释；argv用参数数组，env只覆盖列出的环境变量。
+- task ID对应执行记录及解析source ID。block/group ID只是用户选择的名称，不触发E0/E1、backend或suite隐藏规则。
+- 原有`input-files.yaml`仍是文件别名表，路径继续相对现有调用者传入的root。它不承担执行计划职责；注释中的历史build路径均指既有生成产物。
+- 文件绑定在每个进程中首次读取后固定。编辑YAML后开始新调用，不在同一次运行中热更新参数。`load(path)`提供一次读取后的映射，旧path/template/paths调用共享该读取结果；数据类型在加载边界判定一次，取单路径/列表时仍保留类型错误提示。
+
+## 执行
+
+`execution.jobs`限制同时运行的group数。blocks依次执行，block内groups可并行，每组tasks按列表顺序串行。只支持这一层次，不支持任意DAG。任务数量从列表得到，不另存预期总数。
+
+任务提供id、argv、cwd、env、timeout_seconds和独立output目录。输出已存在则停止，不能自动覆盖；任务非零退出/超时后停止新发射，在途任务收尾。暂停只停止新发射，包括组内下一task。恢复方式由后续执行器阶段实现，不从历史目录猜测。
+
+每个任务写execution.json及console.log。execution.json仅记录：task_id、实际argv/cwd/env覆盖、started_at、ended_at、exit_code（无法取得则null）、timed_out、interrupted、console路径。不记录功能PASS、hash或解析结果。不能把退出0当作固件正确。
+
+## 解析
+
+`parsing.sources`显式列出execution_record、console、protocol、expected和output。protocol选择现有协议读取逻辑，不新建通用规则表达式；expected只含用户选择的身份和采样期望。样例使用现有ABI的1 warmup+5 measured，不能仅改YAML就宣称固件支持其他次数。
+
+解析一次产生既有标准report JSON，保留实际计时、错误字段和NOT_COLLECTED。实际命令失败、输出不完整或固件错误应报告来源并返回失败，不补行、不筛掉失败sample、不自动重跑。后续处理由人工决定。
+
+## 审计、比较与文件清单
+
+- audit列出实际ELF/trace、符号绑定和事件作用域；缺失trace不得按零事件处理。样例的scope名称说明选择范围，并不是阶段1已经实现的审计操作注册表。
+- comparison列出已解析source、配对键、两侧及所需指标。正式规则和统计仍是现有算法；任务表决定输入集合。先逐repetition计算，再聚合；不能静默覆盖重复键。summary/paired描述两种已有计算职责，不提供eval或自定义公式DSL。
+- files仅列出用户选择的文件及清单位置。生成和核验是用户分别调用的独立动作，不由执行/解析/统计自动触发。文件hash通过不代表实验正确。
+- 不要求重新解析历史console；历史标准结果由用户显式选择。历史报告、失败目录及原始数据不改写。
+
+## 当前验收边界
+
+两份样例可通过同一个YAML入口读取；测试用独立tests/data内容验证文件绑定和数据差异，不导入campaign、不执行样例命令。还未验证这些示意命令的硬件配置、实际运行或跨阶段CLI；这些不是阶段1的PASS声明。

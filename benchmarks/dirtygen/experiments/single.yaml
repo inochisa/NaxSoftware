@@ -1,0 +1,35 @@
+# Interface example, not an authorized simulation plan. Supply the named ELF first.
+execution:
+  jobs: 1
+  blocks:
+    - id: E0
+      groups:
+        - id: single
+          tasks:
+            - id: wp
+              argv: [mill, --no-server, 'Test[].runMain', vexiiriscv.tester.TestBench, --load-elf, inputs/wp.elf]
+              cwd: .
+              env: {RISCV_PATH: /usr, RISCV_NAME: riscv64-elf}
+              timeout_seconds: 7200
+              output: output/wp
+parsing:
+  sources:
+    - id: wp
+      execution_record: output/wp/execution.json
+      console: output/wp/console.log
+      protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+      expected: {backend: WP_DIRTY, warmup: 1, measured: 5}
+      output: output/wp/report.json
+audit:
+  inputs:
+    - id: wp
+      elf: inputs/wp.elf
+      symbols: {store: dirtygen_perf_guest_unique_store}
+      scope: guest-store
+comparison:
+  sources: [output/wp/report.json]
+  operation: summary
+  metrics: [workload_cycles, pause_cycles, epoch_cycles]
+files:
+  inputs: [inputs/wp.elf, output/wp/report.json]
+  manifest: output/files.json
