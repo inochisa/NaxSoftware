@@ -1,0 +1,7 @@
+# Optional generated artifacts, built separately by the user. No implicit build.
+# Paths resolve relative to this manifest, not a default build directory.
+log_word_executable: /path/to/generated/log-word
+poll_cases:
+  - {elf: /path/to/generated/good.elf, error: null}
+  - {elf: /path/to/generated/BAD_POLL.elf, error: 'reload.*acquire'}
+  - {elf: /path/to/generated/BAD_ACQUIRE.elf, error: 'reload.*acquire'}

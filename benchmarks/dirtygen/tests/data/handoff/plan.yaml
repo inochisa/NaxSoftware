@@ -1,0 +1,92 @@
+execution:
+  jobs: 1
+  blocks:
+  - id: block
+    groups:
+    - id: pair
+      tasks:
+      - id: wp
+        argv:
+        - python3
+        - emit.py
+        - wp.txt
+        cwd: .
+        env: {}
+        timeout_seconds: 5
+        output: wp
+      - id: shdlt
+        argv:
+        - python3
+        - emit.py
+        - shdlt.txt
+        cwd: .
+        env: {}
+        timeout_seconds: 5
+        output: shdlt
+parsing:
+  sources:
+  - id: wp
+    execution_record: wp/execution.json
+    console: wp/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: wp-dirty
+      workload: repeat
+      value: 8
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: wp.json
+  - id: shdlt
+    execution_record: shdlt/execution.json
+    console: shdlt/console.log
+    protocol: SHDLT_DIRTYGEN_WP_EPOCH_MEASUREMENT_V1
+    expected:
+      backend: shdlt
+      workload: repeat
+      value: 8
+      hart_count: 1
+      warmup: 1
+      measured: 5
+    output: shdlt.json
+comparison:
+  sources:
+  - id: wp
+    report: wp.json
+    samples_path:
+    - samples
+    repetitions:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+  - id: shdlt
+    report: shdlt.json
+    samples_path:
+    - samples
+    repetitions:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+  pairs:
+  - id: pair
+    wp: wp
+    shdlt: shdlt
+    equal_fields:
+    - canonical_bitmap0
+    - canonical_bitmap1
+    - canonical_dirty_pages
+    - pte_errors
+    - data_errors
+    - rearm_pages
+    - hfence_acks
+    - reset_acks
+files:
+  inputs:
+  - wp.json
+  - shdlt.json
+  - comparison/comparison.json
+  manifest: hashes.json

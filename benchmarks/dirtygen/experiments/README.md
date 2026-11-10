@@ -205,3 +205,19 @@ python3 -m tools.analysis.perf_compare --inputs tests/data/analysis/perf.yaml \
 Each comparator returns numerical analysis, not campaign certification. Parser,
 trace audit and integrity checks remain separate user-invoked stages. Invalid
 selection or missing data fails before output creation; no rerun is started.
+
+## Offline acceptance
+
+`make test-offline` runs all current Python tests, including the Svadu subdirectory.
+Executor tests launch only small synthetic Python processes. The handoff fixture
+`tests/data/handoff/plan.yaml` exercises explicit executor → parser → comparison
+calls in a test; no production script orchestrates those stages. Trace auditing
+and file hashing are called separately, with forbidden-call checks at boundaries.
+
+Tests do not search ignored build directories for an ELF. Two optional ISA
+integration cases are `NOT_RUN`/skipped by default. To run them, explicitly set
+`DIRTYGEN_ISA_TEST_INPUTS` to a YAML manifest modelled on
+`tests/data/isa-artifacts.example.yaml`. Its executable and ELFs are **generated
+artifacts** supplied by the user; paths are relative to that manifest. Tests never
+compile or download missing artifacts. The host executable must be trusted.
+These optional cases are not part of the pure-Python acceptance claim.

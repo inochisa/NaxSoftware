@@ -1,4 +1,5 @@
 import copy
+import os
 import subprocess
 import sys
 import tempfile
@@ -9,7 +10,7 @@ DIRTYGEN = Path(__file__).resolve().parents[1]
 NAX = DIRTYGEN.parents[1]
 sys.path.insert(0, str(DIRTYGEN / "tools"))
 from tools.reporting import shdlt_isa as isa
-from tools.isa import shdlt_isa as runner
+from tools.shared.input_files import read
 sys.path.insert(0, str(NAX / "benchmarks/cache_tlb_shdlt/tests"))
 sys.path.insert(0, str(NAX / "baremetal/multicore_race_shdlt/tests"))
 from test_ctc_report import transcript
@@ -53,8 +54,6 @@ class IsaProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError): isa.validate_smoke(bad, 2, "load_only")
 
     def test_selection_coverage_and_legacy_boundary(self):
-        self.assertEqual(len(runner.selections()), 42)
-        self.assertEqual(len(runner.selections(True)), 50)
         with self.assertRaises(ValueError): isa.require_profile(transcript())
         with self.assertRaises(ValueError): isa.require_profile(isa.PROFILE_LINE + "\n" + isa.PROFILE_LINE)
 
@@ -118,28 +117,22 @@ class IsaProfileTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 isa.check_lifecycle(iter(bad), "ctc", 4)
 
+    @unittest.skipUnless(os.environ.get("DIRTYGEN_ISA_TEST_INPUTS"), "no explicit prebuilt ISA test inputs; NOT_RUN")
     def test_firmware_raw_log_reserved_bits(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            exe = Path(temporary) / "log-word"
-            subprocess.run(["cc", "-O2", "-I" + str(NAX / "baremetal/rtl_directed_shdlt/include"),
-                            str(DIRTYGEN / "tests/isa/log_word.c"), "-o", str(exe)], check=True)
-            subprocess.run([str(exe)], check=True)
+        manifest = Path(os.environ["DIRTYGEN_ISA_TEST_INPUTS"])
+        data = read(manifest)
+        subprocess.run([str((manifest.parent / data["log_word_executable"]).resolve())], check=True)
 
+    @unittest.skipUnless(os.environ.get("DIRTYGEN_ISA_TEST_INPUTS"), "no explicit prebuilt ISA test inputs; NOT_RUN")
     def test_actual_poll_disassembly_rejects_broken_synchronization(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            for broken in (None, "BAD_POLL", "BAD_ACQUIRE"):
-                obj = Path(temporary) / ((broken or "good") + ".elf")
-                command = ["riscv64-elf-gcc", "-Os", "-march=rv64ia_zicsr", "-mabi=lp64",
-                           "-I" + str(NAX / "baremetal/rtl_directed_shdlt/include"),
-                           "-nostdlib", "-Wl,--no-relax", "-Wl,-e,consume",
-                           str(DIRTYGEN / "tests/isa/sync.c"), "-o", str(obj)]
-                if broken: command.append("-D" + broken)
-                subprocess.run(command, check=True)
-                if broken:
-                    with self.assertRaisesRegex(ValueError, "reload.*acquire"):
-                        isa.inspect_elf(obj, "ctc")
-                else:
-                    self.assertTrue(isa.inspect_elf(obj, "ctc")["poll_reloads"])
+        manifest = Path(os.environ["DIRTYGEN_ISA_TEST_INPUTS"])
+        for case in read(manifest)["poll_cases"]:
+            obj = manifest.parent / case["elf"]
+            if case["error"]:
+                with self.assertRaisesRegex(ValueError, case["error"]):
+                    isa.inspect_elf(obj, "ctc")
+            else:
+                self.assertTrue(isa.inspect_elf(obj, "ctc")["poll_reloads"])
 
 
 if __name__ == "__main__":

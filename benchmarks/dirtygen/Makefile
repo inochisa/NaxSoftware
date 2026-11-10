@@ -726,6 +726,11 @@ test-h1-random-tools:
 test-epoch-tools:
 	python3 -m unittest -v tests.test_epoch_report
 
+.PHONY: test-offline
+test-offline:
+	python3 -m unittest discover -s tests -t . -p 'test_*.py'
+	python3 -m unittest tests.svadu.test_pmp_pte_fault tests.svadu.test_shared_pte_observer
+
 build/epoch-host-test/dirtygen_epoch_common_test: \
 		src/dirtygen_epoch.c tests/dirtygen_epoch_common_test.c \
 		include/dirtygen_epoch.h
