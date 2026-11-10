@@ -4,7 +4,7 @@
     ["two", "captures/second.log", ["results/wp.json", "results/shdlt.json"], "programs/wp/test.elf"]
   ],
   "plans": [
-    ["single", ["wp"], 1, 7200, 5],
-    ["pair", ["shdlt", "wp"], 2, 10800, 5]
+    ["single", ["wp"], 7200, 5],
+    ["pair", ["shdlt", "wp"], 10800, 5]
   ]
 }

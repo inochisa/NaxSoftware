@@ -1,10 +1,9 @@
 paths_file: ../paths.yaml
 execution:
-  jobs: 1
   blocks:
   - id: build
     groups:
-    - id: serial
+    - id: build-single-h1-unique-1-wp-dirty
       tasks:
       - id: build-single-h1-unique-1-wp-dirty
         argv:
@@ -26,6 +25,8 @@ execution:
           MAKEFLAGS: -j4
         timeout_seconds: 3600
         output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-1-wp-dirty
+    - id: build-single-h1-unique-1-shdlt
+      tasks:
       - id: build-single-h1-unique-1-shdlt
         argv:
         - make
@@ -43,6 +44,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-1-shdlt
+    - id: build-single-h1-unique-128-wp-dirty
+      tasks:
       - id: build-single-h1-unique-128-wp-dirty
         argv:
         - make
@@ -60,6 +63,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/rearm-optimized-gate/build-logs/single-h1-unique-128-wp-dirty
+    - id: build-single-h1-unique-128-shdlt
+      tasks:
       - id: build-single-h1-unique-128-shdlt
         argv:
         - make

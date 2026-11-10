@@ -40,7 +40,7 @@ YAML 是输入数据，不能直接作为 shell 脚本执行；所有工具通�
 
 ```bash
 mkdir -p "$RUN_ROOT"
-printf '{"jobs":1}\n' > "$RUN_ROOT/control.json"
+printf '{"jobs":3}\n' > "$RUN_ROOT/control.json"
 python3 -m tools.campaigns.execute --plan "$PLAN_DIR/build.yaml" \
   --root "$WORKSPACE" --output "$RUN_ROOT/build-state" --control "$RUN_ROOT/control.json"
 ```
@@ -62,7 +62,7 @@ printf '{"jobs":0}\n' > "$RUN_ROOT/control.next"
 mv "$RUN_ROOT/control.next" "$RUN_ROOT/control.json"
 ```
 
-确认 paused 后才能退出维护。恢复时将 jobs 原子改回 1，使用同一条执行命令追加
+确认 paused 后才能退出维护。恢复时将 jobs 原子改回 3（或1/2以降低并发），使用同一条执行命令追加
 `--resume`。恢复构建则对应 `build.yaml` 和 `build-state`。
 failed/running 状态不能冒充正常暂停恢复；运行异常需要人工处理。
 暂停期间不要修改计划、路径配置或移动已有运行目录：恢复会核对原输入和绝对路径。
@@ -78,6 +78,16 @@ python3 -m tools.audits.files generate --inputs "$PLAN_DIR/result-files.yaml" --
 路径修改只作用于新运行；不会重写历史 manifest/哈希。生成的完整性清单记录当时
 解析后的实际文件路径。历史产物迁移和已暂停运行迁移不由这次路径绑定自动处理。
 本次路径检查不代表全部矩阵已通过硬件验证。
+
+构建计划每个ELF独立一组；同时构建多少个ELF只由control.json决定，每次make内部为-j4。
+仿真同时运行多少个组也只由control.json决定，组内backend/mode顺序以及block barrier不变。
+控制文件jobs表示同时运行的组数，不是把每组内部的依赖任务并行启动。
+jobs=0暂停；正整数控制实际发射量，没有计划中的1或3上限，--control为必填参数。
+运行中调高会增加发射，调低会等待在途组收尾，不杀已有进程。
+make -j4和Verilator两线程是单任务内部并行参数，不是额外的任务发射限制。
+不要在已经暂停的旧运行中修改计划后续跑。
+若此前因jobs超限而在任何任务启动前失败，保留failed状态目录，改用新的
+`--output "$RUN_ROOT/build-state-retry1"`启动，不使用`--resume`。
 
 每次切换`FAMILY`时重设`PLAN_DIR`、`RUN_ROOT`、`PARSE_INPUTS`，不要沿用上一族的状态。
 所有目录中的ELF、console、trace、parsed report、comparison和hash清单均为生成产物。

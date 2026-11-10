@@ -13,8 +13,17 @@ class PlanDocumentationTest(unittest.TestCase):
         for entry in read(base / "catalog.yaml")["plans"]:
             directory = Path(entry["plan_dir"])
             with self.subTest(family=entry["name"]):
-                builds = tasks(read(directory / "build.yaml")["execution"])
-                runs = tasks(read(directory / "execution.yaml")["execution"])
+                build_plan = read(directory / "build.yaml")["execution"]
+                run_plan = read(directory / "execution.yaml")["execution"]
+                builds = tasks(build_plan)
+                runs = tasks(run_plan)
+                self.assertNotIn("jobs", build_plan)
+                self.assertNotIn("jobs", run_plan)
+                for block in build_plan["blocks"]:
+                    for group in block["groups"]:
+                        self.assertEqual(len(group["tasks"]), 1)
+                outputs = [task["output"] for task in builds]
+                self.assertEqual(len(outputs), len(set(outputs)))
                 self.assertEqual(len(builds), entry["builds"])
                 self.assertEqual(len(runs), entry["processes"])
                 text = (directory / "README.md").read_text()

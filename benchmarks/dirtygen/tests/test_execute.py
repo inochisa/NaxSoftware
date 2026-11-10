@@ -27,11 +27,14 @@ class ExecuteTest(unittest.TestCase):
         shutil.copyfile(self.fixtures / "task.py", self.root / "task.py")
         shutil.copyfile(self.fixtures / "controlled.py", self.root / "controlled.py")
         self.output = self.root / "state"
+        self.control = self.root / "control.json"
+        self.control.write_text('{"jobs": 2}')
 
     def plan(self, name="serial"):
         return read(self.fixtures / f"{name}.yaml")["execution"]
 
     def run_plan(self, plan, **kwargs):
+        kwargs.setdefault("control", self.control)
         return execute.execute(plan, self.root, self.output, **kwargs)
 
     def test_serial_command_environment_and_records(self):
@@ -119,7 +122,7 @@ class ExecuteTest(unittest.TestCase):
         state = self.run_plan(plan, control=control)
         self.assertEqual(state["status"], "paused")
         changed = self.plan()
-        changed["jobs"] = 2
+        changed["blocks"][0]["groups"][0]["tasks"][0]["timeout_seconds"] += 1
         with self.assertRaises(ValueError):
             self.run_plan(changed, resume=True)
         state["status"] = "running"
@@ -133,6 +136,43 @@ class ExecuteTest(unittest.TestCase):
         state = self.run_plan(self.plan(), control=control)
         self.assertEqual(state["status"], "failed")
         self.assertFalse(state["tasks"])
+
+    def test_plan_cannot_set_concurrency(self):
+        plan = self.plan()
+        plan["jobs"] = 1
+        with self.assertRaisesRegex(ValueError, "only by --control"):
+            self.run_plan(plan)
+        self.assertFalse(self.output.exists())
+
+    def test_raising_control_launches_three_groups_without_plan_limit(self):
+        plan = self.plan("parallel")
+        groups = plan["blocks"][0]["groups"]
+        groups[0]["tasks"] = groups[0]["tasks"][:1]
+        groups.append(plan["blocks"][1]["groups"][0])
+        plan["blocks"] = plan["blocks"][:1]
+        execute.write_record(self.control, {"jobs": 1})
+        keys = [group["tasks"][0]["id"] for group in groups]
+        for group in groups:
+            task = group["tasks"][0]
+            task["argv"] = [sys.executable, "controlled.py",
+                            str(self.root / f"{task['id']}.ready"),
+                            str(self.root / f"{task['id']}.release")]
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(self.run_plan, plan)
+            try:
+                deadline = time.monotonic() + 5
+                while not (self.root / f"{keys[0]}.ready").exists():
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(0.01)
+                self.assertFalse((self.root / f"{keys[1]}.ready").exists())
+                execute.write_record(self.control, {"jobs": 3})
+                while not all((self.root / f"{key}.ready").exists() for key in keys):
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(0.01)
+            finally:
+                for key in keys:
+                    (self.root / f"{key}.release").touch()
+            self.assertEqual(future.result(timeout=5)["status"], "completed")
 
     def test_overlap_rejected_before_launch(self):
         plan = self.plan()
@@ -168,9 +208,12 @@ class ExecuteTest(unittest.TestCase):
                     str(ready), str(release)]
                 plan_path = root / "plan.json"
                 plan_path.write_text(json.dumps({"execution": plan}))
+                control = root / "control.json"
+                control.write_text('{"jobs": 2}')
                 process = subprocess.Popen([
                     sys.executable, "-m", "tools.campaigns.execute", "--plan", str(plan_path),
-                    "--root", str(root), "--output", str(root / "state")],
+                    "--root", str(root), "--output", str(root / "state"),
+                    "--control", str(control)],
                     cwd=self.fixtures.parents[2], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 try:
                     deadline = time.monotonic() + 5

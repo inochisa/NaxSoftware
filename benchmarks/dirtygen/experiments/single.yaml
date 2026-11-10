@@ -1,6 +1,5 @@
 # Interface example, not an authorized simulation plan. Supply the named ELF first.
 execution:
-  jobs: 1
   blocks:
     - id: E0
       groups:

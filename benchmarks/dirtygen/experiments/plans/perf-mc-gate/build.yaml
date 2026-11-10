@@ -1,10 +1,9 @@
 paths_file: ../paths.yaml
 execution:
-  jobs: 1
   blocks:
   - id: build
     groups:
-    - id: serial
+    - id: build-h1-private-strong-b2
       tasks:
       - id: build-h1-private-strong-b2
         argv:
@@ -25,6 +24,8 @@ execution:
           MAKEFLAGS: -j4
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h1-private-strong-b2
+    - id: build-h1-private-strong-b3
+      tasks:
       - id: build-h1-private-strong-b3
         argv:
         - make
@@ -41,6 +42,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h1-private-strong-b3
+    - id: build-h1-private-weak-b2
+      tasks:
       - id: build-h1-private-weak-b2
         argv:
         - make
@@ -57,6 +60,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h1-private-weak-b2
+    - id: build-h1-private-weak-b3
+      tasks:
       - id: build-h1-private-weak-b3
         argv:
         - make
@@ -73,6 +78,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h1-private-weak-b3
+    - id: build-h1-same-pte-b2
+      tasks:
       - id: build-h1-same-pte-b2
         argv:
         - make
@@ -89,6 +96,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h1-same-pte-b2
+    - id: build-h1-same-pte-b3
+      tasks:
       - id: build-h1-same-pte-b3
         argv:
         - make
@@ -105,6 +114,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h1-same-pte-b3
+    - id: build-h2-private-strong-b2
+      tasks:
       - id: build-h2-private-strong-b2
         argv:
         - make
@@ -121,6 +132,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h2-private-strong-b2
+    - id: build-h2-private-strong-b3
+      tasks:
       - id: build-h2-private-strong-b3
         argv:
         - make
@@ -137,6 +150,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h2-private-strong-b3
+    - id: build-h2-private-weak-b2
+      tasks:
       - id: build-h2-private-weak-b2
         argv:
         - make
@@ -153,6 +168,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h2-private-weak-b2
+    - id: build-h2-private-weak-b3
+      tasks:
       - id: build-h2-private-weak-b3
         argv:
         - make
@@ -169,6 +186,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h2-private-weak-b3
+    - id: build-h2-same-pte-b2
+      tasks:
       - id: build-h2-same-pte-b2
         argv:
         - make
@@ -185,6 +204,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h2-same-pte-b2
+    - id: build-h2-same-pte-b3
+      tasks:
       - id: build-h2-same-pte-b3
         argv:
         - make
@@ -201,6 +222,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h2-same-pte-b3
+    - id: build-h4-private-strong-b2
+      tasks:
       - id: build-h4-private-strong-b2
         argv:
         - make
@@ -217,6 +240,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h4-private-strong-b2
+    - id: build-h4-private-strong-b3
+      tasks:
       - id: build-h4-private-strong-b3
         argv:
         - make
@@ -233,6 +258,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h4-private-strong-b3
+    - id: build-h4-private-weak-b2
+      tasks:
       - id: build-h4-private-weak-b2
         argv:
         - make
@@ -249,6 +276,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h4-private-weak-b2
+    - id: build-h4-private-weak-b3
+      tasks:
       - id: build-h4-private-weak-b3
         argv:
         - make
@@ -265,6 +294,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h4-private-weak-b3
+    - id: build-h4-same-pte-b2
+      tasks:
       - id: build-h4-same-pte-b2
         argv:
         - make
@@ -281,6 +312,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/perf-mc-gate/build-logs/h4-same-pte-b2
+    - id: build-h4-same-pte-b3
+      tasks:
       - id: build-h4-same-pte-b3
         argv:
         - make

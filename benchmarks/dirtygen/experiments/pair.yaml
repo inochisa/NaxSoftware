@@ -1,6 +1,5 @@
 # Independent interface example. Commands/paths are user-editable, not suite names.
 execution:
-  jobs: 2
   blocks:
     - id: E1
       groups:

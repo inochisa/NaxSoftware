@@ -18,7 +18,7 @@ class PlanPathsTest(unittest.TestCase):
             (old / "paths.yaml").write_text(
                 "paths:\n  workspace: .\n  runs: ${workspace}/output\n")
             (old / "plan.yaml").write_text(
-                "paths_file: paths.yaml\nexecution:\n  jobs: 1\n  blocks:\n"
+                "paths_file: paths.yaml\nexecution:\n  blocks:\n"
                 "  - id: block\n    groups:\n    - id: pair\n      tasks:\n"
                 "      - id: noop\n        argv: [/bin/pwd]\n"
                 "        cwd: ${workspace}\n        env: {DEST: '${runs}'}\n"
@@ -34,7 +34,9 @@ class PlanPathsTest(unittest.TestCase):
                 task = tasks(plan)[0]
                 self.assertEqual(task["cwd"], str(moved))
                 self.assertEqual(task["env"]["DEST"], str(moved / "another-output"))
-                state = execute(plan, moved, moved / "state")
+                control = moved / "control.json"
+                control.write_text('{"jobs": 1}')
+                state = execute(plan, moved, moved / "state", control=control)
                 self.assertEqual(state["status"], "completed")
                 self.assertTrue((moved / "another-output/task/execution.json").is_file())
                 self.assertFalse((moved / "output").exists())

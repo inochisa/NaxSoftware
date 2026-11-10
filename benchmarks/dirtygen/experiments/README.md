@@ -16,7 +16,7 @@
 
 ## 执行
 
-`execution.jobs`限制同时运行的group数。blocks依次执行，block内groups可并行，每组tasks按列表顺序串行。只支持这一层次，不支持任意DAG。任务数量从列表得到，不另存预期总数。
+`control.json`的`jobs`是唯一的group并发控制；计划中不得设置`execution.jobs`。blocks依次执行，block内groups可并行，每组tasks按列表顺序串行。只支持这一层次，不支持任意DAG。任务数量从列表得到，不另存预期总数。
 
 任务提供id、argv、cwd、env、timeout_seconds和独立output目录。输出已存在则停止，不能自动覆盖；任务非零退出/超时后停止新发射，在途任务收尾。暂停只停止新发射，包括组内下一task。恢复使用下述显式resume，不从历史目录猜测。
 
@@ -59,12 +59,12 @@ python3 -m tools.audits.files verify --manifest /path/to/workspace/output/files.
 ## 独立执行入口（阶段3）
 
 ```sh
-python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/workspace --output /path/to/run-state
+python3 -m tools.campaigns.execute --plan /path/to/user.yaml --root /path/to/workspace --output /path/to/run-state --control /path/to/control.json
 ```
 
 只读取execution节，原样启动argv，不经过shell。output是执行记录目录，不是任务输出根目录；每个task.output仍依据root解释。为避免覆盖，记录目录和各任务输出目录不得相同或互相嵌套，且首次执行必须不存在。父目录可自动建立。用户负责在命令/env中提供需要的Mill/Spinal独立工作区，执行器不隐式复制缓存。
 
-可用`--control /path/to/control.json`读取`{"jobs": 2}`动态并发上限，范围0到计划jobs。设为0或发送SIGINT/SIGTERM后不再发射（包括组内后续子任务），等待在途任务完成后退出。恢复须由用户将control恢复正数并显式加入`--resume`，仅接受paused、相同计划/root、各组已完成前缀及一致执行记录；running/failed/completed拒绝恢复。执行记录只证明命令运行事实，不是源码/文件完整性证据。
+必须传入`--control /path/to/control.json`，例如`{"jobs": 3}`。jobs允许任意非负整数，没有计划侧并发上限；实际发射量不超过剩余可运行group数。执行中调高会发射更多组，调低不杀在途组，等已有组收尾后再按新额度发射。设为0或发送SIGINT/SIGTERM后不再发射（包括组内后续子任务），等待在途任务完成后退出。恢复须由用户将control恢复正数并显式加入`--resume`，仅接受paused、相同计划/root、各组已完成前缀及一致执行记录；running/failed/completed拒绝恢复。执行记录只证明命令运行事实，不是源码/文件完整性证据。
 
 任务超时会终止其进程组并记录失败，不重试；其他在途任务自然结束。非零退出、启动失败或control损坏同样停止新发射。completed只表示全部任务退出0，paused表示尚有任务未发射，failed表示执行失败。不存在功能PASS、自动trace、parser调用或hash计算。
 

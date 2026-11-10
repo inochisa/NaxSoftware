@@ -26,11 +26,11 @@ class InputFilesTest(unittest.TestCase):
 
     def test_stage_examples_are_only_read(self):
         examples = Path(__file__).resolve().parents[1] / "experiments"
-        for name, ids, jobs, timeout, measured in self.expected["plans"]:
+        for name, ids, timeout, measured in self.expected["plans"]:
             document = input_files.read(examples / f"{name}.yaml")
             tasks = document["execution"]["blocks"][0]["groups"][0]["tasks"]
             self.assertEqual([task["id"] for task in tasks], ids)
-            self.assertEqual(document["execution"]["jobs"], jobs)
+            self.assertNotIn("jobs", document["execution"])
             self.assertEqual(tasks[0]["timeout_seconds"], timeout)
             self.assertEqual([s["id"] for s in document["parsing"]["sources"]], ids)
             self.assertEqual(document["parsing"]["sources"][0]["expected"]["measured"], measured)

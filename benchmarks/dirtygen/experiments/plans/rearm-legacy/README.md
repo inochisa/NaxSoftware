@@ -4,7 +4,7 @@ WP/SHDLT legacy measurement，E0/E1 architecture性能采样。
 
 - 构建ELF：8；仿真进程：16。
 - 前置人工完成：wp-epoch-gate。
-- 默认单路发射、Verilator两线程、单项21600秒host timeout；无wave。
+- 组并发仅由control.json的jobs控制（示例为3）；构建每组1个ELF、每次make -j4；仿真配对内部串行、Verilator两线程、单项21600秒host timeout；无wave。
 - 状态：仅离线检查，未运行此新计划，不是硬件PASS。
 
 先按[父目录说明](../README.md)进入 dirtygen 目录并初始化 `WORKSPACE`、`PLANS`、`RUNS`，然后选择：

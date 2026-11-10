@@ -1,10 +1,9 @@
 paths_file: ../paths.yaml
 execution:
-  jobs: 1
   blocks:
   - id: build
     groups:
-    - id: serial
+    - id: build-single-h1-unique-128-wp-dirty
       tasks:
       - id: build-single-h1-unique-128-wp-dirty
         argv:
@@ -26,6 +25,8 @@ execution:
           MAKEFLAGS: -j4
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/single-h1-unique-128-wp-dirty
+    - id: build-single-h1-unique-128-shdlt
+      tasks:
       - id: build-single-h1-unique-128-shdlt
         argv:
         - make
@@ -43,6 +44,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/single-h1-unique-128-shdlt
+    - id: build-single-h1-repeat-4096-wp-dirty
+      tasks:
       - id: build-single-h1-repeat-4096-wp-dirty
         argv:
         - make
@@ -60,6 +63,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/single-h1-repeat-4096-wp-dirty
+    - id: build-single-h1-repeat-4096-shdlt
+      tasks:
       - id: build-single-h1-repeat-4096-shdlt
         argv:
         - make
@@ -77,6 +82,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/single-h1-repeat-4096-shdlt
+    - id: build-mc-h2-private-weak-0-wp-dirty
+      tasks:
       - id: build-mc-h2-private-weak-0-wp-dirty
         argv:
         - make
@@ -93,6 +100,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h2-private-weak-0-wp-dirty
+    - id: build-mc-h2-private-weak-0-shdlt
+      tasks:
       - id: build-mc-h2-private-weak-0-shdlt
         argv:
         - make
@@ -109,6 +118,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h2-private-weak-0-shdlt
+    - id: build-mc-h4-private-weak-0-wp-dirty
+      tasks:
       - id: build-mc-h4-private-weak-0-wp-dirty
         argv:
         - make
@@ -125,6 +136,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h4-private-weak-0-wp-dirty
+    - id: build-mc-h4-private-weak-0-shdlt
+      tasks:
       - id: build-mc-h4-private-weak-0-shdlt
         argv:
         - make
@@ -141,6 +154,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h4-private-weak-0-shdlt
+    - id: build-mc-h2-same-pte-0-wp-dirty
+      tasks:
       - id: build-mc-h2-same-pte-0-wp-dirty
         argv:
         - make
@@ -157,6 +172,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h2-same-pte-0-wp-dirty
+    - id: build-mc-h2-same-pte-0-shdlt
+      tasks:
       - id: build-mc-h2-same-pte-0-shdlt
         argv:
         - make
@@ -173,6 +190,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h2-same-pte-0-shdlt
+    - id: build-mc-h4-same-pte-0-wp-dirty
+      tasks:
       - id: build-mc-h4-same-pte-0-wp-dirty
         argv:
         - make
@@ -189,6 +208,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/wp-epoch-gate/build-logs/mc-h4-same-pte-0-wp-dirty
+    - id: build-mc-h4-same-pte-0-shdlt
+      tasks:
       - id: build-mc-h4-same-pte-0-shdlt
         argv:
         - make

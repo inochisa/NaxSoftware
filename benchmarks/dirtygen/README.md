@@ -227,11 +227,12 @@ See [experiments/README.md](experiments/README.md) for the data contract.
 After explicit YAML path binding, the executor runs each task's argv, cwd and environment, records
 console and exit status, and does not choose a suite or interpret results.
 Commands run serially within a group; groups may run concurrently up to
-`jobs`; blocks have a global barrier. Supply independent build/output
+the required control file's `jobs`; blocks have a global barrier. Supply independent build/output
 workspaces and simulator names in the command data when running concurrently.
 
-Optional control JSON is `{"jobs": N}`, with N between zero and the plan
-limit. Zero, SIGINT or SIGTERM stops new tasks and drains those already running.
+Required control JSON is `{"jobs": N}`, with any nonnegative integer N.
+It is the only group-concurrency setting; plans must not define `execution.jobs`.
+Zero, SIGINT or SIGTERM stops new tasks and drains those already running.
 A paused run can be continued with the same plan and `--resume`.
 Nonzero exits and timeouts stop new work; failed/running records cannot resume.
 There is no automatic retry, diagnostic replay, parsing, hash scan or PASS

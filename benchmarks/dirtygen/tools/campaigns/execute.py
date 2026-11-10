@@ -32,8 +32,8 @@ def tasks(plan):
 
 
 def validate(plan, root, output):
-    if type(plan["jobs"]) is not int or plan["jobs"] < 1:
-        raise ValueError("jobs must be positive")
+    if "jobs" in plan:
+        raise ValueError("remove execution.jobs; concurrency is controlled only by --control")
     ids, directories = set(), [output.resolve()]
     for task in tasks(plan):
         if not isinstance(task["id"], str) or not task["id"] or task["id"] in ids:
@@ -58,7 +58,7 @@ def validate(plan, root, output):
         raise ValueError("plan has no tasks")
 
 
-def execute(plan, root, output, *, resume=False, control=None):
+def execute(plan, root, output, *, control, resume=False):
     root, output = root.resolve(), output.resolve()
     validate(plan, root, output)
     all_tasks = tasks(plan)
@@ -99,9 +99,9 @@ def execute(plan, root, output, *, resume=False, control=None):
 
     def limit():
         try:
-            desired = plan["jobs"] if control is None else read(control)["jobs"]
-            if type(desired) is not int or not 0 <= desired <= plan["jobs"]:
-                raise ValueError("control jobs outside plan limit")
+            desired = read(control)["jobs"]
+            if type(desired) is not int or desired < 0:
+                raise ValueError("control jobs must be a nonnegative integer")
         except Exception:
             stop.set()
             raise
@@ -173,7 +173,9 @@ def execute(plan, root, output, *, resume=False, control=None):
         for block in plan["blocks"]:
             if stop.is_set():
                 break
-            run_dynamic_batch(block["groups"], plan["jobs"], stop, run_group,
+            if not block["groups"]:
+                continue
+            run_dynamic_batch(block["groups"], len(block["groups"]), stop, run_group,
                               limit, failed, poll_seconds=0.05)
     except Exception as error:
         failed(None, error)
@@ -192,7 +194,7 @@ def main(argv=None):
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--control", type=Path)
+    parser.add_argument("--control", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
     try:

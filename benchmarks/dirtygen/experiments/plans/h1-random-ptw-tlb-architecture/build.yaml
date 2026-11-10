@@ -1,10 +1,9 @@
 paths_file: ../paths.yaml
 execution:
-  jobs: 1
   blocks:
   - id: build
     groups:
-    - id: serial
+    - id: build-uniform_random-ws2-wp-dirty
       tasks:
       - id: build-uniform_random-ws2-wp-dirty
         argv:
@@ -26,6 +25,8 @@ execution:
           MAKEFLAGS: -j4
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/uniform_random-ws2-wp-dirty
+    - id: build-uniform_random-ws2-shdlt
+      tasks:
       - id: build-uniform_random-ws2-shdlt
         argv:
         - make
@@ -43,6 +44,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/uniform_random-ws2-shdlt
+    - id: build-uniform_random-ws17-wp-dirty
+      tasks:
       - id: build-uniform_random-ws17-wp-dirty
         argv:
         - make
@@ -60,6 +63,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/uniform_random-ws17-wp-dirty
+    - id: build-uniform_random-ws17-shdlt
+      tasks:
       - id: build-uniform_random-ws17-shdlt
         argv:
         - make
@@ -77,6 +82,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/uniform_random-ws17-shdlt
+    - id: build-uniform_random-ws101-wp-dirty
+      tasks:
       - id: build-uniform_random-ws101-wp-dirty
         argv:
         - make
@@ -94,6 +101,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/uniform_random-ws101-wp-dirty
+    - id: build-uniform_random-ws101-shdlt
+      tasks:
       - id: build-uniform_random-ws101-shdlt
         argv:
         - make
@@ -111,6 +120,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/uniform_random-ws101-shdlt
+    - id: build-round_robin_burst-ws2-wp-dirty
+      tasks:
       - id: build-round_robin_burst-ws2-wp-dirty
         argv:
         - make
@@ -128,6 +139,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/round_robin_burst-ws2-wp-dirty
+    - id: build-round_robin_burst-ws2-shdlt
+      tasks:
       - id: build-round_robin_burst-ws2-shdlt
         argv:
         - make
@@ -145,6 +158,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/round_robin_burst-ws2-shdlt
+    - id: build-round_robin_burst-ws17-wp-dirty
+      tasks:
       - id: build-round_robin_burst-ws17-wp-dirty
         argv:
         - make
@@ -162,6 +177,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/round_robin_burst-ws17-wp-dirty
+    - id: build-round_robin_burst-ws17-shdlt
+      tasks:
       - id: build-round_robin_burst-ws17-shdlt
         argv:
         - make
@@ -179,6 +196,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/round_robin_burst-ws17-shdlt
+    - id: build-round_robin_burst-ws101-wp-dirty
+      tasks:
       - id: build-round_robin_burst-ws101-wp-dirty
         argv:
         - make
@@ -196,6 +215,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/round_robin_burst-ws101-wp-dirty
+    - id: build-round_robin_burst-ws101-shdlt
+      tasks:
       - id: build-round_robin_burst-ws101-shdlt
         argv:
         - make
@@ -213,6 +234,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/round_robin_burst-ws101-shdlt
+    - id: build-random_burst-ws2-wp-dirty
+      tasks:
       - id: build-random_burst-ws2-wp-dirty
         argv:
         - make
@@ -230,6 +253,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/random_burst-ws2-wp-dirty
+    - id: build-random_burst-ws2-shdlt
+      tasks:
       - id: build-random_burst-ws2-shdlt
         argv:
         - make
@@ -247,6 +272,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/random_burst-ws2-shdlt
+    - id: build-random_burst-ws17-wp-dirty
+      tasks:
       - id: build-random_burst-ws17-wp-dirty
         argv:
         - make
@@ -264,6 +291,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/random_burst-ws17-wp-dirty
+    - id: build-random_burst-ws17-shdlt
+      tasks:
       - id: build-random_burst-ws17-shdlt
         argv:
         - make
@@ -281,6 +310,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/random_burst-ws17-shdlt
+    - id: build-random_burst-ws101-wp-dirty
+      tasks:
       - id: build-random_burst-ws101-wp-dirty
         argv:
         - make
@@ -298,6 +329,8 @@ execution:
         env: *id001
         timeout_seconds: 3600
         output: ${runs}/h1-random-ptw-tlb-architecture/build-logs/random_burst-ws101-wp-dirty
+    - id: build-random_burst-ws101-shdlt
+      tasks:
       - id: build-random_burst-ws101-shdlt
         argv:
         - make

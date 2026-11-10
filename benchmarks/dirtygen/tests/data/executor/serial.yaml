@@ -1,5 +1,4 @@
 execution:
-  jobs: 1
   blocks:
     - id: first
       groups:

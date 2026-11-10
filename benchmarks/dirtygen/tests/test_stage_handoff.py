@@ -23,10 +23,12 @@ class HandoffTest(unittest.TestCase):
             if path.is_file():
                 shutil.copyfile(path, self.root / path.name)
         self.plan = read(self.root / "plan.yaml")
+        self.control = self.root / "control.json"
+        self.control.write_text('{"jobs": 1}')
 
     def test_explicit_stages_and_separate_integrity(self):
         with patch.object(parse, "parse_plan", side_effect=AssertionError("implicit parsing")), patch("hashlib.sha256", side_effect=AssertionError("implicit hash")):
-            state = execute.execute(self.plan["execution"], self.root, self.root / "state")
+            state = execute.execute(self.plan["execution"], self.root, self.root / "state", control=self.control)
         self.assertEqual(state["status"], "completed")
         self.assertFalse((self.root / "wp.json").exists())
         with patch("subprocess.Popen", side_effect=AssertionError("execution")), patch("hashlib.sha256", side_effect=AssertionError("hash")):
@@ -50,7 +52,7 @@ class HandoffTest(unittest.TestCase):
 
     def test_bad_console_requires_human_no_downstream(self):
         (self.root / "wp.txt").write_text("truncated console\n")
-        state = execute.execute(self.plan["execution"], self.root, self.root / "state")
+        state = execute.execute(self.plan["execution"], self.root, self.root / "state", control=self.control)
         self.assertEqual(state["status"], "completed")  # Exit zero is not firmware PASS.
         with patch("subprocess.Popen", side_effect=AssertionError("retry")), patch.object(compare, "analyze", side_effect=AssertionError("analysis")), patch.object(files, "generate", side_effect=AssertionError("hash")):
             with self.assertRaises(ValueError):
