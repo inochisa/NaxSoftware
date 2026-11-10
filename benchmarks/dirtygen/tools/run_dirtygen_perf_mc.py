@@ -35,22 +35,32 @@ WORKLOAD_IDS = {"private-strong": 0, "private-weak": 1, "same-pte": 2,
 IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 
 
-def run_logged(command: list[str], cwd: Path, log: Path) -> int:
+def run_logged(command: list[str], cwd: Path, log: Path,
+               timeout_seconds: int = 1800) -> int:
     """Bound the entire simulator process group, including on interruption."""
     with log.open("w", encoding="utf-8") as stream:
         process = subprocess.Popen(command, cwd=cwd, stdout=stream,
                                    stderr=subprocess.STDOUT, start_new_session=True)
         try:
-            return process.wait(timeout=1800)
+            return process.wait(timeout=timeout_seconds)
         except subprocess.TimeoutExpired:
             os.killpg(process.pid, signal.SIGKILL)
             process.wait()
-            stream.write("\nHOST_TIMEOUT 1800s: verification incomplete, not an ISA verdict\n")
+            stream.write(f"\nHOST_TIMEOUT {timeout_seconds}s: verification incomplete, "
+                         "not an ISA verdict\n")
             return 124
         except BaseException:
             os.killpg(process.pid, signal.SIGKILL)
             process.wait()
             raise
+
+
+def run_step(command: list[str], cwd: Path, log: Path,
+             timeout_seconds: int) -> int:
+    # Preserve the historical three-argument run_logged override.
+    if timeout_seconds == 1800:
+        return run_logged(command, cwd, log)
+    return run_logged(command, cwd, log, timeout_seconds)
 
 
 class RunFailure(RuntimeError):
@@ -113,7 +123,7 @@ def simulation_name(harts: int, workload: str, baseline: str, block: str,
 
 def mill_command(root: Path, harts: int, workload: str, baseline: str,
                  block: str, experiment: str, mode: str, seed: int,
-                 run_id: str) -> list[str]:
+                 run_id: str, elf_override: Path | None = None) -> list[str]:
     mill = shutil.which("mill")
     if mill is None: raise RuntimeError("mill was not found in PATH")
     config = cpu_config(harts, seed)
@@ -123,7 +133,7 @@ def mill_command(root: Path, harts: int, workload: str, baseline: str,
                "--with-isa", config["isa"], "--with-fetch-l1", "--with-lsu-l1"]
     if harts > 1: command.append("--lsu-l1-coherency")
     command.extend(["--performance-counters", "4", "--load-elf",
-                    str(elf_path(root, harts, workload, baseline)),
+                    str(elf_override or elf_path(root, harts, workload, baseline)),
                     "--pass-symbol", "pass", "--fail-symbol", "fail",
                     "--pass-policy", "all", "--fail-policy", "any",
                     "--fail-after", str(config["fail_after"]),
@@ -208,7 +218,9 @@ def trace_path(root: Path, name: str) -> Path:
 
 def initial_metadata(root: Path, harts: int, workload: str, baseline: str,
                      block: str, experiment: str, mode: str, seed: int,
-                     run_id: str, build: list[str], mill: list[str], report: list[str]) -> dict[str, Any]:
+                     run_id: str, build: list[str], mill: list[str],
+                     report: list[str], elf_override: Path | None = None,
+                     host_timeout_seconds: int = 1800) -> dict[str, Any]:
     repos = repository_states(root)
     return {"schema": "shdlt-dirtygen-perf-mc-campaign-v2", "status": "initialized",
             "exit_code": None, "failure_stage": None, "failure_message": None,
@@ -217,7 +229,8 @@ def initial_metadata(root: Path, harts: int, workload: str, baseline: str,
             "isolation_block_id": block, "launch_order": list(BLOCKS[block]),
             "launch_position": BLOCKS[block].index(baseline), "fresh_reset": True,
             "hart_count": harts, "workload": workload, "baseline": baseline,
-            "counter_contract": "abi-v2:5*N+5;CSR-I-fences", "host_timeout_seconds": 1800,
+            "counter_contract": "abi-v2:5*N+5;CSR-I-fences",
+            "host_timeout_seconds": host_timeout_seconds,
             "mode": mode, "simulation_seed": seed, "trace_required": True,
             "trace_requested": True, "trace_generated": False, "trace_path": None,
             "repositories": repos, "top_level_gitlinks": top_level_gitlinks(root, repos),
@@ -228,7 +241,7 @@ def initial_metadata(root: Path, harts: int, workload: str, baseline: str,
             },
             "commands": {"build": command_record(build), "simulation": command_record(mill),
                          "report": command_record(report)},
-            "artifact": {"elf": str(elf_path(root, harts, workload, baseline)),
+            "artifact": {"elf": str(elf_override or elf_path(root, harts, workload, baseline)),
                          "elf_sha256": None, "text_sha256": None,
                          "text_init_sha256": None, "workload_code_sha256": None,
                          "timed_window_sha256": None,
@@ -253,6 +266,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--mode", choices=("architecture", "rvls"), required=True)
     parser.add_argument("--seed", type=int, default=2)
     parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--prepared-inputs", type=Path)
+    parser.add_argument("--host-timeout", type=int, default=1800)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if not IDENTIFIER.fullmatch(args.experiment_id) or len(args.experiment_id) > 64:
@@ -260,6 +275,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if (args.workload == "prefilled-same-pte" and
             (args.hart_count not in (2, 4) or args.baseline not in ("B2", "B3"))):
         parser.error("prefilled-same-pte requires --hart-count 2|4 and --baseline B2|B3")
+    if args.host_timeout < 1:
+        parser.error("--host-timeout must be positive")
     return args
 
 
@@ -271,13 +288,31 @@ def main(argv: list[str] | None = None) -> int:
                                                 args.isolation_block_id, args.hart_count,
                                                 args.workload, args.baseline, args.mode, args.seed)
     build = build_command(root, args.hart_count, args.workload, args.baseline)
+    prepared_artifact: dict[str, Any] | None = None
+    if args.prepared_inputs is not None:
+        with args.prepared_inputs.open(encoding="utf-8") as stream:
+            prepared = json.load(stream)
+        key = f"h{args.hart_count}:{args.workload}:{args.baseline}"
+        if (prepared.get("schema") != "shdlt-dirtygen-perf-mc-phase3-prepared-v1" or
+                prepared.get("status") != "prepared" or
+                prepared.get("experiment_id") != args.experiment_id or
+                prepared.get("seed") != args.seed or
+                prepared.get("host_timeout_seconds") != args.host_timeout or
+                key not in prepared.get("artifacts", {})):
+            raise RunFailure("artifact", "prepared input does not match this selection")
+        prepared_artifact = prepared["artifacts"][key]
+        if prepared_artifact.get("build_command") != build or (
+                not Path(prepared_artifact["elf"]).is_file()):
+            raise RunFailure("artifact", "frozen ELF or build command is missing")
     mill = mill_command(root, args.hart_count, args.workload, args.baseline,
                         args.isolation_block_id, args.experiment_id, args.mode,
-                        args.seed, run_id)
+                        args.seed, run_id,
+                        Path(prepared_artifact["elf"]) if prepared_artifact else None)
     name = simulation_name(args.hart_count, args.workload, args.baseline,
                            args.isolation_block_id, args.experiment_id, args.mode,
                            args.seed, run_id)
-    elf = elf_path(root, args.hart_count, args.workload, args.baseline)
+    elf = (Path(prepared_artifact["elf"]) if prepared_artifact else
+           elf_path(root, args.hart_count, args.workload, args.baseline))
     console, tracer, report_dir = output / "console.log", output / "tracer.log", output / "report"
     report = report_command(root, console, tracer, report_dir, elf, args.hart_count,
                             args.workload, args.baseline)
@@ -300,15 +335,25 @@ def main(argv: list[str] | None = None) -> int:
     try:
         metadata = initial_metadata(root, args.hart_count, args.workload, args.baseline,
                                     args.isolation_block_id, args.experiment_id, args.mode,
-                                    args.seed, run_id, build, mill, report)
+                                    args.seed, run_id, build, mill, report, elf,
+                                    args.host_timeout)
+        if prepared_artifact is not None:
+            metadata["prepared_inputs"] = str(args.prepared_inputs)
+            metadata["build_executed_in_this_process"] = False
         write_metadata(metadata_path, metadata)
         for signum in (signal.SIGINT, signal.SIGTERM):
             previous_handlers[signum] = signal.signal(signum, interrupt)
         metadata["status"] = "running"; write_metadata(metadata_path, metadata)
-        code = run_logged(build, root, output / "build.log"); metadata["build_exit_code"] = code
-        if code: raise RunFailure("build", f"build exited {code}", code)
-        if not elf.is_file(): raise RunFailure("artifact", f"missing ELF {elf}")
-        artifact = fingerprints(elf)
+        if prepared_artifact is None:
+            code = run_step(build, root, output / "build.log",
+                            args.host_timeout)
+            metadata["build_exit_code"] = code
+            if code: raise RunFailure("build", f"build exited {code}", code)
+            if not elf.is_file(): raise RunFailure("artifact", f"missing ELF {elf}")
+            artifact = fingerprints(elf)
+        else:
+            metadata["build_exit_code"] = 0
+            artifact = prepared_artifact["fingerprint"]
         expected_selection = {"magic": "0x5348444c544d4331", "abi_version": 2,
                               "hart_count": args.hart_count,
                               "workload": WORKLOAD_IDS[args.workload],
@@ -317,7 +362,8 @@ def main(argv: list[str] | None = None) -> int:
             raise RunFailure("artifact", f"ELF selection mismatch: {artifact['selection']!r}")
         metadata["artifact"].update(artifact); write_metadata(metadata_path, metadata)
         raw_trace = trace_path(root, name); before = trace_signature(raw_trace)
-        code = run_logged(mill, root, console); metadata["simulation_exit_code"] = code
+        code = run_step(mill, root, console, args.host_timeout)
+        metadata["simulation_exit_code"] = code
         after = trace_signature(raw_trace)
         if after is not None and after != before:
             shutil.copy2(raw_trace, tracer)
@@ -328,7 +374,9 @@ def main(argv: list[str] | None = None) -> int:
         if after is None or after == before: raise RunFailure("trace", "fresh tracer was not generated")
         shutil.copy2(raw_trace, tracer); metadata["trace_generated"] = True
         metadata["trace_path"] = "tracer.log"; write_metadata(metadata_path, metadata)
-        code = run_logged(report, root, output / "report.log"); metadata["report_exit_code"] = code
+        code = run_step(report, root, output / "report.log",
+                        args.host_timeout)
+        metadata["report_exit_code"] = code
         if code: raise RunFailure("report", f"report exited {code}", code)
         finish_metadata(metadata, "passed", 0); write_metadata(metadata_path, metadata); return 0
     except KeyboardInterrupt:

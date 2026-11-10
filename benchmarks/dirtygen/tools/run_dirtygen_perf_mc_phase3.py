@@ -136,12 +136,15 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def source_fingerprint(root: Path) -> dict[str, Any]:
+def source_fingerprint(root: Path, include_testbench: bool = False) -> dict[str, Any]:
+    vexii_paths = (
+        "src/main/scala/vexiiriscv/test/VexiiRiscvProbe.scala",
+        "src/main/scala/vexiiriscv/test/WhiteboxerPlugin.scala",
+    )
+    if include_testbench:
+        vexii_paths += ("src/main/scala/vexiiriscv/tester/TestBench.scala",)
     scopes = {
-        "VexiiRiscv": (root, (
-            "src/main/scala/vexiiriscv/test/VexiiRiscvProbe.scala",
-            "src/main/scala/vexiiriscv/test/WhiteboxerPlugin.scala",
-        )),
+        "VexiiRiscv": (root, vexii_paths),
         "NaxSoftware": (root / "ext" / "NaxSoftware", (
             "benchmarks/dirtygen",
         )),
@@ -159,10 +162,13 @@ def source_fingerprint(root: Path) -> dict[str, Any]:
             if candidate.is_file():
                 files.append(candidate)
             elif candidate.is_dir():
-                files.extend(path for path in candidate.rglob("*") if path.is_file() and
-                             "build" not in path.relative_to(repository).parts and
-                             "__pycache__" not in path.relative_to(repository).parts and
-                             path.suffix != ".pyc")
+                for directory, names, filenames in os.walk(candidate):
+                    names[:] = [name for name in names
+                                if name not in {"build", "__pycache__"}]
+                    base = Path(directory)
+                    files.extend(base / filename for filename in filenames
+                                 if not filename.endswith(".pyc") and
+                                 (base / filename).is_file())
         file_rows = [{"path": str(path.relative_to(repository)),
                       "sha256": sha256_file(path)} for path in sorted(set(files))]
         result[name] = {
@@ -439,10 +445,11 @@ def run_directory(root: Path, ordinal: int, selection: Selection,
 
 
 def runner_command(repo: Path, selection: Selection, experiment: str,
-                   seed: int, output: Path) -> list[str]:
+                   seed: int, output: Path, prepared_inputs: Path | None = None,
+                   host_timeout: int = 1800) -> list[str]:
     script = (repo / "ext" / "NaxSoftware" / "benchmarks" / "dirtygen" /
               "tools" / "run_dirtygen_perf_mc.py")
-    return [sys.executable, str(script),
+    command = [sys.executable, str(script),
             "--hart-count", str(selection.harts),
             "--workload", selection.workload,
             "--baseline", selection.baseline,
@@ -451,6 +458,11 @@ def runner_command(repo: Path, selection: Selection, experiment: str,
             "--mode", selection.mode,
             "--seed", str(seed),
             "--output-root", str(output)]
+    if prepared_inputs is not None:
+        command.extend(("--prepared-inputs", str(prepared_inputs)))
+    if prepared_inputs is not None or host_timeout != 1800:
+        command.extend(("--host-timeout", str(host_timeout)))
+    return command
 
 
 class CampaignExecutor:
@@ -459,7 +471,10 @@ class CampaignExecutor:
     def __init__(self, repo: Path, root: Path, manifest_path: Path,
                  manifest: dict[str, Any], rows: dict[str, dict[str, Any]],
                  schedule: list[Selection], fingerprint: dict[str, Any],
-                 experiment: str, seed: int, resume: bool, jobs: int):
+                 experiment: str, seed: int, resume: bool, jobs: int,
+                 prepared_inputs_path: Path | None = None,
+                 prepared_inputs: dict[str, Any] | None = None,
+                 host_timeout: int = 1800):
         self.repo = repo
         self.root = root
         self.manifest_path = manifest_path
@@ -472,6 +487,9 @@ class CampaignExecutor:
         self.seed = seed
         self.resume = resume
         self.jobs = jobs
+        self.prepared_inputs_path = prepared_inputs_path
+        self.prepared_inputs = prepared_inputs
+        self.host_timeout = host_timeout
         self.manifest_lock = threading.Lock()
         self.process_lock = threading.Lock()
         self.clone_lock = threading.Lock()
@@ -544,7 +562,8 @@ class CampaignExecutor:
                 self.root, self.ordinals[selection.key], selection, row,
                 self.resume)
             command = runner_command(self.repo, selection, self.experiment,
-                                     self.seed, output)
+                                     self.seed, output, self.prepared_inputs_path,
+                                     self.host_timeout)
             command_document = {
                 "argv": command,
                 "sha256": sha256_bytes(json.dumps(command).encode()),
@@ -564,7 +583,8 @@ class CampaignExecutor:
                 self.write_manifest()
 
         if already_passed:
-            validate_passed_run(output, selection, self.seed)
+            validate_passed_run(output, selection, self.seed,
+                                self.prepared_inputs)
         else:
             code = self.run_process(command, environment)
             with self.manifest_lock:
@@ -577,8 +597,9 @@ class CampaignExecutor:
             if code:
                 raise RuntimeError(
                     f"selection failed ({code}): {selection.key}")
-            validate_passed_run(output, selection, self.seed)
-            if source_fingerprint(self.repo) != self.fingerprint:
+            validate_passed_run(output, selection, self.seed,
+                                self.prepared_inputs)
+            if self.prepared_inputs is None and source_fingerprint(self.repo) != self.fingerprint:
                 raise RuntimeError("source fingerprint changed during campaign")
 
         if selection.phase == "rvls-gate" and selection.mode == "rvls":
@@ -631,7 +652,8 @@ class CampaignExecutor:
             raise first_error
 
 
-def validate_passed_run(output: Path, selection: Selection, seed: int) -> None:
+def validate_passed_run(output: Path, selection: Selection, seed: int,
+                        prepared_inputs: dict[str, Any] | None = None) -> None:
     metadata = load_json(output / "metadata.json")
     expected = {
         "status": "passed", "hart_count": selection.harts,
@@ -644,13 +666,20 @@ def validate_passed_run(output: Path, selection: Selection, seed: int) -> None:
             raise RuntimeError(f"{output} metadata {key}={metadata.get(key)!r}, expected {value!r}")
     if metadata.get("exit_code") != 0:
         raise RuntimeError(f"{output} has a nonzero recorded exit code")
-    repo = find_repo_root(output)
-    current_elf = elf_path(repo, selection.harts, selection.workload,
-                           selection.baseline)
-    if not current_elf.is_file():
-        raise RuntimeError(f"current ELF is missing: {current_elf}")
-    if metadata["artifact"].get("elf_sha256") != sha256_file(current_elf):
-        raise RuntimeError(f"{output} no longer matches the current ELF")
+    if prepared_inputs is None:
+        repo = find_repo_root(output)
+        current_elf = elf_path(repo, selection.harts, selection.workload,
+                               selection.baseline)
+        if not current_elf.is_file():
+            raise RuntimeError(f"current ELF is missing: {current_elf}")
+        if metadata["artifact"].get("elf_sha256") != sha256_file(current_elf):
+            raise RuntimeError(f"{output} no longer matches the current ELF")
+    else:
+        key = f"h{selection.harts}:{selection.workload}:{selection.baseline}"
+        artifact = prepared_inputs["artifacts"][key]
+        expected_artifact = artifact["fingerprint"] | {"elf": artifact["elf"]}
+        if metadata["artifact"] != expected_artifact:
+            raise RuntimeError(f"{output} does not match the prepared ELF record")
 
 
 def gate_pair_document(architecture: Path, rvls: Path,
@@ -727,6 +756,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--experiment-id", default="phase3-20260908")
     parser.add_argument("--seed", type=int, default=2)
     parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--prepared-inputs", type=Path)
+    parser.add_argument("--host-timeout", type=int, default=1800)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--jobs", type=int, default=1,
                         help="parallel isolated selection groups")
@@ -739,6 +770,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--limit must be positive")
     if args.jobs < 1 or args.jobs > 16:
         parser.error("--jobs must be between 1 and 16")
+    if args.host_timeout < 1:
+        parser.error("--host-timeout must be positive")
     if args.adopt_orchestrator_upgrade and not args.resume:
         parser.error("--adopt-orchestrator-upgrade requires --resume")
     if not IDENTIFIER.fullmatch(args.experiment_id):
@@ -752,6 +785,8 @@ def main(argv: list[str] | None = None) -> int:
     root = args.output_root or (repo / "ext" / "NaxSoftware" /
         "benchmarks" / "dirtygen" / "build" / "campaign" /
         "dirtygen-perf-mc-phase3" / args.experiment_id)
+    if args.prepared_inputs is not None:
+        root = root.resolve()
     schedule = selected_schedule(args.phase)
     if args.limit is not None:
         schedule = schedule[:args.limit]
@@ -768,15 +803,60 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     manifest_path = root / "manifest.json"
-    fingerprint = source_fingerprint(repo)
-    legacy_input = (legacy_h1_input(repo)
-                    if args.phase in ("architecture", "all") else None)
+    prepared: dict[str, Any] | None = None
+    prepared_path = args.prepared_inputs.resolve() if args.prepared_inputs else None
+    prepared_sha256 = sha256_file(prepared_path) if prepared_path else None
+    if prepared_path is not None:
+        prepared = load_json(prepared_path)
+        if (prepared_path != (root / "prepared-inputs.json").resolve() or
+                prepared.get("schema") != "shdlt-dirtygen-perf-mc-phase3-prepared-v1" or
+                prepared.get("status") != "prepared" or
+                prepared.get("phase") != args.phase or
+                prepared.get("experiment_id") != args.experiment_id or
+                prepared.get("seed") != args.seed or
+                prepared.get("jobs") != args.jobs or
+                prepared.get("host_timeout_seconds") != args.host_timeout or
+                prepared.get("environment") != {
+                    name: os.environ.get(name) for name in
+                    ("RISCV_PATH", "RISCV_NAME", "MARCH", "MABI",
+                     "SPINAL_VERILATOR_FLAGS")} or
+                prepared.get("schedule") != [row.record() for row in schedule]):
+            raise RuntimeError("prepared inputs do not match this campaign command")
+        expected_artifacts = {
+            f"h{row.harts}:{row.workload}:{row.baseline}" for row in schedule
+        }
+        if set(prepared.get("artifacts", {})) != expected_artifacts:
+            raise RuntimeError("prepared ELF set does not match the schedule")
+        for artifact in prepared["artifacts"].values():
+            frozen = Path(artifact["elf"]).resolve()
+            if (not frozen.is_relative_to(root / "prepared-elfs") or
+                    not frozen.is_file()):
+                raise RuntimeError(f"prepared ELF is outside the frozen input set: {frozen}")
+        current_repos = repository_states(repo)
+        for name, entry in prepared["source_fingerprint"].items():
+            if name != "digest" and (
+                    entry["head"], entry["branch"]) != (
+                    current_repos[name]["head"], current_repos[name]["branch"]):
+                raise RuntimeError(f"prepared {name} HEAD or branch changed")
+        fingerprint = prepared["source_fingerprint"]
+        legacy_input = prepared.get("legacy_h1_input")
+    else:
+        fingerprint = source_fingerprint(repo)
+        legacy_input = (legacy_h1_input(repo)
+                        if args.phase in ("architecture", "all") else None)
     if manifest_path.exists():
         if not args.resume:
             raise RuntimeError(f"campaign already exists: {root}")
         manifest = load_json(manifest_path)
+        if prepared is not None and manifest.get("verification") is not None:
+            raise RuntimeError("resume rejected: prepared campaign already verified")
         if manifest.get("schema") != SCHEMA:
             raise RuntimeError("resume rejected: campaign schema changed")
+        if manifest.get("prepared_inputs") != (
+                str(prepared_path) if prepared_path else None):
+            raise RuntimeError("resume rejected: prepared input changed")
+        if manifest.get("prepared_inputs_sha256") != prepared_sha256:
+            raise RuntimeError("resume rejected: prepared input hash changed")
         if manifest.get("source_fingerprint") != fingerprint:
             if not args.adopt_orchestrator_upgrade:
                 raise RuntimeError("resume rejected: source fingerprint changed")
@@ -787,14 +867,16 @@ def main(argv: list[str] | None = None) -> int:
         if manifest.get("legacy_h1_input") != legacy_input:
             raise RuntimeError("resume rejected: frozen H1 input changed")
     else:
-        if root.exists():
+        if root.exists() and prepared is None:
             raise RuntimeError(f"output root exists without a manifest: {root}")
-        root.mkdir(parents=True)
+        root.mkdir(parents=True, exist_ok=prepared is not None)
         manifest = {
             "schema": SCHEMA, "status": "initialized", "phase": args.phase,
             "experiment_id": args.experiment_id, "seed": args.seed,
             "start_time": now(), "end_time": None,
             "source_fingerprint": fingerprint,
+            "prepared_inputs": str(prepared_path) if prepared_path else None,
+            "prepared_inputs_sha256": prepared_sha256,
             "legacy_h1_input": legacy_input,
             "forced_cas_required": False,
             "planned_selection_count": len(schedule),
@@ -818,7 +900,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         campaign = CampaignExecutor(
             repo, root, manifest_path, manifest, rows, schedule, fingerprint,
-            args.experiment_id, args.seed, args.resume, args.jobs)
+            args.experiment_id, args.seed, args.resume, args.jobs,
+            prepared_path, prepared, args.host_timeout)
         for stage in stages:
             campaign.run_stage(stage)
 
@@ -840,7 +923,7 @@ def main(argv: list[str] | None = None) -> int:
             complete_h1 = (legacy_input is not None and all(
                 item.key in rows and rows[item.key]["status"] == "passed"
                 for item in h1_selections))
-            if complete_h1:
+            if complete_h1 and prepared is None:
                 h1 = h1_compatibility_document(repo, root, rows, legacy_input)
                 h1_path = root / "h1-compatibility.json"
                 if h1_path.exists() and load_json(h1_path) != h1:
@@ -869,7 +952,8 @@ def main(argv: list[str] | None = None) -> int:
             comparison = run_main_comparison(repo, root, rows)
             manifest["architecture_comparison"] = str(comparison.relative_to(root))
 
-        manifest["status"] = "passed"
+        manifest["status"] = ("awaiting_verification" if prepared is not None
+                              else "passed")
         manifest["end_time"] = now()
         manifest.pop("failure", None)
         write_json(manifest_path, manifest)

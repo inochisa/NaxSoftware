@@ -500,6 +500,34 @@ python3 tools/run_dirtygen_perf_mc_phase3.py \
   --phase architecture --experiment-id phase3-20260908-architecture --jobs 6
 ```
 
+For a new long-running campaign, input preparation, simulation, and final
+provenance verification are separate commands. Preparation builds each unique
+ELF once and freezes the source, TestBench, ELF, selection, and command inputs;
+simulation does not rebuild firmware or rescan the source tree after each
+selection. The campaign is `awaiting_verification`, not PASS, until the final
+command rechecks the frozen inputs. Run all three commands with the same
+toolchain and simulator environment, using a fresh output directory:
+
+```bash
+export RISCV_PATH=/usr RISCV_NAME=riscv64-elf MARCH=rv64gc MABI=lp64d
+export SPINAL_VERILATOR_FLAGS='--threads 4'
+PERF_MC_CAMPAIGN_ROOT=build/campaign/dirtygen-perf-mc-phase3/paper-contention-new
+
+python3 tools/prepare_dirtygen_perf_mc_phase3.py prepare \
+  --phase architecture --experiment-id paper-contention-new --seed 2 \
+  --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT"
+python3 tools/run_dirtygen_perf_mc_phase3.py \
+  --phase architecture --experiment-id paper-contention-new --seed 2 \
+  --jobs 4 --host-timeout 14400 --output-root "$PERF_MC_CAMPAIGN_ROOT" \
+  --prepared-inputs "$PERF_MC_CAMPAIGN_ROOT/prepared-inputs.json"
+python3 tools/prepare_dirtygen_perf_mc_phase3.py verify \
+  --output-root "$PERF_MC_CAMPAIGN_ROOT"
+```
+
+The original single-command interface remains available for historical
+campaigns. Do not use the old ignored timeout/hasher monkey-patch wrapper for
+new campaigns.
+
 `--adopt-orchestrator-upgrade` is a one-time resume option for a campaign made
 by the earlier serial driver. It accepts only changes to this driver, its unit
 test, and this README, and records both source digests plus the exact changed
