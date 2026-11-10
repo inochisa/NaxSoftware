@@ -17,7 +17,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from tools.analysis import wp_epoch_compare as compare
 from tools.reporting import wp_epoch_timing as report
 from tools.campaigns import parallel_workspaces as parallel
 from tools.campaigns import perf as perf_tools
@@ -26,8 +25,8 @@ from tools.shared import provenance as provenance_tools
 from tools.campaigns import wp_epoch_timing as phase8
 
 
-SCHEMA = compare.CAMPAIGN_SCHEMA
-SOURCE_SCHEMA = compare.SOURCE_SCHEMA
+SCHEMA = "shdlt-dirtygen-wp-paired-campaign-v1"
+SOURCE_SCHEMA = "shdlt-dirtygen-wp-paired-source-v1"
 CONTROL_SCHEMA = "shdlt-dirtygen-wp-paired-launch-control-v1"
 RUNS = 6
 MEASURED = 5
@@ -275,49 +274,8 @@ def monotonic_clock_id() -> str | None:
     return value or None
 
 
-def validate_passed_source(source: dict[str, Any]) -> None:
-    compare.load_source(source, reparse=True)
 
 
-def validate_resume(manifest: dict[str, Any], fingerprint: str,
-                    pairs: list[Pair]) -> None:
-    if manifest.get("schema") != SCHEMA or \
-            manifest.get("campaign_fingerprint") != fingerprint or \
-            manifest.get("status") in ("failed", "passed"):
-        raise CampaignError("resume fingerprint/status is incompatible")
-    expected_keys = [pair.key for pair in pairs]
-    records = manifest.get("pairs", [])
-    if [row.get("key") for row in records] != expected_keys:
-        raise CampaignError("resume schedule differs")
-    groups = execution_groups(manifest.get("selection_set"), pairs)
-    if manifest.get("execution_groups") != [group.record()
-                                              for group in groups]:
-        raise CampaignError("resume execution-group schedule differs")
-    by_key = {row["key"]: row for row in records}
-    for pair in records:
-        if pair.get("status") in ("running", "failed"):
-            raise CampaignError("resume refuses running or failed pair state")
-        if pair.get("status") == "passed":
-            if len(pair.get("sources", [])) != 2:
-                raise CampaignError("passed resume pair is incomplete")
-            for source in pair["sources"]:
-                validate_passed_source(source)
-        elif pair.get("status") != "pending" or pair.get("sources"):
-            raise CampaignError("resume pending pair state is invalid")
-    for group in groups:
-        states = [by_key[pair.key]["status"] for pair in group.pairs]
-        if states not in (["pending"], ["passed"],
-                          ["pending", "pending"],
-                          ["passed", "pending"], ["passed", "passed"]):
-            raise CampaignError("resume mode-group prefix is invalid")
-        if states == ["passed", "passed"]:
-            loaded = {}
-            for pair in group.pairs:
-                loaded[pair.mode] = {
-                    source["backend"]: compare.load_source(source, reparse=True)
-                    for source in by_key[pair.key]["sources"]}
-            compare.compare_mode_pair(
-                loaded["architecture"], loaded["rvls"])
 
 
 def dry_run_document(selection_set: str) -> dict[str, Any]:

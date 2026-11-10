@@ -245,37 +245,22 @@ message. Their remaining importable helpers serve existing offline consumers,
 not an alternative execution path. Old suite schedules and commands remain
 in Git history; the executor never expands a hidden matrix.
 
-The following comparison instructions consume previously captured metadata,
-not the executor's raw execution records. New parsing/analysis data must be
-supplied explicitly; the executor does not synthesize historical provenance.
-
-Generate paired B0--B3 comparisons from one or more successful campaigns:
+Comparisons consume explicitly selected parser results, independently of execution
+and file-integrity checks. From this directory:
 
 ```bash
 python3 tools/analysis/perf_compare.py \
-  --input build/campaign/run/report/samples.json \
-          build/campaign/run/metadata.json \
-  --output-dir build/campaign/run/comparison
+  --inputs /path/to/perf-pairs.yaml --root /path/to/workspace \
+  --output build/selected-perf-comparison
 ```
 
-Additional `--input SAMPLES_JSON METADATA_JSON` pairs combine compatible runs.
-The comparison tool requires campaign metadata schema v2; preserved v1
-campaigns are not modified or implicitly upgraded.
-Warmups are validated but excluded.  Each measured repetition is paired before
-calculating `B1-B0`, `B2-B0`, `B3-B2`, `B3-B0`, and `B3-B1`; the reported
-median is therefore the median of paired differences, not a difference of
-baseline medians.  Negative or zero cycle deltas remain valid descriptive
-results and never determine firmware or campaign correctness.
-
-When every input has `suite=isolated`, the same command instead produces the
-isolated comparison schema.  Each `(experiment, block, workload, seed)` must
-contain four distinct, non-overlapping fresh processes in the declared launch
-order, one for each baseline.  CPU configuration, repository HEADs, toolchain,
-and `.text`/`.text.init`/guest-workload hashes must match; repeated uses of one
-config must also have the same full ELF hash.  The tool pairs equal measured
-repetitions across processes, verifies equal `workload_instret`, emits one CSV
-row per block/workload, and reports distributions across isolation blocks.
-Scheduled and isolated campaign inputs cannot be mixed.
+The YAML supplies source files, sample selection, repetitions and baseline pairs;
+see [the interface and synthetic examples](experiments/README.md#selected-result-analysis).
+Warmups are excluded. Each repetition is paired before calculating `B1-B0`,
+`B2-B0`, `B3-B2`, `B3-B0`, and `B3-B1`. Median/MAD/inclusive IQR describe those
+paired values, not independent baseline medians. Negative or zero deltas are
+valid observations, not correctness criteria. Execution ordering and file hashes
+are handled by their separate tools, never reconstructed by the comparator.
 
 ## Multi-hart performance harness
 
@@ -323,33 +308,26 @@ PTE, INDEX, valid-log and per-hart HPM results. The report classifies each hart
 as winner, loser or observer from the measured counters and lifecycle. Metadata
 records a separate SHA256 for the exact timed-window bytes.
 
-Fresh-process MC campaigns are compared with the dedicated tool:
+Selected MC results use the same explicit-input CLI:
 
 ```bash
 python3 tools/analysis/perf_mc_compare.py \
-  --input RUN/report/samples.json RUN/metadata.json \
-  --input OTHER/report/samples.json OTHER/metadata.json \
-  --output-dir build/campaign/mc-comparison
+  --inputs /path/to/mc-pairs.yaml --root /path/to/workspace \
+  --output build/selected-mc-comparison
 ```
 
-For ordinary workloads, every block must contain four non-overlapping fresh
-processes in the declared B0--B3 launch order. The tool checks CPU and seed,
-repository HEADs, code and per-selection ELF hashes, functional results,
-per-hart instruction counts, and the raw-trace report before pairing equal
-measured repetitions. It reports paired `B1-B0`, `B2-B0`, `B3-B2`, `B3-B0`,
-and `B3-B1` completion-cycle deltas, aggregate and dirty-page throughput,
-PRIVATE scaling, and descriptive SAME_PTE physical-append statistics. H1/I0
-campaigns supply the reference for 2/4-hart scaling.
+Ordinary groups pair B0--B3 by repetition and check per-hart operations/instret.
+They report completion-cycle deltas and throughput. Optional scaling references
+are named in YAML; no implicit H1/I0 or H2/H4 matrix is imposed. Optional trace
+inputs are **generated, separately parsed trace reports**, not raw traces. Missing
+physical diagnostics stay null/NOT_COLLECTED.
 
-PREFILLED_SAME_PTE inputs use a separate output schema. Each sample records
-the observed CAS participants, winner, losers, observers, amplification and
-superseded ratio. A B3-B2 delta is emitted only when both baselines have the
-same `(attempt count, attempting harts, winner)` signature; a signature
-difference is descriptive and does not turn a functionally correct run into a
-failure. When architecture and RVLS inputs are supplied together, their full
-firmware sample documents and executable/configuration fingerprints must
-match. Outputs are created atomically and an existing output directory is
-never overwritten. Cycle values and their signs remain descriptive only.
+PREFILLED observations remain separate from ordinary paired performance. YAML
+names the observation fields that must match before a B3-B2 delta can be formed
+(e.g. attempts, participants and winner); unmatched observations remain present
+with a null delta, not a correctness failure. All selected repetitions must exist.
+No winner or attempt count is required globally. Existing output directories are
+never overwritten. Generated comparison JSON/CSV is not source evidence.
 
 ## Dirty-epoch firmware profiles
 

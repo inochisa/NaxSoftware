@@ -1,0 +1,452 @@
+{
+  "samples": [
+    {
+      "sample": 0,
+      "warmup": 1,
+      "repetition": 0,
+      "baseline": "B0",
+      "workload_cycles": 999999,
+      "completion_cycles": 999999,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        }
+      ]
+    },
+    {
+      "sample": 1,
+      "warmup": 0,
+      "repetition": 0,
+      "baseline": "B0",
+      "workload_cycles": 10,
+      "completion_cycles": 10,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 10
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 10
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "warmup": 0,
+      "repetition": 1,
+      "baseline": "B0",
+      "workload_cycles": 100,
+      "completion_cycles": 100,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 100
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 100
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "warmup": 0,
+      "repetition": 2,
+      "baseline": "B0",
+      "workload_cycles": 100,
+      "completion_cycles": 100,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 100
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 100
+        }
+      ]
+    },
+    {
+      "sample": 0,
+      "warmup": 1,
+      "repetition": 0,
+      "baseline": "B1",
+      "workload_cycles": 999999,
+      "completion_cycles": 999999,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        }
+      ]
+    },
+    {
+      "sample": 1,
+      "warmup": 0,
+      "repetition": 0,
+      "baseline": "B1",
+      "workload_cycles": 20,
+      "completion_cycles": 20,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 20
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 20
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "warmup": 0,
+      "repetition": 1,
+      "baseline": "B1",
+      "workload_cycles": 105,
+      "completion_cycles": 105,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 105
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 105
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "warmup": 0,
+      "repetition": 2,
+      "baseline": "B1",
+      "workload_cycles": 105,
+      "completion_cycles": 105,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 105
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 105
+        }
+      ]
+    },
+    {
+      "sample": 0,
+      "warmup": 1,
+      "repetition": 0,
+      "baseline": "B2",
+      "workload_cycles": 999999,
+      "completion_cycles": 999999,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        }
+      ]
+    },
+    {
+      "sample": 1,
+      "warmup": 0,
+      "repetition": 0,
+      "baseline": "B2",
+      "workload_cycles": 15,
+      "completion_cycles": 15,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 15
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 15
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "warmup": 0,
+      "repetition": 1,
+      "baseline": "B2",
+      "workload_cycles": 110,
+      "completion_cycles": 110,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 110
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 110
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "warmup": 0,
+      "repetition": 2,
+      "baseline": "B2",
+      "workload_cycles": 110,
+      "completion_cycles": 110,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 110
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 110
+        }
+      ]
+    },
+    {
+      "sample": 0,
+      "warmup": 1,
+      "repetition": 0,
+      "baseline": "B3",
+      "workload_cycles": 999999,
+      "completion_cycles": 999999,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 999999
+        }
+      ]
+    },
+    {
+      "sample": 1,
+      "warmup": 0,
+      "repetition": 0,
+      "baseline": "B3",
+      "workload_cycles": 30,
+      "completion_cycles": 30,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 30
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 30
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "warmup": 0,
+      "repetition": 1,
+      "baseline": "B3",
+      "workload_cycles": 115,
+      "completion_cycles": 115,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 115
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 115
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "warmup": 0,
+      "repetition": 2,
+      "baseline": "B3",
+      "workload_cycles": 115,
+      "completion_cycles": 115,
+      "workload_instret": 100,
+      "operations": 8,
+      "total_operations": 16,
+      "expected_d_transitions": 2,
+      "expected_log_entries": 2,
+      "distinct_dirty_pages": 2,
+      "harts": [
+        {
+          "hart": 0,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 115
+        },
+        {
+          "hart": 1,
+          "workload_instret": 100,
+          "operations": 8,
+          "workload_cycles": 115
+        }
+      ]
+    }
+  ]
+}

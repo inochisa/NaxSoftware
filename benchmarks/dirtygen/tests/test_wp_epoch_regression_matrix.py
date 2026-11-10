@@ -15,7 +15,6 @@ from tools.reporting import epoch as legacy
 from tools.analysis import wp_epoch_compare as compare
 from tools.reporting import wp_epoch as v1
 from tools.reporting import wp_epoch_timing as v2
-from tools.campaigns import wp_epoch as campaign
 
 
 def validate_single(document: dict) -> None:
@@ -147,66 +146,19 @@ class TraceNegativeMatrixTest(unittest.TestCase):
 
 
 class ComparisonNegativeMatrixTest(unittest.TestCase):
-    def test_rvls_cannot_use_trace_disabled_evidence(self) -> None:
-        samples = v2.validate_console(
-            v2_document(), "single", "repeat", 8, 1, "wp-dirty")
-        source = {
-            "mode": "rvls", "trace_mode": "disabled",
-            "trace_requested": False, "trace_generated": False,
-        }
-        with self.assertRaisesRegex(compare.ComparisonError,
-                                    "mode and trace policy"):
-            compare._validate_trace(
-                source, {"trace": v2.trace_not_collected(samples)})
 
-    def test_backend_pair_compatibility_fields_are_independent(self) -> None:
-        fields = {
-            "mode": "rvls", "block": "E1", "profile": "mc",
-            "workload": "unique", "value": 9, "hart_count": 2,
-            "seed": 3, "heads": {"drift": 1},
-            "gitlinks": {"drift": 1}, "source_fingerprint": "drift",
-            "configuration_fingerprint": "drift",
-            "workload_sha256": "drift", "timed_window_sha256": "drift",
-            "address_layout": {"drift": 1},
-            "cpu_configuration": {"drift": 1}, "trace_mode": "required",
-        }
-        for field, value in fields.items():
-            with self.subTest(field=field):
-                pair = {backend: pair_item(backend)
-                        for backend in ("wp-dirty", "shdlt")}
-                pair["shdlt"]["metadata"][field] = value
-                with self.assertRaises(compare.ComparisonError):
-                    compare.compare_pair(pair)
 
     def test_backend_identity_and_output_overwrite_are_rejected(self) -> None:
         pair = {backend: pair_item(backend)
                 for backend in ("wp-dirty", "shdlt")}
-        pair["wrong-backend"] = pair.pop("shdlt")
         with self.assertRaises(compare.ComparisonError):
-            compare.compare_pair(pair)
+            compare.compare_pair(pair["wp-dirty"], pair["wp-dirty"], [])
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "comparison"
             output.mkdir()
             with self.assertRaisesRegex(compare.ComparisonError, "overwrite"):
                 compare.write_comparison({"groups": []}, output)
 
-    def test_unsafe_resume_states_and_fingerprint_are_rejected(self) -> None:
-        pairs = campaign.pair_schedule("canary")
-        manifest = {
-            "schema": campaign.SCHEMA, "status": "running",
-            "selection_set": "canary",
-            "campaign_fingerprint": "fingerprint",
-            "execution_groups": [group.record() for group in
-                                 campaign.execution_groups("canary", pairs)],
-            "pairs": [pairs[0].record()],
-        }
-        for state in ("running", "failed"):
-            broken = copy.deepcopy(manifest)
-            broken["pairs"][0]["status"] = state
-            with self.assertRaises(campaign.CampaignError):
-                campaign.validate_resume(broken, "fingerprint", pairs)
-        with self.assertRaises(campaign.CampaignError):
-            campaign.validate_resume(manifest, "drift", pairs)
 
 
 if __name__ == "__main__":

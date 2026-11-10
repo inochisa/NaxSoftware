@@ -119,7 +119,7 @@ ELF审计器使用`--inputs DATA --root ROOT --output FILE`，只读取既有ELF
 
 `analysis.shdlt_contention --inputs DATA --root ROOT --output DIR`独立接收samples、trace、hart_count、boundaries.start/end及layout（tracked_gpa/log_base/hart_stride/tracked_pages）。边界PC来自用户选定ELF的符号，不通过时间猜测epoch。按实际sample数量检查完整区间；pending/错误归属/错误slot仍失败，没有accept事件时保留NOT_COLLECTED语义，mismatch不自动等于并发竞争。输出目录中的JSON/CSV均为生成产物。
 
-测试使用版本化合成数组/trace/符号数据，不依赖ignored历史构建目录；实际ELF未提供时不会启动隐式构建。旧campaign的历史加载接口尚供阶段6分析迁移使用；它们不是上述新审计CLI，不代表全库历史耦合已经消除。
+测试使用版本化合成数组/trace/符号数据，不依赖ignored历史构建目录；实际ELF未提供时不会启动隐式构建。下列分析CLI已与旧campaign认证加载链分离；全库最终验收另行进行。
 # Selected-result analysis
 
 `tools/analysis/h1_random.py`, `h1_random_ptw_tlb.py`, and
@@ -163,5 +163,45 @@ same CLI flags. It retains each block's supplied statistics and summarizes obser
 physical events for every represented hart/workload/backend, without imposing a
 historical H2/H4 or I0–I3 matrix.
 
-The remaining legacy `wp_epoch_compare`, `perf_compare` and `perf_mc_compare`
-interfaces have not yet been migrated to this selected-result contract.
+### Selected-result analysis
+
+`wp_epoch_compare`, `perf_compare` and `perf_mc_compare` also use
+`--inputs PLAN.yaml --root ROOT --output OUTPUT`. Their prior campaign-loader
+CLIs are retired; historical commands/results remain in Git and are not rewritten.
+All report/comparison paths below denote generated outputs, not source dependencies.
+
+- A source can add `select: {baseline: B0}` to select rows from a multi-selection
+  standard report. `expected` checks the selected rows; `repetitions` explicitly
+  declares the measured set. Duplicate selected repetitions and empty/missing
+  pairs fail. Warmups never participate. No hidden matrix or fallback source exists.
+- WP epoch `pairs`: `{id, wp, shdlt, reference?, equal_fields, selection?}`.
+  `equal_fields` names shared functional fields (canonical, PTE/data, rearm and
+  acknowledgements); mechanism-specific fault/log counts are not compared as equal.
+  WP/SHDLT identities remain enforced. `reference` is workload-only and separately
+  labelled REFERENCE_ONLY, never another formal backend.
+- Single perf `pairs`: `{id, baselines: {B0: SOURCE, B1: SOURCE, B2: SOURCE,
+  B3: SOURCE}, equal_fields, selection?}`. The B0--B3 formulas retain their meaning;
+  group membership, blocks, seeds and repetitions come from data.
+- MC uses the same fields plus `kind: ordinary|prefilled`. PREFILLED selects B2/B3
+  and `observation_match_fields` in parsed trace rows. A source may name `trace`,
+  a generated JSON report with a `samples` array keyed by actual `sample` ID.
+  A supplied trace must contain the selected samples; absent trace is unknown,
+  never zero. PREFILLED requires trace because matching is observation-dependent.
+- MC optional `scaling: [{reference: PAIR_ID, target: PAIR_ID, hart_count: N}]`
+  pairs matching repetitions; it does not guess a reference block or infer harts.
+- `selection` is a provenance label, preserved without reconstructing historical
+  HEAD, source/hash or execution proofs. When feeding MC comparisons into
+  `perf_mc_results`, include `hart_count`, `workload`, `isolation_block_id` there.
+
+Tracked synthetic examples (not measured experimental data):
+`tests/data/analysis/wp_epoch.yaml`, `perf.yaml`, `perf_mc.yaml`.
+For example, from `benchmarks/dirtygen`:
+
+```sh
+python3 -m tools.analysis.perf_compare --inputs tests/data/analysis/perf.yaml \
+  --root tests/data/analysis --output build/example-perf-comparison
+```
+
+Each comparator returns numerical analysis, not campaign certification. Parser,
+trace audit and integrity checks remain separate user-invoked stages. Invalid
+selection or missing data fails before output creation; no rerun is started.

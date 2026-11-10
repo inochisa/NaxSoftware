@@ -16,7 +16,11 @@ from tools.shared.analysis_inputs import write_json
 def performance_summary(comparison):
     groups = defaultdict(list)
     seen = set()
+    selections = {}
     for summary in comparison["summaries"]:
+        if "selection" in summary:
+            selections[summary["id"]] = summary["selection"]
+            summary = {**summary, **summary["selection"]}
         key = (summary["hart_count"], summary["workload"], summary["isolation_block_id"])
         if key in seen:
             raise ValueError(f"duplicate summary: {key}")
@@ -24,6 +28,8 @@ def performance_summary(comparison):
         groups[key[:2]].append(summary)
     physical = defaultdict(list)
     for pair in comparison["pairings"]:
+        if "pair" in pair:
+            pair = {**pair, **selections[pair["pair"]]}
         for backend, events in pair.get("physical_logger", {}).items():
             if events is not None:
                 physical[(pair["hart_count"], pair["workload"], backend)].append(events)
@@ -31,10 +37,10 @@ def performance_summary(comparison):
     for (harts, workload, backend), events in sorted(physical.items()):
         distributions.append({"hart_count": harts, "workload": workload, "backend": backend,
             "measured_samples": len(events),
-            "totals": {field: sum(row[field] for row in events)
+            "totals": {field: sum(row[field] for row in events) if all(row[field] is not None for row in events) else None
                        for field in ("committed", "physical_attempts", "superseded")},
             "distributions": {field: [{"value": value, "count": count}
-                                      for value, count in sorted(Counter(row[field] for row in events).items())]
+                                      for value, count in sorted(Counter(row[field] for row in events).items(), key=lambda item: (item[0] is None, item[0]))]
                               for field in ("physical_attempts", "superseded")}})
     return {"statistics": [{"hart_count": harts, "workload": workload,
                             "blocks": sorted(rows, key=lambda r: r["isolation_block_id"])}

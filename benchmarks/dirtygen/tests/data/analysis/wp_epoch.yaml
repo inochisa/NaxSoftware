@@ -1,0 +1,42 @@
+sources:
+- id: wp
+  report: old_wp.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+- id: shdlt
+  report: old_shdlt.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+- id: reference
+  report: reference.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+pairs:
+- id: selected
+  wp: wp
+  shdlt: shdlt
+  reference: reference
+  equal_fields:
+  - canonical_bitmap0
+  - canonical_bitmap1
+  - canonical_dirty_pages
+  - pte_errors
+  - data_errors
+  - rearm_pages
+  - hfence_acks
+  - reset_acks
+  selection:
+    block: chosen
+    seed: 17

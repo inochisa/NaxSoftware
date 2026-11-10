@@ -19,6 +19,8 @@ def load_sources(specifications, root):
             rows = rows[field]
         measured = {}
         for row in rows:
+            if any(row[field] != value for field, value in spec.get("select", {}).items()):
+                continue
             if row["warmup"]:
                 continue
             repetition = row["repetition"]

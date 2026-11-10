@@ -278,5 +278,3 @@ def check_optimized_trace(trace: Path, samples: dict[str, Any], elf: Path,
         "per_commit_cycles": None,
         "per_commit_cycles_status": "NOT_COLLECTED",
     }
-
-
