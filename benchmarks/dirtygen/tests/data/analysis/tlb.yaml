@@ -1,0 +1,76 @@
+sources:
+- id: old_wp
+  report: old_wp.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  expected:
+    backend: WP_DIRTY
+- id: old_shdlt
+  report: old_shdlt.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  expected:
+    backend: SHDLT
+- id: new_wp
+  report: new_wp.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  expected:
+    backend: WP_DIRTY
+- id: new_shdlt
+  report: new_shdlt.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  expected:
+    backend: SHDLT
+- id: reference
+  report: reference.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  expected:
+    backend: NO_TRACKING
+pairs:
+- block: sample-block
+  input:
+    pattern: random_burst
+    workload_seed: 2
+    simulation_seed: 2
+    sequence_sha256: sequence
+    generator_version: 1
+    tracked_pages: 128
+    operations: 512
+    page_size_bytes: 4096
+    fixed_offset_bytes: 0
+    distinct_dirty_pages: 3
+    actual_page_switches: 10
+    burst_x_min: 1
+    burst_x_max: 8
+    burst_x_actual_mean: 4.5
+  without:
+    wp-dirty: old_wp
+    shdlt: old_shdlt
+    reference: reference
+  with:
+    wp-dirty: new_wp
+    shdlt: new_shdlt
+    reference: reference

@@ -33,7 +33,6 @@ from tools.audits import wp_epoch as functional_audit
 from tools.audits import wp_epoch_timing as timing_audit
 from tools.audits import wp_measurement as measurement_audit
 from tools.audits import wp_rearm_optimized as optimized_audit
-from tools.analysis import wp_rearm_optimization as rearm_analysis
 from tools.reporting import wp_measurement as measurement_report
 from tools.campaigns import wp_epoch_gate as gate
 from tools.shared import input_files as files

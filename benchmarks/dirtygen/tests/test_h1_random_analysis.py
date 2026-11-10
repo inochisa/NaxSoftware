@@ -15,6 +15,7 @@ def sample(backend: str, repetition: int = 0, workload: int = 1000) -> dict:
     row = {name: 0 for name in phase5.METRICS}
     row.update({name: 0 for name in phase5.FUNCTIONAL_METRICS})
     row.update({"workload_cycles": workload, "workload_instret": 100,
+                "harvest_backend": "WP_DIRTY" if backend == "wp" else "SHDLT",
                 "quiesce_cycles": 10, "discover_cycles": 4,
                 "normalize_cycles": 6, "harvest_cycles": 10,
                 "rearm_cycles": 20, "hfence_cycles": 5,
@@ -70,17 +71,6 @@ class Phase5Tests(unittest.TestCase):
                 "requested_lengths": "NOT_APPLICABLE",
                 "executed_lengths": "NOT_APPLICABLE"})
 
-    def test_gate_requires_all_mode_and_rvls_diagnostics_closed(self):
-        valid = {"status": "PASS", "processes": 12, "raw_samples": 72,
-                 "measured_samples": 60, "mode_pairs": 6, "backend_pairs": 6,
-                 "rvls_mismatches": 0, "attribution_errors": 0,
-                 "open_lifecycles": 0, "final_drain_residue": 0}
-        phase5.validate_gate_results(valid)
-        for field, bad in (("status", "FAIL"), ("mode_pairs", 5),
-                           ("rvls_mismatches", 1), ("attribution_errors", 1),
-                           ("open_lifecycles", 1), ("final_drain_residue", 1)):
-            with self.subTest(field=field), self.assertRaises(phase5.Phase5Error):
-                phase5.validate_gate_results({**valid, field: bad})
 
     def test_paired_formulas_and_reference_scope(self):
         row = phase5.pair_sample("E0", "random_burst", 2, 0,
@@ -148,15 +138,12 @@ class Phase5Tests(unittest.TestCase):
                                  ref(), input_row())
         self.assertIsNone(row["runtime_speedup"])
 
-    def test_source_matrix_rejects_missing_or_extra(self):
-        with self.assertRaisesRegex(phase5.Phase5Error, "source matrix"):
-            phase5._pair_rows({}, {}, [])
 
     def test_pair_first_statistics_not_independent_medians(self):
         rows = []
         for block in ("E0", "E1"):
-            for pattern in phase5.phase4.PATTERNS:
-                for seed in phase5.phase4.SEEDS:
+            for pattern in ("uniform_random", "random_burst"):
+                for seed in (2, 17):
                     for repetition in range(5):
                         wp_cycle = [1, 1, 1, 11, 11][repetition]
                         shdlt_cycle = [1, 11, 11, 11, 11][repetition]
@@ -172,22 +159,12 @@ class Phase5Tests(unittest.TestCase):
         self.assertEqual(metrics["runtime_gain"]["median"], 0)
         self.assertEqual(metrics["wp_workload_cycles"]["median"] -
                          metrics["shdlt_workload_cycles"]["median"], -10)
-        self.assertEqual(summary["cross_seed_independent_inputs_per_pattern"], 3)
+        self.assertEqual(summary["cross_seed_independent_inputs_per_pattern"],
+                         {"uniform_random": 2, "random_burst": 2})
         rows[-1] = dict(rows[-2])
         with self.assertRaisesRegex(phase5.Phase5Error, "unique paired"):
             phase5.summarize_rows(rows)
 
-    def test_hash_drift_and_existing_output_rejected(self):
-        with tempfile.TemporaryDirectory() as temp:
-            base = Path(temp)
-            path = base / "evidence"
-            path.write_text("actual")
-            with self.assertRaisesRegex(phase5.Phase5Error, "SHA-256"):
-                phase5._check_hash(path, "0" * 64, "evidence")
-            existing = base / "output"
-            existing.mkdir()
-            with self.assertRaisesRegex(phase5.Phase5Error, "already exists"):
-                phase5.analyze(base, base / "missing", existing)
 
 
 if __name__ == "__main__":

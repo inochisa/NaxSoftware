@@ -120,3 +120,48 @@ ELF审计器使用`--inputs DATA --root ROOT --output FILE`，只读取既有ELF
 `analysis.shdlt_contention --inputs DATA --root ROOT --output DIR`独立接收samples、trace、hart_count、boundaries.start/end及layout（tracked_gpa/log_base/hart_stride/tracked_pages）。边界PC来自用户选定ELF的符号，不通过时间猜测epoch。按实际sample数量检查完整区间；pending/错误归属/错误slot仍失败，没有accept事件时保留NOT_COLLECTED语义，mismatch不自动等于并发竞争。输出目录中的JSON/CSV均为生成产物。
 
 测试使用版本化合成数组/trace/符号数据，不依赖ignored历史构建目录；实际ELF未提供时不会启动隐式构建。旧campaign的历史加载接口尚供阶段6分析迁移使用；它们不是上述新审计CLI，不代表全库历史耦合已经消除。
+# Selected-result analysis
+
+`tools/analysis/h1_random.py`, `h1_random_ptw_tlb.py`, and
+`wp_rearm_optimization.py` accept `--inputs PLAN --root ROOT --output NEW_DIRECTORY`.
+They read parsed JSON results, not console/ELF/campaign certification chains.
+Their inputs select sources explicitly:
+
+```yaml
+sources:
+  - id: wp
+    report: output/wp/report.json       # generated parser result
+    samples_path: [samples]             # use [samples, samples] for wrapped reports
+    repetitions: [0, 1, 2, 3, 4]
+    expected: {harvest_backend: WP_DIRTY} # optional sample identity constraints
+```
+
+Warmup is excluded; missing or duplicate repetitions fail. No HEAD/file-hash
+verification, fallback source, console replay, or execution occurs. Additional
+provenance labels in the input document are preserved, not certified.
+
+Pair selection depends on the calculation, not on a historical suite name:
+
+- H1 random: each `pairs` entry has `block`, sequence metadata in `input`, and
+  `wp`, `shdlt`, `reference` source IDs. The input includes pattern, workload seed,
+  simulation seed, sequence identity, dimensions, dirty pages and burst statistics.
+- PTW-TLB: each entry has `block`, `input`, and `without`/`with` maps from
+  `wp-dirty`, `shdlt` and optional `reference` to source IDs. References must be
+  selected for both profiles or neither. Backend comparisons never cross profiles.
+- Rearm: each entry has `block`, `value` (dirty pages), and `legacy`/`optimized`
+  maps from `wp-dirty`/`shdlt` to source IDs. Optional `instruction_evidence` names
+  a separately generated audit result; the analyzer does not re-run that audit.
+  Trace/CFG checks now live in `tools/audits/rearm_trace.py`.
+
+`tests/data/analysis/tlb.yaml` is a complete small synthetic input example, not an
+experiment result. All differences and ratios are computed per repetition before
+median/MAD/inclusive-IQR aggregation; zero denominators yield null. Output counts
+and tables describe selected data. Analysis PASS is not a correctness-gate PASS.
+
+`perf_mc_results.py` accepts `comparisons: [{id: NAME, file: RESULT_JSON}]` with the
+same CLI flags. It retains each block's supplied statistics and summarizes observed
+physical events for every represented hart/workload/backend, without imposing a
+historical H2/H4 or I0–I3 matrix.
+
+The remaining legacy `wp_epoch_compare`, `perf_compare` and `perf_mc_compare`
+interfaces have not yet been migrated to this selected-result contract.

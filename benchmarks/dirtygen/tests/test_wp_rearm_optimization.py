@@ -12,6 +12,7 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from tools.analysis import wp_rearm_optimization as analysis
+from tools.audits import rearm_trace as trace_audit
 from tools.campaigns import wp_validation_overhead as campaign
 
 
@@ -31,7 +32,7 @@ def matrix(delta: int = 0) -> dict:
         (block, value, repetition, backend): timing(
             100 + value + repetition + delta +
             (0 if backend == "wp-dirty" else -20))
-        for block in analysis.BLOCKS for value in analysis.VALUES
+        for block in ("E0", "E1") for value in (1, 8, 32, 128)
         for repetition in range(5) for backend in analysis.BACKENDS
     }
 
@@ -44,14 +45,14 @@ def event(kind: str, address: int, value: int) -> dict:
 def interval(backend: str = "wp-dirty", pages: int = 1) -> dict:
     before = 0x1D7
     mask = 0x84 if backend == "wp-dirty" else 0x80
-    function, full = analysis._expected_commits(backend, pages)
+    function, full = trace_audit._expected_commits(backend, pages)
     return {
         "function_commits": function, "interval_commits": full,
         "events": {
             "caller_backend": [event("load", 0x8000,
                                      0 if backend == "wp-dirty" else 1)],
-            "bitmap": [event("load", 0x9000, analysis._dense_bitmap(pages)[0]),
-                       event("load", 0x9008, analysis._dense_bitmap(pages)[1])],
+            "bitmap": [event("load", 0x9000, trace_audit._dense_bitmap(pages)[0]),
+                       event("load", 0x9008, trace_audit._dense_bitmap(pages)[1])],
             "pte_load": [event("load", 0x1000 + page * 8, before)
                          for page in range(pages)],
             "pte_store": [event("store", 0x1000 + page * 8,
@@ -232,7 +233,7 @@ class TraceContractTest(unittest.TestCase):
                  memory("load", 0x7000, 0), commit(0x418),
                  memory("store", 0x7000, 1), commit(0x41C),
                  commit(0x124), commit(0x300), commit(0x304)]
-        intervals = analysis.parse_trace_intervals(lines, fixture)
+        intervals = trace_audit.parse_trace_intervals(lines, fixture)
         self.assertEqual(len(intervals), 1)
         self.assertEqual(intervals[0]["events"]["pte_load"][0]["address"],
                          0x1000)
@@ -240,7 +241,7 @@ class TraceContractTest(unittest.TestCase):
     def test_dense_wp_and_shdlt_intervals(self) -> None:
         for backend in analysis.BACKENDS:
             for pages in (1, 8, 128):
-                result = analysis.validate_trace_interval(
+                result = trace_audit.validate_trace_interval(
                     interval(backend, pages), contract(), backend, pages)
                 self.assertEqual(result["pte_loads"], pages)
                 self.assertEqual(result["unattributed_memory_events"], 0)
@@ -248,16 +249,16 @@ class TraceContractTest(unittest.TestCase):
     def test_wrong_commit_address_mask_and_metrics_are_rejected(self) -> None:
         bad = interval()
         bad["function_commits"] += 1
-        with self.assertRaisesRegex(analysis.RearmOptimizationError, "commit"):
-            analysis.validate_trace_interval(bad, contract(), "wp-dirty", 1)
+        with self.assertRaisesRegex(trace_audit.RearmOptimizationError, "commit"):
+            trace_audit.validate_trace_interval(bad, contract(), "wp-dirty", 1)
         bad = interval()
         bad["events"]["pte_store"][0]["address"] += 8
-        with self.assertRaisesRegex(analysis.RearmOptimizationError, "address"):
-            analysis.validate_trace_interval(bad, contract(), "wp-dirty", 1)
+        with self.assertRaisesRegex(trace_audit.RearmOptimizationError, "address"):
+            trace_audit.validate_trace_interval(bad, contract(), "wp-dirty", 1)
         bad = interval()
         bad["events"]["metrics_store"][0]["value"] = 7
-        with self.assertRaisesRegex(analysis.RearmOptimizationError, "metrics"):
-            analysis.validate_trace_interval(bad, contract(), "wp-dirty", 1)
+        with self.assertRaisesRegex(trace_audit.RearmOptimizationError, "metrics"):
+            trace_audit.validate_trace_interval(bad, contract(), "wp-dirty", 1)
 
     def test_unterminated_and_unattributed_trace_are_rejected(self) -> None:
         fixture = {"pre_cycle_call": 0x100, "rdcycle": 0x304,
@@ -269,9 +270,9 @@ class TraceContractTest(unittest.TestCase):
         lines = ["rv commit 0 0000000000000100 00000013\n",
                  "rv commit 0 0000000000000304 00000013\n",
                  "rv load exe 0 1 8 000000000000dead 0\n"]
-        with self.assertRaisesRegex(analysis.RearmOptimizationError,
+        with self.assertRaisesRegex(trace_audit.RearmOptimizationError,
                                     "unterminated"):
-            analysis.parse_trace_intervals(lines, fixture)
+            trace_audit.parse_trace_intervals(lines, fixture)
 
 
 class ComparisonTest(unittest.TestCase):
@@ -312,137 +313,14 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(nullable["null_count"], 2)
         self.assertIsNone(nullable["median"])
 
-    def test_warmup_and_repetition_sequence_are_strict(self) -> None:
-        rows = [{"warmup": 1, "repetition": 0, **timing()}]
-        rows += [{"warmup": 0, "repetition": repetition, **timing()}
-                 for repetition in range(4)]
-        with self.assertRaisesRegex(analysis.RearmOptimizationError,
-                                    "sample sequence"):
-            analysis.measured({"samples": {"samples": rows}}, "fixture")
 
     def test_output_overwrite_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
-            with self.assertRaisesRegex(analysis.RearmOptimizationError,
-                                        "overwrite"):
-                analysis.write_outputs(Path(temporary), {}, [], {}, {})
+            with self.assertRaises(FileExistsError):
+                analysis.analyze({}, Path(temporary), Path(temporary))
 
-    def test_cross_implementation_contract_and_function_are_strict(self) -> None:
-        rows = []
-        for sample in range(6):
-            row = {"sample": sample, "warmup": int(sample == 0),
-                   "repetition": 0 if sample == 0 else sample - 1,
-                   "canonical_dirty_pages": 1, "data_errors": 0,
-                   **timing(100 + sample)}
-            rows.append(row)
-        old_source = {
-            "metadata": {"validation_profile": "measurement",
-                         "profile": "single", "workload": "unique",
-                         "value": 1, "hart_count": 1,
-                         "backend": "wp-dirty", "seed": 2,
-                         "gitlinks": {"n": "x"},
-                         "heads": {"vexiiriscv": "v", "spike": "s",
-                                   "rvls": "r", "naxsoftware": "old"},
-                         "workload_sha256": "w", "timed_window_sha256": "t",
-                         "address_layout": {"data": 1},
-                         "cpu_configuration": {"cpu_count": 1},
-                         "configuration_fingerprint": "c",
-                         "host_timeout_seconds": 7200},
-            "report": {"samples": {"samples": rows}}}
-        new_source = copy.deepcopy(old_source)
-        new_source["metadata"]["heads"]["naxsoftware"] = "new"
-        for index, row in enumerate(old_source["report"]["samples"]["samples"]):
-            for offset, field in enumerate(analysis.TIMING_BOUNDARY_FIELDS):
-                row[field] = 1000 + index * 100 + offset
-        for index, row in enumerate(new_source["report"]["samples"]["samples"]):
-            for offset, field in enumerate(analysis.TIMING_BOUNDARY_FIELDS):
-                row[field] = 2000 + index * 100 + offset
-        old = {("E0", 1, "wp-dirty"): old_source}
-        new = {("E0", 1, "wp-dirty"): new_source}
-        analysis.validate_campaign_compatibility(
-            {"sources": old}, {"sources": new})
-        bad = copy.deepcopy(new)
-        bad[("E0", 1, "wp-dirty")]["metadata"]["seed"] = 3
-        with self.assertRaisesRegex(analysis.RearmOptimizationError, "seed"):
-            analysis.validate_campaign_compatibility(
-                {"sources": old}, {"sources": bad})
-        bad = copy.deepcopy(new)
-        bad[("E0", 1, "wp-dirty")]["report"]["samples"]["samples"][1][
-            "data_errors"] = 1
-        with self.assertRaisesRegex(analysis.RearmOptimizationError,
-                                    "functional"):
-            analysis.validate_campaign_compatibility(
-                {"sources": old}, {"sources": bad})
 
-    def test_instruction_work_uses_trace_endpoints_and_exact_middle_cfg(
-            self) -> None:
-        legacy_rows = {}
-        static_rows = {}
-        dynamic = {}
-        for pages in analysis.VALUES:
-            shifts = (pages * (pages - 1) // 2 if pages <= 64 else
-                      2 * (64 * 63 // 2))
-            for backend in analysis.BACKENDS:
-                fixed = 17 if backend == "wp-dirty" else 20
-                function = fixed + 20 * pages + 4 * shifts
-                legacy_rows[(pages, backend)] = {
-                    "instructions": {
-                        "function_commits": function,
-                        "complete_timestamp_interval_commits": function + 15,
-                        "repeated_shift_loop_commits": 4 * shifts,
-                        "target_pte_loads": pages,
-                        "target_pte_stores": pages,
-                        "metrics_stores": pages,
-                    }}
-                static_rows[(pages, backend)] = {"elf_sha256": "elf"}
-                if pages in (1, 128):
-                    new_function, new_interval = analysis._expected_commits(
-                        backend, pages)
-                    dynamic[(pages, backend)] = {
-                        "samples": 6,
-                        "records": [{"function_commits": new_function,
-                                     "interval_commits": new_interval}] * 6,
-                    }
-        result = analysis.build_instruction_work(
-            {"rows": legacy_rows}, {"rows": static_rows},
-            {"dynamic": dynamic})
-        rows = {(row["pages"], row["backend"]): row
-                for row in result["rows"]}
-        self.assertEqual(rows[(1, "wp-dirty")]["removed"]
-                         ["interval_commits"], 0)
-        self.assertEqual(rows[(128, "wp-dirty")]["removed"]
-                         ["interval_commits"], 16255)
-        self.assertEqual(rows[(32, "shdlt")]["evidence"],
-                         "STATIC_EXACT_DENSE_CFG")
-        self.assertIsNone(result["per_instruction_cycles"])
 
-    def test_evidence_status_and_manifest_hash_are_strict(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / "results.json").write_text('{"status":"PASS"}\n')
-            (root / "dynamic-evidence.json").write_text(
-                '{"status":"PASS"}\n')
-            (root / "rearm-cost-summary.json").write_text(
-                '{"status":"PASS","formal_sample_counts":'
-                '{"sources":16,"raw":96,"measured":80,"groups":8},'
-                '"inputs":{"phase5_manifest_sha256":"wrong"}}\n')
-            with self.assertRaisesRegex(analysis.RearmOptimizationError,
-                                        "manifest provenance"):
-                analysis.load_legacy_instruction_evidence(root, "expected")
-
-            static = root / "static.json"
-            static.write_text('{"status":"FAIL"}\n')
-            with self.assertRaisesRegex(analysis.RearmOptimizationError,
-                                        "static audit"):
-                analysis.load_optimized_static_evidence(static)
-
-            gate = root / "gate"
-            gate.mkdir()
-            (gate / "manifest.json").write_text('{"status":"PASS"}\n')
-            (gate / "gate-results.json").write_text(
-                '{"status":"FAIL"}\n')
-            with self.assertRaisesRegex(analysis.RearmOptimizationError,
-                                        "gate status"):
-                analysis.load_optimized_gate(gate, {"sources": {}})
 
 
 if __name__ == "__main__":

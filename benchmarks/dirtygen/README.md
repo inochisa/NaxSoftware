@@ -483,19 +483,19 @@ Run the directly related offline regressions from this directory:
 make test-h1-random-tools
 ```
 
-The stored Phase-4 execution-layout validator correction has a separate PASS
-closure and preserves the original failed manifest. Analyze that closure without
-simulation, console replay or ELF rebuilding, using a fresh output directory:
+Select parsed results and pair membership in a YAML input document. Analysis does
+not replay historical failure closures, consoles, or file-integrity audits:
 
 ```sh
 python3 tools/analysis/h1_random.py \
-  --output build/wp-dirty/h1-random-burst-v1-20261010/comparison-new
+  --inputs my-comparison.yaml --root . --output build/comparison-new
 ```
 
-The comparison checks report/ELF/sequence hashes, the execution contract, paired
-functional signatures and Timing Contract v2. It computes differences and ratios
-per repetition before reporting E0, E1, combined and three-seed descriptive
-statistics. `summary.json` and CSV/JSON samples remain generated artifacts.
+The comparison reads the selected parsed reports, checks pairing and Timing
+Contract v2, and computes differences and ratios per repetition before aggregation.
+Blocks and seeds come from the input document, not a fixed historical campaign.
+See `experiments/README.md` for the input interface. File/hash inventories belong
+to the separate file tool. `summary.json` and CSV/JSON samples are generated artifacts.
 UNIFORM_RANDOM requested-burst counts are `null/NOT_APPLICABLE`; actual same-page
 runs may exceed one access. Uncollected physical diagnostics remain
 `null/NOT_COLLECTED`.

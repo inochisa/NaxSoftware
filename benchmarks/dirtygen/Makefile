@@ -698,7 +698,7 @@ test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 	$<
 
 test-wp-epoch-tools:
-	python3 -m unittest -v tests.test_audit_inputs tests.test_wp_epoch \
+	python3 -m unittest -v tests.test_analysis_inputs tests.test_audit_inputs tests.test_wp_epoch \
 		tests.test_wp_single_oracle \
 		tests.test_wp_epoch_timing \
 		tests.test_wp_epoch_compare \

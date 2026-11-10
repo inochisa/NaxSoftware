@@ -1,0 +1,8 @@
+{
+  "samples": [
+    {"backend": "NO_TRACKING", "epoch_cycles": null, "repetition": 0, "warmup": 1, "workload_cycles": 99999, "workload_instret": 50},
+    {"backend": "NO_TRACKING", "epoch_cycles": null, "repetition": 0, "warmup": 0, "workload_cycles": 1, "workload_instret": 50},
+    {"backend": "NO_TRACKING", "epoch_cycles": null, "repetition": 1, "warmup": 0, "workload_cycles": 1, "workload_instret": 50},
+    {"backend": "NO_TRACKING", "epoch_cycles": null, "repetition": 2, "warmup": 0, "workload_cycles": 1, "workload_instret": 50}
+  ]
+}
