@@ -50,7 +50,9 @@ python3 -m tools.inputs.elf_bindings \
   --inputs "$PLANS/$FAMILY/elf-bindings.yaml" --root "$WORKSPACE"
 ```
 
-ELF重建后不能沿用旧绑定；不得人工猜测store PC或将模板中的null作为有效地址。
+ELF重建或绑定配置修正后，给上述命令加`--overwrite`重新生成绑定，再以`tools.reporting.parse --overwrite`重解析已有console。
+store PC是`boundary_mc_store - boundary_mc_guest_start`，不是ELF链接地址；guest在GPA 0执行。
+不得人工猜测store PC或将模板中的null作为有效地址。保留原运行input-files.json，不通过重写历史hash清单掩盖配置修正。
 
 ## 2. 输入完整性、UART和物理生命周期
 

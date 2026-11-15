@@ -2,16 +2,41 @@
 from pathlib import Path
 import io
 import re
+import json
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.campaigns.execute import tasks
 from tools.shared.input_files import read, path_bindings
 from tools.reporting.parse import parse_other
 from tests.test_perf_report import valid_log
 from tests.test_perf_mc_report import valid_report, render_report
+from tests.test_buffer_boundary_report import valid_console
+from tools.inputs import elf_bindings
 
 
 class PlanDocumentationTest(unittest.TestCase):
+    def test_buffer_plans_bind_relocated_guest_pc(self):
+        base = Path(__file__).resolve().parents[1] / 'experiments/plans'
+        for family in ('buffer-boundary', 'buffer-pressure'):
+            with self.subTest(family=family), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                plan = read(base / family / 'elf-bindings.yaml')
+                plan['documents'][0]['output'] = 'parsing.json'
+                with patch.object(elf_bindings, 'symbols', return_value={
+                        'boundary_mc_store': 0x80001108, 'boundary_mc_guest_start': 0x80001000}):
+                    elf_bindings.bind(plan, root)
+                sources = json.loads((root / 'parsing.json').read_text())['parsing']['sources']
+                for source in sources:
+                    expected = source['expected']
+                    self.assertEqual(expected['store_pc'], 0x108)
+                    console = valid_console(expected['hart_count'], expected['profile'])
+                    parse_other(io.StringIO(console), source['protocol'], expected)
+                    with self.assertRaises(ValueError):
+                        parse_other(io.StringIO(console), source['protocol'],
+                                    dict(expected, store_pc=0x80001108))
+
     def test_random_epoch_plans_use_wire_backend_names(self):
         base = Path(__file__).resolve().parents[1] / 'experiments/plans'
         for path in base.glob('h1-random-*/parsing.yaml'):

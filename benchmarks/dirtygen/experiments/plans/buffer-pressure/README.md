@@ -32,5 +32,8 @@ PARSE_INPUTS="$RUN_ROOT/parsing.json"
 ```
 
 该工具只读取实际ELF符号并填写模板中的null，不构建、不执行、不计算hash。
+store_pc按boundary_mc_store减boundary_mc_guest_start绑定，因为guest被复制到GPA 0执行，不能使用ELF链接地址。
+修正绑定或ELF重建后，给绑定命令加--overwrite重新生成parsing.json，再给解析命令加--overwrite替换报告；不需要重跑已有成功仿真。
+既有input-files.json保留运行时记录，不通过重新冻结旧输入掩盖解析配置修正。
 后续parser使用生成的`parsing.json`，不使用尚未绑定的模板。
 不沿用历史PC，不要求人工猜测地址。该项按selection/case计数，不伪装成1+5性能协议。

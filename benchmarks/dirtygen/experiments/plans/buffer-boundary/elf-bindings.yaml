@@ -5,6 +5,7 @@ documents:
   bindings:
   - elf: ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
     symbol: boundary_mc_store
+    relative_to: boundary_mc_guest_start
     path:
     - parsing
     - sources
@@ -13,6 +14,7 @@ documents:
     - store_pc
   - elf: ${runs}/buffer-boundary/artifacts/h1/dirtygen_buffer_boundary_mc.elf
     symbol: boundary_mc_store
+    relative_to: boundary_mc_guest_start
     path:
     - parsing
     - sources
@@ -21,6 +23,7 @@ documents:
     - store_pc
   - elf: ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
     symbol: boundary_mc_store
+    relative_to: boundary_mc_guest_start
     path:
     - parsing
     - sources
@@ -29,6 +32,7 @@ documents:
     - store_pc
   - elf: ${runs}/buffer-boundary/artifacts/h2/dirtygen_buffer_boundary_mc.elf
     symbol: boundary_mc_store
+    relative_to: boundary_mc_guest_start
     path:
     - parsing
     - sources
@@ -37,6 +41,7 @@ documents:
     - store_pc
   - elf: ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
     symbol: boundary_mc_store
+    relative_to: boundary_mc_guest_start
     path:
     - parsing
     - sources
@@ -45,6 +50,7 @@ documents:
     - store_pc
   - elf: ${runs}/buffer-boundary/artifacts/h4/dirtygen_buffer_boundary_mc.elf
     symbol: boundary_mc_store
+    relative_to: boundary_mc_guest_start
     path:
     - parsing
     - sources
