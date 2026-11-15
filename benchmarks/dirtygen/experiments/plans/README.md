@@ -6,8 +6,11 @@
 Spinal workspace、解析输入和结果清单同时使用这一设置。
 
 `paths.yaml`中的`mill`指定Mill启动文件（本机为`/usr/bin/mill`）。
-计划显式使用`bash ${mill} --no-server ...`，兼容没有shebang的Mill启动脚本；
+Server启动显式使用`bash ${mill} --no-server ...`，兼容没有shebang的Mill启动脚本；
 执行器仍使用参数数组，不启用`shell=True`。更换安装位置只需修改这一项。
+
+全部16个仿真计划均使用共享Server；random-inputs仅生成输入，不启动Server。
+按实际硬件参数复用8个环境，任务的ELF、seed、RVLS与trace选项在socket请求中传入。
 
 各阶段仍独立执行：构建、执行、解析、分析、文件校验不会隐式调用彼此。
 YAML 中的 `${name}` 仅为显式路径绑定，不执行 shell、环境变量或命令替换。
@@ -25,6 +28,7 @@ PATHS=experiments/plans/paths.yaml
 WORKSPACE=$(python3 -m tools.shared.input_files workspace --paths "$PATHS")
 PLANS=$(python3 -m tools.shared.input_files plans --paths "$PATHS")
 RUNS=$(python3 -m tools.shared.input_files runs --paths "$PATHS")
+MILL=$(python3 -m tools.shared.input_files mill --paths "$PATHS")
 FAMILY=perf-single
 PLAN_DIR="$PLANS/$FAMILY"
 RUN_ROOT="$RUNS/$FAMILY"
@@ -51,13 +55,75 @@ python3 -m tools.campaigns.execute --stage build --plan "$PLAN_DIR/build.yaml" \
 
 构建成功后，buffer-boundary/buffer-pressure须先按各自README绑定实际ELF符号，
 并将`PARSE_INPUTS`改为生成的parsing.json。其他矩阵继续使用原parsing.yaml。
-然后独立执行：
+### 启动仿真Server（有 servers.yaml 的计划必做）
+
+**全部仿真计划必须先启动其 servers.yaml 中的Server。固件build不会启动Server。**
+random-inputs没有仿真阶段，下面的条件块会跳过它。
+保持在dirtygen目录，执行：
+
+```bash
+if [ -f "$PLAN_DIR/servers.yaml" ]; then
+  python3 -m tools.campaigns.servers start --plan "$PLAN_DIR/servers.yaml" &&
+  python3 -m tools.campaigns.servers status --plan "$PLAN_DIR/servers.yaml"
+fi
+```
+
+**任一步失败就停止，不执行下一段run命令。** `start`会等待模型编译及真实socket握手；
+所选计划必须显示全部环境READY。已有Server时不要重复start，直接status；
+部分环境已运行时，用 `--environment <id>` 仅启动缺少的环境。
+配置不同或状态异常时先按日志处理。Mill启动参数、独立输出目录、模型参数和socket位置见所选目录的 `servers.yaml`。
+`start`直接调用Mill，自动完成Scala增量编译和RTL模型构建，不需要手动预编译。
+每个Server使用独立Mill输出目录及Spinal workspace，不争用根目录的`out/`锁。
+此步骤不启动benchmark实例。
+
+| 共享环境 | 硬件差异 |
+|---|---|
+| basic-h1 | H1，无额外HPM/PMP，PTW TLB关闭 |
+| perf-mc-h1 / h2 / h4 | H1/H2/H4，4个额外HPM计数器 |
+| pressure-h1 / h2 / h4 | 对应HPM环境另含2个PMP项 |
+| ptw-h1 | H1，启用implicit PTW TLB，无额外HPM/PMP |
+
+相同环境在不同计划中共用socket、Mill目录及模型目录；配置必须保持一致。
+同时运行多个计划时，不要在另一个执行器仍会发射请求时stop共享Server。
+`control.json.jobs`只控制所属执行器；多个执行器的并发相加。
+
+带trace任务在终态响应后将tracer.log移到该任务的`runs/<task>/tracer.log`，
+解析/审计只引用这一持久位置。重启Server会重建共享模型目录，因此异常断连后
+应先检查并保存共享workspace中的未完成trace，再关闭/重启；不得把残留当作完整结果。
+主性能计划仍不启用trace或wave。
+
+旧直接Mill计划的paused状态不能用新socket计划resume：命令契约已改变。
+正在执行旧计划时不要改其输入；待其结束，保留旧结果，需要新采样时使用`--rerun`。
+已迁移的perf-mc-architecture任务命令及Server配置本次保持不变。
+
+### 发射测试
+
+确认上述前置步骤完成后，再独立执行：
 
 ```bash
 python3 -m tools.audits.files generate --inputs "$PLAN_DIR/input-files.yaml" --root "$WORKSPACE"
 python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml" \
   --root "$WORKSPACE" --output "$RUN_ROOT/execution-state" --control "$RUN_ROOT/control.json"
 ```
+
+若此前已经因未启动Server而失败，启动并确认READY后将上面的执行命令加 `--rerun`，
+归档失败记录后重做；不要用 `--resume`，也不要删除记录来绕过状态检查。
+
+### 结束后关闭Server
+
+执行器完成、失败或已经排空进入paused后，显式执行以下步骤；不要用 `&&` 将它绑定到
+run成功退出，否则run失败时会漏掉关闭：
+
+```bash
+if [ -f "$PLAN_DIR/servers.yaml" ]; then
+  python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeout 21660
+fi
+```
+
+`stop`拒绝新任务、等待在途实例完成并确认Server进程退出。停止超时不会自动强杀，
+应检查Server日志。不要靠删除socket文件关闭Server。
+
+### 维护暂停与恢复
 
 维护前另一个终端中原子更新控制文件；执行器等待在途实例完成后进入 paused：
 
@@ -66,7 +132,9 @@ printf '{"jobs":0}\n' > "$RUN_ROOT/control.next"
 mv "$RUN_ROOT/control.next" "$RUN_ROOT/control.json"
 ```
 
-确认 paused 后才能退出维护。恢复时将 jobs 原子改回 3（或1/2以降低并发），使用同一条执行命令追加
+确认 paused 后，有Server的计划还须执行上面的stop命令，再退出维护。
+维护后先重新执行Server启动与READY检查（Mill自动处理是否需要重新编译），
+然后将 jobs 原子改回 3（或1/2以降低并发），使用同一条执行命令追加
 `--resume`。恢复构建则对应 `build.yaml` 和 `build-state`。
 failed/running 状态不能冒充正常暂停恢复；运行异常需要人工处理。
 暂停期间不要修改计划、路径配置或移动已有运行目录：恢复会核对原输入和绝对路径。
@@ -74,9 +142,10 @@ failed/running 状态不能冒充正常暂停恢复；运行异常需要人工�
 ## 明确选择编译、运行与重做
 
 `--stage`必填，并必须匹配YAML中的`execution.stage`。
-`build`编译固件ELF，不启动仿真；`run`调用TestBench，不隐式调用固件build计划。
-TestBench自身仍可能编译Scala/RTL/Verilator模型（或命中其缓存），这里不声称
-已把TestBench内部构建拆成另一阶段。其详细输出在任务的`console.log`。
+`build`编译固件ELF，不启动仿真；`run`不隐式调用固件build计划。
+有 `servers.yaml` 的计划连接已启动的Server，模型构建在上述独立启动阶段完成。
+所有578个仿真任务仅发送socket请求，不再各自启动Mill。
+任务输出在各自的`console.log`；共享Server构建日志在 `servers.yaml` 指定的state目录。
 
 | 操作 | 参数 | 行为 |
 |---|---|---|
@@ -91,7 +160,7 @@ TestBench自身仍可能编译Scala/RTL/Verilator模型（或命中其缓存）�
 python3 -m tools.campaigns.execute --stage build --rebuild --plan "$PLAN_DIR/build.yaml" \
   --root "$WORKSPACE" --output "$RUN_ROOT/build-state" --control "$RUN_ROOT/control.json"
 
-# 只重新运行，不重新编译固件
+# 只重新运行，不重新编译固件；Server计划须先stop、重新start并确认READY
 python3 -m tools.campaigns.execute --stage run --rerun --plan "$PLAN_DIR/execution.yaml" \
   --root "$WORKSPACE" --output "$RUN_ROOT/execution-state" --control "$RUN_ROOT/control.json"
 ```
@@ -112,6 +181,28 @@ running状态即使看起来已退出也须先人工检查，执行器不会自�
 已完成数和最终状态；console仍完整保存到各任务目录。
 
 ## 独立处理结果
+
+重新处理已完成的结果时，显式加`--overwrite`；默认仍拒绝覆盖。
+解析器先验证本计划全部console，再逐文件替换report.json。
+七个基于`--inputs`的性能分析入口（perf_compare、perf_mc_compare、wp_epoch_compare、
+h1_random、h1_random_ptw_tlb、wp_rearm_optimization、perf_mc_results）先在临时目录
+完成分析，成功后替换输出目录，旧目录保留为`comparison.previous-<唯一ID>`。
+失败的分析不替换旧报告；不要对同一输出目录同时运行多个分析器。
+文件清单的`generate --overwrite`只记录新的hash快照，不能代替对旧清单执行verify。
+这些选项不会重跑测试或修改console、trace、ELF。解析和清单的旧JSON被替换，需保留时请先备份。
+
+例如，已初始化路径变量后重新处理单个矩阵（失败立即停止）：
+
+```bash
+(
+python3 -m tools.reporting.parse --inputs "$PARSE_INPUTS" --root "$WORKSPACE" --overwrite || exit 1
+# 按矩阵选择分析器；这里以perf-single为例。
+python3 -m tools.analysis.perf_compare --inputs "$PLAN_DIR/comparison.yaml" \
+  --root "$WORKSPACE" --output "$RUN_ROOT/comparison" --overwrite || exit 1
+python3 -m tools.audits.files generate --inputs "$PLAN_DIR/result-files.yaml" \
+  --root "$WORKSPACE" --overwrite || exit 1
+)
+```
 
 ```bash
 python3 -m tools.reporting.parse --inputs "$PARSE_INPUTS" --root "$WORKSPACE"

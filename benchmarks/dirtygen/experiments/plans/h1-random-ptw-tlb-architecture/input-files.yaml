@@ -3,6 +3,10 @@ files:
   inputs:
   - ${plans}/paths.yaml
   - ${plans}/h1-random-ptw-tlb-architecture/build.yaml
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
   - ${plans}/h1-random-ptw-tlb-architecture/execution.yaml
   - ${plans}/h1-random-ptw-tlb-architecture/parsing.yaml
   - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf

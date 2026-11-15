@@ -13,6 +13,11 @@ are configured once in `experiments/plans/paths.yaml`.
 Historical runner commands in old reports describe their recorded commits,
 not current executable entrypoints.
 
+**All delivered simulation plans require shared TestBenchServers before `--stage run`.**
+Building firmware does not start them. Follow the run manual's Server startup,
+READY check, task execution and explicit shutdown steps; a missing socket is not
+a firmware failure. The plans reuse eight hardware environments; firmware build remains separate.
+
 ## Core correctness-image scope
 
 This list describes the original core image, not every target. MC and random
@@ -189,7 +194,7 @@ dirtygen.map
 ## VexiiRiscv simulation
 
 Use the explicit build/execution plans in [the run manual](experiments/plans/README.md).
-They contain full Mill/TestBench arguments, named workspaces and per-task trace
+They contain shared-Server client arguments, named environments and per-task trace
 policy. Architecture and RVLS are separate tasks, not modes inferred from paths.
 The original core correctness image still requires its own explicit configuration
 and RVLS; the performance plans do not replace that test.

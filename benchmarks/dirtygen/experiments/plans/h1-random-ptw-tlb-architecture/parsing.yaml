@@ -6,7 +6,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-wp-dirty-architecture/report.json
@@ -16,7 +16,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-shdlt-architecture/report.json
@@ -26,7 +26,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-wp-dirty-architecture/report.json
@@ -36,7 +36,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-shdlt-architecture/report.json
@@ -46,7 +46,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-wp-dirty-architecture/report.json
@@ -56,7 +56,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-shdlt-architecture/report.json
@@ -66,7 +66,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-wp-dirty-architecture/report.json
@@ -76,7 +76,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-shdlt-architecture/report.json
@@ -86,7 +86,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-wp-dirty-architecture/report.json
@@ -96,7 +96,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-shdlt-architecture/report.json
@@ -106,7 +106,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-wp-dirty-architecture/report.json
@@ -116,7 +116,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-shdlt-architecture/report.json
@@ -126,7 +126,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-wp-dirty-architecture/report.json
@@ -136,7 +136,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-shdlt-architecture/report.json
@@ -146,7 +146,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-wp-dirty-architecture/report.json
@@ -156,7 +156,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-shdlt-architecture/report.json
@@ -166,7 +166,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-wp-dirty-architecture/report.json
@@ -176,7 +176,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-shdlt-architecture/report.json
@@ -186,7 +186,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-shdlt-architecture/report.json
@@ -196,7 +196,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-wp-dirty-architecture/report.json
@@ -206,7 +206,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-shdlt-architecture/report.json
@@ -216,7 +216,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-wp-dirty-architecture/report.json
@@ -226,7 +226,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-shdlt-architecture/report.json
@@ -236,7 +236,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-wp-dirty-architecture/report.json
@@ -246,7 +246,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-shdlt-architecture/report.json
@@ -256,7 +256,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-wp-dirty-architecture/report.json
@@ -266,7 +266,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-shdlt-architecture/report.json
@@ -276,7 +276,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-wp-dirty-architecture/report.json
@@ -286,7 +286,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-shdlt-architecture/report.json
@@ -296,7 +296,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-wp-dirty-architecture/report.json
@@ -306,7 +306,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-shdlt-architecture/report.json
@@ -316,7 +316,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-wp-dirty-architecture/report.json
@@ -326,7 +326,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-shdlt-architecture/report.json
@@ -336,7 +336,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-wp-dirty-architecture/report.json
@@ -346,7 +346,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: shdlt
+      backend: SHDLT
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-shdlt-architecture/report.json
@@ -356,7 +356,7 @@ parsing:
     console: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1
     expected:
-      backend: wp-dirty
+      backend: WP_DIRTY
       warmup: 1
       measured: 5
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-wp-dirty-architecture/report.json

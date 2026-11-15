@@ -8,6 +8,7 @@ from pathlib import Path
 from yaml import YAMLError
 
 from tools.shared.input_files import read
+from tools.shared.report_output import write_report
 
 
 def sha256(path: Path) -> str:
@@ -18,11 +19,11 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def generate(plan: Path, root: Path, output: Path | None = None) -> dict:
+def generate(plan: Path, root: Path, output: Path | None = None, *, overwrite=False) -> dict:
     selection = read(plan)["files"]
     destination = output if output is not None else root / selection["manifest"]
-    if destination.exists():
-        raise FileExistsError(destination)
+    if destination.exists() and not overwrite:
+        raise FileExistsError(f"Manifest exists: {destination}; use --overwrite to regenerate")
     names = selection["inputs"]
     if not isinstance(names, list) or not names:
         raise ValueError("files.inputs must be a nonempty list of file paths")
@@ -36,9 +37,8 @@ def generate(plan: Path, root: Path, output: Path | None = None) -> dict:
         seen.add(resolved)
         entries.append({"path": name, "sha256": sha256(path)})
     document = {"files": entries}
-    # Hash all inputs before creating anything; exclusive create protects old evidence.
-    with destination.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(document, indent=2) + "\n")
+    # Hash all inputs before replacing the selected manifest.
+    write_report(destination, document, overwrite=overwrite)
     return document
 
 
@@ -75,6 +75,7 @@ def main(argv=None) -> int:
     create.add_argument("--inputs", type=Path, required=True)
     create.add_argument("--root", type=Path, required=True)
     create.add_argument("--output", type=Path)
+    create.add_argument("--overwrite", action="store_true", help="Replace manifest; this records a new snapshot, not verification")
     check = commands.add_parser("verify")
     check.add_argument("--manifest", type=Path, required=True)
     check.add_argument("--root", type=Path, required=True)
@@ -82,7 +83,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
-            generate(args.inputs, args.root, args.output)
+            generate(args.inputs, args.root, args.output, overwrite=args.overwrite)
             return 0
         result = verify(args.manifest, args.root, args.field)
         print(json.dumps(result, indent=2))

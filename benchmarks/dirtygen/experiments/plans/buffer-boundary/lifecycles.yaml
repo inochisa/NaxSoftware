@@ -1,8 +1,8 @@
 paths_file: ../paths.yaml
 traces:
-- trace: ${runs}/buffer-boundary/sim/G-h1-p0-architecture/TestBenchDut/manual-buffer-boundary-G-h1-p0-architecture/tracer.log
-- trace: ${runs}/buffer-boundary/sim/G-h1-p0-rvls/TestBenchDut/manual-buffer-boundary-G-h1-p0-rvls/tracer.log
-- trace: ${runs}/buffer-boundary/sim/G-h2-p0-architecture/TestBenchDut/manual-buffer-boundary-G-h2-p0-architecture/tracer.log
-- trace: ${runs}/buffer-boundary/sim/G-h2-p0-rvls/TestBenchDut/manual-buffer-boundary-G-h2-p0-rvls/tracer.log
-- trace: ${runs}/buffer-boundary/sim/G-h4-p0-architecture/TestBenchDut/manual-buffer-boundary-G-h4-p0-architecture/tracer.log
-- trace: ${runs}/buffer-boundary/sim/G-h4-p0-rvls/TestBenchDut/manual-buffer-boundary-G-h4-p0-rvls/tracer.log
+- trace: ${runs}/buffer-boundary/runs/G-h1-p0-architecture/tracer.log
+- trace: ${runs}/buffer-boundary/runs/G-h1-p0-rvls/tracer.log
+- trace: ${runs}/buffer-boundary/runs/G-h2-p0-architecture/tracer.log
+- trace: ${runs}/buffer-boundary/runs/G-h2-p0-rvls/tracer.log
+- trace: ${runs}/buffer-boundary/runs/G-h4-p0-architecture/tracer.log
+- trace: ${runs}/buffer-boundary/runs/G-h4-p0-rvls/tracer.log

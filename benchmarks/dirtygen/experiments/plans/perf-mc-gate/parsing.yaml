@@ -7,7 +7,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B2
       warmup: 1
       measured: 5
@@ -18,7 +18,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B3
       warmup: 1
       measured: 5
@@ -29,7 +29,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B2
       warmup: 1
       measured: 5
@@ -40,7 +40,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B3
       warmup: 1
       measured: 5
@@ -51,7 +51,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B2
       warmup: 1
       measured: 5
@@ -62,7 +62,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B3
       warmup: 1
       measured: 5
@@ -73,7 +73,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B2
       warmup: 1
       measured: 5
@@ -84,7 +84,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B3
       warmup: 1
       measured: 5
@@ -95,7 +95,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B2
       warmup: 1
       measured: 5
@@ -106,7 +106,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B3
       warmup: 1
       measured: 5
@@ -117,7 +117,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B2
       warmup: 1
       measured: 5
@@ -128,7 +128,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 1
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B3
       warmup: 1
       measured: 5
@@ -139,7 +139,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B2
       warmup: 1
       measured: 5
@@ -150,7 +150,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B3
       warmup: 1
       measured: 5
@@ -161,7 +161,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B2
       warmup: 1
       measured: 5
@@ -172,7 +172,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B3
       warmup: 1
       measured: 5
@@ -183,7 +183,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B2
       warmup: 1
       measured: 5
@@ -194,7 +194,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B3
       warmup: 1
       measured: 5
@@ -205,7 +205,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B2
       warmup: 1
       measured: 5
@@ -216,7 +216,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B3
       warmup: 1
       measured: 5
@@ -227,7 +227,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B2
       warmup: 1
       measured: 5
@@ -238,7 +238,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B3
       warmup: 1
       measured: 5
@@ -249,7 +249,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B2
       warmup: 1
       measured: 5
@@ -260,7 +260,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 2
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B3
       warmup: 1
       measured: 5
@@ -271,7 +271,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B2
       warmup: 1
       measured: 5
@@ -282,7 +282,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B3
       warmup: 1
       measured: 5
@@ -293,7 +293,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B2
       warmup: 1
       measured: 5
@@ -304,7 +304,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-strong
+      workload: PRIVATE_STRONG
       baseline: B3
       warmup: 1
       measured: 5
@@ -315,7 +315,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B2
       warmup: 1
       measured: 5
@@ -326,7 +326,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B3
       warmup: 1
       measured: 5
@@ -337,7 +337,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B2
       warmup: 1
       measured: 5
@@ -348,7 +348,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: private-weak
+      workload: PRIVATE_WEAK
       baseline: B3
       warmup: 1
       measured: 5
@@ -359,7 +359,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B2
       warmup: 1
       measured: 5
@@ -370,7 +370,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B3
       warmup: 1
       measured: 5
@@ -381,7 +381,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B2
       warmup: 1
       measured: 5
@@ -392,7 +392,7 @@ parsing:
     protocol: SHDLT_DIRTYGEN_PERF_MC
     expected:
       hart_count: 4
-      workload: same-pte
+      workload: SAME_PTE
       baseline: B3
       warmup: 1
       measured: 5

@@ -9,6 +9,7 @@ from pathlib import Path
 from yaml import YAMLError
 
 from tools.shared.input_files import read
+from tools.shared.report_output import write_report
 from tools.reporting import wp_epoch, wp_epoch_timing, wp_measurement, no_tracking, h1_random
 from tools.reporting import (buffer_boundary, buffer_mc, core_abi, epoch,
                              fault_atomicity, implicit_vs_pte, perf, perf_mc,
@@ -108,7 +109,7 @@ def parse_source(source, root):
     return samples
 
 
-def parse_plan(plan, root):
+def parse_plan(plan, root, *, overwrite=False):
     root = root.resolve()
     sources = plan["sources"]
     if not sources:
@@ -120,8 +121,10 @@ def parse_plan(plan, root):
             raise ValueError("duplicate source or output")
         ids.add(source["id"])
         outputs.add(output)
-        if output.exists():
-            raise FileExistsError(output)
+        if output.exists() and not overwrite:
+            raise FileExistsError(f"Report exists: {output}; use --overwrite to regenerate")
+        if output.is_symlink():
+            raise ValueError(f"Refusing to replace symlink: {output}")
     for source in sources:
         try:
             results.append(parse_source(source, root))
@@ -131,8 +134,7 @@ def parse_plan(plan, root):
     for source, result in zip(sources, results):
         output = root / source["output"]
         output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open("x") as stream:
-            stream.write(json.dumps(result, indent=2) + "\n")
+        write_report(output, result, overwrite=overwrite)
     return results
 
 
@@ -140,9 +142,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--overwrite", action="store_true", help="Replace reports after all sources pass parsing")
     args = parser.parse_args(argv)
     try:
-        parse_plan(read(args.inputs)["parsing"], args.root)
+        parse_plan(read(args.inputs)["parsing"], args.root, overwrite=args.overwrite)
         return 0
     except (OSError, ValueError, KeyError, TypeError, YAMLError) as error:
         parser.exit(1, f"console parsing: {error}\n")

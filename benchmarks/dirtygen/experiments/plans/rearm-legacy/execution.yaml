@@ -3,7 +3,6 @@ execution:
   stage: run
   restart_paths:
   - ${runs}/rearm-legacy/runs
-  - ${runs}/rearm-legacy/sim
   - ${runs}/rearm-legacy/execution-state
   - ${runs}/rearm-legacy/comparison
   - ${runs}/rearm-legacy/lifecycles.json
@@ -11,23 +10,17 @@ execution:
   tasks:
   - id: E0-single-h1-unique-1-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -50,34 +43,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-1-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-1-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-wp-dirty-architecture
   - id: E0-single-h1-unique-1-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -100,34 +82,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-1-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-1-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-1-shdlt-architecture
   - id: E0-single-h1-unique-8-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-8-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -150,34 +121,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-8-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-8-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-wp-dirty-architecture
   - id: E0-single-h1-unique-8-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-8-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -200,34 +160,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-8-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-8-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-8-shdlt-architecture
   - id: E0-single-h1-unique-32-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-32-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -250,34 +199,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-32-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-32-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-wp-dirty-architecture
   - id: E0-single-h1-unique-32-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-32-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -300,34 +238,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-32-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-32-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-32-shdlt-architecture
   - id: E0-single-h1-unique-128-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-128-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -350,34 +277,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-128-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-128-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-wp-dirty-architecture
   - id: E0-single-h1-unique-128-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-128-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -400,34 +316,23 @@ execution:
     - manual-rearm-legacy-E0-single-h1-unique-128-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E0-single-h1-unique-128-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E0-single-h1-unique-128-shdlt-architecture
   - id: E1-single-h1-unique-1-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -450,34 +355,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-1-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-1-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-shdlt-architecture
   - id: E1-single-h1-unique-1-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -500,34 +394,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-1-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-1-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-1-wp-dirty-architecture
   - id: E1-single-h1-unique-8-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-8-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -550,34 +433,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-8-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-8-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-shdlt-architecture
   - id: E1-single-h1-unique-8-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-8-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -600,34 +472,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-8-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-8-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-8-wp-dirty-architecture
   - id: E1-single-h1-unique-32-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-32-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -650,34 +511,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-32-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-32-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-shdlt-architecture
   - id: E1-single-h1-unique-32-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-32-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -700,34 +550,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-32-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-32-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-32-wp-dirty-architecture
   - id: E1-single-h1-unique-128-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-128-shdlt/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -750,34 +589,23 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-128-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-128-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-shdlt-architecture
   - id: E1-single-h1-unique-128-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/rearm-legacy/servers.yaml
+    - --environment
+    - basic-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/rearm-legacy/artifacts/single-h1-unique-128-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
     - --pass-symbol
@@ -800,12 +628,9 @@ execution:
     - manual-rearm-legacy-E1-single-h1-unique-128-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/rearm-legacy/sim/E1-single-h1-unique-128-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/rearm-legacy/runs/E1-single-h1-unique-128-wp-dirty-architecture
+  configuration_files:
+  - ${plans}/rearm-legacy/servers.yaml

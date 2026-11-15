@@ -117,6 +117,9 @@ def validate(plan, root, output):
 
 def execute(plan, root, output, *, control, resume=False):
     root, output = root.resolve(), output.resolve()
+    configuration = {path: read(root / path) for path in plan.get("configuration_files", [])}
+    if configuration:
+        plan = {**plan, "configuration_snapshot": configuration}
     validate(plan, root, output)
     all_tasks = tasks(plan)
     stage = plan["stage"]
@@ -195,6 +198,8 @@ def execute(plan, root, output, *, control, resume=False):
                 limit()
                 if stop.is_set():
                     return
+                if any(read(root / path) != data for path, data in configuration.items()):
+                    raise ValueError("execution configuration changed; stop and review before resuming")
                 if task["id"] in state["tasks"]:
                     continue
                 directory = root / task["output"]
@@ -226,12 +231,18 @@ def execute(plan, root, output, *, control, resume=False):
                 code = process.wait(timeout=task["timeout_seconds"])
             except subprocess.TimeoutExpired:
                 row["timed_out"] = True
-                # Terminate the entire task, including compiler/simulator children.
+                stop.set()
+                # Socket clients need time to cancel and drain their server-side instance.
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
+                    os.killpg(process.pid, signal.SIGTERM)
                 except ProcessLookupError:
                     pass
-                code = process.wait()
+                try:
+                    code = process.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    code = process.wait()
+                    row['error'] = 'Cancellation not confirmed; inspect server before starting more tasks'
             finally:
                 stream.close()
             with lock:

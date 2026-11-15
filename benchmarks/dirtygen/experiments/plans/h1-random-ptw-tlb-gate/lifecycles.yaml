@@ -1,14 +1,14 @@
 paths_file: ../paths.yaml
 traces:
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-uniform_random-ws2-wp-dirty-architecture/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-uniform_random-ws2-wp-dirty-architecture/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-uniform_random-ws2-shdlt-architecture/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-uniform_random-ws2-shdlt-architecture/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-uniform_random-ws2-wp-dirty-rvls/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-uniform_random-ws2-wp-dirty-rvls/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-uniform_random-ws2-shdlt-rvls/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-uniform_random-ws2-shdlt-rvls/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-round_robin_burst-ws2-wp-dirty-architecture/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-round_robin_burst-ws2-wp-dirty-architecture/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-round_robin_burst-ws2-shdlt-architecture/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-round_robin_burst-ws2-shdlt-architecture/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-round_robin_burst-ws2-wp-dirty-rvls/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-round_robin_burst-ws2-wp-dirty-rvls/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-round_robin_burst-ws2-shdlt-rvls/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-round_robin_burst-ws2-shdlt-rvls/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-random_burst-ws2-wp-dirty-architecture/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-random_burst-ws2-wp-dirty-architecture/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-random_burst-ws2-shdlt-architecture/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-random_burst-ws2-shdlt-architecture/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-random_burst-ws2-wp-dirty-rvls/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-random_burst-ws2-wp-dirty-rvls/tracer.log
-- trace: ${runs}/h1-random-ptw-tlb-gate/sim/G-random_burst-ws2-shdlt-rvls/TestBenchDut/manual-h1-random-ptw-tlb-gate-G-random_burst-ws2-shdlt-rvls/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-architecture/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-architecture/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-wp-dirty-rvls/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-uniform_random-ws2-shdlt-rvls/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-architecture/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-architecture/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-wp-dirty-rvls/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-round_robin_burst-ws2-shdlt-rvls/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-architecture/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-architecture/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-wp-dirty-rvls/tracer.log
+- trace: ${runs}/h1-random-ptw-tlb-gate/runs/G-random_burst-ws2-shdlt-rvls/tracer.log

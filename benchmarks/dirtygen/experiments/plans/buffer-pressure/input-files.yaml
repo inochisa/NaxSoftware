@@ -3,6 +3,10 @@ files:
   inputs:
   - ${plans}/paths.yaml
   - ${plans}/buffer-pressure/build.yaml
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${plans}/buffer-pressure/servers.yaml
   - ${plans}/buffer-pressure/execution.yaml
   - ${plans}/buffer-pressure/parsing.yaml
   - ${runs}/buffer-pressure/artifacts/h1/dirtygen_buffer_boundary_mc.elf

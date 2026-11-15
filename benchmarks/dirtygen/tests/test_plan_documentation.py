@@ -1,13 +1,55 @@
 """Keep the delivered plan inventory and its user-facing counts together."""
 from pathlib import Path
+import io
 import re
 import unittest
 
 from tools.campaigns.execute import tasks
 from tools.shared.input_files import read, path_bindings
+from tools.reporting.parse import parse_other
+from tests.test_perf_report import valid_log
+from tests.test_perf_mc_report import valid_report, render_report
 
 
 class PlanDocumentationTest(unittest.TestCase):
+    def test_random_epoch_plans_use_wire_backend_names(self):
+        base = Path(__file__).resolve().parents[1] / 'experiments/plans'
+        for path in base.glob('h1-random-*/parsing.yaml'):
+            for source in read(path)['parsing']['sources']:
+                if source['protocol'] == 'SHDLT_DIRTYGEN_H1_RANDOM_EPOCH_V1':
+                    with self.subTest(plan=path.parent.name, source=source['id']):
+                        self.assertIn(source['expected']['backend'], ('WP_DIRTY', 'SHDLT'))
+
+    def test_perf_plan_parameters_match_wire_parser(self):
+        base = Path(__file__).resolve().parents[1] / 'experiments/plans'
+        for family in ('perf-single', 'perf-mc-architecture', 'perf-mc-gate'):
+            for source in read(base / family / 'parsing.yaml')['parsing']['sources']:
+                expected = source['expected']
+                with self.subTest(family=family, source=source['id']):
+                    if family == 'perf-single':
+                        console = valid_log('isolated', 'isolated', expected['config_id'])
+                    else:
+                        console = render_report(valid_report(
+                            expected['hart_count'],
+                            expected['workload'].upper().replace('-', '_'),
+                            expected['baseline']))
+                    parse_other(io.StringIO(console), source['protocol'], expected)
+
+    def test_primary_manual_starts_server_before_run_and_closes_afterwards(self):
+        bench = Path(__file__).resolve().parents[1]
+        text = (bench / 'experiments/plans/README.md').read_text()
+        start = text.index('python3 -m tools.campaigns.servers start')
+        status = text.index('python3 -m tools.campaigns.servers status')
+        run = text.index('python3 -m tools.campaigns.execute --stage run')
+        stop = text.index('python3 -m tools.campaigns.servers stop')
+        self.assertLess(start, status)
+        self.assertLess(status, run)
+        self.assertLess(run, stop)
+        self.assertIn('任一步失败就停止', text)
+        self.assertIn('重新start并确认READY', text)
+        self.assertNotIn('runClasspath', text)
+        self.assertNotIn('Test[2.13.12].compile', text)
+
     def test_catalog_and_family_readmes_match_explicit_tasks(self):
         base = Path(__file__).resolve().parents[1] / "experiments/plans"
         for entry in read(base / "catalog.yaml")["plans"]:
@@ -18,7 +60,9 @@ class PlanDocumentationTest(unittest.TestCase):
                 builds = tasks(build_plan)
                 runs = tasks(run_plan)
                 for task in runs:
-                    self.assertEqual(task["argv"][:3], ["bash", path_bindings(base / "paths.yaml")["mill"], "--no-server"])
+                    expected = (["python3", "-m", "tools.campaigns.servers"] if (directory / "servers.yaml").exists()
+                                else ["bash", path_bindings(base / "paths.yaml")["mill"], "--no-server"])
+                    self.assertEqual(task["argv"][:3], expected)
                 self.assertNotIn("jobs", build_plan)
                 self.assertNotIn("jobs", run_plan)
                 self.assertEqual(build_plan["stage"], "build")

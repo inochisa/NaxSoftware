@@ -3,7 +3,6 @@ execution:
   stage: run
   restart_paths:
   - ${runs}/perf-mc-gate/runs
-  - ${runs}/perf-mc-gate/sim
   - ${runs}/perf-mc-gate/execution-state
   - ${runs}/perf-mc-gate/comparison
   - ${runs}/perf-mc-gate/lifecycles.json
@@ -11,25 +10,19 @@ execution:
   tasks:
   - id: G-h1-private-strong-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -53,36 +46,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-strong-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-architecture
   - id: G-h1-private-strong-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -106,36 +88,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-strong-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-architecture
   - id: G-h1-private-strong-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -158,36 +129,25 @@ execution:
     - manual-perf-mc-gate-G-h1-private-strong-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-strong-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b2-rvls
   - id: G-h1-private-strong-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -210,36 +170,25 @@ execution:
     - manual-perf-mc-gate-G-h1-private-strong-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-strong-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-strong-b3-rvls
   - id: G-h1-private-weak-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-weak-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -263,36 +212,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-weak-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-architecture
   - id: G-h1-private-weak-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-weak-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -316,36 +254,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-weak-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-architecture
   - id: G-h1-private-weak-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-weak-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -368,36 +295,25 @@ execution:
     - manual-perf-mc-gate-G-h1-private-weak-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-weak-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b2-rvls
   - id: G-h1-private-weak-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-private-weak-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -420,36 +336,25 @@ execution:
     - manual-perf-mc-gate-G-h1-private-weak-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-private-weak-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-private-weak-b3-rvls
   - id: G-h1-same-pte-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-same-pte-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -473,36 +378,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-same-pte-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-architecture
   - id: G-h1-same-pte-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-same-pte-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -526,36 +420,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-same-pte-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-architecture
   - id: G-h1-same-pte-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-same-pte-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -578,36 +461,25 @@ execution:
     - manual-perf-mc-gate-G-h1-same-pte-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-same-pte-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b2-rvls
   - id: G-h1-same-pte-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h1
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h1-same-pte-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -630,37 +502,25 @@ execution:
     - manual-perf-mc-gate-G-h1-same-pte-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h1-same-pte-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h1-same-pte-b3-rvls
   - id: G-h2-private-strong-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-strong-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -684,37 +544,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-strong-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-architecture
   - id: G-h2-private-strong-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-strong-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -738,37 +586,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-strong-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-architecture
   - id: G-h2-private-strong-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-strong-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -791,37 +627,25 @@ execution:
     - manual-perf-mc-gate-G-h2-private-strong-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-strong-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b2-rvls
   - id: G-h2-private-strong-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-strong-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -844,37 +668,25 @@ execution:
     - manual-perf-mc-gate-G-h2-private-strong-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-strong-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-strong-b3-rvls
   - id: G-h2-private-weak-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-weak-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -898,37 +710,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-weak-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-architecture
   - id: G-h2-private-weak-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-weak-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -952,37 +752,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-weak-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-architecture
   - id: G-h2-private-weak-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-weak-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1005,37 +793,25 @@ execution:
     - manual-perf-mc-gate-G-h2-private-weak-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-weak-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b2-rvls
   - id: G-h2-private-weak-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-private-weak-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1058,37 +834,25 @@ execution:
     - manual-perf-mc-gate-G-h2-private-weak-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-private-weak-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-private-weak-b3-rvls
   - id: G-h2-same-pte-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-same-pte-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1112,37 +876,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-same-pte-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-architecture
   - id: G-h2-same-pte-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-same-pte-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1166,37 +918,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-same-pte-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-architecture
   - id: G-h2-same-pte-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-same-pte-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1219,37 +959,25 @@ execution:
     - manual-perf-mc-gate-G-h2-same-pte-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-same-pte-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b2-rvls
   - id: G-h2-same-pte-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '2'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h2
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h2-same-pte-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1272,37 +1000,25 @@ execution:
     - manual-perf-mc-gate-G-h2-same-pte-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h2-same-pte-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h2-same-pte-b3-rvls
   - id: G-h4-private-strong-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-strong-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1326,37 +1042,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-strong-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-architecture
   - id: G-h4-private-strong-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-strong-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1380,37 +1084,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-strong-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-architecture
   - id: G-h4-private-strong-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-strong-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1433,37 +1125,25 @@ execution:
     - manual-perf-mc-gate-G-h4-private-strong-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-strong-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b2-rvls
   - id: G-h4-private-strong-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-strong-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1486,37 +1166,25 @@ execution:
     - manual-perf-mc-gate-G-h4-private-strong-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-strong-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-strong-b3-rvls
   - id: G-h4-private-weak-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-weak-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1540,37 +1208,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-weak-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-architecture
   - id: G-h4-private-weak-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-weak-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1594,37 +1250,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-weak-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-architecture
   - id: G-h4-private-weak-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-weak-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1647,37 +1291,25 @@ execution:
     - manual-perf-mc-gate-G-h4-private-weak-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-weak-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b2-rvls
   - id: G-h4-private-weak-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-private-weak-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1700,37 +1332,25 @@ execution:
     - manual-perf-mc-gate-G-h4-private-weak-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-private-weak-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-private-weak-b3-rvls
   - id: G-h4-same-pte-b2-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-same-pte-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1754,37 +1374,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-same-pte-b2-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-architecture
   - id: G-h4-same-pte-b3-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-architecture/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-same-pte-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1808,37 +1416,25 @@ execution:
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-same-pte-b3-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-architecture
   - id: G-h4-same-pte-b2-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-same-pte-b2/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1861,37 +1457,25 @@ execution:
     - manual-perf-mc-gate-G-h4-same-pte-b2-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-same-pte-b2-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b2-rvls
   - id: G-h4-same-pte-b3-rvls
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '4'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --lsu-l1-coherency
-    - --performance-counters
-    - '4'
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/perf-mc-gate/servers.yaml
+    - --environment
+    - perf-mc-h4
+    - --timeout
+    - '21600'
+    - --trace-output
+    - ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-rvls/tracer.log
+    - --
     - --load-elf
     - ${runs}/perf-mc-gate/artifacts/h4-same-pte-b3/dirtygen_perf_mc.elf
     - --pass-symbol
@@ -1914,12 +1498,9 @@ execution:
     - manual-perf-mc-gate-G-h4-same-pte-b3-rvls
     - --no-stdin
     - --with-rvls-log
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/perf-mc-gate/sim/G-h4-same-pte-b3-rvls
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/perf-mc-gate/runs/G-h4-same-pte-b3-rvls
+  configuration_files:
+  - ${plans}/perf-mc-gate/servers.yaml

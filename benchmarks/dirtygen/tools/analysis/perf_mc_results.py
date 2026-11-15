@@ -9,6 +9,7 @@ import argparse
 from collections import Counter, defaultdict
 import json
 
+from tools.shared.report_output import analyze_output
 from tools.shared.input_files import read
 from tools.shared.analysis_inputs import write_json
 
@@ -70,9 +71,10 @@ def main(argv=None):
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--overwrite", action="store_true", help="Replace reports after successful analysis; preserve previous directory")
     args = parser.parse_args(argv)
     try:
-        results = analyze(read(args.inputs), args.root, args.output)
+        results = analyze_output(analyze, read(args.inputs), args.root, args.output, overwrite=args.overwrite)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"MC results failed: {error}\n")
     print(json.dumps({"comparisons": len(results)}))

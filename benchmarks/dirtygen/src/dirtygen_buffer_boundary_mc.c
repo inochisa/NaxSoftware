@@ -243,6 +243,9 @@ static uint64_t hart_executes_store(uint64_t case_id, uint64_t hart) {
   if (BOUNDARY_MC_HARTS != 1 && hart != 0 &&
       case_id != BOUNDARY_CASE_STALE_D_FULL_OBSERVERS)
     return 0;
+#else
+  (void)case_id;
+  (void)hart;
 #endif
   return 1;
 }

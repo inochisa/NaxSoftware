@@ -3,6 +3,10 @@ files:
   inputs:
   - ${plans}/paths.yaml
   - ${plans}/perf-single/build.yaml
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${plans}/perf-single/servers.yaml
   - ${plans}/perf-single/execution.yaml
   - ${plans}/perf-single/parsing.yaml
   - ${runs}/perf-single/artifacts/c0/dirtygen_perf.elf

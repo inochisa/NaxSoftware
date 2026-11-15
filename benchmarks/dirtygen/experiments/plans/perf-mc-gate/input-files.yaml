@@ -3,6 +3,10 @@ files:
   inputs:
   - ${plans}/paths.yaml
   - ${plans}/perf-mc-gate/build.yaml
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${plans}/perf-mc-gate/servers.yaml
   - ${plans}/perf-mc-gate/execution.yaml
   - ${plans}/perf-mc-gate/parsing.yaml
   - ${runs}/perf-mc-gate/artifacts/h1-private-strong-b2/dirtygen_perf_mc.elf

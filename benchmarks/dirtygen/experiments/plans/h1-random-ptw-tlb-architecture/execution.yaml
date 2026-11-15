@@ -3,7 +3,6 @@ execution:
   stage: run
   restart_paths:
   - ${runs}/h1-random-ptw-tlb-architecture/runs
-  - ${runs}/h1-random-ptw-tlb-architecture/sim
   - ${runs}/h1-random-ptw-tlb-architecture/execution-state
   - ${runs}/h1-random-ptw-tlb-architecture/comparison
   - ${runs}/h1-random-ptw-tlb-architecture/lifecycles.json
@@ -11,24 +10,17 @@ execution:
   tasks:
   - id: E0-uniform_random-ws2-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -51,35 +43,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-uniform_random-ws2-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-uniform_random-ws2-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-wp-dirty-architecture
   - id: E0-uniform_random-ws2-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -102,35 +82,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-uniform_random-ws2-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-uniform_random-ws2-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws2-shdlt-architecture
   - id: E0-uniform_random-ws17-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -153,35 +121,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-uniform_random-ws17-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-uniform_random-ws17-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-wp-dirty-architecture
   - id: E0-uniform_random-ws17-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -204,35 +160,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-uniform_random-ws17-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-uniform_random-ws17-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws17-shdlt-architecture
   - id: E0-uniform_random-ws101-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -255,35 +199,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-uniform_random-ws101-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-uniform_random-ws101-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-wp-dirty-architecture
   - id: E0-uniform_random-ws101-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -306,35 +238,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-uniform_random-ws101-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-uniform_random-ws101-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-uniform_random-ws101-shdlt-architecture
   - id: E0-round_robin_burst-ws2-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -357,35 +277,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-round_robin_burst-ws2-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-round_robin_burst-ws2-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-wp-dirty-architecture
   - id: E0-round_robin_burst-ws2-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -408,35 +316,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-round_robin_burst-ws2-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-round_robin_burst-ws2-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws2-shdlt-architecture
   - id: E0-round_robin_burst-ws17-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -459,35 +355,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-round_robin_burst-ws17-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-round_robin_burst-ws17-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-wp-dirty-architecture
   - id: E0-round_robin_burst-ws17-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -510,35 +394,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-round_robin_burst-ws17-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-round_robin_burst-ws17-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws17-shdlt-architecture
   - id: E0-round_robin_burst-ws101-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -561,35 +433,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-round_robin_burst-ws101-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-round_robin_burst-ws101-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-wp-dirty-architecture
   - id: E0-round_robin_burst-ws101-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -612,35 +472,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-round_robin_burst-ws101-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-round_robin_burst-ws101-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-round_robin_burst-ws101-shdlt-architecture
   - id: E0-random_burst-ws2-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -663,35 +511,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-random_burst-ws2-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-random_burst-ws2-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-wp-dirty-architecture
   - id: E0-random_burst-ws2-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -714,35 +550,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-random_burst-ws2-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-random_burst-ws2-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws2-shdlt-architecture
   - id: E0-random_burst-ws17-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -765,35 +589,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-random_burst-ws17-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-random_burst-ws17-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-wp-dirty-architecture
   - id: E0-random_burst-ws17-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -816,35 +628,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-random_burst-ws17-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-random_burst-ws17-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws17-shdlt-architecture
   - id: E0-random_burst-ws101-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -867,35 +667,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-random_burst-ws101-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-random_burst-ws101-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-wp-dirty-architecture
   - id: E0-random_burst-ws101-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -918,35 +706,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E0-random_burst-ws101-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E0-random_burst-ws101-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E0-random_burst-ws101-shdlt-architecture
   - id: E1-uniform_random-ws2-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -969,35 +745,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-uniform_random-ws2-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-uniform_random-ws2-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-shdlt-architecture
   - id: E1-uniform_random-ws2-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1020,35 +784,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-uniform_random-ws2-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-uniform_random-ws2-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws2-wp-dirty-architecture
   - id: E1-uniform_random-ws17-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1071,35 +823,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-uniform_random-ws17-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-uniform_random-ws17-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-shdlt-architecture
   - id: E1-uniform_random-ws17-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1122,35 +862,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-uniform_random-ws17-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-uniform_random-ws17-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws17-wp-dirty-architecture
   - id: E1-uniform_random-ws101-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1173,35 +901,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-uniform_random-ws101-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-uniform_random-ws101-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-shdlt-architecture
   - id: E1-uniform_random-ws101-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/uniform_random-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1224,35 +940,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-uniform_random-ws101-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-uniform_random-ws101-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-uniform_random-ws101-wp-dirty-architecture
   - id: E1-round_robin_burst-ws2-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1275,35 +979,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-round_robin_burst-ws2-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-round_robin_burst-ws2-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-shdlt-architecture
   - id: E1-round_robin_burst-ws2-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1326,35 +1018,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-round_robin_burst-ws2-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-round_robin_burst-ws2-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws2-wp-dirty-architecture
   - id: E1-round_robin_burst-ws17-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1377,35 +1057,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-round_robin_burst-ws17-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-round_robin_burst-ws17-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-shdlt-architecture
   - id: E1-round_robin_burst-ws17-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1428,35 +1096,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-round_robin_burst-ws17-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-round_robin_burst-ws17-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws17-wp-dirty-architecture
   - id: E1-round_robin_burst-ws101-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1479,35 +1135,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-round_robin_burst-ws101-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-round_robin_burst-ws101-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-shdlt-architecture
   - id: E1-round_robin_burst-ws101-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/round_robin_burst-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1530,35 +1174,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-round_robin_burst-ws101-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-round_robin_burst-ws101-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-round_robin_burst-ws101-wp-dirty-architecture
   - id: E1-random_burst-ws2-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws2-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1581,35 +1213,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-random_burst-ws2-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-random_burst-ws2-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-shdlt-architecture
   - id: E1-random_burst-ws2-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws2-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1632,35 +1252,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-random_burst-ws2-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-random_burst-ws2-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws2-wp-dirty-architecture
   - id: E1-random_burst-ws17-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws17-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1683,35 +1291,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-random_burst-ws17-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-random_burst-ws17-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-shdlt-architecture
   - id: E1-random_burst-ws17-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws17-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1734,35 +1330,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-random_burst-ws17-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-random_burst-ws17-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws17-wp-dirty-architecture
   - id: E1-random_burst-ws101-shdlt-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws101-shdlt/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1785,35 +1369,23 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-random_burst-ws101-shdlt-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-random_burst-ws101-shdlt-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-shdlt-architecture
   - id: E1-random_burst-ws101-wp-dirty-architecture
     argv:
-    - bash
-    - ${mill}
-    - --no-server
-    - Test[2.13.12].runMain
-    - vexiiriscv.tester.TestBench
-    - --xlen
-    - '64'
-    - --cpu-count
-    - '1'
-    - --physical-width
-    - '32'
-    - --reset-vector
-    - '0x80000000'
-    - --with-isa
-    - h,m,a,c,svadu,shdlt,zicntr
-    - --with-fetch-l1
-    - --with-lsu-l1
-    - --with-implicit-ptw-tlb
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml
+    - --environment
+    - ptw-h1
+    - --timeout
+    - '21600'
+    - --
     - --load-elf
     - ${runs}/h1-random-ptw-tlb-architecture/artifacts/random_burst-ws101-wp-dirty/dirtygen_perf_wp_random_epoch.elf
     - --pass-symbol
@@ -1836,12 +1408,9 @@ execution:
     - manual-h1-random-ptw-tlb-architecture-E1-random_burst-ws101-wp-dirty-architecture
     - --no-stdin
     - --no-rvls-check
-    cwd: ${workspace}
-    env:
-      RISCV_PATH: /usr
-      RISCV_NAME: riscv64-elf
-      MAKEFLAGS: -j4
-      SPINAL_VERILATOR_FLAGS: --threads 2
-      SPINALSIM_WORKSPACE: ${runs}/h1-random-ptw-tlb-architecture/sim/E1-random_burst-ws101-wp-dirty-architecture
-    timeout_seconds: 21600
+    cwd: ${benchmark}
+    env: {}
+    timeout_seconds: 21660
     output: ${runs}/h1-random-ptw-tlb-architecture/runs/E1-random_burst-ws101-wp-dirty-architecture
+  configuration_files:
+  - ${plans}/h1-random-ptw-tlb-architecture/servers.yaml

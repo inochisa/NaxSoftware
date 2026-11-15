@@ -1,0 +1,81 @@
+paths_file: ../paths.yaml
+runtime:
+  launcher:
+  - bash
+  - ${mill}
+  - --no-server
+  - --no-wait-for-build-lock
+  - -j
+  - '4'
+  - Test[2.13.12].runMain
+  - vexiiriscv.tester.TestBenchServer
+  cwd: ${workspace}
+  startup_timeout_seconds: 1800
+  env:
+    RISCV_PATH: /usr
+    RISCV_NAME: riscv64-elf
+servers:
+- id: basic-h1
+  socket: /tmp/vexii-basic-h1.sock
+  state: ${runs}/servers/basic-h1
+  argv:
+  - --xlen
+  - '64'
+  - --cpu-count
+  - '1'
+  - --physical-width
+  - '32'
+  - --reset-vector
+  - '0x80000000'
+  - --with-isa
+  - h,m,a,c,svadu,shdlt,zicntr
+  - --with-fetch-l1
+  - --with-lsu-l1
+  env:
+    MILL_OUTPUT_DIR: ${runs}/servers/basic-h1/mill-out
+    SPINAL_VERILATOR_FLAGS: --threads 2
+    SPINALSIM_WORKSPACE: ${runs}/servers/basic-h1/sim
+- id: perf-mc-h2
+  socket: /tmp/vexii-perf-mc-h2.sock
+  state: ${runs}/servers/perf-mc-h2
+  argv:
+  - --xlen
+  - '64'
+  - --cpu-count
+  - '2'
+  - --physical-width
+  - '32'
+  - --reset-vector
+  - '0x80000000'
+  - --with-isa
+  - h,m,a,c,svadu,shdlt,zicntr
+  - --with-fetch-l1
+  - --with-lsu-l1
+  - --performance-counters
+  - '4'
+  env:
+    MILL_OUTPUT_DIR: ${runs}/servers/perf-mc-h2/mill-out
+    SPINAL_VERILATOR_FLAGS: --threads 2
+    SPINALSIM_WORKSPACE: ${runs}/servers/perf-mc-h2/sim
+- id: perf-mc-h4
+  socket: /tmp/vexii-perf-mc-h4.sock
+  state: ${runs}/servers/perf-mc-h4
+  argv:
+  - --xlen
+  - '64'
+  - --cpu-count
+  - '4'
+  - --physical-width
+  - '32'
+  - --reset-vector
+  - '0x80000000'
+  - --with-isa
+  - h,m,a,c,svadu,shdlt,zicntr
+  - --with-fetch-l1
+  - --with-lsu-l1
+  - --performance-counters
+  - '4'
+  env:
+    MILL_OUTPUT_DIR: ${runs}/servers/perf-mc-h4/mill-out
+    SPINAL_VERILATOR_FLAGS: --threads 2
+    SPINALSIM_WORKSPACE: ${runs}/servers/perf-mc-h4/sim

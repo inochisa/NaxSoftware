@@ -4,6 +4,9 @@
 解析及完整性操作说明位于 [plans/README.md](plans/README.md)。
 YAML 字段语义见 [README.md](README.md)。
 
+所有仿真计划使用共享Server：必须在run前完成主手册的Server启动和READY检查，
+结束或维护暂停后执行stop。固件build不会启动Server。random-inputs仅生成输入。
+
 ## 1. 实际交付的计划
 
 所有路径以下表的 `plans/` 为起点；完整任务、依赖及配置见

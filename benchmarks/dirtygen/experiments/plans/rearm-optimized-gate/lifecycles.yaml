@@ -1,10 +1,10 @@
 paths_file: ../paths.yaml
 traces:
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-1-wp-dirty-architecture/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-1-wp-dirty-architecture/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-1-shdlt-architecture/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-1-shdlt-architecture/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-1-wp-dirty-rvls/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-1-wp-dirty-rvls/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-1-shdlt-rvls/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-1-shdlt-rvls/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-128-wp-dirty-architecture/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-128-wp-dirty-architecture/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-128-shdlt-architecture/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-128-shdlt-architecture/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-128-wp-dirty-rvls/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-128-wp-dirty-rvls/tracer.log
-- trace: ${runs}/rearm-optimized-gate/sim/G-single-h1-unique-128-shdlt-rvls/TestBenchDut/manual-rearm-optimized-gate-G-single-h1-unique-128-shdlt-rvls/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-architecture/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-architecture/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-wp-dirty-rvls/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-1-shdlt-rvls/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-architecture/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-architecture/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-wp-dirty-rvls/tracer.log
+- trace: ${runs}/rearm-optimized-gate/runs/G-single-h1-unique-128-shdlt-rvls/tracer.log

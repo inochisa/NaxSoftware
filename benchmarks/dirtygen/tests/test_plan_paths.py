@@ -69,7 +69,8 @@ class PlanPathsTest(unittest.TestCase):
                 self.assertNotIn("${", str(document))
                 if "execution" in document:
                     for task in tasks(document["execution"]):
-                        self.assertEqual(task["cwd"], bindings["workspace"])
+                        expected = "benchmark" if task["argv"][:3] == ["python3", "-m", "tools.campaigns.servers"] else "workspace"
+                        self.assertEqual(task["cwd"], bindings[expected])
                         self.assertTrue(Path(task["output"]).is_absolute())
                         for index, argument in enumerate(task["argv"]):
                             if argument in ("-C", "--load-elf"):

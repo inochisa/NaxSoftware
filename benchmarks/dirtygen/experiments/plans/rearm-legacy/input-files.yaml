@@ -3,6 +3,10 @@ files:
   inputs:
   - ${plans}/paths.yaml
   - ${plans}/rearm-legacy/build.yaml
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${plans}/rearm-legacy/servers.yaml
   - ${plans}/rearm-legacy/execution.yaml
   - ${plans}/rearm-legacy/parsing.yaml
   - ${runs}/rearm-legacy/artifacts/single-h1-unique-1-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf

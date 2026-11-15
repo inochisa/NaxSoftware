@@ -4,6 +4,10 @@ files:
   - ${plans}/paths.yaml
   - ${plans}/perf-mc-architecture/build.yaml
   - ${plans}/perf-mc-architecture/execution.yaml
+  - ${plans}/perf-mc-architecture/servers.yaml
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
   - ${plans}/perf-mc-architecture/parsing.yaml
   - ${runs}/perf-mc-architecture/artifacts/h1-private-strong-b0/dirtygen_perf_mc.elf
   - ${runs}/perf-mc-architecture/artifacts/h1-private-strong-b1/dirtygen_perf_mc.elf

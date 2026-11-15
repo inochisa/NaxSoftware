@@ -3,6 +3,10 @@ files:
   inputs:
   - ${plans}/paths.yaml
   - ${plans}/wp-epoch-architecture/build.yaml
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+  - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+  - ${benchmark}/tools/campaigns/servers.py
+  - ${plans}/wp-epoch-architecture/servers.yaml
   - ${plans}/wp-epoch-architecture/execution.yaml
   - ${plans}/wp-epoch-architecture/parsing.yaml
   - ${runs}/wp-epoch-architecture/artifacts/single-h1-unique-1-wp-dirty/dirtygen_perf_wp_epoch_v2_measurement.elf
