@@ -216,6 +216,24 @@ class TimingStaticAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(audit.AuditError, "nonzero MC hart"):
             audit.audit_mc_hart0_cycle_reads(escaped)
 
+    def test_mc_hart_register_allocation_and_clobber(self) -> None:
+        for register in ("s7", "s9", "s10"):
+            rows = [f" 0: 00000000 mv {register},a0",
+                    f" 4: 00000000 bnez {register},80 <done>"]
+            rows += [f" {8 + i*4:x}: 00000000 jal 100 <read_cycle_ordered>"
+                     for i in range(7)]
+            rows += [" 80: 00000000 ret"]
+            good = "\n".join(rows)
+            self.assertEqual(audit.audit_mc_hart0_cycle_reads(good)["hart_register"], register)
+            for bad in (good.replace(f"bnez {register}", f"beqz {register}"),
+                        good.replace(" 4:", f" 2: 00000000 li {register},0\n 4:"),
+                        good.replace(f"mv {register},a0", f"mv {register},a1")):
+                with self.subTest(register=register,bad=bad), self.assertRaises(audit.AuditError):
+                    audit.audit_mc_hart0_cycle_reads(bad)
+        with self.assertRaisesRegex(audit.AuditError, "changed before"):
+            audit.audit_mc_hart0_cycle_reads(
+                " 0: 00000000 li a0,0\n 4: 00000000 mv s7,a0\n 8: 00000000 ret")
+
 
 class TimingRunnerTest(unittest.TestCase):
     @staticmethod

@@ -1,0 +1,2145 @@
+paths_file: ../paths.yaml
+sources:
+- id: E0-h1-repeat-private-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-private-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-private-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-private-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-private-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-private-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-private-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-private-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-private-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-private-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-private-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-private-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-private-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-private-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-private-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-private-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-private-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-private-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-private-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-private-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-private-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-private-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-private-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-private-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-private-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-private-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-private-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-shared-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-shared-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-shared-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-shared-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-shared-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-shared-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E0-h1-repeat-shared-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E0-h1-repeat-shared-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h1-repeat-shared-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-shared-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-shared-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-shared-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-shared-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-shared-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-shared-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E0-h2-repeat-shared-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E0-h2-repeat-shared-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h2-repeat-shared-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-shared-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-shared-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-shared-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-shared-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-shared-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-shared-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E0-h4-repeat-shared-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E0-h4-repeat-shared-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E0-h4-repeat-shared-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-private-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-private-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-private-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-private-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-private-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-private-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-private-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-private-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-private-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-private-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-private-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-private-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-private-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-private-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-private-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-private-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-private-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-private-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-private-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-private-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-private-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-private-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-private-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-private-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-private-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-private-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-private-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-shared-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-shared-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-shared-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-shared-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-shared-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-shared-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E1-h1-repeat-shared-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h1-repeat-shared-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h1-repeat-shared-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 1
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-shared-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-shared-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-shared-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-shared-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-shared-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-shared-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E1-h2-repeat-shared-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h2-repeat-shared-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h2-repeat-shared-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 2
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-shared-r1-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r1-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-shared-r1-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r1-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 1
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-shared-r8-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r8-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-shared-r8-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r8-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 8
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-shared-r128-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r128-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-shared-r128-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r128-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 128
+    harvest_backend: WP_DIRTY
+- id: E1-h4-repeat-shared-r4096-shdlt-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r4096-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: SHDLT
+- id: E1-h4-repeat-shared-r4096-wp-dirty-architecture
+  report: ${runs}/mc-repeat-architecture/runs/E1-h4-repeat-shared-r4096-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    workload: REPEAT_SHARED
+    hart_count: 4
+    repeat_operations: 4096
+    harvest_backend: WP_DIRTY
+pairs:
+- id: E0-h1-repeat-private-r1-architecture
+  wp: E0-h1-repeat-private-r1-wp-dirty-architecture
+  shdlt: E0-h1-repeat-private-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 1
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: &id001
+  - sample
+  - warmup
+  - repetition
+  - workload
+  - hart_count
+  - tracked_pages
+  - repeat_operations
+  - total_operations
+  - distinct_dirty_pages
+  - canonical_dirty_pages
+  - canonical_bitmap0
+  - canonical_bitmap1
+  - expected_bitmap0
+  - expected_bitmap1
+  - missing
+  - extra
+  - duplicates
+  - initial_pte_errors
+  - pte_errors
+  - data_errors
+  - control_errors
+  - rearm_function_errors
+  - timing_errors
+  - sync_errors
+  - hfence_acks
+  - reset_acks
+  - rearm_pages
+  - reprotect_pages
+  - collection_status
+  - status
+- id: E0-h1-repeat-private-r8-architecture
+  wp: E0-h1-repeat-private-r8-wp-dirty-architecture
+  shdlt: E0-h1-repeat-private-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 8
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h1-repeat-private-r128-architecture
+  wp: E0-h1-repeat-private-r128-wp-dirty-architecture
+  shdlt: E0-h1-repeat-private-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 128
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h1-repeat-private-r4096-architecture
+  wp: E0-h1-repeat-private-r4096-wp-dirty-architecture
+  shdlt: E0-h1-repeat-private-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 4096
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-private-r1-architecture
+  wp: E0-h2-repeat-private-r1-wp-dirty-architecture
+  shdlt: E0-h2-repeat-private-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 1
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-private-r8-architecture
+  wp: E0-h2-repeat-private-r8-wp-dirty-architecture
+  shdlt: E0-h2-repeat-private-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 8
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-private-r128-architecture
+  wp: E0-h2-repeat-private-r128-wp-dirty-architecture
+  shdlt: E0-h2-repeat-private-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 128
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-private-r4096-architecture
+  wp: E0-h2-repeat-private-r4096-wp-dirty-architecture
+  shdlt: E0-h2-repeat-private-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 4096
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-private-r1-architecture
+  wp: E0-h4-repeat-private-r1-wp-dirty-architecture
+  shdlt: E0-h4-repeat-private-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 1
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-private-r8-architecture
+  wp: E0-h4-repeat-private-r8-wp-dirty-architecture
+  shdlt: E0-h4-repeat-private-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 8
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-private-r128-architecture
+  wp: E0-h4-repeat-private-r128-wp-dirty-architecture
+  shdlt: E0-h4-repeat-private-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 128
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-private-r4096-architecture
+  wp: E0-h4-repeat-private-r4096-wp-dirty-architecture
+  shdlt: E0-h4-repeat-private-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 4096
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h1-repeat-shared-r1-architecture
+  wp: E0-h1-repeat-shared-r1-wp-dirty-architecture
+  shdlt: E0-h1-repeat-shared-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 1
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h1-repeat-shared-r8-architecture
+  wp: E0-h1-repeat-shared-r8-wp-dirty-architecture
+  shdlt: E0-h1-repeat-shared-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 8
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h1-repeat-shared-r128-architecture
+  wp: E0-h1-repeat-shared-r128-wp-dirty-architecture
+  shdlt: E0-h1-repeat-shared-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 128
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h1-repeat-shared-r4096-architecture
+  wp: E0-h1-repeat-shared-r4096-wp-dirty-architecture
+  shdlt: E0-h1-repeat-shared-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 4096
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-shared-r1-architecture
+  wp: E0-h2-repeat-shared-r1-wp-dirty-architecture
+  shdlt: E0-h2-repeat-shared-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 1
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-shared-r8-architecture
+  wp: E0-h2-repeat-shared-r8-wp-dirty-architecture
+  shdlt: E0-h2-repeat-shared-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 8
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-shared-r128-architecture
+  wp: E0-h2-repeat-shared-r128-wp-dirty-architecture
+  shdlt: E0-h2-repeat-shared-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 128
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h2-repeat-shared-r4096-architecture
+  wp: E0-h2-repeat-shared-r4096-wp-dirty-architecture
+  shdlt: E0-h2-repeat-shared-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 4096
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-shared-r1-architecture
+  wp: E0-h4-repeat-shared-r1-wp-dirty-architecture
+  shdlt: E0-h4-repeat-shared-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 1
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-shared-r8-architecture
+  wp: E0-h4-repeat-shared-r8-wp-dirty-architecture
+  shdlt: E0-h4-repeat-shared-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 8
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-shared-r128-architecture
+  wp: E0-h4-repeat-shared-r128-wp-dirty-architecture
+  shdlt: E0-h4-repeat-shared-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 128
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E0-h4-repeat-shared-r4096-architecture
+  wp: E0-h4-repeat-shared-r4096-wp-dirty-architecture
+  shdlt: E0-h4-repeat-shared-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 4096
+    block: E0
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-private-r1-architecture
+  wp: E1-h1-repeat-private-r1-wp-dirty-architecture
+  shdlt: E1-h1-repeat-private-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 1
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-private-r8-architecture
+  wp: E1-h1-repeat-private-r8-wp-dirty-architecture
+  shdlt: E1-h1-repeat-private-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 8
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-private-r128-architecture
+  wp: E1-h1-repeat-private-r128-wp-dirty-architecture
+  shdlt: E1-h1-repeat-private-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 128
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-private-r4096-architecture
+  wp: E1-h1-repeat-private-r4096-wp-dirty-architecture
+  shdlt: E1-h1-repeat-private-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 1
+    value: 4096
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-private-r1-architecture
+  wp: E1-h2-repeat-private-r1-wp-dirty-architecture
+  shdlt: E1-h2-repeat-private-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 1
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-private-r8-architecture
+  wp: E1-h2-repeat-private-r8-wp-dirty-architecture
+  shdlt: E1-h2-repeat-private-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 8
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-private-r128-architecture
+  wp: E1-h2-repeat-private-r128-wp-dirty-architecture
+  shdlt: E1-h2-repeat-private-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 128
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-private-r4096-architecture
+  wp: E1-h2-repeat-private-r4096-wp-dirty-architecture
+  shdlt: E1-h2-repeat-private-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 2
+    value: 4096
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-private-r1-architecture
+  wp: E1-h4-repeat-private-r1-wp-dirty-architecture
+  shdlt: E1-h4-repeat-private-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 1
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-private-r8-architecture
+  wp: E1-h4-repeat-private-r8-wp-dirty-architecture
+  shdlt: E1-h4-repeat-private-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 8
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-private-r128-architecture
+  wp: E1-h4-repeat-private-r128-wp-dirty-architecture
+  shdlt: E1-h4-repeat-private-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 128
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-private-r4096-architecture
+  wp: E1-h4-repeat-private-r4096-wp-dirty-architecture
+  shdlt: E1-h4-repeat-private-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-private
+    hart_count: 4
+    value: 4096
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-shared-r1-architecture
+  wp: E1-h1-repeat-shared-r1-wp-dirty-architecture
+  shdlt: E1-h1-repeat-shared-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 1
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-shared-r8-architecture
+  wp: E1-h1-repeat-shared-r8-wp-dirty-architecture
+  shdlt: E1-h1-repeat-shared-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 8
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-shared-r128-architecture
+  wp: E1-h1-repeat-shared-r128-wp-dirty-architecture
+  shdlt: E1-h1-repeat-shared-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 128
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h1-repeat-shared-r4096-architecture
+  wp: E1-h1-repeat-shared-r4096-wp-dirty-architecture
+  shdlt: E1-h1-repeat-shared-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 1
+    value: 4096
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-shared-r1-architecture
+  wp: E1-h2-repeat-shared-r1-wp-dirty-architecture
+  shdlt: E1-h2-repeat-shared-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 1
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-shared-r8-architecture
+  wp: E1-h2-repeat-shared-r8-wp-dirty-architecture
+  shdlt: E1-h2-repeat-shared-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 8
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-shared-r128-architecture
+  wp: E1-h2-repeat-shared-r128-wp-dirty-architecture
+  shdlt: E1-h2-repeat-shared-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 128
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h2-repeat-shared-r4096-architecture
+  wp: E1-h2-repeat-shared-r4096-wp-dirty-architecture
+  shdlt: E1-h2-repeat-shared-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 2
+    value: 4096
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-shared-r1-architecture
+  wp: E1-h4-repeat-shared-r1-wp-dirty-architecture
+  shdlt: E1-h4-repeat-shared-r1-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 1
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-shared-r8-architecture
+  wp: E1-h4-repeat-shared-r8-wp-dirty-architecture
+  shdlt: E1-h4-repeat-shared-r8-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 8
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-shared-r128-architecture
+  wp: E1-h4-repeat-shared-r128-wp-dirty-architecture
+  shdlt: E1-h4-repeat-shared-r128-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 128
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001
+- id: E1-h4-repeat-shared-r4096-architecture
+  wp: E1-h4-repeat-shared-r4096-wp-dirty-architecture
+  shdlt: E1-h4-repeat-shared-r4096-shdlt-architecture
+  selection:
+    profile: mc
+    workload: repeat-shared
+    hart_count: 4
+    value: 4096
+    block: E1
+    mode: architecture
+    seed: 2
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+  equal_fields: *id001

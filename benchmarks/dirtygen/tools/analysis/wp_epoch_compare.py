@@ -62,6 +62,8 @@ def compare_pair(wp, shdlt, equal_fields):
                           int(right["epoch_cycles"]),
             "speedup": _ratio(int(left["epoch_cycles"]),
                               int(right["epoch_cycles"])),
+            "runtime_speedup": _ratio(int(left["workload_cycles"]),
+                                      int(right["workload_cycles"])),
             "canonical_dirty_pages": dirty,
             "cycles_per_dirty_page": {
                 backend: {name: _ratio(
@@ -89,11 +91,13 @@ def compare_pair(wp, shdlt, equal_fields):
     return results
 
 def _group_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    scalar = ("runtime_gain", "pause_gain", "epoch_gain", "speedup",
+    scalar = ("runtime_gain", "runtime_speedup", "pause_gain", "epoch_gain", "speedup",
               "wp_faults_per_dirty_page", "wp_duplicate_ratio")
     result = {name: summarize([row[name] for row in rows]) for name in scalar}
     for backend in ("wp-dirty", "shdlt"):
         for phase in ("workload", "pause", "epoch"):
+            key = "wp_cycles" if backend == "wp-dirty" else "shdlt_cycles"
+            result[f"{backend}_{phase}_cycles"] = summarize([row[key][phase] for row in rows])
             name = f"{backend}_{phase}_cycles_per_dirty_page"
             result[name] = summarize([
                 row["cycles_per_dirty_page"][backend][phase] for row in rows])

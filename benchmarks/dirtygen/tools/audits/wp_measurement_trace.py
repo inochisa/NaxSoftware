@@ -1,0 +1,113 @@
+"""Audit MC REPEAT measurement identity and parity using the existing trace checker."""
+import argparse
+from pathlib import Path
+
+from tools.audits.wp_measurement import audit_repeat_selection
+from tools.reporting import wp_measurement as report
+from tools.shared.input_files import read
+from tools.shared.report_output import write_report
+
+
+def command_contract(argv):
+    names = ("--environment", "--seed", "--fail-after", "--dbus-ready-factor", "--memory-latency")
+    return {name: argv[argv.index(name) + 1] for name in names}
+
+
+def compare_sources(left, right, fields, hart_fields, *, same_backend):
+    if left["command_contract"] != right["command_contract"]:
+        raise ValueError("execution config differs")
+    for field in ("workload_sha256", "timed_window_sha256", "layout"):
+        if left["selection"][field] != right["selection"][field]:
+            raise ValueError(f"ELF {field} differs")
+    if same_backend and (left["elf"] != right["elf"] or left["backend"] != right["backend"]):
+        raise ValueError("mode pair backend/ELF differs")
+    if not same_backend and (left["backend"], right["backend"]) != ("wp-dirty", "shdlt"):
+        raise ValueError("backend pair identity differs")
+    for a, b in zip(left["samples"], right["samples"], strict=True):
+        for field in fields:
+            if a[field] != b[field]:
+                raise ValueError(f"sample {a['sample']} functional field differs: {field}")
+        for ah, bh in zip(a["harts"], b["harts"], strict=True):
+            for field in hart_fields:
+                if ah[field] != bh[field]:
+                    raise ValueError(f"sample {a['sample']} hart functional field differs: {field}")
+
+
+def audit(plan, root):
+    parsing = read(root / plan["parsing_inputs"])["parsing"]["sources"]
+    tasks = {task["id"]: task for task in read(root / plan["execution_inputs"])["execution"]["tasks"]}
+    rows = {}
+    for source in parsing:
+        name = source["id"]
+        samples = read(root / source["output"])
+        expected = source["expected"]
+        if (samples["status"], samples["validation_profile"], samples["profile"]) != ("PASS", "measurement", "mc"):
+            raise ValueError(f"{name}: report profile/status differs")
+        for field in ("workload", "value", "hart_count", "backend"):
+            if samples[field] != expected[field]:
+                raise ValueError(f"{name}: report {field} differs")
+        if len(samples["samples"]) != report.RUNS:
+            raise ValueError(f"{name}: incomplete report")
+        record = read(root / source["execution_record"])
+        argv, planned = record["argv"], tasks[name]["argv"]
+        if (record["task_id"] != name or record["exit_code"] != 0 or
+                record["timed_out"] or record["interrupted"] or not record["ended_at"]):
+            raise ValueError(f"{name}: execution incomplete")
+        contract = command_contract(argv)
+        if contract != command_contract(planned):
+            raise ValueError(f"{name}: executed config differs from plan")
+        elf = root / argv[argv.index("--load-elf") + 1]
+        if elf.resolve() != (root / planned[planned.index("--load-elf") + 1]).resolve():
+            raise ValueError(f"{name}: executed ELF differs")
+        selection = audit_repeat_selection(elf, expected)
+        trace_enabled = "--with-rvls-log" in argv
+        for flag in ("--with-rvls-log", "--no-rvls-check"):
+            if (flag in argv) != (flag in planned):
+                raise ValueError(f"{name}: executed trace/mode differs")
+        trace_path = (root / source["console"]).with_name("tracer.log")
+        if trace_enabled:
+            if (root / argv[argv.index("--trace-output") + 1]).resolve() != trace_path.resolve():
+                raise ValueError(f"{name}: trace output differs from source")
+            with trace_path.open() as stream:
+                trace = report.check_trace(stream, samples, elf)
+        else:
+            if "--no-rvls-check" not in argv or trace_path.exists():
+                raise ValueError(f"{name}: RVLS requires trace; disabled trace must be absent")
+            trace = report.trace_not_collected(samples)
+        rows[name] = {"elf": str(elf), "backend": samples["backend"],
+                      "selection": selection, "command_contract": contract,
+                      "samples": samples["samples"], "trace": trace}
+    pairs = []
+    for pair in plan["pairs"]:
+        left, right = rows[pair["left"]], rows[pair["right"]]
+        if left["trace"]["status"] != right["trace"]["status"]:
+            raise ValueError("mixed trace policies in pair")
+        compare_sources(left, right, pair["equal_fields"], pair["hart_equal_fields"],
+                        same_backend=pair["kind"] == "mode")
+        pairs.append({"left": pair["left"], "right": pair["right"],
+                      "kind": pair["kind"], "status": "PASS", "samples": report.RUNS})
+    return {"status": "PASS", "scope": "MEASUREMENT_ELF_TRACE_AND_FUNCTIONAL_PARITY",
+            "sources": {name: {k: v for k, v in row.items() if k != "samples"}
+                        for name, row in rows.items()}, "pairs": pairs}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        if args.output.exists() and not args.overwrite:
+            raise FileExistsError(f"Report exists: {args.output}; use --overwrite")
+        result = audit(read(args.inputs), args.root)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        write_report(args.output, result, overwrite=args.overwrite)
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        parser.exit(1, f"measurement audit: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

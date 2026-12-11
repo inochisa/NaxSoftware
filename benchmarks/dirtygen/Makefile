@@ -242,7 +242,11 @@ ASM_SOURCES := \
   src/dirtygen_perf_mc_startup.S \
   src/dirtygen_perf_mc_guest.S
 else ifeq ($(SUITE),perf-mc-wp-epoch-v2-measurement)
+ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
+BUILD_DIR ?= build/perf-mc-wp-epoch-v2-measurement-h$(PERF_MC_HARTS)-$(if $(filter 4,$(PERF_MC_WORKLOAD_ID)),repeat-private,repeat-shared)-r$(PERF_MC_REPEAT_OPERATIONS)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
+else
 BUILD_DIR ?= build/perf-mc-wp-epoch-v2-measurement-h1-private-strong-wp-dirty
+endif
 IMAGE_NAME := dirtygen_perf_mc_wp_epoch_v2_measurement
 ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
 SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
@@ -253,6 +257,10 @@ SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_WP_EPOCH \
                   -DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) \
                   -DDIRTYGEN_PERF_MC_WORKLOAD=$(PERF_MC_WORKLOAD_ID) \
                   -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
+ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
+SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_REPEAT \
+                  -DDIRTYGEN_PERF_MC_REPEAT_OPERATIONS=$(PERF_MC_REPEAT_OPERATIONS)
+endif
 LINKER_SCRIPT := linker_perf_mc_wp.ld
 C_SOURCES := \
   src/dirtygen_perf_mc_wp_epoch.c \
@@ -549,7 +557,25 @@ PERF_MC_BASELINE ?= 0
 PERF_MC_WORKLOAD_ID_private-strong := 0
 PERF_MC_WORKLOAD_ID_private-weak := 1
 PERF_MC_WORKLOAD_ID_same-pte := 2
+ifneq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
+PERF_MC_WORKLOAD_ID_repeat-private := 4
+PERF_MC_WORKLOAD_ID_repeat-shared := 5
+endif
 PERF_MC_WORKLOAD_ID := $(PERF_MC_WORKLOAD_ID_$(PERF_MC_WORKLOAD))
+
+ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
+ifeq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
+$(error MC REPEAT requires perf-mc-wp-epoch-v2-measurement)
+endif
+ifeq ($(filter 1 8 128 4096,$(PERF_MC_REPEAT_OPERATIONS)),)
+$(error PERF_MC_REPEAT_OPERATIONS must be 1, 8, 128, or 4096)
+endif
+ifneq ($(words $(PERF_MC_REPEAT_OPERATIONS)),1)
+$(error PERF_MC_REPEAT_OPERATIONS must be one operation count)
+endif
+else ifneq ($(strip $(PERF_MC_REPEAT_OPERATIONS)),)
+$(error PERF_MC_REPEAT_OPERATIONS requires repeat-private or repeat-shared)
+endif
 
 perf-mc:
 	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
@@ -605,13 +631,14 @@ perf-mc-wp-epoch-v2-measurement:
 	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
 		echo "PERF_MC_HARTS must be 1, 2, or 4"; exit 2;; esac
 	@test -n "$(PERF_MC_WORKLOAD_ID)" || { \
-		echo "PERF_MC_WORKLOAD must be private-strong, private-weak, or same-pte"; exit 2; }
+		echo "PERF_MC_WORKLOAD must be private-strong, private-weak, same-pte, repeat-private, or repeat-shared"; exit 2; }
 	@test -n "$(PERF_WP_BACKEND_ID)" || { \
 		echo "PERF_WP_BACKEND must be wp-dirty or shdlt"; exit 2; }
 	$(MAKE) SUITE=perf-mc-wp-epoch-v2-measurement \
-		BUILD_DIR=build/perf-mc-wp-epoch-v2-measurement-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)-$(PERF_WP_BACKEND) \
+		BUILD_DIR=build/perf-mc-wp-epoch-v2-measurement-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)$(if $(filter 4 5,$(PERF_MC_WORKLOAD_ID)),-r$(PERF_MC_REPEAT_OPERATIONS))-$(PERF_WP_BACKEND) \
 		PERF_MC_HARTS=$(PERF_MC_HARTS) \
 		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
+		$(if $(filter 4 5,$(PERF_MC_WORKLOAD_ID)),PERF_MC_REPEAT_OPERATIONS=$(PERF_MC_REPEAT_OPERATIONS)) \
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
 
 perf-mc-wp-epoch-v2-measurement-rearm-opt:
@@ -703,6 +730,8 @@ test-wp-epoch-tools:
 		tests.test_wp_epoch_timing \
 		tests.test_wp_epoch_compare \
 		tests.test_wp_mc_accounting \
+		tests.test_mc_repeat_firmware \
+		tests.test_mc_repeat_tools \
 		tests.test_wp_measurement \
 		tests.test_wp_validation_overhead \
 		tests.test_wp_rearm_optimized \

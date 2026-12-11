@@ -159,6 +159,25 @@ plans:
   dependencies: []
   analysis: null
   status: OFFLINE_CHECKED_NOT_RUN
+- name: mc-repeat-gate
+  description: MC REPEAT_PRIVATE/REPEAT_SHARED H1/H2/H4；端点architecture/RVLS gate。
+  plan_dir: ${plans}/mc-repeat-gate
+  run_root: ${runs}/mc-repeat-gate
+  builds: 24
+  processes: 48
+  dependencies: []
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: mc-repeat-architecture
+  description: MC REPEAT_PRIVATE/REPEAT_SHARED H1/H2/H4；R1/8/128/4096 E0/E1正式矩阵。
+  plan_dir: ${plans}/mc-repeat-architecture
+  run_root: ${runs}/mc-repeat-architecture
+  builds: 48
+  processes: 96
+  dependencies:
+  - mc-repeat-gate
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
 excluded:
 - historical PTE_SCAN experiments
 - FORCED_CAS

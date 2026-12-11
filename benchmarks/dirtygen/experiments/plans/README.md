@@ -9,7 +9,7 @@ Spinal workspace、解析输入和结果清单同时使用这一设置。
 Server启动显式使用`bash ${mill} --no-server ...`，兼容没有shebang的Mill启动脚本；
 执行器仍使用参数数组，不启用`shell=True`。更换安装位置只需修改这一项。
 
-全部16个仿真计划均使用共享Server；random-inputs仅生成输入，不启动Server。
+全部18个仿真计划均使用共享Server；random-inputs仅生成输入，不启动Server。
 按实际硬件参数复用8个环境，任务的ELF、seed、RVLS与trace选项在socket请求中传入。
 
 各阶段仍独立执行：构建、执行、解析、分析、文件校验不会隐式调用彼此。

@@ -114,51 +114,64 @@ def audit_mc_hart0_cycle_reads(block: str) -> dict[str, Any]:
         if matched:
             instructions.append((int(matched.group(1), 16), matched.group(2),
                                  matched.group(3) or "", line))
-    if not instructions or not any(
-            re.search(r"\bmv\s+s9,a0\b", line) for _, _, _, line in instructions):
-        raise AuditError("MC completion does not preserve hart ID in s9")
-    addresses = {address for address, _, _, _ in instructions}
-    graph: dict[int, set[int]] = {address: set() for address in addresses}
-    read_sites = set()
-    for index, (address, mnemonic, operands, line) in enumerate(instructions):
-        following = instructions[index + 1][0] if index + 1 < len(instructions) \
-            else None
-        target_match = re.search(r"([0-9a-f]+)\s+<", operands)
-        target = int(target_match.group(1), 16) if target_match else None
-        if "<read_cycle_ordered>" in line:
-            read_sites.add(address)
-        if mnemonic in {"bnez", "c.bnez"} and operands.startswith("s9,"):
-            if target in addresses:
-                graph[address].add(target)
-        elif mnemonic in {"beqz", "c.beqz"} and operands.startswith("s9,"):
-            if following is not None:
-                graph[address].add(following)
-        elif mnemonic in v1_audit.CONDITIONAL_BRANCHES:
-            if following is not None:
-                graph[address].add(following)
-            if target in addresses:
-                graph[address].add(target)
-        elif mnemonic in v1_audit.UNCONDITIONAL_BRANCHES:
-            if target in addresses:
-                graph[address].add(target)
-        elif mnemonic not in {"ret", "jr", "c.jr", "tail"} and \
-                following is not None:
-            graph[address].add(following)
-    pending = [instructions[0][0]]
+    # Compiler register allocation is not part of the hart-zero timing contract.
+    copies = []
+    for address, mnemonic, operands, _ in instructions:
+        if mnemonic in {"jal", "jalr", "call"}:
+            break
+        if mnemonic == "mv" and re.fullmatch(r"s(?:[0-9]|10|11),a0", operands):
+            copies.append((address, operands.split(",")[0]))
+    if len(copies) != 1:
+        raise AuditError("MC completion lacks an unambiguous saved hart ID")
+    copy_pc, hart_register = copies[0]
+    non_writers = v1_audit.CONDITIONAL_BRANCHES | v1_audit.UNCONDITIONAL_BRANCHES | {
+        "sd", "sw", "sh", "sb", "fence", "ret", "tail", "csrw", "csrs", "csrc"}
+    for address, mnemonic, operands, _ in instructions:
+        if address >= copy_pc:
+            break
+        if mnemonic in {"jal", "jalr", "call"} or (
+                mnemonic not in non_writers and operands.split(",")[0] == "a0"):
+            raise AuditError("MC hart ID was changed before being saved")
+    indices = {item[0]: index for index, item in enumerate(instructions)}
+    read_sites = {address for address, _, _, line in instructions
+                  if "<read_cycle_ordered>" in line}
+    pending = [(instructions[0][0], False)]
     reachable = set()
+    escaped = set()
     while pending:
-        address = pending.pop()
-        if address in reachable:
+        address, known = pending.pop()
+        if (address, known) in reachable:
             continue
-        reachable.add(address)
-        pending.extend(graph[address] - reachable)
-    escaped = sorted(read_sites & reachable)
+        reachable.add((address, known))
+        if address in read_sites:
+            escaped.add(address)
+        index = indices[address]
+        _, mnemonic, operands, _ = instructions[index]
+        following = instructions[index + 1][0] if index + 1 < len(instructions) else None
+        matched = re.search(r"([0-9a-f]+)\s+<", operands)
+        target = int(matched.group(1), 16) if matched else None
+        if address == copy_pc:
+            known = True
+        elif mnemonic not in non_writers and operands.split(",")[0] == hart_register:
+            known = False
+        if known and mnemonic in {"bnez", "c.bnez"} and operands.startswith(hart_register + ","):
+            successors = [target]
+        elif known and mnemonic in {"beqz", "c.beqz"} and operands.startswith(hart_register + ","):
+            successors = [following]
+        elif mnemonic in v1_audit.CONDITIONAL_BRANCHES:
+            successors = [following, target]
+        elif mnemonic in v1_audit.UNCONDITIONAL_BRANCHES:
+            successors = [target]
+        elif mnemonic in {"ret", "jr", "c.jr", "tail"}:
+            successors = []
+        else:
+            successors = [following]
+        pending.extend((pc, known) for pc in successors if pc in indices)
     if escaped:
-        raise AuditError(
-            f"nonzero MC hart can reach global cycle reads {escaped}")
+        raise AuditError(f"nonzero MC hart can reach global cycle reads {sorted(escaped)}")
     if len(read_sites) != 7:
         raise AuditError("MC hart0 cycle audit did not find seven read sites")
-    return {"status": "PASS", "hart_register": "s9",
+    return {"status": "PASS", "hart_register": hart_register,
             "hart0_only_cycle_reads": len(read_sites),
             "nonzero_hart_reachable_cycle_reads": 0}
 

@@ -151,7 +151,8 @@ def wp_fault_metrics(faults: int, bitmap: tuple[int, int]) -> dict[str, Any]:
 
 def validate_records(document: dict[str, Any], profile: str, workload: str,
                      value: int | None, harts: int, backend: str,
-                     abi: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+                     abi: int, *, workload_name: str | None = None
+                     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Check wire completeness/selection and actual firmware failure signals once."""
     begin, end = document["begin"], document["end"]
     if begin is None or end is None:
@@ -162,7 +163,7 @@ def validate_records(document: dict[str, Any], profile: str, workload: str,
             raise ReportError(f"BEGIN {name} differs from selection")
     if (begin.get("harvest_backend"), begin.get("runtime_mode")) != BACKENDS[backend]:
         raise ReportError("BEGIN backend/runtime mismatch")
-    if begin.get("pattern", begin.get("workload")) != WORKLOADS[workload]:
+    if begin.get("pattern", begin.get("workload")) != (workload_name or WORKLOADS[workload]):
         raise ReportError("BEGIN workload mismatch")
     if profile == "single":
         pages = value if workload == "unique" else 1
@@ -282,6 +283,9 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
     symbols = legacy.symbol_values(elf, samples["profile"], samples["workload"])
     layout = legacy.trace_layout(symbols, samples["profile"],
                                  samples["workload"], samples["hart_count"])
+    if samples["workload"] in ("repeat-private", "repeat-shared"):
+        layout["hart_pages"] = [hart if samples["workload"] == "repeat-private" else 0
+                                for hart in range(samples["hart_count"])]
     if backend == "shdlt":
         try:
             result = legacy.check_trace(stream, samples, "shdlt-log", layout)

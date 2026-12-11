@@ -30,6 +30,15 @@
 
 #include <stdint.h>
 
+#ifdef DIRTYGEN_PERF_MC_REPEAT
+#if !defined(DIRTYGEN_PERF_WP_MEASUREMENT) || \
+    !defined(DIRTYGEN_PERF_WP_TIMING_V2) || \
+    defined(DIRTYGEN_PERF_WP_REARM_OPTIMIZED)
+#error "MC REPEAT requires measurement Timing v2 with legacy rearm"
+#endif
+extern const uint64_t dirtygen_perf_mc_repeat_operations;
+#endif
+
 struct dirtygen_perf_mc_epoch_hart_result {
   uint64_t abi_version;
   uint64_t status;

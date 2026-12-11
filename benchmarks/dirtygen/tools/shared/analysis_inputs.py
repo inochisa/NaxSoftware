@@ -59,7 +59,7 @@ def summarize(values: list[int | float | None]) -> dict[str, Any]:
     present = [value for value in values if value is not None]
     if not present:
         return {"count": len(values), "non_null_count": 0, "min": None,
-                "median": None, "max": None, "mad": None,
+                "median": None, "mean": None, "max": None, "mad": None,
                 "q1_inclusive": None, "q3_inclusive": None,
                 "iqr_inclusive": None}
     median = statistics.median(present)
@@ -69,7 +69,7 @@ def summarize(values: list[int | float | None]) -> dict[str, Any]:
         q1, _, q3 = statistics.quantiles(
             present, n=4, method="inclusive")
     return {"count": len(values), "non_null_count": len(present),
-            "min": min(present), "median": median, "max": max(present),
+            "min": min(present), "median": median, "mean": statistics.mean(present), "max": max(present),
             "mad": statistics.median(abs(value - median)
                                      for value in present),
             "q1_inclusive": q1, "q3_inclusive": q3,

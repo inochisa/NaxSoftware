@@ -14,9 +14,23 @@ _Static_assert(DIRTYGEN_PERF_MC_HARTS == 1 ||
                    DIRTYGEN_PERF_MC_HARTS == 2 ||
                    DIRTYGEN_PERF_MC_HARTS == 4,
                "invalid WP MC hart count");
+#ifdef DIRTYGEN_PERF_MC_REPEAT
+_Static_assert(DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_PRIVATE ||
+                   DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_SHARED,
+               "MC REPEAT requires a repeat workload");
+_Static_assert(DIRTYGEN_PERF_MC_REPEAT_OPERATIONS == 1 ||
+                   DIRTYGEN_PERF_MC_REPEAT_OPERATIONS == 8 ||
+                   DIRTYGEN_PERF_MC_REPEAT_OPERATIONS == 128 ||
+                   DIRTYGEN_PERF_MC_REPEAT_OPERATIONS == 4096,
+               "MC REPEAT operations must be 1, 8, 128, or 4096");
+
+const uint64_t dirtygen_perf_mc_repeat_operations =
+    DIRTYGEN_PERF_MC_REPEAT_OPERATIONS;
+#else
 _Static_assert(DIRTYGEN_PERF_MC_WORKLOAD >= DIRTYGEN_PERF_MC_PRIVATE_STRONG &&
                    DIRTYGEN_PERF_MC_WORKLOAD <= DIRTYGEN_PERF_MC_SAME_PTE,
                "PREFILLED is not valid for WP epoch");
+#endif
 _Static_assert(DIRTYGEN_PERF_WP_BACKEND == DIRTYGEN_WP_BACKEND_DIRTY ||
                    DIRTYGEN_PERF_WP_BACKEND == DIRTYGEN_WP_BACKEND_SHDLT,
                "invalid WP MC backend");

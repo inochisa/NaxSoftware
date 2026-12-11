@@ -19,6 +19,8 @@ YAML 字段语义见 [README.md](README.md)。
 | perf-mc-architecture | 144 | H1/H2/H4、3 workload、B0–B3、I0–I3 |
 | wp-epoch-gate | 24 | legacy measurement、6配置、两backend及两mode |
 | wp-epoch-architecture | 68 | legacy measurement、17配置、E0/E1 |
+| mc-repeat-gate | 48 | REPEAT_PRIVATE/SHARED、H1/H2/H4、R1/4096，两backend及两mode |
+| mc-repeat-architecture | 96 | REPEAT_PRIVATE/SHARED、H1/H2/H4、R1/8/128/4096、E0/E1 |
 | rearm-optimized-gate | 8 | H1 UNIQUE/1、128，两backend及两mode |
 | rearm-optimized | 16 | optimized measurement、H1四规模、E0/E1 |
 | rearm-legacy | 16 | legacy measurement、H1四规模、E0/E1 |
@@ -61,6 +63,7 @@ git diff --check
 | execute | 命令退出状态、实际顺序和运行记录 | 固件或RVLS正确 |
 | parse | 所选console协议、身份和固件错误信号 | 未采集的trace生命周期 |
 | shdlt_validation | 所选物理事件生命周期 | 完整CAS/架构store关联 |
+| wp_measurement_trace | MC REPEAT的ELF/执行身份、完整trace归属与所选功能配对 | 无trace时的物理事件；跨运行固定winner |
 | comparison | 所选report配对与数值统计 | 全历史campaign认证 |
 | files | 所列文件与冻结hash匹配 | 实验正确或性能因果 |
 

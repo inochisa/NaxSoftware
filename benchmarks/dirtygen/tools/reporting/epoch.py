@@ -591,6 +591,8 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
                     (address - layout["pte_base"]) % 8:
                 raise ReportError(f"sample {sample_id} malformed PTE CAS")
             page = (address - layout["pte_base"]) // 8
+            if "hart_pages" in layout and page != layout["hart_pages"][item["hart"]]:
+                raise ReportError(f"sample {sample_id} CAS page belongs to another hart")
             clean = (((layout["tracked_physical"] + page * PAGE_SIZE) >> 12) << 10) | 0x57
             dirty = clean | 0x80
             if item["expected"] != clean or item["desired"] != dirty:
@@ -625,6 +627,9 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
             else:
                 raise ReportError(f"open/duplicate physical lifecycle {key}: {entry['states']}")
             base = layout["log_bases"][entry["hart"]]
+            if "hart_pages" in layout and entry["data"] != (
+                    TRACKED_GPA + layout["hart_pages"][entry["hart"]] * PAGE_SIZE):
+                raise ReportError(f"sample {sample_id} logger GPA belongs to another hart")
             if entry["length"] != 8 or entry["error"] != 0 or \
                     entry["address"] < base or entry["address"] >= base + LOG_CAPACITY * 8 or \
                     (entry["address"] - base) % 8 or entry["data"] not in \

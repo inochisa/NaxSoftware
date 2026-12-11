@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,7 @@ from typing import Any
 from tools.audits import wp_epoch as functional
 from tools.audits import wp_epoch_timing as timing
 from tools.shared import input_files as files
+from tools.shared.report_output import write_report
 
 
 class AuditError(RuntimeError):
@@ -65,6 +67,106 @@ def audit_selection(elf: Path, profile: str,
     return audit_selection_bytes(
         functional.byte_range(elf, table[symbol], table[symbol] + 64),
         profile, backend)
+
+
+def audit_repeat_selection(elf: Path, expected: dict) -> dict:
+    """Bind the MC REPEAT YAML selection to the legacy measurement ELF."""
+    table = functional.symbols(elf)
+    selection = table["dirtygen_perf_mc_selection"]
+    address = table["dirtygen_perf_mc_repeat_operations"]
+    data = functional.byte_range(elf, selection, selection + 64)
+    count = functional.byte_range(elf, address, address + 8)
+    result = audit_repeat_selection_bytes(data, count, expected)
+    return {**result, **timing.paired_range_hash(elf, "mc", expected["workload"]),
+            "layout": _layout(elf, "mc"), "repeat_symbol": address}
+
+
+def audit_repeat_selection_bytes(data: bytes, count: bytes, expected: dict) -> dict:
+    result = audit_selection_bytes(data, "mc", expected["backend"])
+    _, _, harts, workload, baseline, runs, _, _ = struct.unpack("<8Q", data)
+    workload_ids = {"repeat-private": 4, "repeat-shared": 5}
+    if len(count) != 8 or (harts, workload, baseline, runs) != (
+            expected["hart_count"], workload_ids[expected["workload"]],
+            0 if expected["backend"] == "wp-dirty" else 3, 6):
+        raise AuditError("MC REPEAT ELF selection differs from YAML")
+    operations = int.from_bytes(count, "little")
+    if operations not in (1, 8, 128, 4096) or operations != expected["value"]:
+        raise AuditError("MC REPEAT ELF repeat_operations differs from YAML")
+    return {**result, "hart_count": harts, "workload": expected["workload"],
+            "repeat_operations": operations, "rearm_impl": "LEGACY_SHIFT_RESTART"}
+
+
+def audit_repeat_selections(root: Path, selections: list[dict]) -> list[dict]:
+    rows = [{"elf": spec["elf"], **audit_repeat_selection(root / spec["elf"], spec["expected"])}
+            for spec in selections]
+    groups = {}
+    for row in rows:
+        key = (row["workload"], row["hart_count"], row["repeat_operations"])
+        groups.setdefault(key, []).append(row)
+    for key, pair in groups.items():
+        if len(pair) != 2 or {row["backend"] for row in pair} != {"wp-dirty", "shdlt"}:
+            raise AuditError(f"MC REPEAT backend pair incomplete: {key}")
+        for field in ("workload_sha256", "timed_window_sha256", "layout"):
+            if pair[0][field] != pair[1][field]:
+                raise AuditError(f"MC REPEAT backend {field} differs: {key}")
+    for row in rows:
+        row["static_checks"] = audit_repeat_static(root / row["elf"])
+    return rows
+
+
+def audit_repeat_guest(text: str, table: dict[str, int]) -> dict:
+    start, end = (table[name] for name in
+                  ("dirtygen_perf_mc_timed_start", "dirtygen_perf_mc_timed_end"))
+    instructions = {}
+    for line in text.splitlines():
+        match = functional.INSTRUCTION_RE.match(line)
+        if match:
+            instructions[int(match[1], 16)] = (match[2], (match[3] or "").split("#")[0].strip())
+    loop = start + 16
+    expected = [
+        ("rdcycle", "s0"), ("rdinstret", "s1"), ("fence", "i,rw"),
+        ("li", "t0,0"), ("xor", "t1,a3,t0"), ("sd", "t1,0(a0)"),
+        ("add", "a0,a0,a2"), ("addi", "t0,t0,1"),
+        ("bltu", f"t0,a1,{loop:x} <dirtygen_perf_mc_store_loop>"),
+        ("fence", "rw,irw"), ("rdcycle", "t2"), ("rdinstret", "t3")]
+    actual = [instructions.get(pc) for pc in range(start, end, 4)]
+    if actual != expected or table["dirtygen_perf_mc_wp_guest_store"] != loop + 4:
+        raise AuditError("MC REPEAT five-instruction store loop/counter contract changed")
+    if (instructions.get(start - 4) != ("fence", "rw,i") or
+            instructions.get(end) != ("fence", "i,rw")):
+        raise AuditError("MC REPEAT counter boundary fence changed")
+    ecalls = [pc for pc, (op, _) in instructions.items() if op == "ecall" and
+              table["dirtygen_perf_mc_guest_start"] <= pc < table["dirtygen_perf_mc_guest_end"]]
+    if len(ecalls) != 1 or ecalls[0] <= end:
+        raise AuditError("MC REPEAT terminal ECALL is not outside the timed window")
+    return {"status": "PASS", "store_pc": loop + 4,
+            "timed_start": start, "timed_end": end, "terminal_ecall": ecalls[0],
+            "loop_instructions": 5, "shdlt_instret_contract": "5*R+5"}
+
+
+def audit_repeat_static(elf: Path) -> dict:
+    """Reuse the measurement path audits for each new MC REPEAT selection."""
+    text = functional.disassembly(elf)
+    complete = functional.function_disassembly(elf, "dirtygen_perf_mc_complete")
+    try:
+        return {
+            "guest": audit_repeat_guest(text, functional.symbols(elf)),
+            "trap": functional.audit_trap(text, "dirtygen_perf_mc_wp"),
+            "trap_stack": functional.audit_trap_stack(elf, text, "mc"),
+            "fault_path": audit_measurement_dispatch_block(
+                functional.function_disassembly(elf, "dirtygen_perf_mc_wp_trap_dispatch")),
+            "no_fault_cycle_reads": timing.audit_no_fault_cycle_reads(text, "mc"),
+            "cycle_reader": timing.audit_ordered_cycle_reader(
+                functional.symbol_block(text, "read_cycle_ordered")),
+            "phase_order": timing.audit_phase_block(complete, "mc"),
+            "hart0_timing": timing.audit_mc_hart0_cycle_reads(complete),
+            "rearm": audit_measurement_rearm_block(
+                functional.function_disassembly(elf, "dirtygen_wp_rearm_from_bitmap")),
+            "publication": functional.audit_rearm(elf, "mc"),
+            "logger_epoch": functional.audit_shdlt_epoch(elf, "mc"),
+        }
+    except (functional.AuditError, timing.AuditError) as error:
+        raise AuditError(str(error)) from error
 
 
 def _normalized_function(elf: Path, symbol: str) -> str:
@@ -258,21 +360,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
     try:
-        matrix = audit_matrix(args.root, files.read(args.inputs)["configurations"])
-        result = {"schema": "shdlt-dirtygen-wp-measurement-static-audit-v1",
-                  "status": "PASS", "configuration_count": len(matrix),
-                  "measurement_elf_count": len(matrix) * 2,
-                  "matrix": matrix}
+        plan = files.read(args.inputs)
+        if "selections" in plan:
+            rows = audit_repeat_selections(args.root, plan["selections"])
+            result = {"status": "PASS", "scope": "MC_REPEAT_STATIC_AUDIT", "artifacts": rows}
+        else:
+            matrix = audit_matrix(args.root, plan["configurations"])
+            result = {"schema": "shdlt-dirtygen-wp-measurement-static-audit-v1",
+                      "status": "PASS", "configuration_count": len(matrix),
+                      "measurement_elf_count": len(matrix) * 2,
+                      "matrix": matrix}
         payload = json.dumps(result, indent=2, sort_keys=True) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(payload)
+            if "selections" in plan:
+                write_report(args.output, result, overwrite=args.overwrite)
+            else:
+                args.output.write_text(payload)
         else:
             sys.stdout.write(payload)
         return 0
-    except (OSError, AuditError) as error:
+    except (OSError, KeyError, ValueError, AuditError) as error:
         print(f"dirtygen WP measurement static audit: FAIL: {error}",
               file=sys.stderr)
         return 1
