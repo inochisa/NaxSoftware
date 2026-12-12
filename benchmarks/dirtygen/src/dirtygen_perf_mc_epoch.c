@@ -207,6 +207,10 @@ static uint64_t tracked_pte_value(uint64_t page) {
 }
 
 static uint64_t workload_operations(uint64_t hart) {
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  (void)hart;
+  return DIRTYGEN_PERF_MC_ACCESS_OPERATIONS;
+#else
   switch (dirtygen_perf_mc_selection.workload) {
     case DIRTYGEN_PERF_MC_PRIVATE_STRONG: {
       uint64_t harts = dirtygen_perf_mc_selection.hart_count;
@@ -225,9 +229,14 @@ static uint64_t workload_operations(uint64_t hart) {
       (void)hart;
       return 0;
   }
+#endif
 }
 
 static uint64_t workload_first_page(uint64_t hart, uint64_t operations) {
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  (void)operations;
+  return MC_ACCESS_SHARED ? 0 : hart * MC_ACCESS_PAGES;
+#else
 #ifdef DIRTYGEN_PERF_MC_REPEAT
   if (dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_REPEAT_PRIVATE)
     return hart;
@@ -241,9 +250,13 @@ static uint64_t workload_first_page(uint64_t hart, uint64_t operations) {
   if (operations == 64)
     return hart << 6;
   return hart << 5;
+#endif
 }
 
 static uint64_t distinct_dirty_pages(void) {
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  return MC_ACCESS_PAGES * (MC_ACCESS_SHARED ? 1 : dirtygen_perf_mc_selection.hart_count);
+#else
 #ifdef DIRTYGEN_PERF_MC_REPEAT
   if (dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_REPEAT_PRIVATE)
     return dirtygen_perf_mc_selection.hart_count;
@@ -255,6 +268,7 @@ static uint64_t distinct_dirty_pages(void) {
       DIRTYGEN_PERF_MC_PRIVATE_WEAK)
     return 32 * dirtygen_perf_mc_selection.hart_count;
   return 1;
+#endif
 }
 
 static void prepare_command(uint64_t hart, uint64_t sample) {
@@ -262,7 +276,9 @@ static void prepare_command(uint64_t hart, uint64_t sample) {
   uint64_t operations = workload_operations(hart);
   uint64_t first_page = workload_first_page(hart, operations);
   uint64_t data_offset =
-#ifdef DIRTYGEN_PERF_MC_REPEAT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+      MC_ACCESS_SHARED
+#elif defined(DIRTYGEN_PERF_MC_REPEAT)
       (dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_SAME_PTE
        || dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_REPEAT_SHARED)
 #else
@@ -273,7 +289,9 @@ static void prepare_command(uint64_t hart, uint64_t sample) {
 
   out->base_gpa = PERF_MC_TRACKED_GPA + first_page * 4096 + data_offset;
   out->operations = operations;
-#ifdef DIRTYGEN_PERF_MC_REPEAT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  out->stride = MC_ACCESS_UNIQUE ? 4096 : 0;
+#elif defined(DIRTYGEN_PERF_MC_REPEAT)
   out->stride = 0;
 #else
   out->stride = 4096;
@@ -565,6 +583,15 @@ static void compare_bitmap(struct dirtygen_perf_mc_epoch_sample *summary) {
 
 static uint64_t expected_data_word(uint64_t sample, uint64_t page,
                                    uint64_t word) {
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  uint64_t hart = MC_ACCESS_SHARED ? word / 8 : page / MC_ACCESS_PAGES;
+  if (hart >= dirtygen_perf_mc_selection.hart_count ||
+      (MC_ACCESS_SHARED ? (page >= MC_ACCESS_PAGES || word % 8 != 0) : word != 0))
+    return 0;
+  uint64_t iteration = MC_ACCESS_UNIQUE ? page % MC_ACCESS_PAGES
+                                        : DIRTYGEN_PERF_MC_ACCESS_OPERATIONS - 1;
+  return (VALUE_PREFIX | (sample << 16) | (hart << 8)) ^ iteration;
+#else
   uint64_t harts = dirtygen_perf_mc_selection.hart_count;
   uint64_t workload = dirtygen_perf_mc_selection.workload;
 
@@ -598,23 +625,32 @@ static uint64_t expected_data_word(uint64_t sample, uint64_t page,
   uint64_t iteration = page & (operations - 1);
   return (VALUE_PREFIX | (sample << 16) | (hart << 8)) ^ iteration;
 #endif
+#endif
 }
 
-#ifdef DIRTYGEN_PERF_MC_REPEAT
-static uint64_t validate_repeat_hart(
+#if defined(DIRTYGEN_PERF_MC_REPEAT) || defined(DIRTYGEN_PERF_MC_ACCESS)
+static uint64_t validate_access_hart(
     uint64_t hart, const struct dirtygen_perf_mc_epoch_hart_result *in) {
   uint64_t status = 0;
-  uint64_t private_page =
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  const uint64_t pages = MC_ACCESS_PAGES;
+  const uint64_t expected_operations = DIRTYGEN_PERF_MC_ACCESS_OPERATIONS;
+  const uint64_t private_page = !MC_ACCESS_SHARED;
+#else
+  const uint64_t pages = 1;
+  const uint64_t expected_operations = dirtygen_perf_mc_repeat_operations;
+  const uint64_t private_page =
       dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_REPEAT_PRIVATE;
+#endif
 
-  if (in->operations != dirtygen_perf_mc_repeat_operations)
+  if (in->operations != expected_operations)
     status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_SELECTION;
   if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY) {
-    if (in->wp_faults > 1 || (private_page && in->wp_faults != 1) ||
+    if (in->wp_faults > pages || (private_page && in->wp_faults != pages) ||
         in->wp_faults != in->unique_faults + in->duplicate_faults ||
         in->pte_transitions > in->wp_faults ||
-        (private_page && (in->unique_faults != 1 ||
-                          in->pte_transitions != 1)) ||
+        (private_page && (in->unique_faults != pages ||
+                          in->pte_transitions != pages)) ||
         in->fault_hfences != in->wp_faults ||
         in->retry_count != in->wp_faults)
       status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
@@ -628,18 +664,32 @@ static uint64_t validate_repeat_hart(
         in->duplicate_faults != 0 || in->pte_transitions != 0 ||
         in->fault_hfences != 0 || in->retry_count != 0)
       status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
-    if (in->idx_after > 1 || (private_page && in->idx_after != 1))
+    if (in->idx_after > pages || (private_page && in->idx_after != pages))
       status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_LOG;
-    if (in->idx_after == 1) {
+    if (in->idx_after != 0 && in->idx_after <= pages) {
       volatile const uint64_t *log =
           (volatile const uint64_t *)(uintptr_t)PERF_MC_LOG_BUFFER(hart);
       uint64_t page = workload_first_page(hart, in->operations);
 
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+      uint64_t first = PERF_MC_TRACKED_GPA + page * 4096;
+      for (uint64_t slot = 0; slot < in->idx_after; ++slot) {
+        uint64_t offset = log[slot] - first;
+        if (offset >= pages * 4096 || (offset & 4095) != 0)
+          status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_LOG;
+      }
+#else
       if (log[0] != PERF_MC_TRACKED_GPA + page * 4096)
         status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_LOG;
+#endif
     }
     if (in->hpm_delta[0] != in->idx_after ||
-        in->hpm_delta[1] != in->idx_after || in->hpm_delta[2] > 1 ||
+        in->hpm_delta[1] != in->idx_after ||
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+        (private_page && in->hpm_delta[3] != 0) ||
+#else
+        in->hpm_delta[2] > 1 ||
+#endif
         in->hpm_delta[2] < in->idx_after ||
         in->hpm_delta[3] != in->hpm_delta[2] - in->idx_after)
       status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_HPM;
@@ -713,8 +763,8 @@ static void aggregate_harts(uint64_t sample,
 #endif
     summary->control_errors += in->control_errors;
     summary->status |= in->status;
-#ifdef DIRTYGEN_PERF_MC_REPEAT
-    summary->status |= validate_repeat_hart(hart, in);
+#if defined(DIRTYGEN_PERF_MC_REPEAT) || defined(DIRTYGEN_PERF_MC_ACCESS)
+    summary->status |= validate_access_hart(hart, in);
 #endif
     if (in->cycle_end < in->cycle_start ||
         in->cycle_end - in->cycle_start != in->workload_cycles)
@@ -1073,6 +1123,12 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
                    summary->hpm_cas_retries != 0;
     } else if (
 #endif
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+        MC_ACCESS_SHARED) {
+      hpm_error |= summary->hpm_pte_cas_attempts < expected_d ||
+                   summary->hpm_cas_retries !=
+                       summary->hpm_pte_cas_attempts - expected_d;
+#else
 #ifdef DIRTYGEN_PERF_MC_REPEAT
         dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_SAME_PTE ||
         dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_REPEAT_SHARED) {
@@ -1085,6 +1141,7 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
                        dirtygen_perf_mc_selection.hart_count ||
                    summary->hpm_cas_retries !=
                        summary->hpm_pte_cas_attempts - 1;
+#endif
     } else {
       hpm_error |= summary->hpm_pte_cas_attempts != expected_d ||
                    summary->hpm_cas_retries != 0;
@@ -1123,6 +1180,20 @@ static void field(const char *name, uint64_t value) {
 }
 
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+#define MC_MEASUREMENT_PREFIX "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1_"
+static void bitmap_fields(const char *prefix, const uint64_t *bitmap) {
+  for (unsigned word = 0; word < DIRTYGEN_EPOCH_BITMAP_WORDS; ++word) {
+    putc_mc(' ');
+    puts_mc(prefix);
+    putc_mc('0' + word);
+    putc_mc('=');
+    puthex_mc(bitmap[word]);
+  }
+}
+#else
+#define MC_MEASUREMENT_PREFIX "SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1_"
+#endif
 static void status_field(const char *name, const char *value) {
   putc_mc(' ');
   puts_mc(name);
@@ -1132,7 +1203,13 @@ static void status_field(const char *name, const char *value) {
 #endif
 
 static const char *workload_name(uint64_t workload) {
-#ifdef DIRTYGEN_PERF_MC_REPEAT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  if (workload == DIRTYGEN_PERF_MC_UNIQUE_PRIVATE)
+    return "UNIQUE_PRIVATE";
+  if (workload == DIRTYGEN_PERF_MC_UNIQUE_SHARED)
+    return "UNIQUE_SHARED";
+#endif
+#if defined(DIRTYGEN_PERF_MC_REPEAT) || defined(DIRTYGEN_PERF_MC_ACCESS)
   if (workload == DIRTYGEN_PERF_MC_REPEAT_PRIVATE)
     return "REPEAT_PRIVATE";
   if (workload == DIRTYGEN_PERF_MC_REPEAT_SHARED)
@@ -1163,7 +1240,7 @@ static const char *runtime_name(uint64_t mode) {
 static void emit_hart(
     const struct dirtygen_perf_mc_epoch_hart_result *in) {
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
-  puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1_HART");
+  puts_mc(MC_MEASUREMENT_PREFIX "HART");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_V2_HART");
 #elif defined(DIRTYGEN_PERF_MC_WP_EPOCH)
@@ -1224,7 +1301,7 @@ static void emit_hart(
 static void emit_sample(
     const struct dirtygen_perf_mc_epoch_sample *summary) {
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
-  puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1_SAMPLE");
+  puts_mc(MC_MEASUREMENT_PREFIX "SAMPLE");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
   puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_V2_SAMPLE");
 #elif defined(DIRTYGEN_PERF_MC_WP_EPOCH)
@@ -1244,7 +1321,10 @@ static void emit_sample(
   puts_mc(runtime_name(summary->runtime_mode));
   field("tracked_pages", summary->tracked_pages);
   field("total_operations", summary->total_operations);
-#ifdef DIRTYGEN_PERF_MC_REPEAT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  field("pages_per_hart", MC_ACCESS_PAGES);
+  field("stores_per_hart", DIRTYGEN_PERF_MC_ACCESS_OPERATIONS);
+#elif defined(DIRTYGEN_PERF_MC_REPEAT)
   field("repeat_operations", dirtygen_perf_mc_repeat_operations);
 #endif
   field("distinct_dirty_pages", summary->distinct_dirty_pages);
@@ -1280,10 +1360,15 @@ static void emit_sample(
   field("missing", summary->missing);
   field("extra", summary->extra);
   field("duplicates", summary->duplicates);
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  bitmap_fields("expected_bitmap", summary->expected_bitmap);
+  bitmap_fields("canonical_bitmap", summary->canonical_bitmap);
+#else
   field("expected_bitmap0", summary->expected_bitmap[0]);
   field("expected_bitmap1", summary->expected_bitmap[1]);
   field("canonical_bitmap0", summary->canonical_bitmap[0]);
   field("canonical_bitmap1", summary->canonical_bitmap[1]);
+#endif
   field("idx_before_total", summary->idx_before_total);
   field("idx_after_total", summary->idx_after_total);
   field("idx_reset_total", summary->idx_reset_total);
@@ -1341,7 +1426,7 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
 
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
-    puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1_BEGIN");
+    puts_mc(MC_MEASUREMENT_PREFIX "BEGIN");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
     puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_V2_BEGIN");
 #else
@@ -1359,7 +1444,12 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
     field("hart_count", dirtygen_perf_mc_selection.hart_count);
     puts_mc(" workload=");
     puts_mc(workload_name(dirtygen_perf_mc_selection.workload));
-#ifdef DIRTYGEN_PERF_MC_REPEAT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    field("selection_magic", dirtygen_perf_mc_selection.magic);
+    field("rearm_impl", DIRTYGEN_WP_REARM_IMPL);
+    field("pages_per_hart", MC_ACCESS_PAGES);
+    field("stores_per_hart", DIRTYGEN_PERF_MC_ACCESS_OPERATIONS);
+#elif defined(DIRTYGEN_PERF_MC_REPEAT)
     field("repeat_operations", dirtygen_perf_mc_repeat_operations);
 #endif
     puts_mc(" harvest_backend=");
@@ -1378,7 +1468,7 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
     }
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
-    puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_MEASUREMENT_V1_END");
+    puts_mc(MC_MEASUREMENT_PREFIX "END");
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
     puts_mc("SHDLT_DIRTYGEN_WP_MC_EPOCH_V2_END");
 #else

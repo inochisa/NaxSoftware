@@ -38,7 +38,7 @@ PARSE_INPUTS="$PLAN_DIR/parsing.yaml"
 如果已经位于 dirtygen 目录，跳过第一条 `cd` 即可。无需配置 `PYTHONPATH`。
 目录绑定与调用前的位置无关；`python3 -m tools...` 的模块入口统一从这里加载。
 
-实际计划目录和依赖见 [catalog.yaml](catalog.yaml)，各目录 README 说明其范围。
+实际计划目录和依赖见 [catalog.yaml](catalog.yaml)，各目录 README 说明其范围。每 hart 固定工作量的 MC UNIQUE/REPEAT 使用[统一矩阵](../mc-access.yaml)、[功能 Gate](mc-access-gate/README.md)和[正式采样计划](mc-access-architecture/README.md)。
 YAML 是输入数据，不能直接作为 shell 脚本执行；所有工具通过同一个数据读取器解析路径。
 
 ## 构建、执行与维护暂停

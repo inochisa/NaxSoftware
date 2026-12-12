@@ -17,7 +17,7 @@ from typing import Any
 
 from tools.audits import wp_epoch as functional
 from tools.audits import wp_epoch_timing as timing
-from tools.shared import input_files as files
+from tools.shared import mc_access, input_files as files
 from tools.shared.report_output import write_report
 
 
@@ -96,12 +96,36 @@ def audit_repeat_selection_bytes(data: bytes, count: bytes, expected: dict) -> d
             "repeat_operations": operations, "rearm_impl": "LEGACY_SHIFT_RESTART"}
 
 
-def audit_repeat_selections(root: Path, selections: list[dict]) -> list[dict]:
-    rows = [{"elf": spec["elf"], **audit_repeat_selection(root / spec["elf"], spec["expected"])}
+def audit_access_selection_bytes(data: bytes, expected: dict) -> dict:
+    workload, harts, n = (expected[k] for k in ("workload", "hart_count", "value"))
+    dims = mc_access.dimensions(workload, harts, n)
+    backend = expected["backend"]
+    code = {"wp-dirty": 0, "shdlt": 1}[backend]
+    wanted = (mc_access.MAGIC, 2, harts, mc_access.WORKLOAD_IDS[workload],
+              3 * code, 6, code, 1, n, mc_access.CAPACITY)
+    if len(data) != 64 or struct.unpack("<6Q4I", data) != wanted:
+        raise AuditError("MC ACCESS ELF selection differs from plan")
+    return dict(status="PASS", magic=hex(mc_access.MAGIC), bytes=len(data), abi=2,
+                selection_sha256=hashlib.sha256(data).hexdigest(), validation_profile=1,
+                workload=workload, hart_count=harts, backend=backend,
+                rearm_impl="LEGACY_SHIFT_RESTART", **dims)
+
+
+def audit_access_selection(elf: Path, expected: dict) -> dict:
+    start = functional.symbols(elf)["dirtygen_perf_mc_selection"]
+    result = audit_access_selection_bytes(functional.byte_range(elf, start, start + 64), expected)
+    return {**result, "elf_sha256": hashlib.sha256(elf.read_bytes()).hexdigest(),
+            **timing.paired_range_hash(elf, "mc", expected["workload"]), "layout": _layout(elf, "mc"),
+            "access_layout": result["layout"]}
+
+
+def audit_repeat_selections(root: Path, selections: list[dict], *, access=False) -> list[dict]:
+    selection_reader = audit_access_selection if access else audit_repeat_selection
+    rows = [{"elf": spec["elf"], **selection_reader(root / spec["elf"], spec["expected"])}
             for spec in selections]
     groups = {}
     for row in rows:
-        key = (row["workload"], row["hart_count"], row["repeat_operations"])
+        key = (row["workload"], row["hart_count"], row["stores_per_hart" if access else "repeat_operations"])
         groups.setdefault(key, []).append(row)
     for key, pair in groups.items():
         if len(pair) != 2 or {row["backend"] for row in pair} != {"wp-dirty", "shdlt"}:
@@ -111,6 +135,8 @@ def audit_repeat_selections(root: Path, selections: list[dict]) -> list[dict]:
                 raise AuditError(f"MC REPEAT backend {field} differs: {key}")
     for row in rows:
         row["static_checks"] = audit_repeat_static(root / row["elf"])
+        if access:
+            row["static_checks"]["guest"]["shdlt_instret_contract"] = "5*N+5"
     return rows
 
 
@@ -365,8 +391,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         plan = files.read(args.inputs)
         if "selections" in plan:
-            rows = audit_repeat_selections(args.root, plan["selections"])
-            result = {"status": "PASS", "scope": "MC_REPEAT_STATIC_AUDIT", "artifacts": rows}
+            access = plan.get("protocol") == mc_access.PREFIX
+            rows = audit_repeat_selections(args.root, plan["selections"], access=access)
+            result = {"status": "PASS", "scope": "MC_ACCESS_STATIC_AUDIT" if access else "MC_REPEAT_STATIC_AUDIT", "artifacts": rows}
         else:
             matrix = audit_matrix(args.root, plan["configurations"])
             result = {"schema": "shdlt-dirtygen-wp-measurement-static-audit-v1",

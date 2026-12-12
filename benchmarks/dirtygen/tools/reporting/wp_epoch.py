@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from tools.reporting import epoch as legacy
+from tools.shared import mc_access
 
 
 RUNS = 6
@@ -131,9 +132,9 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
 
 
 
-def wp_fault_metrics(faults: int, bitmap: tuple[int, int]) -> dict[str, Any]:
+def wp_fault_metrics(faults: int, bitmap: tuple[int, ...]) -> dict[str, Any]:
     """Derive the authoritative WP accounting from the canonical bitmap."""
-    unique = bitmap[0].bit_count() + bitmap[1].bit_count()
+    unique = sum(word.bit_count() for word in bitmap)
     if faults < unique:
         raise ReportError(
             f"WP faults {faults} are fewer than canonical pages {unique}")
@@ -151,14 +152,14 @@ def wp_fault_metrics(faults: int, bitmap: tuple[int, int]) -> dict[str, Any]:
 
 def validate_records(document: dict[str, Any], profile: str, workload: str,
                      value: int | None, harts: int, backend: str,
-                     abi: int, *, workload_name: str | None = None
+                     abi: int, *, workload_name: str | None = None, tracked_pages: int = 128
                      ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Check wire completeness/selection and actual firmware failure signals once."""
     begin, end = document["begin"], document["end"]
     if begin is None or end is None:
         raise ReportError("missing BEGIN or END")
     for name, expected in (("abi", abi), ("hart_count", harts),
-                           ("tracked_pages", 128), ("samples", RUNS)):
+                           ("tracked_pages", tracked_pages), ("samples", RUNS)):
         if begin.get(name) != expected:
             raise ReportError(f"BEGIN {name} differs from selection")
     if (begin.get("harvest_backend"), begin.get("runtime_mode")) != BACKENDS[backend]:
@@ -203,7 +204,7 @@ def validate_records(document: dict[str, Any], profile: str, workload: str,
             raise ReportError(f"sample {ordinal} SHDLT has WP activity")
         if backend == "wp-dirty":
             metrics.append(dict(sample=ordinal, **wp_fault_metrics(
-                raw["wp_faults"], (raw["canonical_bitmap0"], raw["canonical_bitmap1"]))))
+                raw["wp_faults"], tuple(raw[f"canonical_bitmap{i}"] for i in range(tracked_pages // 64)))))
         samples.append(dict(raw, harts=rows))
     return samples, metrics
 
@@ -283,7 +284,14 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
     symbols = legacy.symbol_values(elf, samples["profile"], samples["workload"])
     layout = legacy.trace_layout(symbols, samples["profile"],
                                  samples["workload"], samples["hart_count"])
-    if samples["workload"] in ("repeat-private", "repeat-shared"):
+    if samples.get("protocol") == mc_access.PREFIX:
+        dims = mc_access.dimensions(samples["workload"], samples["hart_count"], samples["value"])
+        pages = dims["pages_per_hart"]
+        layout["tracked_pages"] = dims["tracked_pages"]
+        layout["hart_ranges"] = [range(h * pages, (h + 1) * pages)
+                                 if dims["layout"] == "PRIVATE" else range(pages)
+                                 for h in range(samples["hart_count"])]
+    elif samples["workload"] in ("repeat-private", "repeat-shared"):
         layout["hart_pages"] = [hart if samples["workload"] == "repeat-private" else 0
                                 for hart in range(samples["hart_count"])]
     if backend == "shdlt":

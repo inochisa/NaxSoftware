@@ -12,7 +12,8 @@
 #define DIRTYGEN_PERF_MC_MAX_HARTS 4
 #define DIRTYGEN_PERF_MC_RUNS 6
 #define DIRTYGEN_PERF_MC_LOG_CAPACITY 512
-#define DIRTYGEN_PERF_MC_TRACKED_PAGES 128
+#include "dirtygen_tracking_capacity.h"
+#define DIRTYGEN_PERF_MC_TRACKED_PAGES DIRTYGEN_TRACKING_PAGES
 
 #define DIRTYGEN_PERF_MC_PRIVATE_STRONG 0
 #define DIRTYGEN_PERF_MC_PRIVATE_WEAK 1
@@ -20,6 +21,8 @@
 #define DIRTYGEN_PERF_MC_PREFILLED_SAME_PTE 3
 #define DIRTYGEN_PERF_MC_REPEAT_PRIVATE 4
 #define DIRTYGEN_PERF_MC_REPEAT_SHARED 5
+#define DIRTYGEN_PERF_MC_UNIQUE_PRIVATE 6
+#define DIRTYGEN_PERF_MC_UNIQUE_SHARED 7
 
 #define DIRTYGEN_PERF_MC_B0 0
 #define DIRTYGEN_PERF_MC_B1 1
@@ -115,8 +118,7 @@ struct dirtygen_perf_mc_selection {
   uint64_t workload;
   uint64_t baseline;
   uint64_t runs;
-#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
-  /* Preserve the 64-byte selection while exposing optimized reserved[2]. */
+#if defined(DIRTYGEN_PERF_WP_REARM_OPTIMIZED) || defined(DIRTYGEN_PERF_MC_ACCESS)
   uint32_t reserved[4];
 #else
   uint64_t reserved[2];

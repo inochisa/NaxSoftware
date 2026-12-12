@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.reporting.wp_epoch_timing import _validate_timing, ReportError
+from tools.shared import mc_access
 from tools.shared.report_output import analyze_output
 from tools.shared.input_files import read
 from tools.shared.analysis_inputs import load_sources, paired_repetitions, summarize, write_json, write_csv
@@ -108,12 +110,33 @@ def analyze(plan, root, output):
         raise ComparisonError(f"refusing to overwrite {output}")
     sources = load_sources(plan["sources"], root)
     groups, seen = [], set()
+    access = plan.get("protocol") == mc_access.PREFIX
+    used = set()
     for spec in plan["pairs"]:
         key = spec["id"]
         if key in seen:
             raise ComparisonError(f"duplicate pair: {key}")
         seen.add(key)
         wp, shdlt = sources[spec["wp"]], sources[spec["shdlt"]]
+        if access:
+            selection = spec["selection"]
+            dims = mc_access.dimensions(selection["workload"], selection["hart_count"], selection["value"])
+            for name, samples in ((spec["wp"], wp), (spec["shdlt"], shdlt)):
+                if name in used or set(samples) != set(range(5)):
+                    raise ComparisonError("reused MC ACCESS source or missing repetition")
+                used.add(name)
+                expected = dict(source_id=name, mode=selection["mode"], block=selection["block"],
+                                simulation_seed=selection["seed"], hart_count=selection["hart_count"],
+                                workload=selection["workload"].upper().replace("-", "_"), **dims)
+                for row in samples.values():
+                    if any(row.get(k) != v for k, v in expected.items()):
+                        raise ComparisonError("MC ACCESS source differs from pair selection")
+                    try:
+                        _validate_timing(row, "mc", row["harts"], name)
+                    except ReportError as error:
+                        raise ComparisonError(str(error)) from error
+            if any(selection.get(k) != v for k, v in dims.items()):
+                raise ComparisonError("MC ACCESS pair dimensions differ")
         rows = compare_pair(wp, shdlt, spec["equal_fields"])
         references = []
         if "reference" in spec:
@@ -133,6 +156,8 @@ def analyze(plan, root, output):
         groups.append({"key": key, "selection": spec.get("selection", {}),
                        "formal_pairings": rows, "summary": _group_summary(rows),
                        "no_tracking_reference": references})
+    if access and used != set(sources):
+        raise ComparisonError("unpaired MC ACCESS source")
     if not groups:
         raise ComparisonError("no selected pairs")
     document = {"schema": COMPARISON_SCHEMA, "inputs": plan, "groups": groups,
@@ -147,7 +172,7 @@ def write_comparison(document, output):
     output.mkdir(parents=True)
     write_json(output / "comparison.json", document)
     write_csv(output / "comparison.csv", [
-        {"pair": group["key"], **row} for group in document["groups"]
+        {"pair": group["key"], **(group["selection"] if document["inputs"].get("protocol") == mc_access.PREFIX else {}), **row} for group in document["groups"]
         for row in group["formal_pairings"]])
 
 

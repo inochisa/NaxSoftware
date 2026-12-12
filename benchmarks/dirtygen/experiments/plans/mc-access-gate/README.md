@@ -1,0 +1,36 @@
+# mc-access-gate
+
+构建ELF：40；仿真进程：80。每请求独立复位，1 warmup + 5 measured，共 480 raw、400 measured。
+
+Gate 取 P=1/128、R=1/4096。H4 UNIQUE_PRIVATE/P128 排在队列首位。每个配置执行 architecture 和 RVLS，均采 trace。40 组 mode 核对、40 组 backend 核对各含六轮。
+
+H1 在 PRIVATE/SHARED 图中引用同一份实际 PRIVATE 样本。H2/H4 分别运行两种布局。UNIQUE 每 hart 顺序写 P 页，REPEAT 每 hart 对一页写 R 次。PRIVATE 按 hart 分页，SHARED 各 hart 在同一组页中写各自的 64 字节偏移。容量恒为 512 页。各 hart 本地 workload 周期差的最大值作为 runtime。
+
+从 dirtygen 目录执行，在[通用运行说明](../README.md)中设置 WORKSPACE、PLANS、RUNS。参数来源为[统一矩阵](../../mc-access.yaml)，可用 `python3 -m tools.inputs.mc_access_plans --check` 核对展开文件。以下命令中的 RUN_ROOT 是本轮生成产物目录。
+
+```bash
+set -e
+FAMILY=mc-access-gate
+PLAN_DIR="$PLANS/$FAMILY"
+RUN_ROOT="$RUNS/$FAMILY"
+mkdir -p "$RUN_ROOT"
+printf '{"jobs":12}\n' > "$RUN_ROOT/control.json"
+python3 -m tools.campaigns.execute --stage build --plan "$PLAN_DIR/build.yaml" --root "$WORKSPACE" --output "$RUN_ROOT/build-state" --control "$RUN_ROOT/control.json"
+python3 -m tools.audits.wp_measurement --inputs "$PLAN_DIR/artifacts.yaml" --root "$WORKSPACE" --output "$RUN_ROOT/artifacts.json"
+python3 -m tools.audits.files generate --inputs "$PLAN_DIR/input-files.yaml" --root "$WORKSPACE"
+python3 -m tools.campaigns.servers start --plan "$PLAN_DIR/servers.yaml"
+python3 -m tools.campaigns.servers status --plan "$PLAN_DIR/servers.yaml"
+```
+
+启动前复核阶段 0 建立的模型视图。发射前检查三个 socket READY，并核对模型视图及 MILL_WORKSPACE_ROOT 的 JNI 路径。接受 Gate 结果前，确认 Server 日志中实际加载的 rvls.so 的 SHA-256 为 `25668cabbec53e16a363a8e9cc5ab035a6992e90850328195473f13afd6ebe96`。两套计划共享 mc-access-367c61ac-h1/h2/h4，使用相同 seed 2、DBus ready 1.01、latency 0、20 亿周期上限。任务扁平发射，control.json 是唯一并发控制。维护时将 jobs 设为 0 排空，恢复见通用运行说明。
+
+```bash
+python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml" --root "$WORKSPACE" --output "$RUN_ROOT/execution-state" --control "$RUN_ROOT/control.json"
+# 确认共用服务已空闲后关闭
+python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeout 21660
+python3 -m tools.reporting.parse --inputs "$PLAN_DIR/parsing.yaml" --root "$WORKSPACE"
+python3 -m tools.audits.wp_measurement_trace --inputs "$PLAN_DIR/audit.yaml" --root "$WORKSPACE" --output "$RUN_ROOT/audit.json"
+python3 -m tools.analysis.wp_epoch_compare --inputs "$PLAN_DIR/comparison.yaml" --root "$WORKSPACE" --output "$RUN_ROOT/comparison"
+python3 -m tools.audits.files verify --manifest "$RUN_ROOT/input-files.json" --root "$WORKSPACE"
+python3 -m tools.audits.files generate --inputs "$PLAN_DIR/result-files.yaml" --root "$WORKSPACE"
+```

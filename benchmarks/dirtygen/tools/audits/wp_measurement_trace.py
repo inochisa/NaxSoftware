@@ -1,8 +1,9 @@
-"""Audit MC REPEAT measurement identity and parity using the existing trace checker."""
+"""Audit MC measurement identity and parity using the existing trace checker."""
 import argparse
 from pathlib import Path
 
-from tools.audits.wp_measurement import audit_repeat_selection
+from tools.audits.wp_measurement import audit_access_selection, audit_repeat_selection
+from tools.shared import mc_access
 from tools.reporting import wp_measurement as report
 from tools.shared.input_files import read
 from tools.shared.report_output import write_report
@@ -14,6 +15,12 @@ def command_contract(argv):
 
 
 def compare_sources(left, right, fields, hart_fields, *, same_backend):
+    if "access_identity" in left or "access_identity" in right:
+        if left["access_identity"] != right["access_identity"]:
+            raise ValueError("MC ACCESS pair selection differs")
+        modes = left["mode"], right["mode"]
+        if (same_backend and modes != ("architecture", "rvls")) or (not same_backend and modes[0] != modes[1]):
+            raise ValueError("MC ACCESS pair mode differs")
     if left["command_contract"] != right["command_contract"]:
         raise ValueError("execution config differs")
     for field in ("workload_sha256", "timed_window_sha256", "layout"):
@@ -39,6 +46,8 @@ def audit(plan, root):
     rows = {}
     for source in parsing:
         name = source["id"]
+        if name in rows:
+            raise ValueError(f"duplicate audit source: {name}")
         samples = read(root / source["output"])
         expected = source["expected"]
         if (samples["status"], samples["validation_profile"], samples["profile"]) != ("PASS", "measurement", "mc"):
@@ -59,7 +68,24 @@ def audit(plan, root):
         elf = root / argv[argv.index("--load-elf") + 1]
         if elf.resolve() != (root / planned[planned.index("--load-elf") + 1]).resolve():
             raise ValueError(f"{name}: executed ELF differs")
-        selection = audit_repeat_selection(elf, expected)
+        access = source.get("protocol") == mc_access.PREFIX
+        if access:
+            if samples.get("protocol") != mc_access.PREFIX or samples["begin"]["selection_magic"] != mc_access.MAGIC:
+                raise ValueError(f"{name}: report wire identity differs")
+            for flag in ("--plan", "--name"):
+                if argv[argv.index(flag) + 1] != planned[planned.index(flag) + 1]:
+                    raise ValueError(f"{name}: executed {flag} differs")
+            selection = audit_access_selection(elf, expected)
+            mode = "architecture" if "--no-rvls-check" in argv else "rvls"
+            binding = dict(source_id=name, block=expected["block"], mode=mode,
+                           simulation_seed=int(contract["--seed"]))
+            if mode != expected["mode"] or binding["simulation_seed"] != expected["simulation_seed"] or any(
+                    row.get(k) != v for row in samples["samples"] for k, v in binding.items()):
+                raise ValueError(f"{name}: parsed source/seed/block/mode differs from execution")
+            if ("--with-rvls-log" in argv) != (expected["block"] == "G"):
+                raise ValueError(f"{name}: MC ACCESS trace policy differs from block")
+        else:
+            selection = audit_repeat_selection(elf, expected)
         trace_enabled = "--with-rvls-log" in argv
         for flag in ("--with-rvls-log", "--no-rvls-check"):
             if (flag in argv) != (flag in planned):
@@ -77,15 +103,28 @@ def audit(plan, root):
         rows[name] = {"elf": str(elf), "backend": samples["backend"],
                       "selection": selection, "command_contract": contract,
                       "samples": samples["samples"], "trace": trace}
+        if access:
+            rows[name].update(access_identity=[expected[k] for k in ("workload", "value", "hart_count", "block")],
+                              mode=expected["mode"])
     pairs = []
+    required = {(name, kind) for name, row in rows.items() if "access_identity" in row
+                for kind in (("backend", "mode") if row["access_identity"][-1] == "G" else ("backend",))}
     for pair in plan["pairs"]:
         left, right = rows[pair["left"]], rows[pair["right"]]
+        if "access_identity" in left:
+            for name in (pair["left"], pair["right"]):
+                key = (name, pair["kind"])
+                if key not in required:
+                    raise ValueError(f"unexpected or repeated MC ACCESS pair: {key}")
+                required.remove(key)
         if left["trace"]["status"] != right["trace"]["status"]:
             raise ValueError("mixed trace policies in pair")
         compare_sources(left, right, pair["equal_fields"], pair["hart_equal_fields"],
                         same_backend=pair["kind"] == "mode")
         pairs.append({"left": pair["left"], "right": pair["right"],
                       "kind": pair["kind"], "status": "PASS", "samples": report.RUNS})
+    if required:
+        raise ValueError(f"unpaired MC ACCESS sources: {sorted(required)}")
     return {"status": "PASS", "scope": "MEASUREMENT_ELF_TRACE_AND_FUNCTIONAL_PARITY",
             "sources": {name: {k: v for k, v in row.items() if k != "samples"}
                         for name, row in rows.items()}, "pairs": pairs}

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any, TextIO
 
+from tools.shared import mc_access
 from tools.reporting import wp_epoch as v1
 from tools.reporting import wp_epoch_timing as v2
 
@@ -61,13 +62,21 @@ MC_HART_FIELDS = _sample_fields(v2.MC_HART_FIELDS, rearm=False)
 END_FIELDS = v2.END_FIELDS
 
 
-def repeat_fields(fields: tuple[str, ...], after: str) -> tuple[str, ...]:
+def insert_fields(fields: tuple[str, ...], after: str, *names: str) -> tuple[str, ...]:
     index = fields.index(after) + 1
-    return fields[:index] + ("repeat_operations",) + fields[index:]
+    return fields[:index] + names + fields[index:]
 
 
-REPEAT_BEGIN_FIELDS = repeat_fields(MC_BEGIN_FIELDS, "workload")
-REPEAT_SAMPLE_FIELDS = repeat_fields(MC_SAMPLE_FIELDS, "total_operations")
+REPEAT_BEGIN_FIELDS = insert_fields(MC_BEGIN_FIELDS, "workload", "repeat_operations")
+REPEAT_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "repeat_operations")
+
+
+ACCESS_BEGIN_FIELDS = insert_fields(MC_BEGIN_FIELDS, "workload", "selection_magic", "rearm_impl",
+                                   "pages_per_hart", "stores_per_hart")
+ACCESS_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "pages_per_hart", "stores_per_hart")
+for prefix in ("expected_bitmap", "canonical_bitmap"):
+    ACCESS_SAMPLE_FIELDS = insert_fields(ACCESS_SAMPLE_FIELDS, prefix + "1",
+                                         *(prefix + str(i) for i in range(2, mc_access.CAPACITY // 64)))
 
 
 def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
@@ -76,12 +85,15 @@ def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
 
 
 def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
-    prefix = SINGLE_PREFIX if profile == "single" else MC_PREFIX
+    access = profile == "mc-access"
+    prefix = mc_access.PREFIX if access else SINGLE_PREFIX if profile == "single" else MC_PREFIX
     result: dict[str, Any] = {"begin": None, "samples": [], "harts": [],
                               "end": None, "order": []}
     for raw in stream:
         offset = raw.find(prefix)
         if offset < 0:
+            if (access and "SHDLT_DIRTYGEN_" in raw) or (profile == "mc" and mc_access.PREFIX in raw):
+                raise ReportError("mixed MC measurement wire protocols")
             continue
         tokens = raw[offset:].strip().split()
         tag = tokens[0]
@@ -93,7 +105,9 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
             if result["begin"] is not None or result["order"]:
                 raise ReportError("duplicate or late measurement BEGIN")
             schema = SINGLE_BEGIN_FIELDS if profile == "single" else MC_BEGIN_FIELDS
-            if profile == "mc" and fields.get("workload") in REPEAT_WORKLOADS.values():
+            if access:
+                schema = ACCESS_BEGIN_FIELDS
+            elif profile == "mc" and fields.get("workload") in REPEAT_WORKLOADS.values():
                 schema = REPEAT_BEGIN_FIELDS
             _require_schema(fields, schema, tag)
             result["begin"] = fields
@@ -101,12 +115,14 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("measurement SAMPLE outside BEGIN/END")
             schema = SINGLE_SAMPLE_FIELDS if profile == "single" else MC_SAMPLE_FIELDS
-            if profile == "mc" and result["begin"]["workload"] in REPEAT_WORKLOADS.values():
+            if access:
+                schema = ACCESS_SAMPLE_FIELDS
+            elif profile == "mc" and result["begin"]["workload"] in REPEAT_WORKLOADS.values():
                 schema = REPEAT_SAMPLE_FIELDS
             _require_schema(fields, schema, tag)
             result["samples"].append(fields)
             result["order"].append(("sample", fields.get("sample"), None))
-        elif profile == "mc" and tag == prefix + "_HART":
+        elif profile != "single" and tag == prefix + "_HART":
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("measurement HART outside BEGIN/END")
             _require_schema(fields, MC_HART_FIELDS, tag)
@@ -134,9 +150,6 @@ def _require_not_collected(record: dict[str, Any], context: str) -> None:
 
 
 
-
-
-
 def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
     normalized = dict(record)
     status: dict[str, str] = {}
@@ -148,25 +161,38 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
-def _validate_repeat(begin, samples, workload, operations, harts, backend):
-    if harts not in (1, 2, 4) or operations not in (1, 8, 128, 4096):
-        raise ReportError("invalid MC REPEAT H/R selection")
-    if begin["repeat_operations"] != operations:
-        raise ReportError("BEGIN repeat_operations differs from selection")
-    private = workload == "repeat-private"
-    dirty = harts if private else 1
+def _validate_mc_workload(begin, samples, workload, operations, harts, backend, access):
+    if access:
+        try:
+            dims = mc_access.dimensions(workload, harts, operations)
+        except ValueError as error:
+            raise ReportError(str(error)) from error
+        pages, capacity = dims["pages_per_hart"], dims["tracked_pages"]
+        parameters = {"pages_per_hart": pages, "stores_per_hart": operations}
+        identity = dict(selection_magic=mc_access.MAGIC, rearm_impl=0, **parameters)
+    else:
+        if harts not in (1, 2, 4) or operations not in (1, 8, 128, 4096):
+            raise ReportError("invalid MC REPEAT H/R selection")
+        pages, capacity = 1, 128
+        identity = parameters = {"repeat_operations": operations}
+    for field, wanted in identity.items():
+        if begin[field] != wanted:
+            raise ReportError(f"BEGIN {field} differs from selection")
+    private = workload.endswith("-private")
+    dirty = pages * (harts if private else 1)
+    bitmap = {f"{prefix}{i}": (1 << min(64, max(0, dirty - 64 * i))) - 1
+              for prefix in ("expected_bitmap", "canonical_bitmap") for i in range(capacity // 64)}
     hpm = ("d_transitions", "committed_appends", "pte_cas_attempts", "cas_retries")
     faults = ("wp_faults", "unique_faults", "duplicate_faults", "pte_transitions",
               "fault_hfences", "retry_count")
     for sample in samples:
         context = f"sample {sample['sample']}"
-        expected = {"workload": REPEAT_WORKLOADS[workload],
+        expected = {"workload": workload.upper().replace("-", "_"),
                     "harvest_backend": BACKENDS[backend][0], "runtime_mode": BACKENDS[backend][1],
-                    "tracked_pages": 128, "total_operations": harts * operations,
-                    "repeat_operations": operations, "distinct_dirty_pages": dirty,
+                    "tracked_pages": capacity, "total_operations": harts * operations,
+                    **parameters, "distinct_dirty_pages": dirty,
                     "canonical_dirty_pages": dirty, "rearm_pages": dirty,
-                    "expected_bitmap0": (1 << dirty) - 1, "expected_bitmap1": 0,
-                    "canonical_bitmap0": (1 << dirty) - 1, "canonical_bitmap1": 0,
+                    **bitmap,
                     "hfence_acks": harts, "reset_acks": harts,
                     "idx_before_total": 0, "idx_reset_total": 0,
                     "pte_entries_scanned": 0, "duplicates": 0}
@@ -192,16 +218,17 @@ def _validate_repeat(begin, samples, workload, operations, harts, backend):
                 raise ReportError(f"{context} hart {hart} terminal/sync/INDEX differs")
             if backend == "wp-dirty":
                 f, u, d, t, hf, retry = (row[k] for k in faults)
-                if (f > 1 or f != u + d or t > f or hf != f or retry != f or
-                        (private and (f, u, d, t) != (1, 1, 0, 1)) or
+                if (f > pages or f != u + d or t > f or hf != f or retry != f or
+                        (private and (f, u, d, t) != (pages, pages, 0, pages)) or
                         row["idx_after"] != 0 or any(row[k] for k in hpm)):
                     raise ReportError(f"{context} hart {hart} WP accounting/isolation differs")
             else:
                 index = row["idx_after"]
                 attempts = row["pte_cas_attempts"]
-                if (index > 1 or (private and index != 1) or
+                if (index > pages or (private and index != pages) or
                         row["d_transitions"] != index or row["committed_appends"] != index or
-                        not index <= attempts <= 1 or row["cas_retries"] != attempts - index or
+                        attempts < index or (not access and attempts > 1) or
+                        (access and private and attempts != index) or row["cas_retries"] != attempts - index or
                         row["workload_instret"] != 5 * operations + 5):
                     raise ReportError(f"{context} hart {hart} SHDLT INDEX/HPM/instret differs")
         if backend == "wp-dirty":
@@ -224,12 +251,18 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
     for ordinal, row in enumerate(document.get("harts", [])):
         _require_not_collected(row, f"measurement hart {ordinal}")
 
-    if workload in REPEAT_WORKLOADS:
+    access = profile == "mc-access"
+    if access:
+        profile = "mc"
+        if workload not in mc_access.WORKLOAD_IDS:
+            raise ReportError("invalid MC ACCESS workload")
+    if access or workload in REPEAT_WORKLOADS:
         if profile != "mc":
             raise ReportError("MC REPEAT requires the MC measurement profile")
         rows, metrics = v1.validate_records(document, profile, workload, value, harts,
-            backend, 2, workload_name=REPEAT_WORKLOADS[workload])
-        _validate_repeat(begin, rows, workload, value, harts, backend)
+            backend, 2, workload_name=workload.upper().replace("-", "_"),
+            tracked_pages=mc_access.CAPACITY if access else 128)
+        _validate_mc_workload(begin, rows, workload, value, harts, backend, access)
         validated = {"samples": rows, "wp_fault_metrics": metrics}
     else:
         validated = v2.validate_console(
@@ -237,11 +270,14 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
     samples = []
     for row in validated["samples"]:
         normalized = _normalize_record(row)
+        if access:
+            normalized.update(pattern=workload.split("-")[0].upper(), layout=workload.split("-")[1].upper())
         normalized["harts"] = [_normalize_record(hart) for hart in row["harts"]]
         samples.append(normalized)
     normalized_begin = dict(begin)
     return {
         "schema": "shdlt-dirtygen-wp-measurement-samples-v1",
+        **({"protocol": mc_access.PREFIX} if access else {}),
         "status": "PASS", "validation_profile": "measurement",
         "timing_contract_abi": 2, "wire_schema_version": 1,
         "profile": profile, "workload": workload, "value": value,

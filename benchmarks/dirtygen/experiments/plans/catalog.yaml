@@ -185,3 +185,22 @@ excluded:
 - FPGA
 - random multi-hart
 - automatic historical campaign replay
+- name: mc-access-gate
+  description: 每 hart 固定 P/R 的 MC UNIQUE 与 REPEAT，双模式功能 gate
+  plan_dir: ${plans}/mc-access-gate
+  run_root: ${runs}/mc-access-gate
+  builds: 40
+  processes: 80
+  dependencies: []
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN
+- name: mc-access-architecture
+  description: 每 hart 固定 P/R 的 MC UNIQUE 与 REPEAT，E0/E1 正式配对
+  plan_dir: ${plans}/mc-access-architecture
+  run_root: ${runs}/mc-access-architecture
+  builds: 80
+  processes: 160
+  dependencies:
+  - mc-access-gate
+  analysis: wp_epoch_compare
+  status: OFFLINE_CHECKED_NOT_RUN

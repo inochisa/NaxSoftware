@@ -483,12 +483,14 @@ def trace_layout(symbols: dict[str, int], profile: str,
 def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
                 layout: dict[str, Any]) -> dict[str, Any]:
     harts = layout["harts"]
+    tracked_pages = layout.get("tracked_pages", TRACKED_PAGES)
     active: list[int | None] = [None] * harts
     timed: list[int | None] = [None] * harts
     next_sample = [0] * harts
     timed_count = [0] * harts
     stores: list[list[dict[str, Any]]] = [[] for _ in range(RUNS)]
     cases: list[list[dict[str, Any]]] = [[] for _ in range(RUNS)]
+    cas_keys = set()
     physical: dict[tuple[int, int, int], dict[str, Any]] = {}
     bad: list[str] = []
 
@@ -533,9 +535,9 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
                      "observed": int(match.group(9), 16),
                      "error": int(match.group(10)), "updated": int(match.group(11))}
             key = (hart, source, attempt)
-            if any(item["hart"] == hart and item["source"] == source and
-                   item["attempt"] == attempt for group in cases for item in group):
+            if key in cas_keys:
                 raise ReportError(f"duplicate PTE CAS identity {key}")
+            cas_keys.add(key)
             cases[event["sample"]].append(event)
             continue
         match = PHYSICAL_RE.match(line)
@@ -577,9 +579,10 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
     trace_samples = []
     lifecycle_rows = []
     for sample_id, firmware in enumerate(samples["samples"]):
-        expected_pages = {page for page in range(TRACKED_PAGES)
+        expected_pages = {page for page in range(tracked_pages)
                           if firmware["canonical_bitmap" + str(page // 64)] &
                           (1 << (page % 64))}
+        expected_gpas = {TRACKED_GPA + page * PAGE_SIZE for page in expected_pages}
         sample_cases = cases[sample_id]
         success, mismatch = [], []
         identities = {(item["hart"], item["source"], item["attempt"]): item
@@ -587,10 +590,12 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
         for item in sample_cases:
             address = item["address"]
             if item["length"] != 8 or item["error"] != 0 or \
-                    address < layout["pte_base"] or address >= layout["pte_base"] + TRACKED_PAGES * 8 or \
+                    address < layout["pte_base"] or address >= layout["pte_base"] + tracked_pages * 8 or \
                     (address - layout["pte_base"]) % 8:
                 raise ReportError(f"sample {sample_id} malformed PTE CAS")
             page = (address - layout["pte_base"]) // 8
+            if "hart_ranges" in layout and page not in layout["hart_ranges"][item["hart"]]:
+                raise ReportError(f"sample {sample_id} CAS page outside hart range")
             if "hart_pages" in layout and page != layout["hart_pages"][item["hart"]]:
                 raise ReportError(f"sample {sample_id} CAS page belongs to another hart")
             clean = (((layout["tracked_physical"] + page * PAGE_SIZE) >> 12) << 10) | 0x57
@@ -616,6 +621,10 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
             key = (entry["hart"], entry["source"], entry["attempt"])
             if key not in identities:
                 raise ReportError(f"sample {sample_id} physical attempt lacks matching CAS")
+            if "hart_ranges" in layout:
+                page = (identities[key]["address"] - layout["pte_base"]) // 8
+                if entry["data"] != TRACKED_GPA + page * PAGE_SIZE:
+                    raise ReportError(f"sample {sample_id} logger GPA differs from its CAS PTE")
             if entry["states"] == ["pending", "committed"]:
                 terminal = "committed"; committed.append(entry)
                 if identities[key]["updated"] != 1:
@@ -632,8 +641,7 @@ def check_trace(lines: TextIO, samples: dict[str, Any], backend: str,
                 raise ReportError(f"sample {sample_id} logger GPA belongs to another hart")
             if entry["length"] != 8 or entry["error"] != 0 or \
                     entry["address"] < base or entry["address"] >= base + LOG_CAPACITY * 8 or \
-                    (entry["address"] - base) % 8 or entry["data"] not in \
-                    {TRACKED_GPA + page * PAGE_SIZE for page in expected_pages}:
+                    (entry["address"] - base) % 8 or entry["data"] not in expected_gpas:
                 raise ReportError(f"sample {sample_id} malformed physical logger attempt")
             lifecycle_rows.append({"sample": sample_id, "hart": entry["hart"],
                 "source": entry["source"], "attempt": entry["attempt"],

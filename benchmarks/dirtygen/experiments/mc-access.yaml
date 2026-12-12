@@ -1,0 +1,208 @@
+# Matrix and common contracts for the two MC ACCESS plans.
+patterns:
+  unique:
+    values:
+    - 1
+    - 8
+    - 32
+    - 128
+    gate:
+    - 128
+    - 1
+    make_parameter: PERF_MC_UNIQUE_PAGES
+  repeat:
+    values:
+    - 1
+    - 8
+    - 128
+    - 4096
+    gate:
+    - 1
+    - 4096
+    make_parameter: PERF_MC_REPEAT_OPERATIONS
+harts:
+- 4
+- 2
+- 1
+layouts:
+- private
+- shared
+orders:
+  G:
+  - wp-dirty
+  - shdlt
+  E0:
+  - wp-dirty
+  - shdlt
+  E1:
+  - shdlt
+  - wp-dirty
+suites:
+  gate:
+    blocks:
+    - G
+    modes:
+    - architecture
+    - rvls
+    trace: true
+  architecture:
+    blocks:
+    - E0
+    - E1
+    modes:
+    - architecture
+    trace: false
+seed: 2
+timeout: 21600
+timeout_grace: 60
+model_namespace: mc-access-367c61ac-20261212
+environment_prefix: mc-access-367c61ac
+elf_name: dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+build_environment:
+  RISCV_PATH: /usr
+  RISCV_NAME: riscv64-elf
+  MAKEFLAGS: -j4
+build_timeout: 3600
+runtime_arguments:
+- --pass-symbol
+- pass
+- --fail-symbol
+- fail
+- --pass-policy
+- all
+- --fail-policy
+- any
+- --fail-after
+- '2000000000'
+- --dbus-ready-factor
+- '1.01'
+- --memory-latency
+- '0'
+server_runtime:
+  launcher:
+  - bash
+  - ${mill}
+  - --no-server
+  - --no-wait-for-build-lock
+  - -j
+  - '4'
+  - Test[2.13.12].runMain
+  - vexiiriscv.tester.TestBenchServer
+  cwd: ${namespace}/model-workspace
+  startup_timeout_seconds: 1800
+  env:
+    RISCV_PATH: /usr
+    RISCV_NAME: riscv64-elf
+    JAVA_TOOL_OPTIONS: -Xlog:library=info
+    JAVA_HOME: /usr/lib/jvm/java-21-openjdk
+server_arguments:
+- --xlen
+- '64'
+- --cpu-count
+- '{harts}'
+- --physical-width
+- '32'
+- --reset-vector
+- '0x80000000'
+- --with-isa
+- h,m,a,c,svadu,shdlt,zicntr
+- --with-fetch-l1
+- --with-lsu-l1
+- --performance-counters
+- '4'
+server_environment:
+  MILL_OUTPUT_DIR: ${namespace}/servers/{server}/mill-out
+  SPINAL_VERILATOR_FLAGS: --threads 2
+  SPINALSIM_WORKSPACE: ${namespace}/servers/{server}/sim
+equal_fields:
+- sample
+- warmup
+- repetition
+- workload
+- hart_count
+- tracked_pages
+- pages_per_hart
+- stores_per_hart
+- total_operations
+- distinct_dirty_pages
+- canonical_dirty_pages
+- canonical_bitmap0
+- canonical_bitmap1
+- canonical_bitmap2
+- canonical_bitmap3
+- canonical_bitmap4
+- canonical_bitmap5
+- canonical_bitmap6
+- canonical_bitmap7
+- expected_bitmap0
+- expected_bitmap1
+- expected_bitmap2
+- expected_bitmap3
+- expected_bitmap4
+- expected_bitmap5
+- expected_bitmap6
+- expected_bitmap7
+- missing
+- extra
+- duplicates
+- initial_pte_errors
+- pte_errors
+- data_errors
+- control_errors
+- rearm_function_errors
+- timing_errors
+- sync_errors
+- hfence_acks
+- reset_acks
+- rearm_pages
+- reprotect_pages
+- collection_status
+- status
+hart_equal_fields:
+- sample
+- hart
+- warmup
+- repetition
+- operations
+- scause
+- done
+- hfence_done
+- reset_done
+- control_errors
+- collection_status
+- status
+source_inputs:
+- ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
+- ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
+- ${benchmark}/Makefile
+- ${benchmark}/include/dirtygen_perf_mc.h
+- ${benchmark}/include/dirtygen_perf_mc_wp_epoch.h
+- ${benchmark}/src/dirtygen_perf_mc_epoch.c
+- ${benchmark}/src/dirtygen_perf_mc_wp_epoch_selection.c
+- ${benchmark}/src/dirtygen_perf_mc_guest.S
+- ${benchmark}/src/dirtygen_perf_mc_startup.S
+- ${benchmark}/src/dirtygen_perf_mc_page_table.c
+- ${benchmark}/src/dirtygen_wp_epoch.c
+- ${benchmark}/src/dirtygen_wp_timing.c
+- ${benchmark}/tools/campaigns/execute.py
+- ${benchmark}/tools/campaigns/servers.py
+- ${benchmark}/tools/reporting/parse.py
+- ${benchmark}/tools/reporting/wp_measurement.py
+- ${benchmark}/tools/reporting/wp_epoch.py
+- ${benchmark}/tools/reporting/wp_epoch_timing.py
+- ${benchmark}/tools/reporting/epoch.py
+- ${benchmark}/tools/audits/wp_measurement.py
+- ${benchmark}/tools/audits/wp_epoch.py
+- ${benchmark}/tools/audits/wp_epoch_timing.py
+- ${benchmark}/tools/audits/wp_measurement_trace.py
+- ${benchmark}/tools/analysis/wp_epoch_compare.py
+- ${benchmark}/tools/shared/analysis_inputs.py
+- ${benchmark}/tools/shared/input_files.py
+- ${benchmark}/include/dirtygen_epoch.h
+- ${benchmark}/include/dirtygen_wp_epoch.h
+- ${benchmark}/include/dirtygen_tracking_capacity.h
+- ${benchmark}/src/dirtygen_epoch.c
+- ${benchmark}/src/dirtygen_perf_mc_wp_epoch.c
+- ${benchmark}/linker_perf_mc_wp.ld
+- ${benchmark}/tools/shared/mc_access.py
+- ${benchmark}/tools/inputs/mc_access_plans.py

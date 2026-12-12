@@ -25,7 +25,14 @@ static uint64_t popcount64(uint64_t value) {
 
 uint64_t dirtygen_wp_bitmap_count(
     const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS]) {
+#if DIRTYGEN_WP_BITMAP_WORDS == 2
   return popcount64(bitmap[0]) + popcount64(bitmap[1]);
+#else
+  uint64_t count = 0;
+  for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word)
+    count += popcount64(bitmap[word]);
+  return count;
+#endif
 }
 
 uint64_t dirtygen_wp_bitmap_record_atomic(

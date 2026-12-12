@@ -5,6 +5,70 @@ OBJDUMP := $(TOOLCHAIN_PREFIX)-objdump
 SPIKE ?= ../../../riscv-isa-sim/build/spike
 
 SUITE ?= dirtygen
+PERF_WP_BACKEND ?= wp-dirty
+PERF_WP_BACKEND_ID_wp-dirty := 0
+PERF_WP_BACKEND_ID_shdlt := 1
+PERF_WP_BACKEND_ID := $(PERF_WP_BACKEND_ID_$(PERF_WP_BACKEND))
+
+PERF_MC_HARTS ?= 1
+PERF_MC_WORKLOAD ?= private-strong
+PERF_MC_BASELINE ?= 0
+PERF_MC_ACCESS ?= 0
+PERF_MC_WORKLOAD_ID_private-strong := 0
+PERF_MC_WORKLOAD_ID_private-weak := 1
+PERF_MC_WORKLOAD_ID_same-pte := 2
+ifneq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
+PERF_MC_WORKLOAD_ID_repeat-private := 4
+PERF_MC_WORKLOAD_ID_repeat-shared := 5
+endif
+ifeq ($(PERF_MC_ACCESS),1)
+PERF_MC_WORKLOAD_ID_unique-private := 6
+PERF_MC_WORKLOAD_ID_unique-shared := 7
+endif
+PERF_MC_WORKLOAD_ID := $(PERF_MC_WORKLOAD_ID_$(PERF_MC_WORKLOAD))
+
+ifeq ($(PERF_MC_ACCESS),1)
+ifeq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
+$(error PERF_MC_ACCESS requires perf-mc-wp-epoch-v2-measurement)
+endif
+ifneq ($(words $(PERF_MC_WORKLOAD_ID)),1)
+$(error PERF_MC_ACCESS requires one workload)
+endif
+ifeq ($(filter 0 1,$(PERF_WP_BACKEND_ID)),)
+$(error PERF_MC_ACCESS requires wp-dirty or shdlt)
+endif
+ifeq ($(filter 1 2 4,$(PERF_MC_HARTS)),)
+$(error PERF_MC_HARTS must be 1, 2, or 4)
+endif
+ifeq ($(filter 4 5 6 7,$(PERF_MC_WORKLOAD_ID)),)
+$(error PERF_MC_ACCESS requires repeat-private/shared or unique-private/shared)
+endif
+# H1 has one physical selection per pattern, independent of its display label.
+MC_ACCESS_ID := $(PERF_MC_WORKLOAD_ID)
+ifeq ($(PERF_MC_HARTS),1)
+MC_ACCESS_ID := $(if $(filter 4 5,$(PERF_MC_WORKLOAD_ID)),4,6)
+endif
+MC_ACCESS_NAME := $(if $(filter 6 7,$(MC_ACCESS_ID)),unique,repeat)-$(if $(filter 4 6,$(MC_ACCESS_ID)),private,shared)
+ifneq ($(filter 6 7,$(MC_ACCESS_ID)),)
+ifneq ($(words $(PERF_MC_UNIQUE_PAGES)),1)
+$(error PERF_MC_UNIQUE_PAGES requires one per-hart page count)
+endif
+ifeq ($(filter 1 8 32 128,$(PERF_MC_UNIQUE_PAGES)),)
+$(error PERF_MC_UNIQUE_PAGES must be 1, 8, 32, or 128)
+endif
+MC_ACCESS_VALUE := $(PERF_MC_UNIQUE_PAGES)
+else
+MC_ACCESS_VALUE := $(PERF_MC_REPEAT_OPERATIONS)
+endif
+else ifneq ($(PERF_MC_ACCESS),0)
+$(error PERF_MC_ACCESS must be 0 or 1)
+endif
+ifneq ($(strip $(PERF_MC_UNIQUE_PAGES)),)
+ifeq ($(filter 6 7,$(MC_ACCESS_ID)),)
+$(error PERF_MC_UNIQUE_PAGES requires an MC access UNIQUE selection)
+endif
+endif
+
 RANDOM_PATTERN ?= uniform_random
 RANDOM_WORKLOAD_SEED ?= 2
 RANDOM_INPUT_ROOT ?= $(shell python3 tools/shared/input_files.py random.phase1)
@@ -242,12 +306,14 @@ ASM_SOURCES := \
   src/dirtygen_perf_mc_startup.S \
   src/dirtygen_perf_mc_guest.S
 else ifeq ($(SUITE),perf-mc-wp-epoch-v2-measurement)
-ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
+ifeq ($(PERF_MC_ACCESS),1)
+BUILD_DIR ?= build/$(SUITE)-access-h$(PERF_MC_HARTS)-$(MC_ACCESS_NAME)-$(if $(filter 6 7,$(MC_ACCESS_ID)),p,r)$(MC_ACCESS_VALUE)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
+else ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
 BUILD_DIR ?= build/perf-mc-wp-epoch-v2-measurement-h$(PERF_MC_HARTS)-$(if $(filter 4,$(PERF_MC_WORKLOAD_ID)),repeat-private,repeat-shared)-r$(PERF_MC_REPEAT_OPERATIONS)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
 else
 BUILD_DIR ?= build/perf-mc-wp-epoch-v2-measurement-h1-private-strong-wp-dirty
 endif
-IMAGE_NAME := dirtygen_perf_mc_wp_epoch_v2_measurement
+IMAGE_NAME := dirtygen_perf_mc_wp_epoch_v2_measurement$(if $(MC_ACCESS_ID),_access)
 ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
 SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
 SUITE_LDFLAGS := -Wl,--build-id=none
@@ -255,9 +321,11 @@ SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_WP_EPOCH \
                   -DDIRTYGEN_PERF_WP_TIMING_V2 \
                   -DDIRTYGEN_PERF_WP_MEASUREMENT \
                   -DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) \
-                  -DDIRTYGEN_PERF_MC_WORKLOAD=$(PERF_MC_WORKLOAD_ID) \
+                  -DDIRTYGEN_PERF_MC_WORKLOAD=$(if $(MC_ACCESS_ID),$(MC_ACCESS_ID),$(PERF_MC_WORKLOAD_ID)) \
                   -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
-ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
+ifeq ($(PERF_MC_ACCESS),1)
+SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_ACCESS -DDIRTYGEN_PERF_MC_ACCESS_OPERATIONS=$(MC_ACCESS_VALUE)
+else ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
 SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_REPEAT \
                   -DDIRTYGEN_PERF_MC_REPEAT_OPERATIONS=$(PERF_MC_REPEAT_OPERATIONS)
 endif
@@ -458,11 +526,6 @@ PERF_EPOCH_PATTERN_ID_unique := 0
 PERF_EPOCH_PATTERN_ID_repeat := 1
 PERF_EPOCH_PATTERN_ID := $(PERF_EPOCH_PATTERN_ID_$(PERF_EPOCH_PATTERN))
 
-PERF_WP_BACKEND ?= wp-dirty
-PERF_WP_BACKEND_ID_wp-dirty := 0
-PERF_WP_BACKEND_ID_shdlt := 1
-PERF_WP_BACKEND_ID := $(PERF_WP_BACKEND_ID_$(PERF_WP_BACKEND))
-
 perf-wp-epoch:
 	@test -n "$(PERF_EPOCH_PATTERN_ID)" || { \
 		echo "PERF_EPOCH_PATTERN must be unique or repeat"; exit 2; }
@@ -551,18 +614,6 @@ perf-wp-random-no-tracking:
 		RANDOM_PATTERN=$(RANDOM_PATTERN) RANDOM_WORKLOAD_SEED=$(RANDOM_WORKLOAD_SEED) \
 		BUILD_DIR=build/perf-wp-random-no-tracking-v1-$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED) all
 
-PERF_MC_HARTS ?= 1
-PERF_MC_WORKLOAD ?= private-strong
-PERF_MC_BASELINE ?= 0
-PERF_MC_WORKLOAD_ID_private-strong := 0
-PERF_MC_WORKLOAD_ID_private-weak := 1
-PERF_MC_WORKLOAD_ID_same-pte := 2
-ifneq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
-PERF_MC_WORKLOAD_ID_repeat-private := 4
-PERF_MC_WORKLOAD_ID_repeat-shared := 5
-endif
-PERF_MC_WORKLOAD_ID := $(PERF_MC_WORKLOAD_ID_$(PERF_MC_WORKLOAD))
-
 ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
 ifeq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
 $(error MC REPEAT requires perf-mc-wp-epoch-v2-measurement)
@@ -628,6 +679,9 @@ perf-mc-wp-epoch-v2:
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
 
 perf-mc-wp-epoch-v2-measurement:
+ifeq ($(PERF_MC_ACCESS),1)
+	$(MAKE) SUITE=$@ all
+else
 	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
 		echo "PERF_MC_HARTS must be 1, 2, or 4"; exit 2;; esac
 	@test -n "$(PERF_MC_WORKLOAD_ID)" || { \
@@ -640,6 +694,7 @@ perf-mc-wp-epoch-v2-measurement:
 		PERF_MC_WORKLOAD_ID=$(PERF_MC_WORKLOAD_ID) \
 		$(if $(filter 4 5,$(PERF_MC_WORKLOAD_ID)),PERF_MC_REPEAT_OPERATIONS=$(PERF_MC_REPEAT_OPERATIONS)) \
 		PERF_WP_BACKEND_ID=$(PERF_WP_BACKEND_ID) all
+endif
 
 perf-mc-wp-epoch-v2-measurement-rearm-opt:
 	@case "$(PERF_MC_HARTS)" in 1|2|4) ;; *) \
@@ -730,8 +785,10 @@ test-wp-epoch-tools:
 		tests.test_wp_epoch_timing \
 		tests.test_wp_epoch_compare \
 		tests.test_wp_mc_accounting \
+		tests.test_mc_access_firmware \
 		tests.test_mc_repeat_firmware \
 		tests.test_mc_repeat_tools \
+		tests.test_mc_access_tools \
 		tests.test_wp_measurement \
 		tests.test_wp_validation_overhead \
 		tests.test_wp_rearm_optimized \
@@ -762,21 +819,21 @@ test-offline:
 
 build/epoch-host-test/dirtygen_epoch_common_test: \
 		src/dirtygen_epoch.c tests/dirtygen_epoch_common_test.c \
-		include/dirtygen_epoch.h
+		include/dirtygen_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		src/dirtygen_epoch.c tests/dirtygen_epoch_common_test.c -o $@
 
 build/wp-epoch-host-test/dirtygen_wp_epoch_common_test: \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_common_test.c \
-		include/dirtygen_wp_epoch.h
+		include/dirtygen_wp_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_common_test.c -o $@
 
 build/wp-epoch-host-test/dirtygen_wp_epoch_measurement_test: \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_measurement_test.c \
-		include/dirtygen_wp_epoch.h
+		include/dirtygen_wp_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		-fsanitize=address -fno-omit-frame-pointer \
@@ -785,7 +842,7 @@ build/wp-epoch-host-test/dirtygen_wp_epoch_measurement_test: \
 
 build/wp-epoch-host-test/dirtygen_wp_epoch_access_test: \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_epoch_access_test.c \
-		include/dirtygen_wp_epoch.h
+		include/dirtygen_wp_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		-fsanitize=address -fno-omit-frame-pointer \
@@ -793,7 +850,7 @@ build/wp-epoch-host-test/dirtygen_wp_epoch_access_test: \
 
 build/wp-epoch-host-test/dirtygen_wp_rearm_legacy_test: \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_rearm_enumeration_test.c \
-		include/dirtygen_wp_epoch.h
+		include/dirtygen_wp_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		-fsanitize=address -fno-omit-frame-pointer \
@@ -802,7 +859,7 @@ build/wp-epoch-host-test/dirtygen_wp_rearm_legacy_test: \
 
 build/wp-epoch-host-test/dirtygen_wp_rearm_optimized_test: \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_rearm_enumeration_test.c \
-		include/dirtygen_wp_epoch.h
+		include/dirtygen_wp_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		-fsanitize=address -fno-omit-frame-pointer \

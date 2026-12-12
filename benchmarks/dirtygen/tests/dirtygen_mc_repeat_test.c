@@ -87,7 +87,7 @@ static void check_epoch(uint64_t sample) {
         log_storage[h] = PERF_MC_TRACKED_GPA + page * 4096;
       }
     }
-    assert(validate_repeat_hart(h, r) == 0);
+    assert(validate_access_hart(h, r) == 0);
   }
   aggregate_harts(sample, &summary);
   assert(summary.status == 0);
@@ -131,29 +131,29 @@ static void check_epoch(uint64_t sample) {
 
   struct dirtygen_perf_mc_epoch_hart_result wrong = results[0];
   ++wrong.operations;
-  assert(validate_repeat_hart(0, &wrong) & DIRTYGEN_PERF_MC_EPOCH_STATUS_SELECTION);
+  assert(validate_access_hart(0, &wrong) & DIRTYGEN_PERF_MC_EPOCH_STATUS_SELECTION);
   wrong = results[0];
   wrong.idx_after = 2;
-  assert(validate_repeat_hart(0, &wrong) & DIRTYGEN_PERF_MC_EPOCH_STATUS_LOG);
+  assert(validate_access_hart(0, &wrong) & DIRTYGEN_PERF_MC_EPOCH_STATUS_LOG);
   wrong = results[0];
   ++wrong.hpm_delta[3];
-  assert(validate_repeat_hart(0, &wrong) & DIRTYGEN_PERF_MC_EPOCH_STATUS_HPM);
+  assert(validate_access_hart(0, &wrong) & DIRTYGEN_PERF_MC_EPOCH_STATUS_HPM);
   wrong = results[0];
   ++wrong.retry_count;
-  assert(validate_repeat_hart(0, &wrong) & DIRTYGEN_PERF_MC_WP_STATUS_FAULT);
+  assert(validate_access_hart(0, &wrong) & DIRTYGEN_PERF_MC_WP_STATUS_FAULT);
   if (wp) {
     wrong = results[0];
     wrong.wp_faults = 2;
-    assert(validate_repeat_hart(0, &wrong) & DIRTYGEN_PERF_MC_WP_STATUS_FAULT);
+    assert(validate_access_hart(0, &wrong) & DIRTYGEN_PERF_MC_WP_STATUS_FAULT);
     if (!shared) {
       wrong = results[0];
       wrong.unique_faults = wrong.pte_transitions = 0;
-      assert(validate_repeat_hart(0, &wrong) & DIRTYGEN_PERF_MC_WP_STATUS_FAULT);
+      assert(validate_access_hart(0, &wrong) & DIRTYGEN_PERF_MC_WP_STATUS_FAULT);
     }
   } else {
     uint64_t winner = shared ? harts - 1 : 0;
     log_storage[winner] += 4096;
-    assert(validate_repeat_hart(winner, &results[winner]) &
+    assert(validate_access_hart(winner, &results[winner]) &
            DIRTYGEN_PERF_MC_EPOCH_STATUS_LOG);
   }
 }
@@ -173,11 +173,11 @@ static void check_shared_winners(void) {
               .duplicate_faults = h != bitmap_winner,
               .pte_transitions = h == pte_winner,
           };
-          assert(validate_repeat_hart(h, &r) == 0);
+          assert(validate_access_hart(h, &r) == 0);
           if (h != pte_winner) {
             memset(&r, 0, sizeof(r));
             r.operations = operations;
-            assert(validate_repeat_hart(h, &r) == 0);
+            assert(validate_access_hart(h, &r) == 0);
           }
           selection.reserved[0] = DIRTYGEN_WP_BACKEND_SHDLT;
           memset(&r, 0, sizeof(r));
@@ -187,7 +187,7 @@ static void check_shared_winners(void) {
           r.hpm_delta[2] = r.idx_after; /* No competing CAS is also legal. */
           log_storage[h] = PERF_MC_TRACKED_GPA;
           logs[h] = r.idx_after ? &log_storage[h] : NULL;
-          assert(validate_repeat_hart(h, &r) == 0);
+          assert(validate_access_hart(h, &r) == 0);
         }
   }
 }

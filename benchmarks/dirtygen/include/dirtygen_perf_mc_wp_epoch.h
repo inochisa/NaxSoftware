@@ -5,7 +5,9 @@
 #include "dirtygen_perf_mc.h"
 #include "dirtygen_wp_epoch.h"
 
-#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+#define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x53484d4341433031)
+#elif defined(DIRTYGEN_PERF_WP_MEASUREMENT)
 #define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x534857504d4d3031)
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
 #define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x534857504d433032)
@@ -30,13 +32,21 @@
 
 #include <stdint.h>
 
-#ifdef DIRTYGEN_PERF_MC_REPEAT
+#if defined(DIRTYGEN_PERF_MC_REPEAT) || defined(DIRTYGEN_PERF_MC_ACCESS)
 #if !defined(DIRTYGEN_PERF_WP_MEASUREMENT) || \
     !defined(DIRTYGEN_PERF_WP_TIMING_V2) || \
     defined(DIRTYGEN_PERF_WP_REARM_OPTIMIZED)
-#error "MC REPEAT requires measurement Timing v2 with legacy rearm"
+#error "MC access workloads require measurement Timing v2 with legacy rearm"
 #endif
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+#define MC_ACCESS_SHARED (DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_SHARED || \
+                          DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_SHARED)
+#define MC_ACCESS_UNIQUE (DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_PRIVATE || \
+                          DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_SHARED)
+#define MC_ACCESS_PAGES (MC_ACCESS_UNIQUE ? DIRTYGEN_PERF_MC_ACCESS_OPERATIONS : 1)
+#else
 extern const uint64_t dirtygen_perf_mc_repeat_operations;
+#endif
 #endif
 
 struct dirtygen_perf_mc_epoch_hart_result {
@@ -175,7 +185,7 @@ struct dirtygen_perf_mc_epoch_sample {
 #endif
   uint64_t logger_event_errors;
 #ifdef DIRTYGEN_PERF_WP_TIMING_V2
-  uint64_t reserved[55];
+  uint64_t reserved[55 - 2 * (DIRTYGEN_WP_BITMAP_WORDS - 2)];
 #else
   uint64_t reserved[61];
 #endif

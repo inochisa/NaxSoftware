@@ -8,6 +8,7 @@ from pathlib import Path
 
 from yaml import YAMLError
 
+from tools.shared import mc_access
 from tools.shared.input_files import read
 from tools.shared.report_output import write_report
 from tools.reporting import wp_epoch, wp_epoch_timing, wp_measurement, no_tracking, h1_random
@@ -24,6 +25,7 @@ WP_PROTOCOLS = {
     wp_epoch_timing.SINGLE_PREFIX: (wp_epoch_timing, "single"),
     wp_epoch_timing.MC_PREFIX: (wp_epoch_timing, "mc"),
     wp_measurement.SINGLE_PREFIX: (wp_measurement, "single"),
+    mc_access.PREFIX: (wp_measurement, "mc-access"),
     wp_measurement.MC_PREFIX: (wp_measurement, "mc"),
 }
 
@@ -98,6 +100,16 @@ def parse_source(source, root):
                 backend=expected.get("backend"), reference=reference)
         else:
             samples = parse_other(stream, protocol, expected)
+    if protocol == mc_access.PREFIX:
+        argv = record["argv"]
+        mode = "architecture" if "--no-rvls-check" in argv else "rvls"
+        seed = int(argv[argv.index("--seed") + 1])
+        if source["id"].partition("-")[0] != expected["block"]:
+            raise ValueError("MC ACCESS block differs from executed task ID")
+        if (mode, seed) != (expected["mode"], expected["simulation_seed"]):
+            raise ValueError("execution mode or seed differs from MC ACCESS plan")
+        for sample in samples["samples"]:
+            sample.update(mode=mode, simulation_seed=seed, block=expected["block"], source_id=source["id"])
     if "warmup" in expected:
         rows = samples["samples"]
         warmup = sum(row["warmup"] == 1 for row in rows)

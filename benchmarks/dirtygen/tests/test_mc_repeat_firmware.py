@@ -13,26 +13,30 @@ BENCH = Path(__file__).resolve().parents[1]
 TARGET = "perf-mc-wp-epoch-v2-measurement"
 
 
+def write_host_fixture(temp, extra_functions=()):
+    source = (BENCH / "src/dirtygen_perf_mc_epoch.c").read_text()
+    names = (*extra_functions, "harvest_backend", "workload_operations",
+             "workload_first_page", "distinct_dirty_pages", "prepare_command",
+             "build_expected_bitmap", "compare_bitmap", "expected_data_word",
+             "validate_access_hart", "validate_after_rearm", "aggregate_harts")
+    functions = []
+    for name in names:
+        start = re.search(rf"^static [^\n]+\b{name}\(", source, re.M).start()
+        end = source.index("\n}", start) + 2
+        functions.append(source[start:end])
+    aliases = (BENCH / "src/dirtygen_perf_mc_wp_epoch.c").read_text().split(
+        '#include "dirtygen_perf_mc_epoch.c"')[0]
+    (temp / "firmware-aliases.inc").write_text(aliases)
+    (temp / "firmware-functions.inc").write_text(
+        re.search(r"^#define VALUE_PREFIX .*", source, re.M)[0] + "\n" +
+        "\n".join(functions))
+
+
 class RepeatFirmwareTest(unittest.TestCase):
     def test_production_commands_data_bitmap_and_hart_oracles(self):
-        source = (BENCH / "src/dirtygen_perf_mc_epoch.c").read_text()
-        names = ("harvest_backend", "workload_operations", "workload_first_page",
-                 "distinct_dirty_pages", "prepare_command", "build_expected_bitmap",
-                 "compare_bitmap", "expected_data_word", "validate_repeat_hart",
-                 "validate_after_rearm", "aggregate_harts")
-        functions = []
-        for name in names:
-            start = re.search(rf"^static [^\n]+\b{name}\(", source, re.M).start()
-            end = source.index("\n}", start) + 2
-            functions.append(source[start:end])
-        aliases = (BENCH / "src/dirtygen_perf_mc_wp_epoch.c").read_text().split(
-            '#include "dirtygen_perf_mc_epoch.c"')[0]
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
-            (temp / "firmware-aliases.inc").write_text(aliases)
-            (temp / "firmware-functions.inc").write_text(
-                re.search(r"^#define VALUE_PREFIX .*", source, re.M)[0] + "\n" +
-                "\n".join(functions))
+            write_host_fixture(temp)
             executable = temp / "repeat-test"
             subprocess.run([
                 *shlex.split(os.environ.get("HOST_CC", "cc")),

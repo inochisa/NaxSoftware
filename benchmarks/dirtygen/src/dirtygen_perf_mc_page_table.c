@@ -45,6 +45,12 @@ void dirtygen_perf_mc_build_tables(const uint8_t *guest,
   *(volatile uint64_t *)(uintptr_t)PERF_MC_SHARED_L1 =
       pointer_pte(PERF_MC_SHARED_L2);
 
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  /* Tracked GPA 0x200000 crosses from L1[0] into L1[1]. */
+  zero_words(PERF_MC_SHARED_L2 + 4096, 512);
+  ((volatile uint64_t *)(uintptr_t)PERF_MC_SHARED_L1)[1] =
+      pointer_pte(PERF_MC_SHARED_L2 + 4096);
+#endif
   map_leaf(PERF_MC_GUEST_CODE_GPA, PERF_MC_GUEST_IMAGE,
            PERF_MC_PTE_V | PERF_MC_PTE_R | PERF_MC_PTE_X |
                PERF_MC_PTE_U | PERF_MC_PTE_A | PERF_MC_PTE_D);
