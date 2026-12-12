@@ -22,7 +22,7 @@ python3 -m tools.campaigns.servers start --plan "$PLAN_DIR/servers.yaml"
 python3 -m tools.campaigns.servers status --plan "$PLAN_DIR/servers.yaml"
 ```
 
-启动前复核阶段 0 建立的模型视图。发射前检查三个 socket READY，并核对模型视图及 MILL_WORKSPACE_ROOT 的 JNI 路径。接受 Gate 结果前，确认 Server 日志中实际加载的 rvls.so 的 SHA-256 为 `25668cabbec53e16a363a8e9cc5ab035a6992e90850328195473f13afd6ebe96`。两套计划共享 mc-access-367c61ac-h1/h2/h4，使用相同 seed 2、DBus ready 1.01、latency 0、20 亿周期上限。任务扁平发射，control.json 是唯一并发控制。维护时将 jobs 设为 0 排空，恢复见通用运行说明。
+启动前复核阶段 0 建立的模型视图。发射前检查三个 socket READY，并核对模型视图及 MILL_WORKSPACE_ROOT 的 JNI 路径。接受 Gate 结果前，确认 Server 日志中实际加载的 rvls.so 的 SHA-256 为 `25668cabbec53e16a363a8e9cc5ab035a6992e90850328195473f13afd6ebe96`。两套计划共享 `mc-access-h1`、`mc-access-h2`、`mc-access-h4`，对应的 Unix socket 为 `/tmp/vexii-mc-access-h1.sock`、`/tmp/vexii-mc-access-h2.sock`、`/tmp/vexii-mc-access-h4.sock`。两阶段使用相同 seed 2、DBus ready 1.01、latency 0、20 亿周期上限。任务扁平发射，control.json 是唯一并发控制。维护时将 jobs 设为 0 排空，恢复见通用运行说明。
 
 ```bash
 python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml" --root "$WORKSPACE" --output "$RUN_ROOT/execution-state" --control "$RUN_ROOT/control.json"

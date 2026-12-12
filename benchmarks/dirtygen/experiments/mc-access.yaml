@@ -56,7 +56,7 @@ seed: 2
 timeout: 21600
 timeout_grace: 60
 model_namespace: mc-access-367c61ac-20261212
-environment_prefix: mc-access-367c61ac
+environment_prefix: mc-access
 elf_name: dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
 build_environment:
   RISCV_PATH: /usr

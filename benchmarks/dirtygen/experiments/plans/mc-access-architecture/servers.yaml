@@ -18,9 +18,9 @@ runtime:
     JAVA_TOOL_OPTIONS: -Xlog:library=info
     JAVA_HOME: /usr/lib/jvm/java-21-openjdk
 servers:
-- id: mc-access-367c61ac-h1
-  state: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h1
-  socket: /tmp/vexii-mc-access-367c61ac-h1.sock
+- id: mc-access-h1
+  state: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h1
+  socket: /tmp/vexii-mc-access-h1.sock
   argv:
   - --xlen
   - '64'
@@ -37,12 +37,12 @@ servers:
   - --performance-counters
   - '4'
   env:
-    MILL_OUTPUT_DIR: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h1/mill-out
+    MILL_OUTPUT_DIR: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h1/mill-out
     SPINAL_VERILATOR_FLAGS: --threads 2
-    SPINALSIM_WORKSPACE: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h1/sim
-- id: mc-access-367c61ac-h2
-  state: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h2
-  socket: /tmp/vexii-mc-access-367c61ac-h2.sock
+    SPINALSIM_WORKSPACE: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h1/sim
+- id: mc-access-h2
+  state: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h2
+  socket: /tmp/vexii-mc-access-h2.sock
   argv:
   - --xlen
   - '64'
@@ -59,12 +59,12 @@ servers:
   - --performance-counters
   - '4'
   env:
-    MILL_OUTPUT_DIR: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h2/mill-out
+    MILL_OUTPUT_DIR: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h2/mill-out
     SPINAL_VERILATOR_FLAGS: --threads 2
-    SPINALSIM_WORKSPACE: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h2/sim
-- id: mc-access-367c61ac-h4
-  state: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h4
-  socket: /tmp/vexii-mc-access-367c61ac-h4.sock
+    SPINALSIM_WORKSPACE: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h2/sim
+- id: mc-access-h4
+  state: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h4
+  socket: /tmp/vexii-mc-access-h4.sock
   argv:
   - --xlen
   - '64'
@@ -81,6 +81,6 @@ servers:
   - --performance-counters
   - '4'
   env:
-    MILL_OUTPUT_DIR: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h4/mill-out
+    MILL_OUTPUT_DIR: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h4/mill-out
     SPINAL_VERILATOR_FLAGS: --threads 2
-    SPINALSIM_WORKSPACE: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-367c61ac-h4/sim
+    SPINALSIM_WORKSPACE: ${runs}/mc-access-367c61ac-20261212/servers/mc-access-h4/sim
