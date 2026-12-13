@@ -5,6 +5,7 @@ from pathlib import Path
 from tools.audits.wp_measurement import audit_access_selection, audit_repeat_selection
 from tools.shared import mc_access
 from tools.reporting import wp_measurement as report
+from tools.reporting.epoch import BAD_MARKERS
 from tools.shared.input_files import read
 from tools.shared.report_output import write_report
 
@@ -38,6 +39,43 @@ def compare_sources(left, right, fields, hart_fields, *, same_backend):
             for field in hart_fields:
                 if ah[field] != bh[field]:
                     raise ValueError(f"sample {a['sample']} hart functional field differs: {field}")
+
+
+def audit_trace(source, root, argv, planned, samples, elf):
+    name = source["id"]
+    access = source.get("protocol") == mc_access.PREFIX
+    compact = mc_access.AUDIT_TRACE_FLAG in argv
+    full = "--with-rvls-log" in argv
+    if (compact and (full or not access)) or "--trace-all" in argv:
+        raise ValueError(f"{name}: incompatible trace options")
+    trace_enabled = compact or full
+    if access and trace_enabled != (source["expected"]["block"] == "G"):
+        raise ValueError(f"{name}: MC ACCESS trace policy differs from block")
+    for flag in ("--with-rvls-log", mc_access.AUDIT_TRACE_FLAG, "--no-rvls-check"):
+        if (flag in argv) != (flag in planned):
+            raise ValueError(f"{name}: executed trace/mode differs")
+    folder = (root / source["console"]).parent
+    trace_path = folder / (mc_access.AUDIT_TRACE_FILE if compact else "tracer.log")
+    if (folder / ("tracer.log" if compact else mc_access.AUDIT_TRACE_FILE)).exists():
+        raise ValueError(f"{name}: unexpected trace file for selected mode")
+    if trace_enabled:
+        if (root / argv[argv.index("--trace-output") + 1]).resolve() != trace_path.resolve():
+            raise ValueError(f"{name}: trace output differs from source")
+        if compact:
+            with (root / source["console"]).open() as console:
+                for line in console:
+                    lower = line.lower()
+                    if any(marker in lower for marker in BAD_MARKERS):
+                        raise ValueError(f"{name}: simulator diagnostic: {line.strip()}")
+        with trace_path.open() as stream:
+            trace = report.check_trace(stream, samples, elf)
+        if access:
+            trace["scope"] = "MC_ACCESS_AUDIT" if compact else "FULL"
+    else:
+        if "--no-rvls-check" not in argv or trace_path.exists():
+            raise ValueError(f"{name}: RVLS requires trace; disabled trace must be absent")
+        trace = report.trace_not_collected(samples)
+    return trace
 
 
 def audit(plan, root):
@@ -82,24 +120,9 @@ def audit(plan, root):
             if mode != expected["mode"] or binding["simulation_seed"] != expected["simulation_seed"] or any(
                     row.get(k) != v for row in samples["samples"] for k, v in binding.items()):
                 raise ValueError(f"{name}: parsed source/seed/block/mode differs from execution")
-            if ("--with-rvls-log" in argv) != (expected["block"] == "G"):
-                raise ValueError(f"{name}: MC ACCESS trace policy differs from block")
         else:
             selection = audit_repeat_selection(elf, expected)
-        trace_enabled = "--with-rvls-log" in argv
-        for flag in ("--with-rvls-log", "--no-rvls-check"):
-            if (flag in argv) != (flag in planned):
-                raise ValueError(f"{name}: executed trace/mode differs")
-        trace_path = (root / source["console"]).with_name("tracer.log")
-        if trace_enabled:
-            if (root / argv[argv.index("--trace-output") + 1]).resolve() != trace_path.resolve():
-                raise ValueError(f"{name}: trace output differs from source")
-            with trace_path.open() as stream:
-                trace = report.check_trace(stream, samples, elf)
-        else:
-            if "--no-rvls-check" not in argv or trace_path.exists():
-                raise ValueError(f"{name}: RVLS requires trace; disabled trace must be absent")
-            trace = report.trace_not_collected(samples)
+        trace = audit_trace(source, root, argv, planned, samples, elf)
         rows[name] = {"elf": str(elf), "backend": samples["backend"],
                       "selection": selection, "command_contract": contract,
                       "samples": samples["samples"], "trace": trace}
@@ -117,7 +140,8 @@ def audit(plan, root):
                 if key not in required:
                     raise ValueError(f"unexpected or repeated MC ACCESS pair: {key}")
                 required.remove(key)
-        if left["trace"]["status"] != right["trace"]["status"]:
+        if (left["trace"]["status"] != right["trace"]["status"] or
+                left["trace"].get("scope") != right["trace"].get("scope")):
             raise ValueError("mixed trace policies in pair")
         compare_sources(left, right, pair["equal_fields"], pair["hart_equal_fields"],
                         same_backend=pair["kind"] == "mode")

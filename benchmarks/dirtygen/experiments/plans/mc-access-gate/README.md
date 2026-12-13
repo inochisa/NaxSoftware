@@ -2,7 +2,11 @@
 
 构建ELF：40；仿真进程：80。每请求独立复位，1 warmup + 5 measured，共 480 raw、400 measured。
 
-UNIQUE 和 REPEAT 均取每 hart 1、64 两个端点。H4 UNIQUE_PRIVATE/P64 排在队列首位，四个 hart 合计执行 256 次 store，覆盖页号 0–255。每个配置执行 architecture 和 RVLS，均采 trace。40 组 mode 核对、40 组 backend 核对各含六轮。页号 496 起的第二张叶表由离线用例覆盖。
+UNIQUE 和 REPEAT 均取每 hart 1、64 两个端点。H4 UNIQUE_PRIVATE/P64 排在队列首位，四个 hart 合计执行 256 次 store，覆盖页号 0–255。每个配置执行 architecture 和 RVLS。40 组 mode 核对、40 组 backend 核对各含六轮。页号 496 起的第二张叶表由离线用例覆盖。
+
+两个模式都用 `--mc-access-audit-trace` 在 Server 中直接写 `audit-trace.log`，每个 hart 只记录 epoch 和 workload 的四个边界 PC、trap 及全部 MMU 事件（包括 redo、CAS、物理预写生命周期和架构 store）。请求结束后，客户端把该文件移到 `runs/<task>/`。UART 和错误信息保存在 `console.log`，RVLS 仍逐指令锁步。需要逐指令诊断时，在独立目录和请求名下单项重放，将该标志替换为 `--with-rvls-log`，并将 `--trace-output` 指向新的 `tracer.log`。
+
+更新后先排空并重启旧 Server，使其加载新的 TestBench。完整日志版 Gate 可以用原计划审计；新旧采集方式分别使用独立运行目录。
 
 H1 在 PRIVATE/SHARED 图中引用同一份实际 PRIVATE 样本。H2/H4 分别运行两种布局。UNIQUE 每 hart 顺序写 P 页，REPEAT 每 hart 对一页写 R 次。PRIVATE 按 hart 分页，SHARED 各 hart 在同一组页中写各自的 64 字节偏移。容量恒为 512 页。各 hart 本地 workload 周期差的最大值作为 runtime。
 

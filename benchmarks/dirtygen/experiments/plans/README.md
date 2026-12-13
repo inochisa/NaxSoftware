@@ -87,7 +87,7 @@ fi
 同时运行多个计划时，不要在另一个执行器仍会发射请求时stop共享Server。
 `control.json.jobs`只控制所属执行器；多个执行器的并发相加。
 
-带trace任务在终态响应后将tracer.log移到该任务的`runs/<task>/tracer.log`，
+带 trace 的任务在终态响应后将日志移到该任务的 `runs/<task>/`。MC ACCESS Gate 直接写 `audit-trace.log`，其他使用完整 RVLS 文本日志的计划写 `tracer.log`。
 解析/审计只引用这一持久位置。重启Server会重建共享模型目录，因此异常断连后
 应先检查并保存共享workspace中的未完成trace，再关闭/重启；不得把残留当作完整结果。
 主性能计划仍不启用trace或wave。

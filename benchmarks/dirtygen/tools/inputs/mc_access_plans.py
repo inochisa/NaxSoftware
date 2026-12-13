@@ -77,13 +77,14 @@ def documents(config, suite):
                     argv = ["python3", "-m", "tools.campaigns.servers", "run",
                             "--plan", f"{plans}/servers.yaml", "--environment",
                             f"{config['environment_prefix']}-h{h}", "--timeout", "none" if timeout is None else str(timeout)]
-                    if options["trace"]:
-                        argv.extend(["--trace-output", f"{run}/tracer.log"])
-                        outputs.append(f"{run}/tracer.log")
+                    if options["audit_trace"]:
+                        trace_path = f"{run}/{mc_access.AUDIT_TRACE_FILE}"
+                        argv.extend(["--trace-output", trace_path])
+                        outputs.append(trace_path)
                     argv.extend(["--", "--load-elf", elf, *config["runtime_arguments"],
                                  "--seed", str(seed), "--name", f"manual-{family}-{name}", "--no-stdin"])
-                    if options["trace"]:
-                        argv.append("--with-rvls-log")
+                    if options["audit_trace"]:
+                        argv.append(mc_access.AUDIT_TRACE_FLAG)
                     if mode == "architecture":
                         argv.append("--no-rvls-check")
                     tasks.append(dict(id=name, cwd="${benchmark}", argv=argv, env={},

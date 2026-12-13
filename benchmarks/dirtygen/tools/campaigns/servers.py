@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 
+from tools.shared import mc_access
 from tools.shared.input_files import read
 from tools.campaigns.execute import write_record
 
@@ -110,7 +111,8 @@ def run(config, runtime, argv, timeout, trace_output=None):
                         sys.stdout.buffer.flush()
                     elif fields[0] == "DONE":
                         if trace_output is not None:
-                            source = Path(config["env"]["SPINALSIM_WORKSPACE"]) / "TestBenchDut" / name / "tracer.log"
+                            filename = mc_access.AUDIT_TRACE_FILE if mc_access.AUDIT_TRACE_FLAG in argv else "tracer.log"
+                            source = Path(config["env"]["SPINALSIM_WORKSPACE"]) / "TestBenchDut" / name / filename
                             if fields[1] == "PASS" or source.exists():
                                 trace_output.parent.mkdir(parents=True, exist_ok=True)
                                 shutil.move(str(source), str(trace_output))

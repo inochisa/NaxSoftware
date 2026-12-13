@@ -115,17 +115,23 @@ class ServerTest(unittest.TestCase):
                     servers.stop(config, 1)
 
     def test_run_requires_terminal_and_preserves_log_bytes(self):
+        for flag, filename in (('--with-rvls-log', 'tracer.log'), ('--mc-access-audit-trace', 'audit-trace.log')):
+            with self.subTest(trace=filename):
+                self.check_terminal_trace(flag, filename)
+
+    def check_terminal_trace(self, flag, filename):
+        argv = ['--name', 'task', flag]
         for terminal, expected, has_trace in ((b'DONE\tPASS\t\n', 0, True), (b'DONE\tFAIL\t\n', 1, True),
                                               (b'DONE\tFAIL\t\n', 1, False), (b'DONE\tPASS\t\n', 0, False),
                                               (b'', None, False)):
             with self.subTest(terminal=terminal, has_trace=has_trace), tempfile.TemporaryDirectory() as directory:
                 config = {'id': 'test', 'state': directory,
                           'env': {'SPINALSIM_WORKSPACE': directory + '/sim'}}
-                trace = Path(directory) / 'sim/TestBenchDut/task/tracer.log'
+                trace = Path(directory) / 'sim/TestBenchDut/task' / filename
                 trace.parent.mkdir(parents=True)
                 if has_trace:
                     trace.write_text('physical lifecycle evidence\n')
-                destination = Path(directory) / 'runs/task/tracer.log'
+                destination = Path(directory) / 'runs/task' / filename
                 (Path(directory) / 'server.json').write_text(json.dumps({'config': config, 'runtime': {}, 'instance': 'one'}))
                 payload = b'ACCEPTED\tone\tdGFzaw==\nLOG\taGVsbG8K\n' + terminal
                 channel = MagicMock()
@@ -142,9 +148,9 @@ class ServerTest(unittest.TestCase):
                             servers.run(config, {}, ['--name', 'task'], 10)
                     elif expected == 0 and not has_trace:
                         with self.assertRaises(FileNotFoundError):
-                            servers.run(config, {}, ['--name', 'task'], None, destination)
+                            servers.run(config, {}, argv, None, destination)
                     else:
-                        self.assertEqual(servers.run(config, {}, ['--name', 'task'], None, destination), expected)
+                        self.assertEqual(servers.run(config, {}, argv, None, destination), expected)
                         self.assertEqual(destination.exists(), has_trace)
                         if has_trace:
                             self.assertEqual(destination.read_text(), 'physical lifecycle evidence\n')
@@ -165,7 +171,7 @@ class ServerTest(unittest.TestCase):
     def test_plans_share_models_by_environment_and_persist_traces(self):
         base = Path(__file__).resolve().parents[1] / 'experiments/plans'
         environments, names = {}, set()
-        count = traces = 0
+        count = full_traces = audit_traces = 0
         runtimes = {}
         for path in base.glob('*/execution.yaml'):
             plan = read(path)['execution']
@@ -188,9 +194,14 @@ class ServerTest(unittest.TestCase):
                 names.add(name)
                 self.assertNotIn('--with-wave', a)
                 self.assertEqual(task['env'], {})
-                if '--with-rvls-log' in a:
-                    traces += 1
-                    self.assertEqual(a[a.index('--trace-output') + 1], task['output'] + '/tracer.log')
+                compact = '--mc-access-audit-trace' in a
+                full = '--with-rvls-log' in a
+                if compact or full:
+                    self.assertFalse(compact and full)
+                    full_traces += full
+                    audit_traces += compact
+                    filename = 'audit-trace.log' if compact else 'tracer.log'
+                    self.assertEqual(a[a.index('--trace-output') + 1], task['output'] + '/' + filename)
                 else:
                     self.assertNotIn('--trace-output', a)
             lifecycle = path.with_name('lifecycles.yaml')
@@ -198,7 +209,7 @@ class ServerTest(unittest.TestCase):
                 outputs = {task['output'] + '/tracer.log' for task in plan['tasks']}
                 for row in read(lifecycle)['traces']:
                     self.assertIn(row['trace'], outputs)
-        self.assertEqual((count, traces, len(environments)), (962, 244, 11))
+        self.assertEqual((count, full_traces, audit_traces, len(environments)), (1082, 164, 80, 11))
         for field in ('MILL_OUTPUT_DIR', 'SPINALSIM_WORKSPACE'):
             self.assertEqual(len({c['env'][field] for c in environments.values()}), len(environments))
 

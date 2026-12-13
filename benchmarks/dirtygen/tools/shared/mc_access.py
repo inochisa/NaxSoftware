@@ -1,5 +1,7 @@
 """The 64-byte MC ACCESS selection and its per-hart workload contract."""
 PREFIX = "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1"
+AUDIT_TRACE_FLAG = "--mc-access-audit-trace"
+AUDIT_TRACE_FILE = "audit-trace.log"
 MAGIC = 0x53484D4341433031
 CAPACITY = 512
 WORKLOAD_IDS = {"repeat-private": 4, "repeat-shared": 5,

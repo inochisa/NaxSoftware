@@ -25,7 +25,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -48,7 +48,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -67,7 +67,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -90,7 +90,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -109,7 +109,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -132,7 +132,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-rvls
@@ -150,7 +150,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -173,7 +173,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-rvls
@@ -191,7 +191,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -214,7 +214,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -233,7 +233,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -256,7 +256,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -275,7 +275,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -298,7 +298,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-rvls
@@ -316,7 +316,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -339,7 +339,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-rvls
@@ -357,7 +357,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -380,7 +380,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -399,7 +399,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -422,7 +422,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -441,7 +441,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -464,7 +464,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-rvls
@@ -482,7 +482,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -505,7 +505,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-rvls
@@ -523,7 +523,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -546,7 +546,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -565,7 +565,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -588,7 +588,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -607,7 +607,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -630,7 +630,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-rvls
@@ -648,7 +648,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -671,7 +671,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-rvls
@@ -689,7 +689,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -712,7 +712,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -731,7 +731,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -754,7 +754,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -773,7 +773,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -796,7 +796,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-rvls
@@ -814,7 +814,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -837,7 +837,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-rvls
@@ -855,7 +855,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -878,7 +878,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -897,7 +897,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -920,7 +920,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -939,7 +939,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -962,7 +962,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-wp-dirty-rvls
@@ -980,7 +980,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1003,7 +1003,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-private-p1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p1-shdlt-rvls
@@ -1021,7 +1021,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1044,7 +1044,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1063,7 +1063,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1086,7 +1086,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1105,7 +1105,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1128,7 +1128,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-wp-dirty-rvls
@@ -1146,7 +1146,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1169,7 +1169,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-unique-shared-p1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p1-shdlt-rvls
@@ -1187,7 +1187,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1210,7 +1210,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1229,7 +1229,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1252,7 +1252,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1271,7 +1271,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1294,7 +1294,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-wp-dirty-rvls
@@ -1312,7 +1312,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1335,7 +1335,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-private-p1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p1-shdlt-rvls
@@ -1353,7 +1353,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1376,7 +1376,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1395,7 +1395,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1418,7 +1418,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1437,7 +1437,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1460,7 +1460,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-wp-dirty-rvls
@@ -1478,7 +1478,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1501,7 +1501,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-unique-shared-p1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p1-shdlt-rvls
@@ -1519,7 +1519,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1542,7 +1542,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1561,7 +1561,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1584,7 +1584,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1603,7 +1603,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1626,7 +1626,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-wp-dirty-rvls
@@ -1644,7 +1644,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1667,7 +1667,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-unique-private-p1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-shdlt-rvls
@@ -1685,7 +1685,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1708,7 +1708,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1727,7 +1727,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1750,7 +1750,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1769,7 +1769,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1792,7 +1792,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-rvls
@@ -1810,7 +1810,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1833,7 +1833,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-rvls
@@ -1851,7 +1851,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1874,7 +1874,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1893,7 +1893,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1916,7 +1916,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -1935,7 +1935,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1958,7 +1958,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-rvls
@@ -1976,7 +1976,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -1999,7 +1999,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-rvls
@@ -2017,7 +2017,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2040,7 +2040,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2059,7 +2059,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2082,7 +2082,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2101,7 +2101,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2124,7 +2124,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-rvls
@@ -2142,7 +2142,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2165,7 +2165,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-rvls
@@ -2183,7 +2183,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2206,7 +2206,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2225,7 +2225,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2248,7 +2248,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2267,7 +2267,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2290,7 +2290,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-rvls
@@ -2308,7 +2308,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2331,7 +2331,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-rvls
@@ -2349,7 +2349,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2372,7 +2372,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r64-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2391,7 +2391,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2414,7 +2414,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r64-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2433,7 +2433,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2456,7 +2456,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r64-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-rvls
@@ -2474,7 +2474,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2497,7 +2497,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r64-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-rvls
@@ -2515,7 +2515,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2538,7 +2538,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2557,7 +2557,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2580,7 +2580,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2599,7 +2599,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2622,7 +2622,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-wp-dirty-rvls
@@ -2640,7 +2640,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2663,7 +2663,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-private-r1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-shdlt-rvls
@@ -2681,7 +2681,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2704,7 +2704,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2723,7 +2723,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2746,7 +2746,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2765,7 +2765,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2788,7 +2788,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-wp-dirty-rvls
@@ -2806,7 +2806,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2829,7 +2829,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h4-repeat-shared-r1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r1-shdlt-rvls
@@ -2847,7 +2847,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2870,7 +2870,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2889,7 +2889,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2912,7 +2912,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -2931,7 +2931,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2954,7 +2954,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-wp-dirty-rvls
@@ -2972,7 +2972,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -2995,7 +2995,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-private-r1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r1-shdlt-rvls
@@ -3013,7 +3013,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3036,7 +3036,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -3055,7 +3055,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3078,7 +3078,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -3097,7 +3097,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3120,7 +3120,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-wp-dirty-rvls
@@ -3138,7 +3138,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3161,7 +3161,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h2-repeat-shared-r1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r1-shdlt-rvls
@@ -3179,7 +3179,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-wp-dirty-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3202,7 +3202,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r1-wp-dirty-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -3221,7 +3221,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-shdlt-architecture/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3244,7 +3244,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r1-shdlt-architecture
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     - --no-rvls-check
     env: {}
     timeout_seconds: null
@@ -3263,7 +3263,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-wp-dirty-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3286,7 +3286,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r1-wp-dirty-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-wp-dirty-rvls
@@ -3304,7 +3304,7 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-shdlt-rvls/audit-trace.log
     - --
     - --load-elf
     - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -3327,7 +3327,7 @@ execution:
     - --name
     - manual-mc-access-gate-G-h1-repeat-private-r1-shdlt-rvls
     - --no-stdin
-    - --with-rvls-log
+    - --mc-access-audit-trace
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-shdlt-rvls

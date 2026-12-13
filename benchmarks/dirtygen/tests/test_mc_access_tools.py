@@ -166,6 +166,43 @@ class AccessToolsTest(unittest.TestCase):
         self.assertEqual(trace["slot_coverage"][0]["harts"][1]["committed_slots"], [])
         self.assertEqual(wire.trace_not_collected(samples)["status"], "NOT_COLLECTED")
 
+    def test_compact_gate_trace_and_archived_full_trace(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            console = root / "console.log"
+            console.write_text("")
+            source = dict(id="task", protocol=mc_access.PREFIX, expected=dict(block="G"), console=str(console))
+            args = ("unique-private", 1, 1, "wp-dirty")
+            samples = parse(access_console(*args), *args)
+            layout = dict(harts=1, epoch_start=0x100, epoch_end=0x200, timed_start=0x10, timed_end=0x20)
+            records = "".join(f"rv commit 0 {pc:016x} 00000013\n" for _ in samples["samples"]
+                              for pc in (0x100, 0x10, 0x20, 0x200))
+            def audit(argv, planned=None):
+                return wp_measurement_trace.audit_trace(source, root, argv, argv if planned is None else planned,
+                                                        samples, root/"fixture.elf")
+            with patch.object(epoch, "symbol_values", return_value={}), patch.object(epoch, "trace_layout", return_value=layout):
+                raw = root/"tracer.log"
+                raw.write_text(records)
+                full = ["--with-rvls-log", "--trace-output", str(raw)]
+                self.assertEqual(audit(full)["scope"], "FULL")
+                path = root/"audit-trace.log"
+                compact = ["--mc-access-audit-trace", "--trace-output", str(path)]
+                with self.assertRaisesRegex(ValueError, "unexpected trace"):
+                    audit(compact)
+                raw.rename(path)
+                self.assertEqual(audit(compact)["scope"], "MC_ACCESS_AUDIT")
+                with self.assertRaisesRegex(ValueError, "trace/mode"):
+                    audit(compact, full)
+                with self.assertRaisesRegex(ValueError, "incompatible"):
+                    audit(compact + ["--with-rvls-log"])
+                console.write_text("RVLS mismatch\n")
+                with self.assertRaisesRegex(ValueError, "RVLS mismatch"):
+                    audit(compact)
+                console.write_text("")
+                path.write_text(records + "rv mmu store 0 0000000081005080 8 0 0\n")
+                with self.assertRaisesRegex(RuntimeError, "WP backend emitted"):
+                    audit(compact)
+
     def test_formal_parse_through_comparison(self):
         folder = PLANS / "mc-access-architecture"
         plan = read(folder / "comparison.yaml")
@@ -263,12 +300,16 @@ class AccessToolsTest(unittest.TestCase):
             self.assertEqual({s["elf"] for s in planned}, {t["argv"][t["argv"].index("--load-elf")+1] for t in tasks})
             if suite == "gate":
                 self.assertIn("h4-unique-private-p64", ids[0])
+                evidence = read(folder/"result-files.yaml")["files"]["inputs"]
+                self.assertEqual({str(Path(t["output"]) / "audit-trace.log") for t in tasks},
+                                 {p for p in evidence if p.endswith(".log") and not p.endswith("/console.log")})
             for task, source in zip(tasks, sources, strict=True):
                 argv = task["argv"]
                 self.assertIsNone(task["timeout_seconds"])
                 self.assertEqual(argv[argv.index("--timeout")+1], "none")
                 self.assertEqual(argv[argv.index("--fail-after")+1], "2000000000")
-                self.assertEqual("--with-rvls-log" in argv, suite == "gate")
+                self.assertNotIn("--with-rvls-log", argv)
+                self.assertEqual("--mc-access-audit-trace" in argv, suite == "gate")
                 self.assertEqual("--trace-output" in argv, suite == "gate")
                 self.assertEqual("--no-rvls-check" in argv, source["expected"]["mode"] == "architecture")
             audit = read(folder/"audit.yaml")["pairs"]

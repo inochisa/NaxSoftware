@@ -27,9 +27,10 @@ suites:
     modes:
     - architecture
     - rvls
-    trace: true
+    audit_trace: true
     input_files:
     - ${workspace}/ext/rvls/build/apps/rvls.so
+    - ${workspace}/src/main/scala/vexiiriscv/tester/McAccessAuditTrace.scala
   architecture:
     per_hart_values: [1, 2, 4, 8, 16, 32, 64]
     blocks:
@@ -37,7 +38,7 @@ suites:
     - E1
     modes:
     - architecture
-    trace: false
+    audit_trace: false
 seed: 2
 timeout: null
 timeout_grace: 60
