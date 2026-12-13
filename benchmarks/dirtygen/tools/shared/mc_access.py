@@ -12,7 +12,8 @@ def dimensions(workload, harts, operations):
     pattern, layout = workload.split("-")
     if harts == 1 and layout == "shared":
         raise ValueError("H1 shared refers to the private physical source")
-    if operations not in ((1, 8, 32, 128) if pattern == "unique" else (1, 8, 128, 4096)):
+    # Archived ACCESS v1 reports also used 128 (both patterns) and 4096 (REPEAT).
+    if operations not in (1, 2, 4, 8, 16, 32, 64, 128) and not (pattern == "repeat" and operations == 4096):
         raise ValueError("invalid MC ACCESS per-hart parameter")
     pages = operations if pattern == "unique" else 1
     return dict(pattern=pattern.upper(), layout=layout.upper(), pages_per_hart=pages,

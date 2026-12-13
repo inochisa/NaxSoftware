@@ -14,19 +14,19 @@ execution:
   - ${runs}/mc-access-gate/audit.json
   - ${runs}/mc-access-gate/result-files.json
   tasks:
-  - id: build-h4-unique-private-p128-wp-dirty
+  - id: build-h4-unique-private-p64-wp-dirty
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-private-p128-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
     - PERF_MC_WORKLOAD=unique-private
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=wp-dirty
     - all
     env: &id001
@@ -34,169 +34,169 @@ execution:
       RISCV_NAME: riscv64-elf
       MAKEFLAGS: -j4
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-unique-private-p128-wp-dirty
-  - id: build-h4-unique-private-p128-shdlt
+    output: ${runs}/mc-access-gate/build-logs/h4-unique-private-p64-wp-dirty
+  - id: build-h4-unique-private-p64-shdlt
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-private-p128-shdlt
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
     - PERF_MC_WORKLOAD=unique-private
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=shdlt
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-unique-private-p128-shdlt
-  - id: build-h4-unique-shared-p128-wp-dirty
+    output: ${runs}/mc-access-gate/build-logs/h4-unique-private-p64-shdlt
+  - id: build-h4-unique-shared-p64-wp-dirty
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
     - PERF_MC_WORKLOAD=unique-shared
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=wp-dirty
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-unique-shared-p128-wp-dirty
-  - id: build-h4-unique-shared-p128-shdlt
+    output: ${runs}/mc-access-gate/build-logs/h4-unique-shared-p64-wp-dirty
+  - id: build-h4-unique-shared-p64-shdlt
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-shdlt
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
     - PERF_MC_WORKLOAD=unique-shared
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=shdlt
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-unique-shared-p128-shdlt
-  - id: build-h2-unique-private-p128-wp-dirty
+    output: ${runs}/mc-access-gate/build-logs/h4-unique-shared-p64-shdlt
+  - id: build-h2-unique-private-p64-wp-dirty
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-private-p128-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
     - PERF_MC_WORKLOAD=unique-private
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=wp-dirty
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-unique-private-p128-wp-dirty
-  - id: build-h2-unique-private-p128-shdlt
+    output: ${runs}/mc-access-gate/build-logs/h2-unique-private-p64-wp-dirty
+  - id: build-h2-unique-private-p64-shdlt
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-private-p128-shdlt
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
     - PERF_MC_WORKLOAD=unique-private
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=shdlt
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-unique-private-p128-shdlt
-  - id: build-h2-unique-shared-p128-wp-dirty
+    output: ${runs}/mc-access-gate/build-logs/h2-unique-private-p64-shdlt
+  - id: build-h2-unique-shared-p64-wp-dirty
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
     - PERF_MC_WORKLOAD=unique-shared
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=wp-dirty
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-unique-shared-p128-wp-dirty
-  - id: build-h2-unique-shared-p128-shdlt
+    output: ${runs}/mc-access-gate/build-logs/h2-unique-shared-p64-wp-dirty
+  - id: build-h2-unique-shared-p64-shdlt
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-shdlt
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
     - PERF_MC_WORKLOAD=unique-shared
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=shdlt
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-unique-shared-p128-shdlt
-  - id: build-h1-unique-private-p128-wp-dirty
+    output: ${runs}/mc-access-gate/build-logs/h2-unique-shared-p64-shdlt
+  - id: build-h1-unique-private-p64-wp-dirty
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-unique-private-p128-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
     - PERF_MC_WORKLOAD=unique-private
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=wp-dirty
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h1-unique-private-p128-wp-dirty
-  - id: build-h1-unique-private-p128-shdlt
+    output: ${runs}/mc-access-gate/build-logs/h1-unique-private-p64-wp-dirty
+  - id: build-h1-unique-private-p64-shdlt
     cwd: ${workspace}
     argv:
     - make
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-unique-private-p128-shdlt
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
     - PERF_MC_WORKLOAD=unique-private
-    - PERF_MC_UNIQUE_PAGES=128
+    - PERF_MC_UNIQUE_PAGES=64
     - PERF_WP_BACKEND=shdlt
     - all
     env: *id001
     timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h1-unique-private-p128-shdlt
+    output: ${runs}/mc-access-gate/build-logs/h1-unique-private-p64-shdlt
   - id: build-h4-unique-private-p1-wp-dirty
     cwd: ${workspace}
     argv:
@@ -377,6 +377,186 @@ execution:
     env: *id001
     timeout_seconds: 3600
     output: ${runs}/mc-access-gate/build-logs/h1-unique-private-p1-shdlt
+  - id: build-h4-repeat-private-r64-wp-dirty
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD=repeat-private
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=wp-dirty
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h4-repeat-private-r64-wp-dirty
+  - id: build-h4-repeat-private-r64-shdlt
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD=repeat-private
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=shdlt
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h4-repeat-private-r64-shdlt
+  - id: build-h4-repeat-shared-r64-wp-dirty
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD=repeat-shared
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=wp-dirty
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h4-repeat-shared-r64-wp-dirty
+  - id: build-h4-repeat-shared-r64-shdlt
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=4
+    - PERF_MC_WORKLOAD=repeat-shared
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=shdlt
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h4-repeat-shared-r64-shdlt
+  - id: build-h2-repeat-private-r64-wp-dirty
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD=repeat-private
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=wp-dirty
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h2-repeat-private-r64-wp-dirty
+  - id: build-h2-repeat-private-r64-shdlt
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD=repeat-private
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=shdlt
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h2-repeat-private-r64-shdlt
+  - id: build-h2-repeat-shared-r64-wp-dirty
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD=repeat-shared
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=wp-dirty
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h2-repeat-shared-r64-wp-dirty
+  - id: build-h2-repeat-shared-r64-shdlt
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=2
+    - PERF_MC_WORKLOAD=repeat-shared
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=shdlt
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h2-repeat-shared-r64-shdlt
+  - id: build-h1-repeat-private-r64-wp-dirty
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD=repeat-private
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=wp-dirty
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h1-repeat-private-r64-wp-dirty
+  - id: build-h1-repeat-private-r64-shdlt
+    cwd: ${workspace}
+    argv:
+    - make
+    - -C
+    - ${benchmark}
+    - SUITE=perf-mc-wp-epoch-v2-measurement
+    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt
+    - TOOLCHAIN_PREFIX=riscv64-elf
+    - PERF_MC_ACCESS=1
+    - PERF_MC_HARTS=1
+    - PERF_MC_WORKLOAD=repeat-private
+    - PERF_MC_REPEAT_OPERATIONS=64
+    - PERF_WP_BACKEND=shdlt
+    - all
+    env: *id001
+    timeout_seconds: 3600
+    output: ${runs}/mc-access-gate/build-logs/h1-repeat-private-r64-shdlt
   - id: build-h4-repeat-private-r1-wp-dirty
     cwd: ${workspace}
     argv:
@@ -557,183 +737,3 @@ execution:
     env: *id001
     timeout_seconds: 3600
     output: ${runs}/mc-access-gate/build-logs/h1-repeat-private-r1-shdlt
-  - id: build-h4-repeat-private-r4096-wp-dirty
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-wp-dirty
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=4
-    - PERF_MC_WORKLOAD=repeat-private
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=wp-dirty
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-repeat-private-r4096-wp-dirty
-  - id: build-h4-repeat-private-r4096-shdlt
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-shdlt
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=4
-    - PERF_MC_WORKLOAD=repeat-private
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=shdlt
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-repeat-private-r4096-shdlt
-  - id: build-h4-repeat-shared-r4096-wp-dirty
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-wp-dirty
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=4
-    - PERF_MC_WORKLOAD=repeat-shared
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=wp-dirty
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-repeat-shared-r4096-wp-dirty
-  - id: build-h4-repeat-shared-r4096-shdlt
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-shdlt
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=4
-    - PERF_MC_WORKLOAD=repeat-shared
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=shdlt
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h4-repeat-shared-r4096-shdlt
-  - id: build-h2-repeat-private-r4096-wp-dirty
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-wp-dirty
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=2
-    - PERF_MC_WORKLOAD=repeat-private
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=wp-dirty
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-repeat-private-r4096-wp-dirty
-  - id: build-h2-repeat-private-r4096-shdlt
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-shdlt
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=2
-    - PERF_MC_WORKLOAD=repeat-private
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=shdlt
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-repeat-private-r4096-shdlt
-  - id: build-h2-repeat-shared-r4096-wp-dirty
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-wp-dirty
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=2
-    - PERF_MC_WORKLOAD=repeat-shared
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=wp-dirty
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-repeat-shared-r4096-wp-dirty
-  - id: build-h2-repeat-shared-r4096-shdlt
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-shdlt
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=2
-    - PERF_MC_WORKLOAD=repeat-shared
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=shdlt
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h2-repeat-shared-r4096-shdlt
-  - id: build-h1-repeat-private-r4096-wp-dirty
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-wp-dirty
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=1
-    - PERF_MC_WORKLOAD=repeat-private
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=wp-dirty
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h1-repeat-private-r4096-wp-dirty
-  - id: build-h1-repeat-private-r4096-shdlt
-    cwd: ${workspace}
-    argv:
-    - make
-    - -C
-    - ${benchmark}
-    - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-shdlt
-    - TOOLCHAIN_PREFIX=riscv64-elf
-    - PERF_MC_ACCESS=1
-    - PERF_MC_HARTS=1
-    - PERF_MC_WORKLOAD=repeat-private
-    - PERF_MC_REPEAT_OPERATIONS=4096
-    - PERF_WP_BACKEND=shdlt
-    - all
-    env: *id001
-    timeout_seconds: 3600
-    output: ${runs}/mc-access-gate/build-logs/h1-repeat-private-r4096-shdlt

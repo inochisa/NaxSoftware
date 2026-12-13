@@ -12,17 +12,15 @@ from tests.test_mc_repeat_firmware import BENCH, TARGET, write_host_fixture
 WORKLOADS = {"repeat-private": 4, "repeat-shared": 5, "unique-private": 6, "unique-shared": 7}
 
 
-def parameters(name):
-    if name.startswith("unique"):
-        return "PERF_MC_UNIQUE_PAGES", (1, 8, 32, 128)
-    return "PERF_MC_REPEAT_OPERATIONS", (1, 8, 128, 4096)
+VALUES = (1, 2, 4, 8, 16, 32, 64)
 
 
 def make_commands(workload, harts, value, backend):
+    parameter = "PERF_MC_UNIQUE_PAGES" if workload.startswith("unique") else "PERF_MC_REPEAT_OPERATIONS"
     return subprocess.check_output([
         "make", "--no-print-directory", "-Bn", TARGET, "PERF_MC_ACCESS=1",
         f"PERF_MC_HARTS={harts}", f"PERF_MC_WORKLOAD={workload}",
-        f"{parameters(workload)[0]}={value}", f"PERF_WP_BACKEND={backend}",
+        f"{parameter}={value}", f"PERF_WP_BACKEND={backend}",
     ], cwd=BENCH, text=True)
 
 
@@ -39,7 +37,7 @@ class McAccessFirmwareTest(unittest.TestCase):
             (temp / "host-page-table.inc").write_text(table)
             executable = temp / "access-test"
             for name, identity in WORKLOADS.items():
-                for value in parameters(name)[1]:
+                for value in VALUES:
                     with self.subTest(workload=name, value=value):
                         subprocess.run([
                             *shlex.split(os.environ.get("HOST_CC", "cc")), "-std=c11",
@@ -57,7 +55,7 @@ class McAccessFirmwareTest(unittest.TestCase):
     def test_physical_selections_and_h1_aliases(self):
         destinations = set()
         for name, identity in WORKLOADS.items():
-            for value in parameters(name)[1]:
+            for value in VALUES:
                 for backend in ("wp-dirty", "shdlt"):
                     for harts in (1, 2, 4):
                         with self.subTest(workload=name, value=value, backend=backend, harts=harts):
@@ -81,7 +79,7 @@ class McAccessFirmwareTest(unittest.TestCase):
                                             "src/dirtygen_epoch.c", "src/dirtygen_wp_epoch.c"],
                                            cwd=BENCH, check=True)
                             destinations.add(Path(argv[-1]).parent)
-        self.assertEqual(len(destinations), 80)
+        self.assertEqual(len(destinations), 140)
 
     def test_invalid_parameters(self):
         for arguments in [
@@ -89,8 +87,10 @@ class McAccessFirmwareTest(unittest.TestCase):
             ["PERF_MC_WORKLOAD=unique-private", "PERF_MC_UNIQUE_PAGES=1", "PERF_MC_HARTS=3"],
             ["PERF_MC_WORKLOAD=unique-private"], ["PERF_MC_WORKLOAD=private-weak"],
             ["PERF_MC_WORKLOAD=unique-shared", "PERF_MC_UNIQUE_PAGES=4096"],
+            ["PERF_MC_WORKLOAD=unique-private", "PERF_MC_UNIQUE_PAGES=128"],
             ["PERF_MC_WORKLOAD=unique-private", "PERF_MC_UNIQUE_PAGES=1", "PERF_MC_REPEAT_OPERATIONS=8"],
-            ["PERF_MC_WORKLOAD=repeat-shared", "PERF_MC_REPEAT_OPERATIONS=32"],
+            ["PERF_MC_WORKLOAD=repeat-shared", "PERF_MC_REPEAT_OPERATIONS=128"],
+            ["PERF_MC_WORKLOAD=repeat-private", "PERF_MC_REPEAT_OPERATIONS=4096"],
             ["PERF_MC_WORKLOAD=repeat-private", "PERF_MC_REPEAT_OPERATIONS=1", "PERF_MC_UNIQUE_PAGES=1"],
         ]:
             with self.subTest(arguments=arguments):

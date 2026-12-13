@@ -25,12 +25,12 @@ def server_plan(config):
 
 
 def configurations(config, suite):
-    for pattern, parameters in config["patterns"].items():
-        for n in parameters["gate" if suite == "gate" else "values"]:
+    for pattern, make_parameter in config["patterns"].items():
+        for n in config["suites"][suite]["per_hart_values"]:
             for harts in config["harts"]:
                 for layout in config["layouts"]:
                     if harts != 1 or layout == "private":
-                        yield pattern, parameters, n, harts, layout
+                        yield pattern, make_parameter, n, harts, layout
 
 
 def documents(config, suite):
@@ -44,7 +44,7 @@ def documents(config, suite):
     outputs = [f"{root}/{file}" for file in ("artifacts.json", "input-files.json", "build-state/execution.json",
                "execution-state/execution.json", "audit.json", "comparison/comparison.json", "comparison/comparison.csv")]
     for block in options["blocks"]:
-        for pattern, parameters, n, h, layout in configurations(config, suite):
+        for pattern, make_parameter, n, h, layout in configurations(config, suite):
             workload = f"{pattern}-{layout}"
             dims = mc_access.dimensions(workload, h, n)
             key = f"h{h}-{workload}-{'r' if pattern == 'repeat' else 'p'}{n}"
@@ -65,7 +65,7 @@ def documents(config, suite):
                             argv=["make", "-C", "${benchmark}", "SUITE=perf-mc-wp-epoch-v2-measurement",
                                   f"BUILD_DIR={folder}", "TOOLCHAIN_PREFIX=riscv64-elf", "PERF_MC_ACCESS=1",
                                   f"PERF_MC_HARTS={h}", f"PERF_MC_WORKLOAD={workload}",
-                                  f"{parameters['make_parameter']}={n}", f"PERF_WP_BACKEND={backend}", "all"],
+                                  f"{make_parameter}={n}", f"PERF_WP_BACKEND={backend}", "all"],
                             env=config["build_environment"], timeout_seconds=config["build_timeout"],
                             output=f"{root}/build-logs/{artifact}"))
                         selections.append(dict(elf=elf, expected=expected))

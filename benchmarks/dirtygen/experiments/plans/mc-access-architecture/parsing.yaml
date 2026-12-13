@@ -152,6 +152,306 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p1-shdlt-architecture/report.json
+  - id: E0-h4-unique-private-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p2-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-private-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p2-shdlt-architecture/report.json
+  - id: E0-h4-unique-shared-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p2-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-shared-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p2-shdlt-architecture/report.json
+  - id: E0-h2-unique-private-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p2-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-private-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p2-shdlt-architecture/report.json
+  - id: E0-h2-unique-shared-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p2-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-shared-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p2-shdlt-architecture/report.json
+  - id: E0-h1-unique-private-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p2-wp-dirty-architecture/report.json
+  - id: E0-h1-unique-private-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p2-shdlt-architecture/report.json
+  - id: E0-h4-unique-private-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p4-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-private-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p4-shdlt-architecture/report.json
+  - id: E0-h4-unique-shared-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p4-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-shared-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p4-shdlt-architecture/report.json
+  - id: E0-h2-unique-private-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p4-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-private-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p4-shdlt-architecture/report.json
+  - id: E0-h2-unique-shared-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p4-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-shared-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p4-shdlt-architecture/report.json
+  - id: E0-h1-unique-private-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p4-wp-dirty-architecture/report.json
+  - id: E0-h1-unique-private-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p4-shdlt-architecture/report.json
   - id: E0-h4-unique-private-p8-wp-dirty-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p8-wp-dirty-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p8-wp-dirty-architecture/console.log
@@ -302,6 +602,156 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p8-shdlt-architecture/report.json
+  - id: E0-h4-unique-private-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p16-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-private-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p16-shdlt-architecture/report.json
+  - id: E0-h4-unique-shared-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p16-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-shared-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p16-shdlt-architecture/report.json
+  - id: E0-h2-unique-private-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p16-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-private-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p16-shdlt-architecture/report.json
+  - id: E0-h2-unique-shared-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p16-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-shared-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p16-shdlt-architecture/report.json
+  - id: E0-h1-unique-private-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p16-wp-dirty-architecture/report.json
+  - id: E0-h1-unique-private-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p16-shdlt-architecture/report.json
   - id: E0-h4-unique-private-p32-wp-dirty-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p32-wp-dirty-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p32-wp-dirty-architecture/console.log
@@ -452,13 +902,13 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p32-shdlt-architecture/report.json
-  - id: E0-h4-unique-private-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p128-wp-dirty-architecture/console.log
+  - id: E0-h4-unique-private-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -466,14 +916,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p128-wp-dirty-architecture/report.json
-  - id: E0-h4-unique-private-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p64-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-private-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -481,14 +931,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p128-shdlt-architecture/report.json
-  - id: E0-h4-unique-shared-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p64-shdlt-architecture/report.json
+  - id: E0-h4-unique-shared-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -496,14 +946,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p128-wp-dirty-architecture/report.json
-  - id: E0-h4-unique-shared-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p64-wp-dirty-architecture/report.json
+  - id: E0-h4-unique-shared-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -511,14 +961,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p128-shdlt-architecture/report.json
-  - id: E0-h2-unique-private-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-unique-shared-p64-shdlt-architecture/report.json
+  - id: E0-h2-unique-private-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -526,14 +976,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p128-wp-dirty-architecture/report.json
-  - id: E0-h2-unique-private-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p64-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-private-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -541,14 +991,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p128-shdlt-architecture/report.json
-  - id: E0-h2-unique-shared-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-private-p64-shdlt-architecture/report.json
+  - id: E0-h2-unique-shared-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -556,14 +1006,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p128-wp-dirty-architecture/report.json
-  - id: E0-h2-unique-shared-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p64-wp-dirty-architecture/report.json
+  - id: E0-h2-unique-shared-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -571,14 +1021,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p128-shdlt-architecture/report.json
-  - id: E0-h1-unique-private-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-unique-shared-p64-shdlt-architecture/report.json
+  - id: E0-h1-unique-private-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 1
       backend: wp-dirty
       warmup: 1
@@ -586,14 +1036,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p128-wp-dirty-architecture/report.json
-  - id: E0-h1-unique-private-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p64-wp-dirty-architecture/report.json
+  - id: E0-h1-unique-private-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 1
       backend: shdlt
       warmup: 1
@@ -601,7 +1051,7 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p128-shdlt-architecture/report.json
+    output: ${runs}/mc-access-architecture/runs/E0-h1-unique-private-p64-shdlt-architecture/report.json
   - id: E0-h4-repeat-private-r1-wp-dirty-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r1-wp-dirty-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r1-wp-dirty-architecture/console.log
@@ -752,6 +1202,306 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r1-shdlt-architecture/report.json
+  - id: E0-h4-repeat-private-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r2-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-private-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r2-shdlt-architecture/report.json
+  - id: E0-h4-repeat-shared-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r2-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-shared-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r2-shdlt-architecture/report.json
+  - id: E0-h2-repeat-private-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r2-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-private-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r2-shdlt-architecture/report.json
+  - id: E0-h2-repeat-shared-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r2-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-shared-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r2-shdlt-architecture/report.json
+  - id: E0-h1-repeat-private-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r2-wp-dirty-architecture/report.json
+  - id: E0-h1-repeat-private-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r2-shdlt-architecture/report.json
+  - id: E0-h4-repeat-private-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-private-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4-shdlt-architecture/report.json
+  - id: E0-h4-repeat-shared-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-shared-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4-shdlt-architecture/report.json
+  - id: E0-h2-repeat-private-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-private-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4-shdlt-architecture/report.json
+  - id: E0-h2-repeat-shared-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-shared-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4-shdlt-architecture/report.json
+  - id: E0-h1-repeat-private-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4-wp-dirty-architecture/report.json
+  - id: E0-h1-repeat-private-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4-shdlt-architecture/report.json
   - id: E0-h4-repeat-private-r8-wp-dirty-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r8-wp-dirty-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r8-wp-dirty-architecture/console.log
@@ -902,13 +1652,13 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r8-shdlt-architecture/report.json
-  - id: E0-h4-repeat-private-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r128-wp-dirty-architecture/console.log
+  - id: E0-h4-repeat-private-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -916,14 +1666,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r128-wp-dirty-architecture/report.json
-  - id: E0-h4-repeat-private-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r16-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-private-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -931,14 +1681,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r128-shdlt-architecture/report.json
-  - id: E0-h4-repeat-shared-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r16-shdlt-architecture/report.json
+  - id: E0-h4-repeat-shared-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -946,14 +1696,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r128-wp-dirty-architecture/report.json
-  - id: E0-h4-repeat-shared-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r16-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-shared-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -961,14 +1711,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r128-shdlt-architecture/report.json
-  - id: E0-h2-repeat-private-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r16-shdlt-architecture/report.json
+  - id: E0-h2-repeat-private-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -976,14 +1726,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r128-wp-dirty-architecture/report.json
-  - id: E0-h2-repeat-private-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r16-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-private-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -991,14 +1741,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r128-shdlt-architecture/report.json
-  - id: E0-h2-repeat-shared-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r16-shdlt-architecture/report.json
+  - id: E0-h2-repeat-shared-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -1006,14 +1756,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r128-wp-dirty-architecture/report.json
-  - id: E0-h2-repeat-shared-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r16-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-shared-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -1021,14 +1771,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r128-shdlt-architecture/report.json
-  - id: E0-h1-repeat-private-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r16-shdlt-architecture/report.json
+  - id: E0-h1-repeat-private-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 1
       backend: wp-dirty
       warmup: 1
@@ -1036,14 +1786,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r128-wp-dirty-architecture/report.json
-  - id: E0-h1-repeat-private-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r16-wp-dirty-architecture/report.json
+  - id: E0-h1-repeat-private-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 1
       backend: shdlt
       warmup: 1
@@ -1051,14 +1801,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r128-shdlt-architecture/report.json
-  - id: E0-h4-repeat-private-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r16-shdlt-architecture/report.json
+  - id: E0-h4-repeat-private-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -1066,14 +1816,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4096-wp-dirty-architecture/report.json
-  - id: E0-h4-repeat-private-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r32-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-private-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -1081,14 +1831,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r4096-shdlt-architecture/report.json
-  - id: E0-h4-repeat-shared-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r32-shdlt-architecture/report.json
+  - id: E0-h4-repeat-shared-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -1096,14 +1846,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4096-wp-dirty-architecture/report.json
-  - id: E0-h4-repeat-shared-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r32-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-shared-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -1111,14 +1861,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r4096-shdlt-architecture/report.json
-  - id: E0-h2-repeat-private-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r32-shdlt-architecture/report.json
+  - id: E0-h2-repeat-private-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -1126,14 +1876,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4096-wp-dirty-architecture/report.json
-  - id: E0-h2-repeat-private-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r32-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-private-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -1141,14 +1891,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r4096-shdlt-architecture/report.json
-  - id: E0-h2-repeat-shared-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r32-shdlt-architecture/report.json
+  - id: E0-h2-repeat-shared-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -1156,14 +1906,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4096-wp-dirty-architecture/report.json
-  - id: E0-h2-repeat-shared-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r32-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-shared-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -1171,14 +1921,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r4096-shdlt-architecture/report.json
-  - id: E0-h1-repeat-private-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r32-shdlt-architecture/report.json
+  - id: E0-h1-repeat-private-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 1
       backend: wp-dirty
       warmup: 1
@@ -1186,14 +1936,14 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4096-wp-dirty-architecture/report.json
-  - id: E0-h1-repeat-private-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r32-wp-dirty-architecture/report.json
+  - id: E0-h1-repeat-private-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 1
       backend: shdlt
       warmup: 1
@@ -1201,7 +1951,157 @@ parsing:
       block: E0
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r4096-shdlt-architecture/report.json
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r32-shdlt-architecture/report.json
+  - id: E0-h4-repeat-private-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r64-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-private-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-private-r64-shdlt-architecture/report.json
+  - id: E0-h4-repeat-shared-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r64-wp-dirty-architecture/report.json
+  - id: E0-h4-repeat-shared-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h4-repeat-shared-r64-shdlt-architecture/report.json
+  - id: E0-h2-repeat-private-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r64-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-private-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-private-r64-shdlt-architecture/report.json
+  - id: E0-h2-repeat-shared-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r64-wp-dirty-architecture/report.json
+  - id: E0-h2-repeat-shared-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h2-repeat-shared-r64-shdlt-architecture/report.json
+  - id: E0-h1-repeat-private-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r64-wp-dirty-architecture/report.json
+  - id: E0-h1-repeat-private-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E0
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E0-h1-repeat-private-r64-shdlt-architecture/report.json
   - id: E1-h4-unique-private-p1-shdlt-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p1-shdlt-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p1-shdlt-architecture/console.log
@@ -1352,6 +2252,306 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p1-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-private-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p2-shdlt-architecture/report.json
+  - id: E1-h4-unique-private-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p2-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-shared-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p2-shdlt-architecture/report.json
+  - id: E1-h4-unique-shared-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p2-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-private-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p2-shdlt-architecture/report.json
+  - id: E1-h2-unique-private-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p2-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-shared-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p2-shdlt-architecture/report.json
+  - id: E1-h2-unique-shared-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p2-wp-dirty-architecture/report.json
+  - id: E1-h1-unique-private-p2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p2-shdlt-architecture/report.json
+  - id: E1-h1-unique-private-p2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 2
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p2-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-private-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p4-shdlt-architecture/report.json
+  - id: E1-h4-unique-private-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p4-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-shared-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p4-shdlt-architecture/report.json
+  - id: E1-h4-unique-shared-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p4-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-private-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p4-shdlt-architecture/report.json
+  - id: E1-h2-unique-private-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p4-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-shared-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p4-shdlt-architecture/report.json
+  - id: E1-h2-unique-shared-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p4-wp-dirty-architecture/report.json
+  - id: E1-h1-unique-private-p4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p4-shdlt-architecture/report.json
+  - id: E1-h1-unique-private-p4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 4
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p4-wp-dirty-architecture/report.json
   - id: E1-h4-unique-private-p8-shdlt-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p8-shdlt-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p8-shdlt-architecture/console.log
@@ -1502,6 +2702,156 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p8-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-private-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p16-shdlt-architecture/report.json
+  - id: E1-h4-unique-private-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p16-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-shared-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p16-shdlt-architecture/report.json
+  - id: E1-h4-unique-shared-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p16-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-private-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p16-shdlt-architecture/report.json
+  - id: E1-h2-unique-private-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p16-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-shared-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p16-shdlt-architecture/report.json
+  - id: E1-h2-unique-shared-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-shared
+      value: 16
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p16-wp-dirty-architecture/report.json
+  - id: E1-h1-unique-private-p16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p16-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p16-shdlt-architecture/report.json
+  - id: E1-h1-unique-private-p16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p16-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: unique-private
+      value: 16
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p16-wp-dirty-architecture/report.json
   - id: E1-h4-unique-private-p32-shdlt-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p32-shdlt-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p32-shdlt-architecture/console.log
@@ -1652,13 +3002,13 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p32-wp-dirty-architecture/report.json
-  - id: E1-h4-unique-private-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p128-shdlt-architecture/console.log
+  - id: E1-h4-unique-private-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -1666,14 +3016,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p128-shdlt-architecture/report.json
-  - id: E1-h4-unique-private-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p64-shdlt-architecture/report.json
+  - id: E1-h4-unique-private-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -1681,14 +3031,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p128-wp-dirty-architecture/report.json
-  - id: E1-h4-unique-shared-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-private-p64-wp-dirty-architecture/report.json
+  - id: E1-h4-unique-shared-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -1696,14 +3046,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p128-shdlt-architecture/report.json
-  - id: E1-h4-unique-shared-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p64-shdlt-architecture/report.json
+  - id: E1-h4-unique-shared-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -1711,14 +3061,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p128-wp-dirty-architecture/report.json
-  - id: E1-h2-unique-private-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-unique-shared-p64-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-private-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -1726,14 +3076,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p128-shdlt-architecture/report.json
-  - id: E1-h2-unique-private-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p64-shdlt-architecture/report.json
+  - id: E1-h2-unique-private-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -1741,14 +3091,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p128-wp-dirty-architecture/report.json
-  - id: E1-h2-unique-shared-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-private-p64-wp-dirty-architecture/report.json
+  - id: E1-h2-unique-shared-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -1756,14 +3106,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p128-shdlt-architecture/report.json
-  - id: E1-h2-unique-shared-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p64-shdlt-architecture/report.json
+  - id: E1-h2-unique-shared-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-shared
-      value: 128
+      value: 64
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -1771,14 +3121,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p128-wp-dirty-architecture/report.json
-  - id: E1-h1-unique-private-p128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-unique-shared-p64-wp-dirty-architecture/report.json
+  - id: E1-h1-unique-private-p64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p64-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 1
       backend: shdlt
       warmup: 1
@@ -1786,14 +3136,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p128-shdlt-architecture/report.json
-  - id: E1-h1-unique-private-p128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p64-shdlt-architecture/report.json
+  - id: E1-h1-unique-private-p64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p64-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: unique-private
-      value: 128
+      value: 64
       hart_count: 1
       backend: wp-dirty
       warmup: 1
@@ -1801,7 +3151,7 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p128-wp-dirty-architecture/report.json
+    output: ${runs}/mc-access-architecture/runs/E1-h1-unique-private-p64-wp-dirty-architecture/report.json
   - id: E1-h4-repeat-private-r1-shdlt-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r1-shdlt-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r1-shdlt-architecture/console.log
@@ -1952,6 +3302,306 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r1-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-private-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r2-shdlt-architecture/report.json
+  - id: E1-h4-repeat-private-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r2-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-shared-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r2-shdlt-architecture/report.json
+  - id: E1-h4-repeat-shared-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r2-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-private-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r2-shdlt-architecture/report.json
+  - id: E1-h2-repeat-private-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r2-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-shared-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r2-shdlt-architecture/report.json
+  - id: E1-h2-repeat-shared-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 2
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r2-wp-dirty-architecture/report.json
+  - id: E1-h1-repeat-private-r2-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r2-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r2-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r2-shdlt-architecture/report.json
+  - id: E1-h1-repeat-private-r2-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r2-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r2-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 2
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r2-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-private-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4-shdlt-architecture/report.json
+  - id: E1-h4-repeat-private-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-shared-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4-shdlt-architecture/report.json
+  - id: E1-h4-repeat-shared-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-private-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4-shdlt-architecture/report.json
+  - id: E1-h2-repeat-private-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-shared-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4-shdlt-architecture/report.json
+  - id: E1-h2-repeat-shared-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 4
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4-wp-dirty-architecture/report.json
+  - id: E1-h1-repeat-private-r4-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4-shdlt-architecture/report.json
+  - id: E1-h1-repeat-private-r4-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 4
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4-wp-dirty-architecture/report.json
   - id: E1-h4-repeat-private-r8-shdlt-architecture
     execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r8-shdlt-architecture/execution.json
     console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r8-shdlt-architecture/console.log
@@ -2102,13 +3752,13 @@ parsing:
       mode: architecture
       simulation_seed: 2
     output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r8-wp-dirty-architecture/report.json
-  - id: E1-h4-repeat-private-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r128-shdlt-architecture/console.log
+  - id: E1-h4-repeat-private-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -2116,14 +3766,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r128-shdlt-architecture/report.json
-  - id: E1-h4-repeat-private-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r16-shdlt-architecture/report.json
+  - id: E1-h4-repeat-private-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -2131,14 +3781,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r128-wp-dirty-architecture/report.json
-  - id: E1-h4-repeat-shared-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r16-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-shared-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -2146,14 +3796,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r128-shdlt-architecture/report.json
-  - id: E1-h4-repeat-shared-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r16-shdlt-architecture/report.json
+  - id: E1-h4-repeat-shared-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -2161,14 +3811,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r128-wp-dirty-architecture/report.json
-  - id: E1-h2-repeat-private-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r16-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-private-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -2176,14 +3826,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r128-shdlt-architecture/report.json
-  - id: E1-h2-repeat-private-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r16-shdlt-architecture/report.json
+  - id: E1-h2-repeat-private-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -2191,14 +3841,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r128-wp-dirty-architecture/report.json
-  - id: E1-h2-repeat-shared-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r16-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-shared-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -2206,14 +3856,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r128-shdlt-architecture/report.json
-  - id: E1-h2-repeat-shared-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r16-shdlt-architecture/report.json
+  - id: E1-h2-repeat-shared-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 128
+      value: 16
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -2221,14 +3871,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r128-wp-dirty-architecture/report.json
-  - id: E1-h1-repeat-private-r128-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r128-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r128-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r16-wp-dirty-architecture/report.json
+  - id: E1-h1-repeat-private-r16-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r16-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r16-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 1
       backend: shdlt
       warmup: 1
@@ -2236,14 +3886,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r128-shdlt-architecture/report.json
-  - id: E1-h1-repeat-private-r128-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r128-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r128-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r16-shdlt-architecture/report.json
+  - id: E1-h1-repeat-private-r16-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r16-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r16-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 128
+      value: 16
       hart_count: 1
       backend: wp-dirty
       warmup: 1
@@ -2251,14 +3901,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r128-wp-dirty-architecture/report.json
-  - id: E1-h4-repeat-private-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r16-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-private-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -2266,14 +3916,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4096-shdlt-architecture/report.json
-  - id: E1-h4-repeat-private-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r32-shdlt-architecture/report.json
+  - id: E1-h4-repeat-private-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -2281,14 +3931,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r4096-wp-dirty-architecture/report.json
-  - id: E1-h4-repeat-shared-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r32-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-shared-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 4
       backend: shdlt
       warmup: 1
@@ -2296,14 +3946,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4096-shdlt-architecture/report.json
-  - id: E1-h4-repeat-shared-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r32-shdlt-architecture/report.json
+  - id: E1-h4-repeat-shared-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 4
       backend: wp-dirty
       warmup: 1
@@ -2311,14 +3961,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r4096-wp-dirty-architecture/report.json
-  - id: E1-h2-repeat-private-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r32-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-private-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -2326,14 +3976,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4096-shdlt-architecture/report.json
-  - id: E1-h2-repeat-private-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r32-shdlt-architecture/report.json
+  - id: E1-h2-repeat-private-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -2341,14 +3991,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r4096-wp-dirty-architecture/report.json
-  - id: E1-h2-repeat-shared-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r32-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-shared-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 2
       backend: shdlt
       warmup: 1
@@ -2356,14 +4006,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4096-shdlt-architecture/report.json
-  - id: E1-h2-repeat-shared-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r32-shdlt-architecture/report.json
+  - id: E1-h2-repeat-shared-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-shared
-      value: 4096
+      value: 32
       hart_count: 2
       backend: wp-dirty
       warmup: 1
@@ -2371,14 +4021,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r4096-wp-dirty-architecture/report.json
-  - id: E1-h1-repeat-private-r4096-shdlt-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4096-shdlt-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4096-shdlt-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r32-wp-dirty-architecture/report.json
+  - id: E1-h1-repeat-private-r32-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r32-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r32-shdlt-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 1
       backend: shdlt
       warmup: 1
@@ -2386,14 +4036,14 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4096-shdlt-architecture/report.json
-  - id: E1-h1-repeat-private-r4096-wp-dirty-architecture
-    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4096-wp-dirty-architecture/execution.json
-    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4096-wp-dirty-architecture/console.log
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r32-shdlt-architecture/report.json
+  - id: E1-h1-repeat-private-r32-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r32-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r32-wp-dirty-architecture/console.log
     protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
     expected:
       workload: repeat-private
-      value: 4096
+      value: 32
       hart_count: 1
       backend: wp-dirty
       warmup: 1
@@ -2401,4 +4051,154 @@ parsing:
       block: E1
       mode: architecture
       simulation_seed: 2
-    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r4096-wp-dirty-architecture/report.json
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r32-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-private-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r64-shdlt-architecture/report.json
+  - id: E1-h4-repeat-private-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-private-r64-wp-dirty-architecture/report.json
+  - id: E1-h4-repeat-shared-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 4
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r64-shdlt-architecture/report.json
+  - id: E1-h4-repeat-shared-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 4
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h4-repeat-shared-r64-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-private-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r64-shdlt-architecture/report.json
+  - id: E1-h2-repeat-private-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-private-r64-wp-dirty-architecture/report.json
+  - id: E1-h2-repeat-shared-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 2
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r64-shdlt-architecture/report.json
+  - id: E1-h2-repeat-shared-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-shared
+      value: 64
+      hart_count: 2
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h2-repeat-shared-r64-wp-dirty-architecture/report.json
+  - id: E1-h1-repeat-private-r64-shdlt-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r64-shdlt-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r64-shdlt-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 1
+      backend: shdlt
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r64-shdlt-architecture/report.json
+  - id: E1-h1-repeat-private-r64-wp-dirty-architecture
+    execution_record: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r64-wp-dirty-architecture/execution.json
+    console: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r64-wp-dirty-architecture/console.log
+    protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
+    expected:
+      workload: repeat-private
+      value: 64
+      hart_count: 1
+      backend: wp-dirty
+      warmup: 1
+      measured: 5
+      block: E1
+      mode: architecture
+      simulation_seed: 2
+    output: ${runs}/mc-access-architecture/runs/E1-h1-repeat-private-r64-wp-dirty-architecture/report.json

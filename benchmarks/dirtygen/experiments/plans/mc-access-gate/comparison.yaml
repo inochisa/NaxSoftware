@@ -2,8 +2,8 @@
 paths_file: ../paths.yaml
 protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
 sources:
-- id: G-h4-unique-private-p128-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-wp-dirty-architecture/report.json
+- id: G-h4-unique-private-p64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/report.json
   samples_path:
   - samples
   repetitions:
@@ -13,222 +13,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h4-unique-private-p128-wp-dirty-architecture
+    source_id: G-h4-unique-private-p64-wp-dirty-architecture
     block: G
     mode: architecture
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 512
-    workload: UNIQUE_PRIVATE
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-unique-private-p128-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-private-p128-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 512
-    workload: UNIQUE_PRIVATE
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h4-unique-private-p128-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-private-p128-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 512
-    workload: UNIQUE_PRIVATE
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-unique-private-p128-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-private-p128-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 512
-    workload: UNIQUE_PRIVATE
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h4-unique-shared-p128-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-shared-p128-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 128
-    workload: UNIQUE_SHARED
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-unique-shared-p128-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-shared-p128-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 128
-    workload: UNIQUE_SHARED
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h4-unique-shared-p128-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-shared-p128-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 128
-    workload: UNIQUE_SHARED
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-unique-shared-p128-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-unique-shared-p128-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 128
-    workload: UNIQUE_SHARED
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h2-unique-private-p128-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-unique-private-p128-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: UNIQUE
-    layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
     distinct_dirty_pages: 256
     workload: UNIQUE_PRIVATE
-    hart_count: 2
+    hart_count: 4
     harvest_backend: WP_DIRTY
-- id: G-h2-unique-private-p128-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-shdlt-architecture/report.json
+- id: G-h4-unique-private-p64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-architecture/report.json
   samples_path:
   - samples
   repetitions:
@@ -238,22 +38,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-private-p128-shdlt-architecture
+    source_id: G-h4-unique-private-p64-shdlt-architecture
     block: G
     mode: architecture
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
     distinct_dirty_pages: 256
     workload: UNIQUE_PRIVATE
-    hart_count: 2
+    hart_count: 4
     harvest_backend: SHDLT
-- id: G-h2-unique-private-p128-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-wp-dirty-rvls/report.json
+- id: G-h4-unique-private-p64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-rvls/report.json
   samples_path:
   - samples
   repetitions:
@@ -263,22 +63,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-private-p128-wp-dirty-rvls
+    source_id: G-h4-unique-private-p64-wp-dirty-rvls
     block: G
     mode: rvls
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
     distinct_dirty_pages: 256
     workload: UNIQUE_PRIVATE
-    hart_count: 2
+    hart_count: 4
     harvest_backend: WP_DIRTY
-- id: G-h2-unique-private-p128-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-shdlt-rvls/report.json
+- id: G-h4-unique-private-p64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-rvls/report.json
   samples_path:
   - samples
   repetitions:
@@ -288,22 +88,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-private-p128-shdlt-rvls
+    source_id: G-h4-unique-private-p64-shdlt-rvls
     block: G
     mode: rvls
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
     distinct_dirty_pages: 256
     workload: UNIQUE_PRIVATE
-    hart_count: 2
+    hart_count: 4
     harvest_backend: SHDLT
-- id: G-h2-unique-shared-p128-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-wp-dirty-architecture/report.json
+- id: G-h4-unique-shared-p64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-architecture/report.json
   samples_path:
   - samples
   repetitions:
@@ -313,22 +113,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-shared-p128-wp-dirty-architecture
+    source_id: G-h4-unique-shared-p64-wp-dirty-architecture
     block: G
     mode: architecture
     simulation_seed: 2
     pattern: UNIQUE
     layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_SHARED
-    hart_count: 2
+    hart_count: 4
     harvest_backend: WP_DIRTY
-- id: G-h2-unique-shared-p128-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-shdlt-architecture/report.json
+- id: G-h4-unique-shared-p64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-architecture/report.json
   samples_path:
   - samples
   repetitions:
@@ -338,22 +138,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-shared-p128-shdlt-architecture
+    source_id: G-h4-unique-shared-p64-shdlt-architecture
     block: G
     mode: architecture
     simulation_seed: 2
     pattern: UNIQUE
     layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_SHARED
-    hart_count: 2
+    hart_count: 4
     harvest_backend: SHDLT
-- id: G-h2-unique-shared-p128-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-wp-dirty-rvls/report.json
+- id: G-h4-unique-shared-p64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-rvls/report.json
   samples_path:
   - samples
   repetitions:
@@ -363,22 +163,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-shared-p128-wp-dirty-rvls
+    source_id: G-h4-unique-shared-p64-wp-dirty-rvls
     block: G
     mode: rvls
     simulation_seed: 2
     pattern: UNIQUE
     layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_SHARED
-    hart_count: 2
+    hart_count: 4
     harvest_backend: WP_DIRTY
-- id: G-h2-unique-shared-p128-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-shdlt-rvls/report.json
+- id: G-h4-unique-shared-p64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-rvls/report.json
   samples_path:
   - samples
   repetitions:
@@ -388,22 +188,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h2-unique-shared-p128-shdlt-rvls
+    source_id: G-h4-unique-shared-p64-shdlt-rvls
     block: G
     mode: rvls
     simulation_seed: 2
     pattern: UNIQUE
     layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_SHARED
-    hart_count: 2
+    hart_count: 4
     harvest_backend: SHDLT
-- id: G-h1-unique-private-p128-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-wp-dirty-architecture/report.json
+- id: G-h2-unique-private-p64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-architecture/report.json
   samples_path:
   - samples
   repetitions:
@@ -413,22 +213,222 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h1-unique-private-p128-wp-dirty-architecture
+    source_id: G-h2-unique-private-p64-wp-dirty-architecture
     block: G
     mode: architecture
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 128
     tracked_pages: 512
     distinct_dirty_pages: 128
+    workload: UNIQUE_PRIVATE
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-unique-private-p64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-private-p64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: PRIVATE
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 128
+    workload: UNIQUE_PRIVATE
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h2-unique-private-p64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-private-p64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: PRIVATE
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 128
+    workload: UNIQUE_PRIVATE
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-unique-private-p64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-private-p64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: PRIVATE
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 128
+    workload: UNIQUE_PRIVATE
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h2-unique-shared-p64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-shared-p64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: SHARED
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+    workload: UNIQUE_SHARED
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-unique-shared-p64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-shared-p64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: SHARED
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+    workload: UNIQUE_SHARED
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h2-unique-shared-p64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-shared-p64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: SHARED
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+    workload: UNIQUE_SHARED
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-unique-shared-p64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-unique-shared-p64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: SHARED
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+    workload: UNIQUE_SHARED
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h1-unique-private-p64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h1-unique-private-p64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: UNIQUE
+    layout: PRIVATE
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 64
     workload: UNIQUE_PRIVATE
     hart_count: 1
     harvest_backend: WP_DIRTY
-- id: G-h1-unique-private-p128-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-shdlt-architecture/report.json
+- id: G-h1-unique-private-p64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-architecture/report.json
   samples_path:
   - samples
   repetitions:
@@ -438,22 +438,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h1-unique-private-p128-shdlt-architecture
+    source_id: G-h1-unique-private-p64-shdlt-architecture
     block: G
     mode: architecture
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 64
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_PRIVATE
     hart_count: 1
     harvest_backend: SHDLT
-- id: G-h1-unique-private-p128-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-wp-dirty-rvls/report.json
+- id: G-h1-unique-private-p64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-rvls/report.json
   samples_path:
   - samples
   repetitions:
@@ -463,22 +463,22 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h1-unique-private-p128-wp-dirty-rvls
+    source_id: G-h1-unique-private-p64-wp-dirty-rvls
     block: G
     mode: rvls
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 64
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_PRIVATE
     hart_count: 1
     harvest_backend: WP_DIRTY
-- id: G-h1-unique-private-p128-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-shdlt-rvls/report.json
+- id: G-h1-unique-private-p64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-rvls/report.json
   samples_path:
   - samples
   repetitions:
@@ -488,17 +488,17 @@ sources:
   - 3
   - 4
   expected:
-    source_id: G-h1-unique-private-p128-shdlt-rvls
+    source_id: G-h1-unique-private-p64-shdlt-rvls
     block: G
     mode: rvls
     simulation_seed: 2
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 64
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
     workload: UNIQUE_PRIVATE
     hart_count: 1
     harvest_backend: SHDLT
@@ -1002,6 +1002,506 @@ sources:
     workload: UNIQUE_PRIVATE
     hart_count: 1
     harvest_backend: SHDLT
+- id: G-h4-repeat-private-r64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-private-r64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 4
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    harvest_backend: WP_DIRTY
+- id: G-h4-repeat-private-r64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-private-r64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 4
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    harvest_backend: SHDLT
+- id: G-h4-repeat-private-r64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-private-r64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 4
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    harvest_backend: WP_DIRTY
+- id: G-h4-repeat-private-r64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-private-r64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 4
+    workload: REPEAT_PRIVATE
+    hart_count: 4
+    harvest_backend: SHDLT
+- id: G-h4-repeat-shared-r64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-shared-r64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 4
+    harvest_backend: WP_DIRTY
+- id: G-h4-repeat-shared-r64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-shared-r64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 4
+    harvest_backend: SHDLT
+- id: G-h4-repeat-shared-r64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-shared-r64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 4
+    harvest_backend: WP_DIRTY
+- id: G-h4-repeat-shared-r64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h4-repeat-shared-r64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 4
+    harvest_backend: SHDLT
+- id: G-h2-repeat-private-r64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-private-r64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 2
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-repeat-private-r64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-private-r64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 2
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h2-repeat-private-r64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-private-r64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 2
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-repeat-private-r64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-private-r64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 2
+    workload: REPEAT_PRIVATE
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h2-repeat-shared-r64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-shared-r64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-repeat-shared-r64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-shared-r64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h2-repeat-shared-r64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-shared-r64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 2
+    harvest_backend: WP_DIRTY
+- id: G-h2-repeat-shared-r64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h2-repeat-shared-r64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_SHARED
+    hart_count: 2
+    harvest_backend: SHDLT
+- id: G-h1-repeat-private-r64-wp-dirty-architecture
+  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h1-repeat-private-r64-wp-dirty-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    harvest_backend: WP_DIRTY
+- id: G-h1-repeat-private-r64-shdlt-architecture
+  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-architecture/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h1-repeat-private-r64-shdlt-architecture
+    block: G
+    mode: architecture
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    harvest_backend: SHDLT
+- id: G-h1-repeat-private-r64-wp-dirty-rvls
+  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h1-repeat-private-r64-wp-dirty-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    harvest_backend: WP_DIRTY
+- id: G-h1-repeat-private-r64-shdlt-rvls
+  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-rvls/report.json
+  samples_path:
+  - samples
+  repetitions:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  expected:
+    source_id: G-h1-repeat-private-r64-shdlt-rvls
+    block: G
+    mode: rvls
+    simulation_seed: 2
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+    workload: REPEAT_PRIVATE
+    hart_count: 1
+    harvest_backend: SHDLT
 - id: G-h4-repeat-private-r1-wp-dirty-architecture
   report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r1-wp-dirty-architecture/report.json
   samples_path:
@@ -1502,528 +2002,28 @@ sources:
     workload: REPEAT_PRIVATE
     hart_count: 1
     harvest_backend: SHDLT
-- id: G-h4-repeat-private-r4096-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-private-r4096-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 4
-    workload: REPEAT_PRIVATE
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-repeat-private-r4096-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-private-r4096-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 4
-    workload: REPEAT_PRIVATE
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h4-repeat-private-r4096-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-private-r4096-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 4
-    workload: REPEAT_PRIVATE
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-repeat-private-r4096-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-private-r4096-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 4
-    workload: REPEAT_PRIVATE
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h4-repeat-shared-r4096-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-shared-r4096-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-repeat-shared-r4096-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-shared-r4096-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h4-repeat-shared-r4096-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-shared-r4096-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 4
-    harvest_backend: WP_DIRTY
-- id: G-h4-repeat-shared-r4096-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h4-repeat-shared-r4096-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 4
-    harvest_backend: SHDLT
-- id: G-h2-repeat-private-r4096-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-private-r4096-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 2
-    workload: REPEAT_PRIVATE
-    hart_count: 2
-    harvest_backend: WP_DIRTY
-- id: G-h2-repeat-private-r4096-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-private-r4096-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 2
-    workload: REPEAT_PRIVATE
-    hart_count: 2
-    harvest_backend: SHDLT
-- id: G-h2-repeat-private-r4096-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-private-r4096-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 2
-    workload: REPEAT_PRIVATE
-    hart_count: 2
-    harvest_backend: WP_DIRTY
-- id: G-h2-repeat-private-r4096-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-private-r4096-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 2
-    workload: REPEAT_PRIVATE
-    hart_count: 2
-    harvest_backend: SHDLT
-- id: G-h2-repeat-shared-r4096-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-shared-r4096-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 2
-    harvest_backend: WP_DIRTY
-- id: G-h2-repeat-shared-r4096-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-shared-r4096-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 2
-    harvest_backend: SHDLT
-- id: G-h2-repeat-shared-r4096-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-shared-r4096-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 2
-    harvest_backend: WP_DIRTY
-- id: G-h2-repeat-shared-r4096-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h2-repeat-shared-r4096-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_SHARED
-    hart_count: 2
-    harvest_backend: SHDLT
-- id: G-h1-repeat-private-r4096-wp-dirty-architecture
-  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-wp-dirty-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h1-repeat-private-r4096-wp-dirty-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 4096
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_PRIVATE
-    hart_count: 1
-    harvest_backend: WP_DIRTY
-- id: G-h1-repeat-private-r4096-shdlt-architecture
-  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-shdlt-architecture/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h1-repeat-private-r4096-shdlt-architecture
-    block: G
-    mode: architecture
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 4096
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_PRIVATE
-    hart_count: 1
-    harvest_backend: SHDLT
-- id: G-h1-repeat-private-r4096-wp-dirty-rvls
-  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-wp-dirty-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h1-repeat-private-r4096-wp-dirty-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 4096
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_PRIVATE
-    hart_count: 1
-    harvest_backend: WP_DIRTY
-- id: G-h1-repeat-private-r4096-shdlt-rvls
-  report: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-shdlt-rvls/report.json
-  samples_path:
-  - samples
-  repetitions:
-  - 0
-  - 1
-  - 2
-  - 3
-  - 4
-  expected:
-    source_id: G-h1-repeat-private-r4096-shdlt-rvls
-    block: G
-    mode: rvls
-    simulation_seed: 2
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 4096
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-    workload: REPEAT_PRIVATE
-    hart_count: 1
-    harvest_backend: SHDLT
 pairs:
-- id: G-h4-unique-private-p128-architecture
-  wp: G-h4-unique-private-p128-wp-dirty-architecture
-  shdlt: G-h4-unique-private-p128-shdlt-architecture
+- id: G-h4-unique-private-p64-architecture
+  wp: G-h4-unique-private-p64-wp-dirty-architecture
+  shdlt: G-h4-unique-private-p64-shdlt-architecture
   selection:
     profile: mc
     validation_profile: measurement
     rearm_impl: LEGACY_SHIFT_RESTART
     workload: unique-private
     hart_count: 4
-    value: 128
+    value: 64
     mode: architecture
     block: G
     seed: 2
     h1_shared_reference: false
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 256
     tracked_pages: 512
-    distinct_dirty_pages: 512
+    distinct_dirty_pages: 256
   equal_fields: &id001
   - sample
   - warmup
@@ -2071,203 +2071,203 @@ pairs:
   - block
   - mode
   - simulation_seed
-- id: G-h4-unique-private-p128-rvls
-  wp: G-h4-unique-private-p128-wp-dirty-rvls
-  shdlt: G-h4-unique-private-p128-shdlt-rvls
+- id: G-h4-unique-private-p64-rvls
+  wp: G-h4-unique-private-p64-wp-dirty-rvls
+  shdlt: G-h4-unique-private-p64-shdlt-rvls
   selection:
     profile: mc
     validation_profile: measurement
     rearm_impl: LEGACY_SHIFT_RESTART
     workload: unique-private
     hart_count: 4
-    value: 128
+    value: 64
     mode: rvls
     block: G
     seed: 2
     h1_shared_reference: false
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 512
-  equal_fields: *id001
-- id: G-h4-unique-shared-p128-architecture
-  wp: G-h4-unique-shared-p128-wp-dirty-architecture
-  shdlt: G-h4-unique-shared-p128-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: unique-shared
-    hart_count: 4
-    value: 128
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: UNIQUE
-    layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 128
-  equal_fields: *id001
-- id: G-h4-unique-shared-p128-rvls
-  wp: G-h4-unique-shared-p128-wp-dirty-rvls
-  shdlt: G-h4-unique-shared-p128-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: unique-shared
-    hart_count: 4
-    value: 128
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: UNIQUE
-    layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 512
-    tracked_pages: 512
-    distinct_dirty_pages: 128
-  equal_fields: *id001
-- id: G-h2-unique-private-p128-architecture
-  wp: G-h2-unique-private-p128-wp-dirty-architecture
-  shdlt: G-h2-unique-private-p128-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: unique-private
-    hart_count: 2
-    value: 128
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: UNIQUE
-    layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
     distinct_dirty_pages: 256
   equal_fields: *id001
-- id: G-h2-unique-private-p128-rvls
-  wp: G-h2-unique-private-p128-wp-dirty-rvls
-  shdlt: G-h2-unique-private-p128-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: unique-private
-    hart_count: 2
-    value: 128
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: UNIQUE
-    layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 256
-    tracked_pages: 512
-    distinct_dirty_pages: 256
-  equal_fields: *id001
-- id: G-h2-unique-shared-p128-architecture
-  wp: G-h2-unique-shared-p128-wp-dirty-architecture
-  shdlt: G-h2-unique-shared-p128-shdlt-architecture
+- id: G-h4-unique-shared-p64-architecture
+  wp: G-h4-unique-shared-p64-wp-dirty-architecture
+  shdlt: G-h4-unique-shared-p64-shdlt-architecture
   selection:
     profile: mc
     validation_profile: measurement
     rearm_impl: LEGACY_SHIFT_RESTART
     workload: unique-shared
-    hart_count: 2
-    value: 128
+    hart_count: 4
+    value: 64
     mode: architecture
     block: G
     seed: 2
     h1_shared_reference: false
     pattern: UNIQUE
     layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
   equal_fields: *id001
-- id: G-h2-unique-shared-p128-rvls
-  wp: G-h2-unique-shared-p128-wp-dirty-rvls
-  shdlt: G-h2-unique-shared-p128-shdlt-rvls
+- id: G-h4-unique-shared-p64-rvls
+  wp: G-h4-unique-shared-p64-wp-dirty-rvls
+  shdlt: G-h4-unique-shared-p64-shdlt-rvls
   selection:
     profile: mc
     validation_profile: measurement
     rearm_impl: LEGACY_SHIFT_RESTART
     workload: unique-shared
-    hart_count: 2
-    value: 128
+    hart_count: 4
+    value: 64
     mode: rvls
     block: G
     seed: 2
     h1_shared_reference: false
     pattern: UNIQUE
     layout: SHARED
-    pages_per_hart: 128
-    stores_per_hart: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
     total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+  equal_fields: *id001
+- id: G-h2-unique-private-p64-architecture
+  wp: G-h2-unique-private-p64-wp-dirty-architecture
+  shdlt: G-h2-unique-private-p64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: unique-private
+    hart_count: 2
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: UNIQUE
+    layout: PRIVATE
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
     tracked_pages: 512
     distinct_dirty_pages: 128
   equal_fields: *id001
-- id: G-h1-unique-private-p128-architecture
-  wp: G-h1-unique-private-p128-wp-dirty-architecture
-  shdlt: G-h1-unique-private-p128-shdlt-architecture
+- id: G-h2-unique-private-p64-rvls
+  wp: G-h2-unique-private-p64-wp-dirty-rvls
+  shdlt: G-h2-unique-private-p64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: unique-private
+    hart_count: 2
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: UNIQUE
+    layout: PRIVATE
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 128
+  equal_fields: *id001
+- id: G-h2-unique-shared-p64-architecture
+  wp: G-h2-unique-shared-p64-wp-dirty-architecture
+  shdlt: G-h2-unique-shared-p64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: unique-shared
+    hart_count: 2
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: UNIQUE
+    layout: SHARED
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+  equal_fields: *id001
+- id: G-h2-unique-shared-p64-rvls
+  wp: G-h2-unique-shared-p64-wp-dirty-rvls
+  shdlt: G-h2-unique-shared-p64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: unique-shared
+    hart_count: 2
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: UNIQUE
+    layout: SHARED
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 64
+  equal_fields: *id001
+- id: G-h1-unique-private-p64-architecture
+  wp: G-h1-unique-private-p64-wp-dirty-architecture
+  shdlt: G-h1-unique-private-p64-shdlt-architecture
   selection:
     profile: mc
     validation_profile: measurement
     rearm_impl: LEGACY_SHIFT_RESTART
     workload: unique-private
     hart_count: 1
-    value: 128
+    value: 64
     mode: architecture
     block: G
     seed: 2
     h1_shared_reference: true
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 64
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
   equal_fields: *id001
-- id: G-h1-unique-private-p128-rvls
-  wp: G-h1-unique-private-p128-wp-dirty-rvls
-  shdlt: G-h1-unique-private-p128-shdlt-rvls
+- id: G-h1-unique-private-p64-rvls
+  wp: G-h1-unique-private-p64-wp-dirty-rvls
+  shdlt: G-h1-unique-private-p64-shdlt-rvls
   selection:
     profile: mc
     validation_profile: measurement
     rearm_impl: LEGACY_SHIFT_RESTART
     workload: unique-private
     hart_count: 1
-    value: 128
+    value: 64
     mode: rvls
     block: G
     seed: 2
     h1_shared_reference: true
     pattern: UNIQUE
     layout: PRIVATE
-    pages_per_hart: 128
-    stores_per_hart: 128
-    total_operations: 128
+    pages_per_hart: 64
+    stores_per_hart: 64
+    total_operations: 64
     tracked_pages: 512
-    distinct_dirty_pages: 128
+    distinct_dirty_pages: 64
   equal_fields: *id001
 - id: G-h4-unique-private-p1-architecture
   wp: G-h4-unique-private-p1-wp-dirty-architecture
@@ -2489,6 +2489,226 @@ pairs:
     tracked_pages: 512
     distinct_dirty_pages: 1
   equal_fields: *id001
+- id: G-h4-repeat-private-r64-architecture
+  wp: G-h4-repeat-private-r64-wp-dirty-architecture
+  shdlt: G-h4-repeat-private-r64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-private
+    hart_count: 4
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 4
+  equal_fields: *id001
+- id: G-h4-repeat-private-r64-rvls
+  wp: G-h4-repeat-private-r64-wp-dirty-rvls
+  shdlt: G-h4-repeat-private-r64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-private
+    hart_count: 4
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 4
+  equal_fields: *id001
+- id: G-h4-repeat-shared-r64-architecture
+  wp: G-h4-repeat-shared-r64-wp-dirty-architecture
+  shdlt: G-h4-repeat-shared-r64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-shared
+    hart_count: 4
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+  equal_fields: *id001
+- id: G-h4-repeat-shared-r64-rvls
+  wp: G-h4-repeat-shared-r64-wp-dirty-rvls
+  shdlt: G-h4-repeat-shared-r64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-shared
+    hart_count: 4
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 256
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+  equal_fields: *id001
+- id: G-h2-repeat-private-r64-architecture
+  wp: G-h2-repeat-private-r64-wp-dirty-architecture
+  shdlt: G-h2-repeat-private-r64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-private
+    hart_count: 2
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 2
+  equal_fields: *id001
+- id: G-h2-repeat-private-r64-rvls
+  wp: G-h2-repeat-private-r64-wp-dirty-rvls
+  shdlt: G-h2-repeat-private-r64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-private
+    hart_count: 2
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 2
+  equal_fields: *id001
+- id: G-h2-repeat-shared-r64-architecture
+  wp: G-h2-repeat-shared-r64-wp-dirty-architecture
+  shdlt: G-h2-repeat-shared-r64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-shared
+    hart_count: 2
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+  equal_fields: *id001
+- id: G-h2-repeat-shared-r64-rvls
+  wp: G-h2-repeat-shared-r64-wp-dirty-rvls
+  shdlt: G-h2-repeat-shared-r64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-shared
+    hart_count: 2
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: false
+    pattern: REPEAT
+    layout: SHARED
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 128
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+  equal_fields: *id001
+- id: G-h1-repeat-private-r64-architecture
+  wp: G-h1-repeat-private-r64-wp-dirty-architecture
+  shdlt: G-h1-repeat-private-r64-shdlt-architecture
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-private
+    hart_count: 1
+    value: 64
+    mode: architecture
+    block: G
+    seed: 2
+    h1_shared_reference: true
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+  equal_fields: *id001
+- id: G-h1-repeat-private-r64-rvls
+  wp: G-h1-repeat-private-r64-wp-dirty-rvls
+  shdlt: G-h1-repeat-private-r64-shdlt-rvls
+  selection:
+    profile: mc
+    validation_profile: measurement
+    rearm_impl: LEGACY_SHIFT_RESTART
+    workload: repeat-private
+    hart_count: 1
+    value: 64
+    mode: rvls
+    block: G
+    seed: 2
+    h1_shared_reference: true
+    pattern: REPEAT
+    layout: PRIVATE
+    pages_per_hart: 1
+    stores_per_hart: 64
+    total_operations: 64
+    tracked_pages: 512
+    distinct_dirty_pages: 1
+  equal_fields: *id001
 - id: G-h4-repeat-private-r1-architecture
   wp: G-h4-repeat-private-r1-wp-dirty-architecture
   shdlt: G-h4-repeat-private-r1-shdlt-architecture
@@ -2706,226 +2926,6 @@ pairs:
     pages_per_hart: 1
     stores_per_hart: 1
     total_operations: 1
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-  equal_fields: *id001
-- id: G-h4-repeat-private-r4096-architecture
-  wp: G-h4-repeat-private-r4096-wp-dirty-architecture
-  shdlt: G-h4-repeat-private-r4096-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-private
-    hart_count: 4
-    value: 4096
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 4
-  equal_fields: *id001
-- id: G-h4-repeat-private-r4096-rvls
-  wp: G-h4-repeat-private-r4096-wp-dirty-rvls
-  shdlt: G-h4-repeat-private-r4096-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-private
-    hart_count: 4
-    value: 4096
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 4
-  equal_fields: *id001
-- id: G-h4-repeat-shared-r4096-architecture
-  wp: G-h4-repeat-shared-r4096-wp-dirty-architecture
-  shdlt: G-h4-repeat-shared-r4096-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-shared
-    hart_count: 4
-    value: 4096
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-  equal_fields: *id001
-- id: G-h4-repeat-shared-r4096-rvls
-  wp: G-h4-repeat-shared-r4096-wp-dirty-rvls
-  shdlt: G-h4-repeat-shared-r4096-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-shared
-    hart_count: 4
-    value: 4096
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 16384
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-  equal_fields: *id001
-- id: G-h2-repeat-private-r4096-architecture
-  wp: G-h2-repeat-private-r4096-wp-dirty-architecture
-  shdlt: G-h2-repeat-private-r4096-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-private
-    hart_count: 2
-    value: 4096
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 2
-  equal_fields: *id001
-- id: G-h2-repeat-private-r4096-rvls
-  wp: G-h2-repeat-private-r4096-wp-dirty-rvls
-  shdlt: G-h2-repeat-private-r4096-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-private
-    hart_count: 2
-    value: 4096
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 2
-  equal_fields: *id001
-- id: G-h2-repeat-shared-r4096-architecture
-  wp: G-h2-repeat-shared-r4096-wp-dirty-architecture
-  shdlt: G-h2-repeat-shared-r4096-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-shared
-    hart_count: 2
-    value: 4096
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-  equal_fields: *id001
-- id: G-h2-repeat-shared-r4096-rvls
-  wp: G-h2-repeat-shared-r4096-wp-dirty-rvls
-  shdlt: G-h2-repeat-shared-r4096-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-shared
-    hart_count: 2
-    value: 4096
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: false
-    pattern: REPEAT
-    layout: SHARED
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 8192
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-  equal_fields: *id001
-- id: G-h1-repeat-private-r4096-architecture
-  wp: G-h1-repeat-private-r4096-wp-dirty-architecture
-  shdlt: G-h1-repeat-private-r4096-shdlt-architecture
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-private
-    hart_count: 1
-    value: 4096
-    mode: architecture
-    block: G
-    seed: 2
-    h1_shared_reference: true
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 4096
-    tracked_pages: 512
-    distinct_dirty_pages: 1
-  equal_fields: *id001
-- id: G-h1-repeat-private-r4096-rvls
-  wp: G-h1-repeat-private-r4096-wp-dirty-rvls
-  shdlt: G-h1-repeat-private-r4096-shdlt-rvls
-  selection:
-    profile: mc
-    validation_profile: measurement
-    rearm_impl: LEGACY_SHIFT_RESTART
-    workload: repeat-private
-    hart_count: 1
-    value: 4096
-    mode: rvls
-    block: G
-    seed: 2
-    h1_shared_reference: true
-    pattern: REPEAT
-    layout: PRIVATE
-    pages_per_hart: 1
-    stores_per_hart: 4096
-    total_operations: 4096
     tracked_pages: 512
     distinct_dirty_pages: 1
   equal_fields: *id001

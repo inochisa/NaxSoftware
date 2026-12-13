@@ -11,7 +11,7 @@ execution:
   - ${runs}/mc-access-gate/audit.json
   - ${runs}/mc-access-gate/result-files.json
   tasks:
-  - id: G-h4-unique-private-p128-wp-dirty-architecture
+  - id: G-h4-unique-private-p64-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -25,10 +25,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -46,14 +46,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-private-p128-wp-dirty-architecture
+    - manual-mc-access-gate-G-h4-unique-private-p64-wp-dirty-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-wp-dirty-architecture
-  - id: G-h4-unique-private-p128-shdlt-architecture
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture
+  - id: G-h4-unique-private-p64-shdlt-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -67,10 +67,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -88,14 +88,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-private-p128-shdlt-architecture
+    - manual-mc-access-gate-G-h4-unique-private-p64-shdlt-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-shdlt-architecture
-  - id: G-h4-unique-private-p128-wp-dirty-rvls
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-architecture
+  - id: G-h4-unique-private-p64-wp-dirty-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -109,10 +109,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -130,13 +130,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-private-p128-wp-dirty-rvls
+    - manual-mc-access-gate-G-h4-unique-private-p64-wp-dirty-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-wp-dirty-rvls
-  - id: G-h4-unique-private-p128-shdlt-rvls
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-rvls
+  - id: G-h4-unique-private-p64-shdlt-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -150,10 +150,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -171,13 +171,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-private-p128-shdlt-rvls
+    - manual-mc-access-gate-G-h4-unique-private-p64-shdlt-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p128-shdlt-rvls
-  - id: G-h4-unique-shared-p128-wp-dirty-architecture
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-shdlt-rvls
+  - id: G-h4-unique-shared-p64-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -191,10 +191,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -212,14 +212,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-shared-p128-wp-dirty-architecture
+    - manual-mc-access-gate-G-h4-unique-shared-p64-wp-dirty-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-wp-dirty-architecture
-  - id: G-h4-unique-shared-p128-shdlt-architecture
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-architecture
+  - id: G-h4-unique-shared-p64-shdlt-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -233,10 +233,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -254,14 +254,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-shared-p128-shdlt-architecture
+    - manual-mc-access-gate-G-h4-unique-shared-p64-shdlt-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-shdlt-architecture
-  - id: G-h4-unique-shared-p128-wp-dirty-rvls
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-architecture
+  - id: G-h4-unique-shared-p64-wp-dirty-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -275,10 +275,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -296,13 +296,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-shared-p128-wp-dirty-rvls
+    - manual-mc-access-gate-G-h4-unique-shared-p64-wp-dirty-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-wp-dirty-rvls
-  - id: G-h4-unique-shared-p128-shdlt-rvls
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-wp-dirty-rvls
+  - id: G-h4-unique-shared-p64-shdlt-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -316,10 +316,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -337,13 +337,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h4-unique-shared-p128-shdlt-rvls
+    - manual-mc-access-gate-G-h4-unique-shared-p64-shdlt-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p128-shdlt-rvls
-  - id: G-h2-unique-private-p128-wp-dirty-architecture
+    output: ${runs}/mc-access-gate/runs/G-h4-unique-shared-p64-shdlt-rvls
+  - id: G-h2-unique-private-p64-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -357,10 +357,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -378,14 +378,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-private-p128-wp-dirty-architecture
+    - manual-mc-access-gate-G-h2-unique-private-p64-wp-dirty-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-wp-dirty-architecture
-  - id: G-h2-unique-private-p128-shdlt-architecture
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-architecture
+  - id: G-h2-unique-private-p64-shdlt-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -399,10 +399,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -420,14 +420,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-private-p128-shdlt-architecture
+    - manual-mc-access-gate-G-h2-unique-private-p64-shdlt-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-shdlt-architecture
-  - id: G-h2-unique-private-p128-wp-dirty-rvls
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-architecture
+  - id: G-h2-unique-private-p64-wp-dirty-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -441,10 +441,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -462,13 +462,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-private-p128-wp-dirty-rvls
+    - manual-mc-access-gate-G-h2-unique-private-p64-wp-dirty-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-wp-dirty-rvls
-  - id: G-h2-unique-private-p128-shdlt-rvls
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-wp-dirty-rvls
+  - id: G-h2-unique-private-p64-shdlt-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -482,10 +482,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -503,13 +503,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-private-p128-shdlt-rvls
+    - manual-mc-access-gate-G-h2-unique-private-p64-shdlt-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p128-shdlt-rvls
-  - id: G-h2-unique-shared-p128-wp-dirty-architecture
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-private-p64-shdlt-rvls
+  - id: G-h2-unique-shared-p64-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -523,10 +523,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -544,56 +544,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-shared-p128-wp-dirty-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-wp-dirty-architecture
-  - id: G-h2-unique-shared-p128-shdlt-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-shdlt-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-unique-shared-p128-shdlt-architecture
+    - manual-mc-access-gate-G-h2-unique-shared-p64-wp-dirty-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-shdlt-architecture
-  - id: G-h2-unique-shared-p128-wp-dirty-rvls
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-architecture
+  - id: G-h2-unique-shared-p64-shdlt-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -607,10 +565,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -628,13 +586,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-shared-p128-wp-dirty-rvls
+    - manual-mc-access-gate-G-h2-unique-shared-p64-shdlt-architecture
     - --no-stdin
     - --with-rvls-log
+    - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-wp-dirty-rvls
-  - id: G-h2-unique-shared-p128-shdlt-rvls
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-architecture
+  - id: G-h2-unique-shared-p64-wp-dirty-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -648,10 +607,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -669,13 +628,54 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h2-unique-shared-p128-shdlt-rvls
+    - manual-mc-access-gate-G-h2-unique-shared-p64-wp-dirty-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p128-shdlt-rvls
-  - id: G-h1-unique-private-p128-wp-dirty-architecture
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-wp-dirty-rvls
+  - id: G-h2-unique-shared-p64-shdlt-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-unique-shared-p64-shdlt-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-unique-shared-p64-shdlt-rvls
+  - id: G-h1-unique-private-p64-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -689,10 +689,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-wp-dirty-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -710,14 +710,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h1-unique-private-p128-wp-dirty-architecture
+    - manual-mc-access-gate-G-h1-unique-private-p64-wp-dirty-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-wp-dirty-architecture
-  - id: G-h1-unique-private-p128-shdlt-architecture
+    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-architecture
+  - id: G-h1-unique-private-p64-shdlt-architecture
     cwd: ${benchmark}
     argv:
     - python3
@@ -731,10 +731,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-shdlt-architecture/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-architecture/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -752,14 +752,14 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h1-unique-private-p128-shdlt-architecture
+    - manual-mc-access-gate-G-h1-unique-private-p64-shdlt-architecture
     - --no-stdin
     - --with-rvls-log
     - --no-rvls-check
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-shdlt-architecture
-  - id: G-h1-unique-private-p128-wp-dirty-rvls
+    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-architecture
+  - id: G-h1-unique-private-p64-wp-dirty-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -773,10 +773,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-wp-dirty-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -794,13 +794,13 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h1-unique-private-p128-wp-dirty-rvls
+    - manual-mc-access-gate-G-h1-unique-private-p64-wp-dirty-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-wp-dirty-rvls
-  - id: G-h1-unique-private-p128-shdlt-rvls
+    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-wp-dirty-rvls
+  - id: G-h1-unique-private-p64-shdlt-rvls
     cwd: ${benchmark}
     argv:
     - python3
@@ -814,10 +814,10 @@ execution:
     - --timeout
     - none
     - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-shdlt-rvls/tracer.log
+    - ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-rvls/tracer.log
     - --
     - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
     - --pass-symbol
     - pass
     - --fail-symbol
@@ -835,12 +835,12 @@ execution:
     - --seed
     - '2'
     - --name
-    - manual-mc-access-gate-G-h1-unique-private-p128-shdlt-rvls
+    - manual-mc-access-gate-G-h1-unique-private-p64-shdlt-rvls
     - --no-stdin
     - --with-rvls-log
     env: {}
     timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p128-shdlt-rvls
+    output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p64-shdlt-rvls
   - id: G-h4-unique-private-p1-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
@@ -1671,6 +1671,836 @@ execution:
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-unique-private-p1-shdlt-rvls
+  - id: G-h4-repeat-private-r64-wp-dirty-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-private-r64-wp-dirty-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-architecture
+  - id: G-h4-repeat-private-r64-shdlt-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-private-r64-shdlt-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-architecture
+  - id: G-h4-repeat-private-r64-wp-dirty-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-private-r64-wp-dirty-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-wp-dirty-rvls
+  - id: G-h4-repeat-private-r64-shdlt-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-private-r64-shdlt-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r64-shdlt-rvls
+  - id: G-h4-repeat-shared-r64-wp-dirty-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-shared-r64-wp-dirty-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-architecture
+  - id: G-h4-repeat-shared-r64-shdlt-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-shared-r64-shdlt-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-architecture
+  - id: G-h4-repeat-shared-r64-wp-dirty-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-shared-r64-wp-dirty-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-wp-dirty-rvls
+  - id: G-h4-repeat-shared-r64-shdlt-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h4
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h4-repeat-shared-r64-shdlt-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r64-shdlt-rvls
+  - id: G-h2-repeat-private-r64-wp-dirty-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-private-r64-wp-dirty-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-architecture
+  - id: G-h2-repeat-private-r64-shdlt-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-private-r64-shdlt-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-architecture
+  - id: G-h2-repeat-private-r64-wp-dirty-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-private-r64-wp-dirty-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-wp-dirty-rvls
+  - id: G-h2-repeat-private-r64-shdlt-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-private-r64-shdlt-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r64-shdlt-rvls
+  - id: G-h2-repeat-shared-r64-wp-dirty-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-shared-r64-wp-dirty-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-architecture
+  - id: G-h2-repeat-shared-r64-shdlt-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-shared-r64-shdlt-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-architecture
+  - id: G-h2-repeat-shared-r64-wp-dirty-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-shared-r64-wp-dirty-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-wp-dirty-rvls
+  - id: G-h2-repeat-shared-r64-shdlt-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h2
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h2-repeat-shared-r64-shdlt-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r64-shdlt-rvls
+  - id: G-h1-repeat-private-r64-wp-dirty-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h1
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h1-repeat-private-r64-wp-dirty-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-architecture
+  - id: G-h1-repeat-private-r64-shdlt-architecture
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h1
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-architecture/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h1-repeat-private-r64-shdlt-architecture
+    - --no-stdin
+    - --with-rvls-log
+    - --no-rvls-check
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-architecture
+  - id: G-h1-repeat-private-r64-wp-dirty-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h1
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h1-repeat-private-r64-wp-dirty-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-wp-dirty-rvls
+  - id: G-h1-repeat-private-r64-shdlt-rvls
+    cwd: ${benchmark}
+    argv:
+    - python3
+    - -m
+    - tools.campaigns.servers
+    - run
+    - --plan
+    - ${plans}/mc-access-gate/servers.yaml
+    - --environment
+    - mc-access-h1
+    - --timeout
+    - none
+    - --trace-output
+    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-rvls/tracer.log
+    - --
+    - --load-elf
+    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+    - --pass-symbol
+    - pass
+    - --fail-symbol
+    - fail
+    - --pass-policy
+    - all
+    - --fail-policy
+    - any
+    - --fail-after
+    - '2000000000'
+    - --dbus-ready-factor
+    - '1.01'
+    - --memory-latency
+    - '0'
+    - --seed
+    - '2'
+    - --name
+    - manual-mc-access-gate-G-h1-repeat-private-r64-shdlt-rvls
+    - --no-stdin
+    - --with-rvls-log
+    env: {}
+    timeout_seconds: null
+    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r64-shdlt-rvls
   - id: G-h4-repeat-private-r1-wp-dirty-architecture
     cwd: ${benchmark}
     argv:
@@ -2501,833 +3331,3 @@ execution:
     env: {}
     timeout_seconds: null
     output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r1-shdlt-rvls
-  - id: G-h4-repeat-private-r4096-wp-dirty-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-wp-dirty-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-private-r4096-wp-dirty-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-wp-dirty-architecture
-  - id: G-h4-repeat-private-r4096-shdlt-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-shdlt-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-private-r4096-shdlt-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-shdlt-architecture
-  - id: G-h4-repeat-private-r4096-wp-dirty-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-wp-dirty-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-private-r4096-wp-dirty-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-wp-dirty-rvls
-  - id: G-h4-repeat-private-r4096-shdlt-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-shdlt-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-private-r4096-shdlt-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-private-r4096-shdlt-rvls
-  - id: G-h4-repeat-shared-r4096-wp-dirty-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-wp-dirty-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-shared-r4096-wp-dirty-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-wp-dirty-architecture
-  - id: G-h4-repeat-shared-r4096-shdlt-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-shdlt-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-shared-r4096-shdlt-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-shdlt-architecture
-  - id: G-h4-repeat-shared-r4096-wp-dirty-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-wp-dirty-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-shared-r4096-wp-dirty-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-wp-dirty-rvls
-  - id: G-h4-repeat-shared-r4096-shdlt-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h4
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-shdlt-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h4-repeat-shared-r4096-shdlt-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h4-repeat-shared-r4096-shdlt-rvls
-  - id: G-h2-repeat-private-r4096-wp-dirty-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-wp-dirty-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-private-r4096-wp-dirty-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-wp-dirty-architecture
-  - id: G-h2-repeat-private-r4096-shdlt-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-shdlt-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-private-r4096-shdlt-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-shdlt-architecture
-  - id: G-h2-repeat-private-r4096-wp-dirty-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-wp-dirty-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-private-r4096-wp-dirty-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-wp-dirty-rvls
-  - id: G-h2-repeat-private-r4096-shdlt-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-shdlt-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-private-r4096-shdlt-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-private-r4096-shdlt-rvls
-  - id: G-h2-repeat-shared-r4096-wp-dirty-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-wp-dirty-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-shared-r4096-wp-dirty-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-wp-dirty-architecture
-  - id: G-h2-repeat-shared-r4096-shdlt-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-shdlt-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-shared-r4096-shdlt-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-shdlt-architecture
-  - id: G-h2-repeat-shared-r4096-wp-dirty-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-wp-dirty-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-shared-r4096-wp-dirty-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-wp-dirty-rvls
-  - id: G-h2-repeat-shared-r4096-shdlt-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h2
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-shdlt-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h2-repeat-shared-r4096-shdlt-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h2-repeat-shared-r4096-shdlt-rvls
-  - id: G-h1-repeat-private-r4096-wp-dirty-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h1
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-wp-dirty-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h1-repeat-private-r4096-wp-dirty-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-wp-dirty-architecture
-  - id: G-h1-repeat-private-r4096-shdlt-architecture
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h1
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-shdlt-architecture/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h1-repeat-private-r4096-shdlt-architecture
-    - --no-stdin
-    - --with-rvls-log
-    - --no-rvls-check
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-shdlt-architecture
-  - id: G-h1-repeat-private-r4096-wp-dirty-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h1
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-wp-dirty-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h1-repeat-private-r4096-wp-dirty-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-wp-dirty-rvls
-  - id: G-h1-repeat-private-r4096-shdlt-rvls
-    cwd: ${benchmark}
-    argv:
-    - python3
-    - -m
-    - tools.campaigns.servers
-    - run
-    - --plan
-    - ${plans}/mc-access-gate/servers.yaml
-    - --environment
-    - mc-access-h1
-    - --timeout
-    - none
-    - --trace-output
-    - ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-shdlt-rvls/tracer.log
-    - --
-    - --load-elf
-    - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-    - --pass-symbol
-    - pass
-    - --fail-symbol
-    - fail
-    - --pass-policy
-    - all
-    - --fail-policy
-    - any
-    - --fail-after
-    - '2000000000'
-    - --dbus-ready-factor
-    - '1.01'
-    - --memory-latency
-    - '0'
-    - --seed
-    - '2'
-    - --name
-    - manual-mc-access-gate-G-h1-repeat-private-r4096-shdlt-rvls
-    - --no-stdin
-    - --with-rvls-log
-    env: {}
-    timeout_seconds: null
-    output: ${runs}/mc-access-gate/runs/G-h1-repeat-private-r4096-shdlt-rvls

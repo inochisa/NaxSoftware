@@ -2,82 +2,82 @@
 paths_file: ../paths.yaml
 protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1
 selections:
-- elf: ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-private
-    value: 128
+    value: 64
     hart_count: 4
     backend: wp-dirty
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-private
-    value: 128
+    value: 64
     hart_count: 4
     backend: shdlt
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-shared
-    value: 128
+    value: 64
     hart_count: 4
     backend: wp-dirty
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-shared
-    value: 128
+    value: 64
     hart_count: 4
     backend: shdlt
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-private
-    value: 128
+    value: 64
     hart_count: 2
     backend: wp-dirty
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-private
-    value: 128
+    value: 64
     hart_count: 2
     backend: shdlt
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-shared
-    value: 128
+    value: 64
     hart_count: 2
     backend: wp-dirty
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-shared
-    value: 128
+    value: 64
     hart_count: 2
     backend: shdlt
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-private
-    value: 128
+    value: 64
     hart_count: 1
     backend: wp-dirty
     warmup: 1
     measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+- elf: ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: unique-private
-    value: 128
+    value: 64
     hart_count: 1
     backend: shdlt
     warmup: 1
@@ -162,6 +162,86 @@ selections:
     backend: shdlt
     warmup: 1
     measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-private
+    value: 64
+    hart_count: 4
+    backend: wp-dirty
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-private
+    value: 64
+    hart_count: 4
+    backend: shdlt
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-shared
+    value: 64
+    hart_count: 4
+    backend: wp-dirty
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-shared
+    value: 64
+    hart_count: 4
+    backend: shdlt
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-private
+    value: 64
+    hart_count: 2
+    backend: wp-dirty
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-private
+    value: 64
+    hart_count: 2
+    backend: shdlt
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-shared
+    value: 64
+    hart_count: 2
+    backend: wp-dirty
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-shared
+    value: 64
+    hart_count: 2
+    backend: shdlt
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-private
+    value: 64
+    hart_count: 1
+    backend: wp-dirty
+    warmup: 1
+    measured: 5
+- elf: ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  expected:
+    workload: repeat-private
+    value: 64
+    hart_count: 1
+    backend: shdlt
+    warmup: 1
+    measured: 5
 - elf: ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   expected:
     workload: repeat-private
@@ -238,86 +318,6 @@ selections:
   expected:
     workload: repeat-private
     value: 1
-    hart_count: 1
-    backend: shdlt
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-private
-    value: 4096
-    hart_count: 4
-    backend: wp-dirty
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-private
-    value: 4096
-    hart_count: 4
-    backend: shdlt
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-shared
-    value: 4096
-    hart_count: 4
-    backend: wp-dirty
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-shared
-    value: 4096
-    hart_count: 4
-    backend: shdlt
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-private
-    value: 4096
-    hart_count: 2
-    backend: wp-dirty
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-private
-    value: 4096
-    hart_count: 2
-    backend: shdlt
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-shared
-    value: 4096
-    hart_count: 2
-    backend: wp-dirty
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-shared
-    value: 4096
-    hart_count: 2
-    backend: shdlt
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-private
-    value: 4096
-    hart_count: 1
-    backend: wp-dirty
-    warmup: 1
-    measured: 5
-- elf: ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  expected:
-    workload: repeat-private
-    value: 4096
     hart_count: 1
     backend: shdlt
     warmup: 1

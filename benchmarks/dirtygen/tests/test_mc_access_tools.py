@@ -69,7 +69,7 @@ class AccessToolsTest(unittest.TestCase):
             for h in (1, 2, 4):
                 if h == 1 and workload.endswith("shared"):
                     continue
-                for n in ((1, 8, 32, 128) if workload.startswith("unique") else (1, 8, 128, 4096)):
+                for n in (1, 2, 4, 8, 16, 32, 64):
                     for backend in ("wp-dirty", "shdlt"):
                         with self.subTest(workload=workload, n=n, h=h, backend=backend):
                             result = parse(access_console(workload, h, n, backend), workload, h, n, backend)
@@ -80,18 +80,18 @@ class AccessToolsTest(unittest.TestCase):
                                 self.assertEqual(sum(row[f"canonical_bitmap{i}"].bit_count() for i in range(8)),
                                                  row["distinct_dirty_pages"])
                             count += 1
-        self.assertEqual(count, 80)
+        self.assertEqual(count, 140)
 
     def test_wrong_wire_parameter_word_and_timing(self):
-        args = ("unique-private", 4, 128, "wp-dirty")
+        args = ("unique-private", 4, 64, "wp-dirty")
         console = access_console(*args)
         for field, before, after in (("selection_magic", mc_access.MAGIC, 1), ("rearm_impl", 0, 1),
-                                    ("pages_per_hart", 128, 32), ("stores_per_hart", 128, 512),
-                                    ("canonical_bitmap7", 2**64-1, 2**63-1),
-                                    ("expected_bitmap2", 2**64-1, 0), ("total_operations", 512, 128)):
+                                    ("pages_per_hart", 64, 32), ("stores_per_hart", 64, 512),
+                                    ("canonical_bitmap7", 0, 1),
+                                    ("expected_bitmap3", 2**64-1, 0), ("total_operations", 256, 64)):
             with self.subTest(field=field), self.assertRaises(wire.ReportError):
                 parse(console.replace(f"{field}={before} ", f"{field}={after} ", 1), *args)
-        for bad in (console.replace(f" canonical_bitmap7={2**64-1}", "", 1),
+        for bad in (console.replace(" canonical_bitmap7=0 ", " ", 1),
                     console.replace("resume_boundary=", "bad_boundary=", 1),
                     console.replace(mc_access.PREFIX, wire.MC_PREFIX)):
             with self.assertRaises(wire.ReportError):
@@ -99,13 +99,14 @@ class AccessToolsTest(unittest.TestCase):
         with self.assertRaises(wire.ReportError):
             wire.parse_console(io.StringIO(console), "mc")
         with self.assertRaises(ValueError):
-            mc_access.dimensions("unique-shared", 1, 128)
+            mc_access.dimensions("unique-shared", 1, 64)
 
     def test_elf_rejects_every_selection_field(self):
-        expected = dict(workload="unique-private", hart_count=4, value=128, backend="shdlt")
-        fields = [mc_access.MAGIC, 2, 4, 6, 3, 6, 1, 1, 128, 512]
+        expected = dict(workload="unique-private", hart_count=4, value=64, backend="shdlt")
+        fields = [mc_access.MAGIC, 2, 4, 6, 3, 6, 1, 1, 64, 512]
         result = static.audit_access_selection_bytes(struct.pack("<6Q4I", *fields), expected)
-        self.assertEqual(result["distinct_dirty_pages"], 512)
+        self.assertEqual(result["distinct_dirty_pages"], 256)
+        self.assertEqual(result["total_operations"], 256)
         for i in range(len(fields)):
             bad = fields.copy()
             bad[i] += 1
@@ -113,7 +114,7 @@ class AccessToolsTest(unittest.TestCase):
                 static.audit_access_selection_bytes(struct.pack("<6Q4I", *bad), expected)
 
     def test_cross_table_cas_logger_and_hart_attribution(self):
-        # Isolate three addresses at the second leaf table. UART completeness has its own test.
+        # Archived P128 geometry exercises the second leaf table in this synthetic trace only.
         samples = parse(access_console("unique-private", 4, 128, "shdlt"), "unique-private", 4, 128, "shdlt")
         layout = dict(harts=4, epoch_start=0x100, epoch_end=0x200, timed_start=0x10, timed_end=0x20,
                       pte_base=0x81005080, tracked_physical=0x81200000, log_bases=[0x82010000+h*0x800000 for h in range(4)])
@@ -239,7 +240,7 @@ class AccessToolsTest(unittest.TestCase):
                     wp_measurement_trace.audit(plan, root)
 
     def test_delivered_matrices(self):
-        for suite, builds, runs, modes in (("gate", 40, 80, 40), ("architecture", 80, 160, 0)):
+        for suite, builds, runs, modes in (("gate", 40, 80, 40), ("architecture", 140, 280, 0)):
             folder = PLANS / ("mc-access-"+suite)
             tasks = read(folder/"execution.yaml")["execution"]["tasks"]
             compile_tasks = read(folder/"build.yaml")["execution"]["tasks"]
@@ -255,9 +256,13 @@ class AccessToolsTest(unittest.TestCase):
             self.assertEqual(ids, [s["id"] for s in sources])
             planned = read(folder/"artifacts.yaml")["selections"]
             self.assertEqual(len(planned), builds)
+            values = (1, 64) if suite == "gate" else (1, 2, 4, 8, 16, 32, 64)
+            for workload in mc_access.WORKLOAD_IDS:
+                selected = {s["expected"]["value"] for s in planned if s["expected"]["workload"] == workload}
+                self.assertEqual(selected, set(values))
             self.assertEqual({s["elf"] for s in planned}, {t["argv"][t["argv"].index("--load-elf")+1] for t in tasks})
             if suite == "gate":
-                self.assertIn("h4-unique-private-p128", ids[0])
+                self.assertIn("h4-unique-private-p64", ids[0])
             for task, source in zip(tasks, sources, strict=True):
                 argv = task["argv"]
                 self.assertIsNone(task["timeout_seconds"])

@@ -2,11 +2,11 @@
 
 构建ELF：40；仿真进程：80。每请求独立复位，1 warmup + 5 measured，共 480 raw、400 measured。
 
-Gate 取 P=1/128、R=1/4096。H4 UNIQUE_PRIVATE/P128 排在队列首位。每个配置执行 architecture 和 RVLS，均采 trace。40 组 mode 核对、40 组 backend 核对各含六轮。
+UNIQUE 和 REPEAT 均取每 hart 1、64 两个端点。H4 UNIQUE_PRIVATE/P64 排在队列首位，四个 hart 合计执行 256 次 store，覆盖页号 0–255。每个配置执行 architecture 和 RVLS，均采 trace。40 组 mode 核对、40 组 backend 核对各含六轮。页号 496 起的第二张叶表由离线用例覆盖。
 
 H1 在 PRIVATE/SHARED 图中引用同一份实际 PRIVATE 样本。H2/H4 分别运行两种布局。UNIQUE 每 hart 顺序写 P 页，REPEAT 每 hart 对一页写 R 次。PRIVATE 按 hart 分页，SHARED 各 hart 在同一组页中写各自的 64 字节偏移。容量恒为 512 页。各 hart 本地 workload 周期差的最大值作为 runtime。
 
-从 dirtygen 目录开始，在[通用运行说明](../README.md)中设置 WORKSPACE、PLANS、RUNS。参数来源为[统一矩阵](../../mc-access.yaml)，可用 `python3 -m tools.inputs.mc_access_plans --check` 核对展开文件。以下命令中的 RUN_ROOT 是本轮生成产物目录。
+从 dirtygen 目录开始，在[通用运行说明](../README.md)中设置 WORKSPACE、PLANS、RUNS。参数来源为[统一矩阵](../../mc-access.yaml)，可用 `python3 -m tools.inputs.mc_access_plans --check` 核对展开文件。以下命令中的 RUN_ROOT 是本轮生成产物目录。如已有旧规模的输出，先结束旧执行器，在下方 build 命令追加 `--rebuild` 归档并重新构建。
 
 ```bash
 FAMILY=mc-access-gate

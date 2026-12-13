@@ -191,8 +191,8 @@ plans:
   description: 每 hart 固定 P/R 的 MC UNIQUE 与 REPEAT，E0/E1 正式配对
   plan_dir: ${plans}/mc-access-architecture
   run_root: ${runs}/mc-access-architecture
-  builds: 80
-  processes: 160
+  builds: 140
+  processes: 280
   dependencies:
   - mc-access-gate
   analysis: wp_epoch_compare

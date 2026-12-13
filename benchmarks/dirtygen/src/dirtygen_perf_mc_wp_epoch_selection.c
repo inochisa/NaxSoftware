@@ -19,11 +19,10 @@ _Static_assert(DIRTYGEN_PERF_MC_WORKLOAD >= DIRTYGEN_PERF_MC_REPEAT_PRIVATE &&
                DIRTYGEN_PERF_MC_WORKLOAD <= DIRTYGEN_PERF_MC_UNIQUE_SHARED &&
                !(DIRTYGEN_PERF_MC_HARTS == 1 && MC_ACCESS_SHARED),
                "invalid physical MC access selection");
-_Static_assert(DIRTYGEN_PERF_MC_ACCESS_OPERATIONS == 1 ||
-               DIRTYGEN_PERF_MC_ACCESS_OPERATIONS == 8 ||
-               DIRTYGEN_PERF_MC_ACCESS_OPERATIONS == 128 ||
-               DIRTYGEN_PERF_MC_ACCESS_OPERATIONS == (MC_ACCESS_UNIQUE ? 32 : 4096),
-               "invalid MC access operations per hart");
+_Static_assert(DIRTYGEN_PERF_MC_ACCESS_OPERATIONS >= 1 &&
+               DIRTYGEN_PERF_MC_ACCESS_OPERATIONS <= 64 &&
+               (DIRTYGEN_PERF_MC_ACCESS_OPERATIONS & (DIRTYGEN_PERF_MC_ACCESS_OPERATIONS - 1)) == 0,
+               "MC access operations per hart must be a power of two from 1 to 64");
 #elif defined(DIRTYGEN_PERF_MC_REPEAT)
 _Static_assert(DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_PRIVATE ||
                    DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_SHARED,

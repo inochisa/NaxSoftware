@@ -146,9 +146,10 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
   assert(rearm.pages == dirty && rearm.missing_bits == 0);
   validate_after_rearm(sample, &summary);
   assert(summary.status == 0 && summary.canonical_dirty_pages == dirty);
-  summary.canonical_bitmap[7] ^= UINT64_C(1) << 63;
+  summary.canonical_bitmap[0] &= ~UINT64_C(1);
+  summary.canonical_bitmap[7] |= UINT64_C(1) << 63;
   compare_bitmap(&summary);
-  assert((dirty == 512 ? summary.missing : summary.extra) == 1);
+  assert(summary.missing == 1 && summary.extra == 1);
   test_data[511][511] ^= 1;
   validate_after_rearm(sample, &summary);
   assert(summary.data_errors == 1);

@@ -38,16 +38,16 @@ files:
   - ${benchmark}/tools/shared/mc_access.py
   - ${benchmark}/tools/inputs/mc_access_plans.py
   - ${workspace}/ext/rvls/build/apps/rvls.so
-  - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h1-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h1-unique-private-p64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -58,6 +58,16 @@ files:
   - ${runs}/mc-access-gate/artifacts/h2-unique-shared-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h1-unique-private-p1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h1-unique-private-p1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
+  - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r64-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
@@ -68,16 +78,6 @@ files:
   - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r1-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r1-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h4-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h2-repeat-shared-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
-  - ${runs}/mc-access-gate/artifacts/h1-repeat-private-r4096-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${plans}/paths.yaml
   - ${benchmark}/experiments/mc-access.yaml
   - ${runs}/mc-access-gate/artifacts.json

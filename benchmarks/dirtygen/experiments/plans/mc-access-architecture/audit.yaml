@@ -83,6 +83,56 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
+- left: E0-h4-unique-private-p2-wp-dirty-architecture
+  right: E0-h4-unique-private-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-unique-shared-p2-wp-dirty-architecture
+  right: E0-h4-unique-shared-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-unique-private-p2-wp-dirty-architecture
+  right: E0-h2-unique-private-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-unique-shared-p2-wp-dirty-architecture
+  right: E0-h2-unique-shared-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h1-unique-private-p2-wp-dirty-architecture
+  right: E0-h1-unique-private-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-unique-private-p4-wp-dirty-architecture
+  right: E0-h4-unique-private-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-unique-shared-p4-wp-dirty-architecture
+  right: E0-h4-unique-shared-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-unique-private-p4-wp-dirty-architecture
+  right: E0-h2-unique-private-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-unique-shared-p4-wp-dirty-architecture
+  right: E0-h2-unique-shared-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h1-unique-private-p4-wp-dirty-architecture
+  right: E0-h1-unique-private-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
 - left: E0-h4-unique-private-p8-wp-dirty-architecture
   right: E0-h4-unique-private-p8-shdlt-architecture
   kind: backend
@@ -105,6 +155,31 @@ pairs:
   hart_equal_fields: *id002
 - left: E0-h1-unique-private-p8-wp-dirty-architecture
   right: E0-h1-unique-private-p8-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-unique-private-p16-wp-dirty-architecture
+  right: E0-h4-unique-private-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-unique-shared-p16-wp-dirty-architecture
+  right: E0-h4-unique-shared-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-unique-private-p16-wp-dirty-architecture
+  right: E0-h2-unique-private-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-unique-shared-p16-wp-dirty-architecture
+  right: E0-h2-unique-shared-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h1-unique-private-p16-wp-dirty-architecture
+  right: E0-h1-unique-private-p16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
@@ -133,28 +208,28 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h4-unique-private-p128-wp-dirty-architecture
-  right: E0-h4-unique-private-p128-shdlt-architecture
+- left: E0-h4-unique-private-p64-wp-dirty-architecture
+  right: E0-h4-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h4-unique-shared-p128-wp-dirty-architecture
-  right: E0-h4-unique-shared-p128-shdlt-architecture
+- left: E0-h4-unique-shared-p64-wp-dirty-architecture
+  right: E0-h4-unique-shared-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h2-unique-private-p128-wp-dirty-architecture
-  right: E0-h2-unique-private-p128-shdlt-architecture
+- left: E0-h2-unique-private-p64-wp-dirty-architecture
+  right: E0-h2-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h2-unique-shared-p128-wp-dirty-architecture
-  right: E0-h2-unique-shared-p128-shdlt-architecture
+- left: E0-h2-unique-shared-p64-wp-dirty-architecture
+  right: E0-h2-unique-shared-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h1-unique-private-p128-wp-dirty-architecture
-  right: E0-h1-unique-private-p128-shdlt-architecture
+- left: E0-h1-unique-private-p64-wp-dirty-architecture
+  right: E0-h1-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
@@ -183,6 +258,56 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
+- left: E0-h4-repeat-private-r2-wp-dirty-architecture
+  right: E0-h4-repeat-private-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-repeat-shared-r2-wp-dirty-architecture
+  right: E0-h4-repeat-shared-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-repeat-private-r2-wp-dirty-architecture
+  right: E0-h2-repeat-private-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-repeat-shared-r2-wp-dirty-architecture
+  right: E0-h2-repeat-shared-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h1-repeat-private-r2-wp-dirty-architecture
+  right: E0-h1-repeat-private-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-repeat-private-r4-wp-dirty-architecture
+  right: E0-h4-repeat-private-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-repeat-shared-r4-wp-dirty-architecture
+  right: E0-h4-repeat-shared-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-repeat-private-r4-wp-dirty-architecture
+  right: E0-h2-repeat-private-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-repeat-shared-r4-wp-dirty-architecture
+  right: E0-h2-repeat-shared-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h1-repeat-private-r4-wp-dirty-architecture
+  right: E0-h1-repeat-private-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
 - left: E0-h4-repeat-private-r8-wp-dirty-architecture
   right: E0-h4-repeat-private-r8-shdlt-architecture
   kind: backend
@@ -208,53 +333,78 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h4-repeat-private-r128-wp-dirty-architecture
-  right: E0-h4-repeat-private-r128-shdlt-architecture
+- left: E0-h4-repeat-private-r16-wp-dirty-architecture
+  right: E0-h4-repeat-private-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h4-repeat-shared-r128-wp-dirty-architecture
-  right: E0-h4-repeat-shared-r128-shdlt-architecture
+- left: E0-h4-repeat-shared-r16-wp-dirty-architecture
+  right: E0-h4-repeat-shared-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h2-repeat-private-r128-wp-dirty-architecture
-  right: E0-h2-repeat-private-r128-shdlt-architecture
+- left: E0-h2-repeat-private-r16-wp-dirty-architecture
+  right: E0-h2-repeat-private-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h2-repeat-shared-r128-wp-dirty-architecture
-  right: E0-h2-repeat-shared-r128-shdlt-architecture
+- left: E0-h2-repeat-shared-r16-wp-dirty-architecture
+  right: E0-h2-repeat-shared-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h1-repeat-private-r128-wp-dirty-architecture
-  right: E0-h1-repeat-private-r128-shdlt-architecture
+- left: E0-h1-repeat-private-r16-wp-dirty-architecture
+  right: E0-h1-repeat-private-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h4-repeat-private-r4096-wp-dirty-architecture
-  right: E0-h4-repeat-private-r4096-shdlt-architecture
+- left: E0-h4-repeat-private-r32-wp-dirty-architecture
+  right: E0-h4-repeat-private-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h4-repeat-shared-r4096-wp-dirty-architecture
-  right: E0-h4-repeat-shared-r4096-shdlt-architecture
+- left: E0-h4-repeat-shared-r32-wp-dirty-architecture
+  right: E0-h4-repeat-shared-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h2-repeat-private-r4096-wp-dirty-architecture
-  right: E0-h2-repeat-private-r4096-shdlt-architecture
+- left: E0-h2-repeat-private-r32-wp-dirty-architecture
+  right: E0-h2-repeat-private-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h2-repeat-shared-r4096-wp-dirty-architecture
-  right: E0-h2-repeat-shared-r4096-shdlt-architecture
+- left: E0-h2-repeat-shared-r32-wp-dirty-architecture
+  right: E0-h2-repeat-shared-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E0-h1-repeat-private-r4096-wp-dirty-architecture
-  right: E0-h1-repeat-private-r4096-shdlt-architecture
+- left: E0-h1-repeat-private-r32-wp-dirty-architecture
+  right: E0-h1-repeat-private-r32-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-repeat-private-r64-wp-dirty-architecture
+  right: E0-h4-repeat-private-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h4-repeat-shared-r64-wp-dirty-architecture
+  right: E0-h4-repeat-shared-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-repeat-private-r64-wp-dirty-architecture
+  right: E0-h2-repeat-private-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h2-repeat-shared-r64-wp-dirty-architecture
+  right: E0-h2-repeat-shared-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E0-h1-repeat-private-r64-wp-dirty-architecture
+  right: E0-h1-repeat-private-r64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
@@ -283,6 +433,56 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
+- left: E1-h4-unique-private-p2-wp-dirty-architecture
+  right: E1-h4-unique-private-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-unique-shared-p2-wp-dirty-architecture
+  right: E1-h4-unique-shared-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-unique-private-p2-wp-dirty-architecture
+  right: E1-h2-unique-private-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-unique-shared-p2-wp-dirty-architecture
+  right: E1-h2-unique-shared-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h1-unique-private-p2-wp-dirty-architecture
+  right: E1-h1-unique-private-p2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-unique-private-p4-wp-dirty-architecture
+  right: E1-h4-unique-private-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-unique-shared-p4-wp-dirty-architecture
+  right: E1-h4-unique-shared-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-unique-private-p4-wp-dirty-architecture
+  right: E1-h2-unique-private-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-unique-shared-p4-wp-dirty-architecture
+  right: E1-h2-unique-shared-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h1-unique-private-p4-wp-dirty-architecture
+  right: E1-h1-unique-private-p4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
 - left: E1-h4-unique-private-p8-wp-dirty-architecture
   right: E1-h4-unique-private-p8-shdlt-architecture
   kind: backend
@@ -305,6 +505,31 @@ pairs:
   hart_equal_fields: *id002
 - left: E1-h1-unique-private-p8-wp-dirty-architecture
   right: E1-h1-unique-private-p8-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-unique-private-p16-wp-dirty-architecture
+  right: E1-h4-unique-private-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-unique-shared-p16-wp-dirty-architecture
+  right: E1-h4-unique-shared-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-unique-private-p16-wp-dirty-architecture
+  right: E1-h2-unique-private-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-unique-shared-p16-wp-dirty-architecture
+  right: E1-h2-unique-shared-p16-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h1-unique-private-p16-wp-dirty-architecture
+  right: E1-h1-unique-private-p16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
@@ -333,28 +558,28 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h4-unique-private-p128-wp-dirty-architecture
-  right: E1-h4-unique-private-p128-shdlt-architecture
+- left: E1-h4-unique-private-p64-wp-dirty-architecture
+  right: E1-h4-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h4-unique-shared-p128-wp-dirty-architecture
-  right: E1-h4-unique-shared-p128-shdlt-architecture
+- left: E1-h4-unique-shared-p64-wp-dirty-architecture
+  right: E1-h4-unique-shared-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h2-unique-private-p128-wp-dirty-architecture
-  right: E1-h2-unique-private-p128-shdlt-architecture
+- left: E1-h2-unique-private-p64-wp-dirty-architecture
+  right: E1-h2-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h2-unique-shared-p128-wp-dirty-architecture
-  right: E1-h2-unique-shared-p128-shdlt-architecture
+- left: E1-h2-unique-shared-p64-wp-dirty-architecture
+  right: E1-h2-unique-shared-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h1-unique-private-p128-wp-dirty-architecture
-  right: E1-h1-unique-private-p128-shdlt-architecture
+- left: E1-h1-unique-private-p64-wp-dirty-architecture
+  right: E1-h1-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
@@ -383,6 +608,56 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
+- left: E1-h4-repeat-private-r2-wp-dirty-architecture
+  right: E1-h4-repeat-private-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-repeat-shared-r2-wp-dirty-architecture
+  right: E1-h4-repeat-shared-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-repeat-private-r2-wp-dirty-architecture
+  right: E1-h2-repeat-private-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-repeat-shared-r2-wp-dirty-architecture
+  right: E1-h2-repeat-shared-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h1-repeat-private-r2-wp-dirty-architecture
+  right: E1-h1-repeat-private-r2-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-repeat-private-r4-wp-dirty-architecture
+  right: E1-h4-repeat-private-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-repeat-shared-r4-wp-dirty-architecture
+  right: E1-h4-repeat-shared-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-repeat-private-r4-wp-dirty-architecture
+  right: E1-h2-repeat-private-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-repeat-shared-r4-wp-dirty-architecture
+  right: E1-h2-repeat-shared-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h1-repeat-private-r4-wp-dirty-architecture
+  right: E1-h1-repeat-private-r4-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
 - left: E1-h4-repeat-private-r8-wp-dirty-architecture
   right: E1-h4-repeat-private-r8-shdlt-architecture
   kind: backend
@@ -408,53 +683,78 @@ pairs:
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h4-repeat-private-r128-wp-dirty-architecture
-  right: E1-h4-repeat-private-r128-shdlt-architecture
+- left: E1-h4-repeat-private-r16-wp-dirty-architecture
+  right: E1-h4-repeat-private-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h4-repeat-shared-r128-wp-dirty-architecture
-  right: E1-h4-repeat-shared-r128-shdlt-architecture
+- left: E1-h4-repeat-shared-r16-wp-dirty-architecture
+  right: E1-h4-repeat-shared-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h2-repeat-private-r128-wp-dirty-architecture
-  right: E1-h2-repeat-private-r128-shdlt-architecture
+- left: E1-h2-repeat-private-r16-wp-dirty-architecture
+  right: E1-h2-repeat-private-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h2-repeat-shared-r128-wp-dirty-architecture
-  right: E1-h2-repeat-shared-r128-shdlt-architecture
+- left: E1-h2-repeat-shared-r16-wp-dirty-architecture
+  right: E1-h2-repeat-shared-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h1-repeat-private-r128-wp-dirty-architecture
-  right: E1-h1-repeat-private-r128-shdlt-architecture
+- left: E1-h1-repeat-private-r16-wp-dirty-architecture
+  right: E1-h1-repeat-private-r16-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h4-repeat-private-r4096-wp-dirty-architecture
-  right: E1-h4-repeat-private-r4096-shdlt-architecture
+- left: E1-h4-repeat-private-r32-wp-dirty-architecture
+  right: E1-h4-repeat-private-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h4-repeat-shared-r4096-wp-dirty-architecture
-  right: E1-h4-repeat-shared-r4096-shdlt-architecture
+- left: E1-h4-repeat-shared-r32-wp-dirty-architecture
+  right: E1-h4-repeat-shared-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h2-repeat-private-r4096-wp-dirty-architecture
-  right: E1-h2-repeat-private-r4096-shdlt-architecture
+- left: E1-h2-repeat-private-r32-wp-dirty-architecture
+  right: E1-h2-repeat-private-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h2-repeat-shared-r4096-wp-dirty-architecture
-  right: E1-h2-repeat-shared-r4096-shdlt-architecture
+- left: E1-h2-repeat-shared-r32-wp-dirty-architecture
+  right: E1-h2-repeat-shared-r32-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002
-- left: E1-h1-repeat-private-r4096-wp-dirty-architecture
-  right: E1-h1-repeat-private-r4096-shdlt-architecture
+- left: E1-h1-repeat-private-r32-wp-dirty-architecture
+  right: E1-h1-repeat-private-r32-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-repeat-private-r64-wp-dirty-architecture
+  right: E1-h4-repeat-private-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h4-repeat-shared-r64-wp-dirty-architecture
+  right: E1-h4-repeat-shared-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-repeat-private-r64-wp-dirty-architecture
+  right: E1-h2-repeat-private-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h2-repeat-shared-r64-wp-dirty-architecture
+  right: E1-h2-repeat-shared-r64-shdlt-architecture
+  kind: backend
+  equal_fields: *id001
+  hart_equal_fields: *id002
+- left: E1-h1-repeat-private-r64-wp-dirty-architecture
+  right: E1-h1-repeat-private-r64-shdlt-architecture
   kind: backend
   equal_fields: *id001
   hart_equal_fields: *id002

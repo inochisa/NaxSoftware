@@ -1,25 +1,7 @@
 # Matrix and common contracts for the two MC ACCESS plans.
 patterns:
-  unique:
-    values:
-    - 1
-    - 8
-    - 32
-    - 128
-    gate:
-    - 128
-    - 1
-    make_parameter: PERF_MC_UNIQUE_PAGES
-  repeat:
-    values:
-    - 1
-    - 8
-    - 128
-    - 4096
-    gate:
-    - 1
-    - 4096
-    make_parameter: PERF_MC_REPEAT_OPERATIONS
+  unique: PERF_MC_UNIQUE_PAGES
+  repeat: PERF_MC_REPEAT_OPERATIONS
 harts:
 - 4
 - 2
@@ -39,6 +21,7 @@ orders:
   - wp-dirty
 suites:
   gate:
+    per_hart_values: [64, 1]
     blocks:
     - G
     modes:
@@ -48,6 +31,7 @@ suites:
     input_files:
     - ${workspace}/ext/rvls/build/apps/rvls.so
   architecture:
+    per_hart_values: [1, 2, 4, 8, 16, 32, 64]
     blocks:
     - E0
     - E1

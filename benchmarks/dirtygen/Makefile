@@ -50,15 +50,16 @@ MC_ACCESS_ID := $(if $(filter 4 5,$(PERF_MC_WORKLOAD_ID)),4,6)
 endif
 MC_ACCESS_NAME := $(if $(filter 6 7,$(MC_ACCESS_ID)),unique,repeat)-$(if $(filter 4 6,$(MC_ACCESS_ID)),private,shared)
 ifneq ($(filter 6 7,$(MC_ACCESS_ID)),)
-ifneq ($(words $(PERF_MC_UNIQUE_PAGES)),1)
-$(error PERF_MC_UNIQUE_PAGES requires one per-hart page count)
-endif
-ifeq ($(filter 1 8 32 128,$(PERF_MC_UNIQUE_PAGES)),)
-$(error PERF_MC_UNIQUE_PAGES must be 1, 8, 32, or 128)
-endif
-MC_ACCESS_VALUE := $(PERF_MC_UNIQUE_PAGES)
+MC_ACCESS_PARAMETER := PERF_MC_UNIQUE_PAGES
 else
-MC_ACCESS_VALUE := $(PERF_MC_REPEAT_OPERATIONS)
+MC_ACCESS_PARAMETER := PERF_MC_REPEAT_OPERATIONS
+endif
+MC_ACCESS_VALUE := $($(MC_ACCESS_PARAMETER))
+ifneq ($(words $(MC_ACCESS_VALUE)),1)
+$(error $(MC_ACCESS_PARAMETER) requires one per-hart value)
+endif
+ifeq ($(filter 1 2 4 8 16 32 64,$(MC_ACCESS_VALUE)),)
+$(error $(MC_ACCESS_PARAMETER) must be 1, 2, 4, 8, 16, 32, or 64 for MC ACCESS)
 endif
 else ifneq ($(PERF_MC_ACCESS),0)
 $(error PERF_MC_ACCESS must be 0 or 1)
@@ -615,6 +616,7 @@ perf-wp-random-no-tracking:
 		BUILD_DIR=build/perf-wp-random-no-tracking-v1-$(RANDOM_PATTERN)-ws$(RANDOM_WORKLOAD_SEED) all
 
 ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
+ifneq ($(PERF_MC_ACCESS),1)
 ifeq ($(filter perf-mc-wp-epoch-v2-measurement,$(SUITE) $(MAKECMDGOALS)),)
 $(error MC REPEAT requires perf-mc-wp-epoch-v2-measurement)
 endif
@@ -623,6 +625,7 @@ $(error PERF_MC_REPEAT_OPERATIONS must be 1, 8, 128, or 4096)
 endif
 ifneq ($(words $(PERF_MC_REPEAT_OPERATIONS)),1)
 $(error PERF_MC_REPEAT_OPERATIONS must be one operation count)
+endif
 endif
 else ifneq ($(strip $(PERF_MC_REPEAT_OPERATIONS)),)
 $(error PERF_MC_REPEAT_OPERATIONS requires repeat-private or repeat-shared)
