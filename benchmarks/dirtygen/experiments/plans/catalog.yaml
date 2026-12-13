@@ -178,13 +178,6 @@ plans:
   - mc-repeat-gate
   analysis: wp_epoch_compare
   status: OFFLINE_CHECKED_NOT_RUN
-excluded:
-- historical PTE_SCAN experiments
-- FORCED_CAS
-- Linux/KVM
-- FPGA
-- random multi-hart
-- automatic historical campaign replay
 - name: mc-access-gate
   description: 每 hart 固定 P/R 的 MC UNIQUE 与 REPEAT，双模式功能 gate
   plan_dir: ${plans}/mc-access-gate
@@ -204,3 +197,10 @@ excluded:
   - mc-access-gate
   analysis: wp_epoch_compare
   status: OFFLINE_CHECKED_NOT_RUN
+excluded:
+- historical PTE_SCAN experiments
+- FORCED_CAS
+- Linux/KVM
+- FPGA
+- random multi-hart
+- automatic historical campaign replay

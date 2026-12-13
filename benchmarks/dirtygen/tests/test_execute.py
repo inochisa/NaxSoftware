@@ -91,6 +91,15 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(state["status"], "completed")
         self.assertEqual((self.root / "one/execution.json").read_bytes(), first)
 
+    def test_run_without_wall_timeout(self):
+        plan = self.plan()
+        task = next(iter(execute.tasks(plan)))
+        task["timeout_seconds"] = None
+        self.assertEqual(self.run_plan(plan)["status"], "completed")
+        plan["stage"] = "build"
+        with self.assertRaisesRegex(ValueError, "timeout"):
+            execute.validate(plan, self.root, self.output)
+
     def test_timeout_and_spawn_error_preserve_failure(self):
         plan = self.plan()
         task = plan["blocks"][0]["groups"][0]["tasks"][0]

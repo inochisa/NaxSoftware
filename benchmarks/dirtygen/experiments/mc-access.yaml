@@ -45,6 +45,8 @@ suites:
     - architecture
     - rvls
     trace: true
+    input_files:
+    - ${workspace}/ext/rvls/build/apps/rvls.so
   architecture:
     blocks:
     - E0
@@ -53,9 +55,9 @@ suites:
     - architecture
     trace: false
 seed: 2
-timeout: 21600
+timeout: null
 timeout_grace: 60
-model_namespace: mc-access-367c61ac-20261212
+model_namespace: mc-access-models
 environment_prefix: mc-access
 elf_name: dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
 build_environment:
@@ -88,12 +90,11 @@ server_runtime:
   - '4'
   - Test[2.13.12].runMain
   - vexiiriscv.tester.TestBenchServer
-  cwd: ${namespace}/model-workspace
+  cwd: ${workspace}
   startup_timeout_seconds: 1800
   env:
     RISCV_PATH: /usr
     RISCV_NAME: riscv64-elf
-    JAVA_TOOL_OPTIONS: -Xlog:library=info
     JAVA_HOME: /usr/lib/jvm/java-21-openjdk
 server_arguments:
 - --xlen
@@ -172,6 +173,7 @@ hart_equal_fields:
 - collection_status
 - status
 source_inputs:
+- ${workspace}/build.mill
 - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
 - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
 - ${benchmark}/Makefile

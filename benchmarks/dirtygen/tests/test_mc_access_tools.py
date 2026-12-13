@@ -242,6 +242,12 @@ class AccessToolsTest(unittest.TestCase):
         for suite, builds, runs, modes in (("gate", 40, 80, 40), ("architecture", 80, 160, 0)):
             folder = PLANS / ("mc-access-"+suite)
             tasks = read(folder/"execution.yaml")["execution"]["tasks"]
+            compile_tasks = read(folder/"build.yaml")["execution"]["tasks"]
+            self.assertEqual(len(compile_tasks), builds)
+            self.assertTrue(all("PERF_MC_ACCESS=1" in task["argv"] for task in compile_tasks))
+            workspace = Path(read(folder/"servers.yaml")["runtime"]["cwd"])
+            inputs = read(folder/"input-files.yaml")["files"]["inputs"]
+            self.assertEqual(inputs.count(str(workspace/"ext/rvls/build/apps/rvls.so")), int(suite == "gate"))
             ids = [t["id"] for t in tasks]
             self.assertEqual(len(set(ids)), runs)
             self.assertFalse(any("h1-unique-shared" in k or "h1-repeat-shared" in k for k in ids))
@@ -254,6 +260,9 @@ class AccessToolsTest(unittest.TestCase):
                 self.assertIn("h4-unique-private-p128", ids[0])
             for task, source in zip(tasks, sources, strict=True):
                 argv = task["argv"]
+                self.assertIsNone(task["timeout_seconds"])
+                self.assertEqual(argv[argv.index("--timeout")+1], "none")
+                self.assertEqual(argv[argv.index("--fail-after")+1], "2000000000")
                 self.assertEqual("--with-rvls-log" in argv, suite == "gate")
                 self.assertEqual("--trace-output" in argv, suite == "gate")
                 self.assertEqual("--no-rvls-check" in argv, source["expected"]["mode"] == "architecture")

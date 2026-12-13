@@ -2,6 +2,7 @@
 paths_file: ../paths.yaml
 files:
   inputs:
+  - ${workspace}/build.mill
   - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
   - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
   - ${benchmark}/Makefile

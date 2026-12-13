@@ -21,7 +21,6 @@ def server_plan(config):
                             argv=[v.replace("{harts}", str(harts)) for v in config["server_arguments"]],
                             env=env))
     runtime = dict(config["server_runtime"])
-    runtime["cwd"] = runtime["cwd"].replace("${namespace}", namespace)
     return dict(runtime=runtime, servers=servers)
 
 
@@ -41,7 +40,7 @@ def documents(config, suite):
     seed, timeout = config["seed"], config["timeout"]
     comparison_fields = [*config["equal_fields"], "block", "mode", "simulation_seed"]
     builds, tasks, sources, selections, comparisons, pairs, audits = [], [], [], [], [], [], []
-    inputs = list(config["source_inputs"])
+    inputs = [*config["source_inputs"], *options.get("input_files", [])]
     outputs = [f"{root}/{file}" for file in ("artifacts.json", "input-files.json", "build-state/execution.json",
                "execution-state/execution.json", "audit.json", "comparison/comparison.json", "comparison/comparison.csv")]
     for block in options["blocks"]:
@@ -77,7 +76,7 @@ def documents(config, suite):
                     record, console = f"{run}/execution.json", f"{run}/console.log"
                     argv = ["python3", "-m", "tools.campaigns.servers", "run",
                             "--plan", f"{plans}/servers.yaml", "--environment",
-                            f"{config['environment_prefix']}-h{h}", "--timeout", str(timeout)]
+                            f"{config['environment_prefix']}-h{h}", "--timeout", "none" if timeout is None else str(timeout)]
                     if options["trace"]:
                         argv.extend(["--trace-output", f"{run}/tracer.log"])
                         outputs.append(f"{run}/tracer.log")
@@ -88,7 +87,7 @@ def documents(config, suite):
                     if mode == "architecture":
                         argv.append("--no-rvls-check")
                     tasks.append(dict(id=name, cwd="${benchmark}", argv=argv, env={},
-                                      timeout_seconds=timeout + config["timeout_grace"], output=run))
+                                      timeout_seconds=None if timeout is None else timeout + config["timeout_grace"], output=run))
                     meta = dict(block=block, mode=mode, simulation_seed=seed)
                     sources.append(dict(id=name, execution_record=record, console=console,
                         protocol=mc_access.PREFIX, expected=dict(expected, **meta), output=report))
@@ -109,7 +108,8 @@ def documents(config, suite):
     run_paths = [f"{root}/{part}" for part in ("runs", "execution-state", "comparison", "audit.json", "result-files.json")]
     build_paths = [f"{root}/{part}" for part in ("artifacts", "build-logs", "build-state", "artifacts.json", "input-files.json")]
     docs = {"build": dict(execution=dict(stage="build", restart_paths=build_paths + run_paths, tasks=builds)),
-            "execution": dict(execution=dict(stage="run", restart_paths=run_paths, tasks=tasks)),
+            "execution": dict(execution=dict(stage="run", configuration_files=[f"{plans}/servers.yaml"],
+                                             restart_paths=run_paths, tasks=tasks)),
             "parsing": dict(parsing=dict(sources=sources)),
             "artifacts": dict(protocol=mc_access.PREFIX, selections=selections),
             "audit": dict(parsing_inputs=f"{plans}/parsing.yaml", execution_inputs=f"{plans}/execution.yaml", pairs=audits),

@@ -99,8 +99,10 @@ def validate(plan, root, output):
         argv = task["argv"]
         if not isinstance(argv, list) or not argv or not all(isinstance(a, str) for a in argv):
             raise ValueError(f"{task['id']}: argv must be a nonempty string list")
-        if not math.isfinite(task["timeout_seconds"]) or task["timeout_seconds"] <= 0:
-            raise ValueError(f"{task['id']}: timeout must be positive and finite")
+        timeout = task["timeout_seconds"]
+        if not (timeout is None and plan["stage"] == "run") and not (
+                type(timeout) in (int, float) and math.isfinite(timeout) and timeout > 0):
+            raise ValueError(f"{task['id']}: expected positive finite timeout (or null for run)")
         if not (root / task["cwd"]).is_dir():
             raise ValueError(f"{task['id']}: cwd does not exist")
         if not isinstance(task["env"], dict) or not all(
@@ -253,7 +255,8 @@ def execute(plan, root, output, *, control, resume=False):
                 write_record(directory / "execution.json", row)
                 if code != 0 or row["timed_out"]:
                     stop.set()
-                    reason = f"exit={code}, timeout={row['timed_out']}, limit={task['timeout_seconds']}s"
+                    limit_text = "none" if task["timeout_seconds"] is None else f"{task['timeout_seconds']}s"
+                    reason = f"exit={code}, timeout={row['timed_out']}, limit={limit_text}"
                     failures.append(f"{task['id']}: {reason}; console={row['console']}")
                     show_task_failure(stage, row, reason)
                 write_record(state_path, state)

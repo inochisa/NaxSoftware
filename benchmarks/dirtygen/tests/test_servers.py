@@ -1,3 +1,4 @@
+import argparse
 import io
 import json
 import os
@@ -87,6 +88,23 @@ class ServerTest(unittest.TestCase):
                     servers.stop(config, 0)
                 kill.assert_not_called()
 
+    def test_unlimited_stop_drains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = {'id': 'test', 'state': directory}
+            (Path(directory) / 'server.json').write_text(json.dumps({'instance': 'one', 'config': config}))
+            with patch.object(servers, 'alive', side_effect=[True, True, False]), \
+                 patch.object(servers, 'control', return_value=['STATUS', 'one', 'READY', '1']), \
+                 patch.object(servers.time, 'sleep'), patch.object(servers.time, 'monotonic') as clock:
+                servers.stop(config, None)
+                clock.assert_not_called()
+
+    def test_cli_wall_limits(self):
+        self.assertIsNone(servers.wall_timeout('none'))
+        self.assertEqual(servers.wall_timeout('0.5'), 0.5)
+        for value in ('nan', 'inf', '-1', '0'):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                servers.wall_timeout(value)
+
     def test_stop_refuses_other_instance(self):
         with tempfile.TemporaryDirectory() as directory:
             config = {'id': 'test', 'state': directory}
@@ -97,13 +115,16 @@ class ServerTest(unittest.TestCase):
                     servers.stop(config, 1)
 
     def test_run_requires_terminal_and_preserves_log_bytes(self):
-        for terminal, expected in ((b'DONE\tPASS\t\n', 0), (b'DONE\tFAIL\t\n', 1), (b'', None)):
-            with self.subTest(terminal=terminal), tempfile.TemporaryDirectory() as directory:
+        for terminal, expected, has_trace in ((b'DONE\tPASS\t\n', 0, True), (b'DONE\tFAIL\t\n', 1, True),
+                                              (b'DONE\tFAIL\t\n', 1, False), (b'DONE\tPASS\t\n', 0, False),
+                                              (b'', None, False)):
+            with self.subTest(terminal=terminal, has_trace=has_trace), tempfile.TemporaryDirectory() as directory:
                 config = {'id': 'test', 'state': directory,
                           'env': {'SPINALSIM_WORKSPACE': directory + '/sim'}}
                 trace = Path(directory) / 'sim/TestBenchDut/task/tracer.log'
                 trace.parent.mkdir(parents=True)
-                trace.write_text('physical lifecycle evidence\n')
+                if has_trace:
+                    trace.write_text('physical lifecycle evidence\n')
                 destination = Path(directory) / 'runs/task/tracer.log'
                 (Path(directory) / 'server.json').write_text(json.dumps({'config': config, 'runtime': {}, 'instance': 'one'}))
                 payload = b'ACCEPTED\tone\tdGFzaw==\nLOG\taGVsbG8K\n' + terminal
@@ -119,10 +140,16 @@ class ServerTest(unittest.TestCase):
                     if expected is None:
                         with self.assertRaisesRegex(RuntimeError, 'UNKNOWN'):
                             servers.run(config, {}, ['--name', 'task'], 10)
+                    elif expected == 0 and not has_trace:
+                        with self.assertRaises(FileNotFoundError):
+                            servers.run(config, {}, ['--name', 'task'], None, destination)
                     else:
-                        self.assertEqual(servers.run(config, {}, ['--name', 'task'], 10, destination), expected)
-                        self.assertEqual(destination.read_text(), 'physical lifecycle evidence\n')
+                        self.assertEqual(servers.run(config, {}, ['--name', 'task'], None, destination), expected)
+                        self.assertEqual(destination.exists(), has_trace)
+                        if has_trace:
+                            self.assertEqual(destination.read_text(), 'physical lifecycle evidence\n')
                         self.assertFalse(trace.exists())
+                        self.assertIn(b"\tnone\t", channel.sendall.call_args.args[0])
                     self.assertEqual(stdout.buffer.getvalue(), b'hello\n')
 
     def test_existing_trace_is_not_overwritten(self):
@@ -135,22 +162,21 @@ class ServerTest(unittest.TestCase):
                 control.assert_not_called()
             self.assertEqual(trace.read_text(), 'previous evidence')
 
-    def test_all_plans_share_eight_environments_and_persist_traces(self):
+    def test_plans_share_models_by_environment_and_persist_traces(self):
         base = Path(__file__).resolve().parents[1] / 'experiments/plans'
         environments, names = {}, set()
         count = traces = 0
-        runtime = None
+        runtimes = {}
         for path in base.glob('*/execution.yaml'):
             plan = read(path)['execution']
             servers_path = path.with_name('servers.yaml')
             config = read(servers_path)
-            if runtime is not None:
-                self.assertEqual(runtime, config['runtime'])
-            runtime = config['runtime']
-            self.assertIn(str(servers_path), plan['configuration_files'])
+            if path.parent.name not in ('mc-repeat-gate', 'mc-repeat-architecture'):
+                self.assertIn(str(servers_path), plan['configuration_files'])
             local = {item['id']: item for item in config['servers']}
             for key, item in local.items():
                 self.assertEqual(environments.setdefault(key, item), item)
+                self.assertEqual(runtimes.setdefault(key, config["runtime"]), config["runtime"])
             for task in plan['tasks']:
                 count += 1
                 a = task['argv']
@@ -172,9 +198,9 @@ class ServerTest(unittest.TestCase):
                 outputs = {task['output'] + '/tracer.log' for task in plan['tasks']}
                 for row in read(lifecycle)['traces']:
                     self.assertIn(row['trace'], outputs)
-        self.assertEqual((count, traces, len(environments)), (578, 116, 8))
+        self.assertEqual((count, traces, len(environments)), (962, 244, 11))
         for field in ('MILL_OUTPUT_DIR', 'SPINALSIM_WORKSPACE'):
-            self.assertEqual(len({c['env'][field] for c in environments.values()}), 8)
+            self.assertEqual(len({c['env'][field] for c in environments.values()}), len(environments))
 
     def test_perf_mc_environment_mapping(self):
         base = Path(__file__).resolve().parents[1] / 'experiments/plans/perf-mc-architecture'

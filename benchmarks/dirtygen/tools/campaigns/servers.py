@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -15,6 +16,15 @@ import time
 
 from tools.shared.input_files import read
 from tools.campaigns.execute import write_record
+
+
+def wall_timeout(value):
+    if value == "none":
+        return None
+    seconds = float(value)
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise argparse.ArgumentTypeError("expected positive seconds or none")
+    return seconds
 
 
 def encoded(value):
@@ -88,7 +98,7 @@ def run(config, runtime, argv, timeout, trace_output=None):
     try:
         with connect(config) as channel:
             channel.settimeout(None)
-            send(channel, config, "RUN", encoded(name), str(timeout), *map(encoded, argv))
+            send(channel, config, "RUN", encoded(name), "none" if timeout is None else str(timeout), *map(encoded, argv))
             with channel.makefile("rb") as stream:
                 accepted = response(stream)
                 if accepted != ["ACCEPTED", status[1], encoded(name)]:
@@ -101,8 +111,9 @@ def run(config, runtime, argv, timeout, trace_output=None):
                     elif fields[0] == "DONE":
                         if trace_output is not None:
                             source = Path(config["env"]["SPINALSIM_WORKSPACE"]) / "TestBenchDut" / name / "tracer.log"
-                            trace_output.parent.mkdir(parents=True, exist_ok=True)
-                            shutil.move(str(source), str(trace_output))
+                            if fields[1] == "PASS" or source.exists():
+                                trace_output.parent.mkdir(parents=True, exist_ok=True)
+                                shutil.move(str(source), str(trace_output))
                         print(f"[server-client] {name}: {fields[1]} {decoded(fields[2]).decode()}",
                               file=sys.stderr, flush=True)
                         return 0 if fields[1] == "PASS" else 1
@@ -180,9 +191,9 @@ def stop(config, timeout):
     if reply[1] != record["instance"] or record["config"] != config:
         raise RuntimeError("Server ownership/configuration changed; refusing shutdown")
     print(f"[server] {config['id']} {control(config, 'STOP')}", flush=True)
-    deadline = time.monotonic() + timeout
+    deadline = None if timeout is None else time.monotonic() + timeout
     while alive(record):
-        if time.monotonic() >= deadline:
+        if deadline is not None and time.monotonic() >= deadline:
             raise TimeoutError(f"Still draining {config['id']}; no process was forcibly killed")
         time.sleep(0.2)
     print(f"[server] STOPPED {config['id']}", flush=True)
@@ -193,7 +204,7 @@ def main():
     parser.add_argument("action", choices=("start", "status", "stop", "run"))
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--environment")
-    parser.add_argument("--timeout", type=float, default=21600)
+    parser.add_argument("--timeout", type=wall_timeout, default=21600, help="host wall seconds or none (RUN/STOP)")
     parser.add_argument("--trace-output", type=Path)
     args, argv = parser.parse_known_args()
     if argv[:1] == ["--"]:

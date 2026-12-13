@@ -2,6 +2,7 @@
 paths_file: ../paths.yaml
 files:
   inputs:
+  - ${workspace}/build.mill
   - ${workspace}/src/main/scala/vexiiriscv/tester/TestBench.scala
   - ${workspace}/src/main/scala/vexiiriscv/tester/TestbenchServer.scala
   - ${benchmark}/Makefile
@@ -36,6 +37,7 @@ files:
   - ${benchmark}/linker_perf_mc_wp.ld
   - ${benchmark}/tools/shared/mc_access.py
   - ${benchmark}/tools/inputs/mc_access_plans.py
+  - ${workspace}/ext/rvls/build/apps/rvls.so
   - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-unique-private-p128-shdlt/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf
   - ${runs}/mc-access-gate/artifacts/h4-unique-shared-p128-wp-dirty/dirtygen_perf_mc_wp_epoch_v2_measurement_access.elf

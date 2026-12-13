@@ -9,8 +9,8 @@ Spinal workspace、解析输入和结果清单同时使用这一设置。
 Server启动显式使用`bash ${mill} --no-server ...`，兼容没有shebang的Mill启动脚本；
 执行器仍使用参数数组，不启用`shell=True`。更换安装位置只需修改这一项。
 
-全部18个仿真计划均使用共享Server；random-inputs仅生成输入，不启动Server。
-按实际硬件参数复用8个环境，任务的ELF、seed、RVLS与trace选项在socket请求中传入。
+仿真计划均使用共享Server；random-inputs仅生成输入，不启动Server。
+各计划按硬件参数与运行契约共享环境，任务的ELF、seed、RVLS与trace选项在socket请求中传入。
 
 各阶段仍独立执行：构建、执行、解析、分析、文件校验不会隐式调用彼此。
 YAML 中的 `${name}` 仅为显式路径绑定，不执行 shell、环境变量或命令替换。
@@ -111,12 +111,16 @@ python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml"
 
 ### 结束后关闭Server
 
-执行器完成、失败或已经排空进入paused后，显式执行以下步骤；不要用 `&&` 将它绑定到
-run成功退出，否则run失败时会漏掉关闭：
+执行器完成、失败或已排空进入 paused 后，确认其他使用同一 Server 的计划也已停止发射，再单独执行关闭命令。
+MC ACCESS 的单次仿真和关闭时排空在途请求均无宿主墙钟时限。Server 启动仍使用 `servers.yaml` 中的 `startup_timeout_seconds`。
 
 ```bash
 if [ -f "$PLAN_DIR/servers.yaml" ]; then
-  python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeout 21660
+  case "$FAMILY" in
+    mc-access-gate|mc-access-architecture) stop_timeout=none ;;
+    *) stop_timeout=21660 ;;
+  esac
+  python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeout "$stop_timeout"
 fi
 ```
 
