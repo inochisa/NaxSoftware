@@ -21,7 +21,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -42,7 +42,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -60,7 +60,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -78,7 +78,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -96,7 +96,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -114,7 +114,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -132,7 +132,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -150,7 +150,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -168,7 +168,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -186,7 +186,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -204,7 +204,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -222,7 +222,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -240,7 +240,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -258,7 +258,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -276,7 +276,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -294,7 +294,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -312,7 +312,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -330,7 +330,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -348,7 +348,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -366,7 +366,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -384,7 +384,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -402,7 +402,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -420,7 +420,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -438,7 +438,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -456,7 +456,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -474,7 +474,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -492,7 +492,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -510,7 +510,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -528,7 +528,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -546,7 +546,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -564,7 +564,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -582,7 +582,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -600,7 +600,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -618,7 +618,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -636,7 +636,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -654,7 +654,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -672,7 +672,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -690,7 +690,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -708,7 +708,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -726,7 +726,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -744,7 +744,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -762,7 +762,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -780,7 +780,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -798,7 +798,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -816,7 +816,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -834,7 +834,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -852,7 +852,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -870,7 +870,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -888,7 +888,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -906,7 +906,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -924,7 +924,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -942,7 +942,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -960,7 +960,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -978,7 +978,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -996,7 +996,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1014,7 +1014,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1032,7 +1032,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1050,7 +1050,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1068,7 +1068,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1086,7 +1086,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1104,7 +1104,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1122,7 +1122,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-private-p64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-private-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1140,7 +1140,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1158,7 +1158,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-unique-shared-p64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-unique-shared-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1176,7 +1176,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1194,7 +1194,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-private-p64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-private-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1212,7 +1212,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1230,7 +1230,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-unique-shared-p64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-unique-shared-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1248,7 +1248,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1266,7 +1266,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-unique-private-p64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-unique-private-p64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1284,7 +1284,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1302,7 +1302,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1320,7 +1320,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1338,7 +1338,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1356,7 +1356,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1374,7 +1374,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1392,7 +1392,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1410,7 +1410,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1428,7 +1428,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r1-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r1-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1446,7 +1446,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r1-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r1-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1464,7 +1464,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1482,7 +1482,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1500,7 +1500,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1518,7 +1518,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1536,7 +1536,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1554,7 +1554,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1572,7 +1572,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1590,7 +1590,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1608,7 +1608,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r2-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r2-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1626,7 +1626,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r2-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r2-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1644,7 +1644,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1662,7 +1662,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1680,7 +1680,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1698,7 +1698,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1716,7 +1716,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1734,7 +1734,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1752,7 +1752,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1770,7 +1770,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1788,7 +1788,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r4-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r4-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1806,7 +1806,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r4-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r4-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1824,7 +1824,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1842,7 +1842,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1860,7 +1860,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1878,7 +1878,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -1896,7 +1896,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1914,7 +1914,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1932,7 +1932,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1950,7 +1950,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -1968,7 +1968,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r8-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r8-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -1986,7 +1986,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r8-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r8-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -2004,7 +2004,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2022,7 +2022,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2040,7 +2040,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2058,7 +2058,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2076,7 +2076,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2094,7 +2094,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2112,7 +2112,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2130,7 +2130,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2148,7 +2148,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r16-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r16-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -2166,7 +2166,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r16-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r16-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -2184,7 +2184,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2202,7 +2202,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2220,7 +2220,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2238,7 +2238,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2256,7 +2256,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2274,7 +2274,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2292,7 +2292,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2310,7 +2310,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2328,7 +2328,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r32-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r32-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -2346,7 +2346,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r32-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r32-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -2364,7 +2364,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2382,7 +2382,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-private-r64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-private-r64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2400,7 +2400,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2418,7 +2418,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h4-repeat-shared-r64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h4-repeat-shared-r64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=4
@@ -2436,7 +2436,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2454,7 +2454,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-private-r64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-private-r64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2472,7 +2472,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2490,7 +2490,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h2-repeat-shared-r64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h2-repeat-shared-r64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=2
@@ -2508,7 +2508,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r64-wp-dirty
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r64-wp-dirty
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1
@@ -2526,7 +2526,7 @@ execution:
     - -C
     - ${benchmark}
     - SUITE=perf-mc-wp-epoch-v2-measurement
-    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/h1-repeat-private-r64-shdlt
+    - BUILD_DIR=${runs}/mc-access-architecture/artifacts/striped/h1-repeat-private-r64-shdlt
     - TOOLCHAIN_PREFIX=riscv64-elf
     - PERF_MC_ACCESS=1
     - PERF_MC_HARTS=1

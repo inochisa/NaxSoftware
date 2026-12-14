@@ -74,6 +74,10 @@ def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
     for name, value in record.items():
         if name in ("pattern", "workload", "harvest_backend", "runtime_mode", "validation_profile"):
             continue
+        if name == "rearm_mode" and value in ("SERIAL", "PARALLEL"):
+            continue
+        if name in ("rearm_begin", "rearm_end") and value == "NOT_APPLICABLE":
+            continue
         if name in uncollected and value == "NOT_COLLECTED":
             continue
         if type(value) is not int or not 0 <= value < (1 << 64):
@@ -280,6 +284,8 @@ def validate_shdlt_slot_coverage(
 
 
 def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str, Any]:
+    if samples.get("protocol") not in (None, mc_access.PREFIX):
+        raise ReportError("unsupported trace protocol")
     backend = samples["backend"]
     symbols = legacy.symbol_values(elf, samples["profile"], samples["workload"])
     layout = legacy.trace_layout(symbols, samples["profile"],
@@ -308,6 +314,8 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
     timed = [None] * samples["hart_count"]
     next_sample = [0] * samples["hart_count"]
     timed_count = [0] * samples["hart_count"]
+    check_faults = samples.get("protocol") == mc_access.PREFIX
+    trap_counts = [[None] * len(active) for _ in range(RUNS)]
     for line in stream:
         lower = line.lower()
         if any(marker in lower for marker in legacy.BAD_MARKERS):
@@ -315,6 +323,18 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
         if line.startswith(("rv mmu pte-cas", "rv mmu physical-store",
                             "rv mmu store")):
             raise ReportError(f"WP backend emitted implicit MMU/logger event: {line.strip()}")
+        if check_faults and line.startswith("rv trap "):
+            fields = line.split()
+            if len(fields) != 5 or not fields[2].isdigit() or int(fields[2]) >= len(active):
+                raise ReportError("invalid MC ACCESS trap identity")
+            hart = int(fields[2])
+            if fields[3:] == ["0", "23"]:
+                if timed[hart] is None:
+                    raise ReportError("WP fault outside workload")
+                trap_counts[timed[hart]][hart] += 1
+            elif fields[3:] != ["0", "10"]:
+                raise ReportError("unexpected WP trap")
+            continue
         match = legacy.COMMIT_RE.match(line.strip())
         if not match:
             continue
@@ -334,10 +354,18 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
             if active[hart] is None or timed[hart] is not None:
                 raise ReportError("invalid WP timed-window start")
             timed[hart] = active[hart]
+            if check_faults:
+                if trap_counts[timed[hart]][hart] is not None:
+                    raise ReportError("duplicate WP workload within epoch")
+                trap_counts[timed[hart]][hart] = 0
             timed_count[hart] += 1
         elif pc == layout["timed_end"]:
             if timed[hart] is None:
                 raise ReportError("WP timed-window end without start")
+            if check_faults:
+                i = timed[hart]
+                if trap_counts[i][hart] != samples["samples"][i]["harts"][hart]["wp_faults"]:
+                    raise ReportError(f"sample {i} hart {hart} WP trace faults differ from hart fault timings")
             timed[hart] = None
     if (any(item is not None for item in active + timed) or
             next_sample != [RUNS] * len(active) or
@@ -346,6 +374,7 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
     return {"schema": "shdlt-dirtygen-wp-epoch-trace-v1",
             "status": "PASS", "profile": samples["profile"],
             "backend": backend, "samples": RUNS,
+            **({"wp_faults_by_sample_hart": trap_counts} if check_faults else {}),
             "pte_cas_attempts": 0, "physical_attempts": 0,
             "architectural_mmu_stores": 0}
 

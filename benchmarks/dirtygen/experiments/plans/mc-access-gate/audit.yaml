@@ -7,6 +7,9 @@ pairs:
   right: G-h4-unique-private-p64-shdlt-architecture
   kind: backend
   equal_fields: &id001
+  - rearm_impl
+  - rearm_mode
+  - rearm_acks
   - sample
   - warmup
   - repetition
@@ -53,6 +56,8 @@ pairs:
   hart_equal_fields: &id002
   - sample
   - hart
+  - local_rearm_pages
+  - local_rearm_errors
   - warmup
   - repetition
   - operations

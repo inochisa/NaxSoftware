@@ -1,4 +1,6 @@
 #include <assert.h>
+#include <pthread.h>
+#include <sanitizer/asan_interface.h>
 #include <string.h>
 #include <stdio.h>
 #include <inttypes.h>
@@ -37,8 +39,43 @@ static void putc_mc(char c) {
   uart[uart_size] = 0;
 }
 
+static volatile uint64_t wp_live_bitmap[8];
+static uint64_t log_snapshot[4 * 512];
+
+/* Exercise the real dispatch and join with host equivalents of the HS primitives. */
+#include "host-sync.inc"
+static struct dirtygen_perf_mc_epoch_sync epoch_sync;
+#define release_store(addr, val) __atomic_store_n(addr, val, __ATOMIC_RELEASE)
+#define acquire_load(addr) __atomic_load_n(addr, __ATOMIC_ACQUIRE)
+#define amoadd(addr, val) ((void)__atomic_fetch_add(addr, val, __ATOMIC_ACQ_REL))
+static void local_hfence(void);
+static uint64_t read_cycle_ordered(void) {
+  static _Thread_local uint64_t tick;
+  return ++tick;
+}
+static void local_stamp(uint64_t *slot) {
+  *slot = read_cycle_ordered();
+}
+
 #include "host-page-table.inc"
 #include "firmware-functions.inc"
+
+static void local_hfence(void) {
+  for (unsigned p = 0; p < 512; ++p)
+    assert(first_tracked_pte()[p] == wp_clean_ptes[p]);
+}
+
+static struct dirtygen_perf_mc_epoch_sample *active;
+static void *rearm_thread(void *arg) {
+  uintptr_t hart = (uintptr_t)arg;
+  uint64_t s = active->sample, clear = 0, hfence = 0;
+  rearm_workers(hart, s, active->canonical_bitmap, harvest_backend(), selection.hart_count);
+  publish_and_hfence(hart, s, result(hart, s), active, &clear, &hfence);
+  assert(result(hart, s)->hfence_done == s + 1);
+  if (!hart)
+    assert(clear > rearm_record(0, s)->end && clear < hfence);
+  return NULL;
+}
 
 static void mapping(unsigned backend) {
   memset(l2, 0xff, sizeof(l2));
@@ -65,11 +102,8 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
   const unsigned pages = unique ? n : 1;
   const unsigned dirty = shared ? pages : harts * pages;
   const unsigned wp = backend == DIRTYGEN_WP_BACKEND_DIRTY;
-  struct dirtygen_perf_mc_epoch_sample summary = {.distinct_dirty_pages = dirty};
-  uint64_t live[8] = {0}, copied[512];
-  struct dirtygen_epoch_metrics metrics = {0};
-  struct dirtygen_wp_rearm_metrics rearm = {0};
-  unsigned entries = 0;
+  struct dirtygen_perf_mc_epoch_sample summary = {.sample = sample, .distinct_dirty_pages = dirty};
+  dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
   memset(records, 0, sizeof(records));
   memset(test_data, 0, sizeof(test_data));
   assert(distinct_dirty_pages() == dirty);
@@ -94,7 +128,7 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
       if (!(*pte & PERF_MC_PTE_D)) {
         *pte |= PERF_MC_PTE_D | PERF_MC_PTE_W;
         if (wp) {
-          assert(dirtygen_wp_bitmap_record_atomic(live, p));
+          assert(dirtygen_wp_bitmap_record_atomic(wp_live_bitmap, p));
           ++r->wp_faults;
           ++r->unique_faults;
           ++r->pte_transitions;
@@ -111,10 +145,13 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
         ++r->hpm_delta[2];
         ++r->hpm_delta[3];
       }
-      entries += dirtygen_epoch_copy_log(logs[h], r->idx_after, 512,
-                                          copied + entries, &metrics);
+      __asan_poison_memory_region(logs, sizeof(logs));
+      __asan_unpoison_memory_region(logs[h], r->idx_after * sizeof(uint64_t));
+      harvest_local_log(h, r);
+      assert(r->exit_ready < r->copy_end && r->local_log.committed_log_entries == r->idx_after);
     }
     assert(validate_access_hart(h, r) == 0);
+    __asan_unpoison_memory_region(logs, sizeof(logs));
     if (wp && shared && k) {
       struct dirtygen_perf_mc_epoch_hart_result stale = *r;
       stale.wp_faults = stale.duplicate_faults = stale.retry_count = stale.fault_hfences = 1;
@@ -131,19 +168,32 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
   }
   aggregate_harts(sample, &summary);
   assert(summary.status == 0 && summary.total_operations == harts * n);
-  if (wp) {
-    dirtygen_wp_bitmap_snapshot(live, summary.canonical_bitmap);
-    summary.canonical_dirty_pages = dirtygen_wp_bitmap_count(summary.canonical_bitmap);
+  dirtygen_wp_bitmap_snapshot(wp_live_bitmap, summary.canonical_bitmap);
+  summary.canonical_dirty_pages = dirtygen_wp_bitmap_count(summary.canonical_bitmap);
+  if (wp)
     assert(summary.wp_faults == dirty && summary.pte_transitions == dirty);
-  } else {
-    dirtygen_epoch_normalize_log(copied, entries, PERF_MC_TRACKED_GPA, 512,
-                                 summary.canonical_bitmap, &metrics);
-    assert(entries == dirty && metrics.duplicates == 0);
-    summary.canonical_dirty_pages = metrics.canonical_dirty_pages;
+  else
+    assert(summary.raw_log_entries == dirty && summary.committed_log_entries == dirty &&
+           summary.duplicates == 0);
+  unsigned workers = dirtygen_wp_rearm_workers(summary.canonical_bitmap, harts);
+  assert(workers == (dirty > 8 ? harts : 1));
+  pthread_t threads[4];
+  active = &summary;
+  for (uintptr_t h = 0; h < harts; ++h)
+    assert(!pthread_create(&threads[h], NULL, rearm_thread, (void *)h));
+  for (unsigned h = 0; h < harts; ++h) {
+    assert(!pthread_join(threads[h], NULL));
+    const struct dirtygen_mc_rearm_record *r = rearm_record(h, sample);
+    unsigned expected = 0;
+    for (unsigned p = 0; p < dirty; ++p)
+      expected += p / 8 % workers == h;
+    assert(r->metrics.pages == expected && !r->metrics.missing_bits);
+    assert(r->workers == (h < workers ? workers : 0));
+    assert(h < workers ? r->end > r->begin : !r->end && !r->begin);
   }
-  dirtygen_wp_rearm_from_bitmap(first_tracked_pte(), 512, summary.canonical_bitmap,
-                                wp_clean_ptes, backend, &rearm);
-  assert(rearm.pages == dirty && rearm.missing_bits == 0);
+  active = NULL;
+  assert(epoch_sync.rearm_count == (workers > 1 ? harts : 0));
+  assert(epoch_sync.pte_generation == 2 * (sample + 1) && summary.hfence_acks == harts);
   validate_after_rearm(sample, &summary);
   assert(summary.status == 0 && summary.canonical_dirty_pages == dirty);
   summary.canonical_bitmap[0] &= ~UINT64_C(1);
@@ -155,7 +205,40 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
   assert(summary.data_errors == 1);
 }
 
+static struct dirtygen_perf_mc_epoch_hart_result local[4];
+
+static void *consume(void *arg) {
+  uintptr_t h = (uintptr_t)arg;
+  harvest_local_log(h, &local[h]);
+  return NULL;
+}
+
+static void concurrent_harvest(void) {
+  pthread_t workers[4];
+  dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+  for (uintptr_t h = 0; h < 4; ++h) {
+    logs[h][0] = PERF_MC_TRACKED_GPA + h * 4096;
+    logs[h][1] = PERF_MC_TRACKED_GPA + 64 * 4096;
+    local[h].idx_after = 2;
+    assert(!pthread_create(&workers[h], NULL, consume, (void *)h));
+  }
+  unsigned duplicates = 0;
+  for (unsigned h = 0; h < 4; ++h) {
+    assert(!pthread_join(workers[h], NULL));
+    duplicates += local[h].local_log.duplicates;
+    assert(!memcmp(log_snapshot + 512 * h, logs[h], 2 * sizeof(uint64_t)));
+  }
+  assert(duplicates == 3 && wp_live_bitmap[0] == 15 && wp_live_bitmap[1] == 1);
+  struct dirtygen_perf_mc_epoch_hart_result bad = {.idx_after = 513};
+  logs[3][0] = PERF_MC_TRACKED_GPA | 1;
+  logs[3][1] = PERF_MC_TRACKED_GPA + 512 * 4096;
+  harvest_local_log(3, &bad);
+  assert(bad.local_log.index_errors == 1 && bad.local_log.committed_log_entries == 512);
+  assert(bad.local_log.reserved_bit_errors == 1 && bad.local_log.invalid_log_entries == 512);
+}
+
 int main(void) {
+  concurrent_harvest();
   uint64_t bitmap[8] = {0};
   char expected[sizeof(uart)] = {0};
   size_t used = 0;
@@ -182,6 +265,7 @@ int main(void) {
     selection.hart_count = h;
     for (unsigned b = 0; b < 2; ++b) {
       selection.reserved[0] = b;
+      memset(&epoch_sync, 0, sizeof(epoch_sync));
       mapping(b);
       for (unsigned s = 0; s < 6; ++s)
         epoch(s, h, b);

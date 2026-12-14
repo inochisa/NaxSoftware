@@ -49,9 +49,16 @@ void dirtygen_epoch_normalize_pte_snapshot(
 uint64_t dirtygen_epoch_copy_log(
     volatile const uint64_t *log, uint64_t index, uint64_t capacity,
     uint64_t *snapshot, struct dirtygen_epoch_metrics *metrics);
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+void dirtygen_epoch_normalize_local_log(
+#else
 void dirtygen_epoch_normalize_log(
+#endif
     const uint64_t *snapshot, uint64_t entries, uint64_t tracked_gpa,
     uint64_t tracked_pages,
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    volatile
+#endif
     uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS],
     struct dirtygen_epoch_metrics *metrics);
 void dirtygen_epoch_rearm_from_bitmap(

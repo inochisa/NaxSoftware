@@ -308,7 +308,7 @@ ASM_SOURCES := \
   src/dirtygen_perf_mc_guest.S
 else ifeq ($(SUITE),perf-mc-wp-epoch-v2-measurement)
 ifeq ($(PERF_MC_ACCESS),1)
-BUILD_DIR ?= build/$(SUITE)-access-h$(PERF_MC_HARTS)-$(MC_ACCESS_NAME)-$(if $(filter 6 7,$(MC_ACCESS_ID)),p,r)$(MC_ACCESS_VALUE)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
+BUILD_DIR ?= build/$(SUITE)-access-striped-h$(PERF_MC_HARTS)-$(MC_ACCESS_NAME)-$(if $(filter 6 7,$(MC_ACCESS_ID)),p,r)$(MC_ACCESS_VALUE)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
 else ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
 BUILD_DIR ?= build/perf-mc-wp-epoch-v2-measurement-h$(PERF_MC_HARTS)-$(if $(filter 4,$(PERF_MC_WORKLOAD_ID)),repeat-private,repeat-shared)-r$(PERF_MC_REPEAT_OPERATIONS)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
 else
@@ -325,7 +325,8 @@ SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_WP_EPOCH \
                   -DDIRTYGEN_PERF_MC_WORKLOAD=$(if $(MC_ACCESS_ID),$(MC_ACCESS_ID),$(PERF_MC_WORKLOAD_ID)) \
                   -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
 ifeq ($(PERF_MC_ACCESS),1)
-SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_ACCESS -DDIRTYGEN_PERF_MC_ACCESS_OPERATIONS=$(MC_ACCESS_VALUE)
+SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_ACCESS -DDIRTYGEN_PERF_MC_ACCESS_OPERATIONS=$(MC_ACCESS_VALUE) \
+                  -DDIRTYGEN_PERF_WP_REARM_OPTIMIZED
 else ifneq ($(filter 4 5,$(PERF_MC_WORKLOAD_ID)),)
 SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_REPEAT \
                   -DDIRTYGEN_PERF_MC_REPEAT_OPERATIONS=$(PERF_MC_REPEAT_OPERATIONS)
@@ -761,6 +762,23 @@ test-buffer-boundary-report:
 
 HOST_CC ?= cc
 
+.PHONY: test-mc-access-rearm-mini
+test-mc-access-rearm-mini: build/mc-access-rearm-mini/rearm.elf
+
+build/mc-access-rearm-mini/rearm.elf: tests/dirtygen_mc_access_rearm_mini.c \
+		src/dirtygen_perf_mc_startup.S src/dirtygen_perf_mc_wp_epoch.c \
+		src/dirtygen_perf_mc_epoch.c src/dirtygen_wp_epoch.c linker_perf_mc_wp.ld \
+		include/dirtygen*epoch*.h include/dirtygen_perf_mc.h include/dirtygen_tracking_capacity.h
+	mkdir -p $(@D)
+	$(CC) -Iinclude -Isrc -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany -Os \
+		-mno-relax -ffreestanding -fno-builtin -fno-stack-protector -Wall -Wextra -Werror \
+		-ffunction-sections -fdata-sections -nostdlib -nostartfiles -static \
+		-Wl,-T,linker_perf_mc_wp.ld,--gc-sections,--build-id=none \
+		-DDIRTYGEN_PERF_MC_WP_EPOCH -DDIRTYGEN_PERF_WP_TIMING_V2 -DDIRTYGEN_PERF_WP_MEASUREMENT \
+		-DDIRTYGEN_PERF_MC_ACCESS -DDIRTYGEN_PERF_WP_REARM_OPTIMIZED -DDIRTYGEN_MC_REARM_MINI \
+		-DDIRTYGEN_PERF_MC_WORKLOAD=6 -DDIRTYGEN_PERF_MC_ACCESS_OPERATIONS=64 \
+		src/dirtygen_perf_mc_startup.S $< src/dirtygen_wp_epoch.c -o $@
+
 test-epoch-common: build/epoch-host-test/dirtygen_epoch_common_test
 	$<
 
@@ -775,9 +793,11 @@ test-wp-epoch-access: build/wp-epoch-host-test/dirtygen_wp_epoch_access_test
 
 test-wp-epoch-rearm-optimized: \
 		build/wp-epoch-host-test/dirtygen_wp_rearm_legacy_test \
-		build/wp-epoch-host-test/dirtygen_wp_rearm_optimized_test
+		build/wp-epoch-host-test/dirtygen_wp_rearm_optimized_test \
+		build/wp-epoch-host-test/dirtygen_wp_rearm_mc_access_test
 	ASAN_OPTIONS=detect_leaks=0 build/wp-epoch-host-test/dirtygen_wp_rearm_legacy_test
 	ASAN_OPTIONS=detect_leaks=0 build/wp-epoch-host-test/dirtygen_wp_rearm_optimized_test
+	ASAN_OPTIONS=detect_leaks=0 build/wp-epoch-host-test/dirtygen_wp_rearm_mc_access_test
 
 test-wp-epoch-timing: build/wp-epoch-host-test/dirtygen_wp_timing_test
 	$<
@@ -860,14 +880,16 @@ build/wp-epoch-host-test/dirtygen_wp_rearm_legacy_test: \
 		-DDIRTYGEN_WP_REARM_TEST_VISIT -DDIRTYGEN_PERF_WP_MEASUREMENT \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_rearm_enumeration_test.c -o $@
 
-build/wp-epoch-host-test/dirtygen_wp_rearm_optimized_test: \
+build/wp-epoch-host-test/dirtygen_wp_rearm_mc_access_test: REARM_TEST_FLAGS = -DDIRTYGEN_PERF_MC_ACCESS -fsanitize=undefined -fno-sanitize-recover=all
+build/wp-epoch-host-test/dirtygen_wp_rearm_optimized_test \
+build/wp-epoch-host-test/dirtygen_wp_rearm_mc_access_test: \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_rearm_enumeration_test.c \
 		include/dirtygen_wp_epoch.h include/dirtygen_tracking_capacity.h
 	mkdir -p $(@D)
 	$(HOST_CC) -std=c11 -Wall -Wextra -Werror -Iinclude \
 		-fsanitize=address -fno-omit-frame-pointer \
 		-DDIRTYGEN_WP_REARM_TEST_VISIT -DDIRTYGEN_PERF_WP_MEASUREMENT \
-		-DDIRTYGEN_PERF_WP_REARM_OPTIMIZED \
+		-DDIRTYGEN_PERF_WP_REARM_OPTIMIZED $(REARM_TEST_FLAGS) \
 		src/dirtygen_wp_epoch.c tests/dirtygen_wp_rearm_enumeration_test.c -o $@
 
 build/wp-epoch-host-test/dirtygen_wp_timing_test: \

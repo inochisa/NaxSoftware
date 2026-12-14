@@ -21,7 +21,8 @@ struct dirtygen_perf_mc_epoch_sync {
   volatile uint64_t reset_count;
   volatile uint64_t resume_generation;
   volatile uint64_t resume_count;
-  uint64_t reserved[2];
+  volatile uint64_t rearm_count;
+  uint64_t reserved;
 };
 
 _Static_assert(sizeof(struct dirtygen_perf_mc_epoch_hart_state) == 64,
@@ -37,7 +38,14 @@ static struct dirtygen_perf_mc_epoch_sync epoch_sync
     __attribute__((aligned(64)));
 static struct dirtygen_perf_mc_epoch_sample samples[DIRTYGEN_EPOCH_RUNS];
 static uint64_t pte_snapshot[DIRTYGEN_EPOCH_TRACKED_PAGES];
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+static struct dirtygen_mc_fault_record
+    fault_records[DIRTYGEN_PERF_MC_MAX_HARTS][DIRTYGEN_EPOCH_RUNS][MC_ACCESS_PAGES]
+    __attribute__((aligned(64)));
+static uint64_t log_snapshot[LOG_SNAPSHOT_ENTRIES] __attribute__((aligned(64)));
+#else
 static uint64_t log_snapshot[LOG_SNAPSHOT_ENTRIES];
+#endif
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
 static volatile uint64_t wp_live_bitmap[DIRTYGEN_WP_BITMAP_WORDS]
     __attribute__((aligned(64)));
@@ -308,7 +316,10 @@ static void fill_fixture(uint64_t sample) {
   volatile uint64_t *ptes = first_tracked_pte();
 
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
-  if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY) {
+#ifndef DIRTYGEN_PERF_MC_ACCESS
+  if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY)
+#endif
+  {
     uint64_t stale[DIRTYGEN_WP_BITMAP_WORDS];
 
     dirtygen_wp_bitmap_snapshot(wp_live_bitmap, stale);
@@ -464,7 +475,7 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
   uint64_t sample = hart_state[hart].sample;
   struct dirtygen_perf_mc_epoch_hart_result *out = result(hart, sample);
 
-#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#if defined(DIRTYGEN_PERF_WP_MEASUREMENT) && !defined(DIRTYGEN_PERF_MC_ACCESS)
   (void)frame;
 #endif
 #ifndef DIRTYGEN_PERF_WP_MEASUREMENT
@@ -489,6 +500,13 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
     uint64_t limit = PERF_MC_TRACKED_GPA +
                      DIRTYGEN_WP_TRACKED_PAGES * UINT64_C(4096);
 
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    if (out->wp_faults >= MC_ACCESS_PAGES) {
+      out->status |= DIRTYGEN_PERF_MC_WP_STATUS_FAULT;
+      dirtygen_perf_mc_record_trap(hart, scause, sepc, stval, htval);
+      return 0;
+    }
+#endif
     ++out->wp_faults;
     ++out->retry_count;
 #ifndef DIRTYGEN_PERF_WP_MEASUREMENT
@@ -551,6 +569,13 @@ uint64_t dirtygen_perf_mc_wp_trap_dispatch(
       ++out->pte_transitions;
     targeted_hfence(gpa & ~UINT64_C(4095));
     ++out->fault_hfences;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    struct dirtygen_mc_fault_record *record =
+        &fault_records[hart][sample][out->wp_faults - 1];
+    record->page = page;
+    record->first = first;
+    frame->x[0] = (uintptr_t)record;
+#endif
     return 1;
   }
   dirtygen_perf_mc_record_trap(hart, scause, sepc, stval, htval);
@@ -763,7 +788,14 @@ static void aggregate_harts(uint64_t sample,
 #endif
     summary->control_errors += in->control_errors;
     summary->status |= in->status;
-#if defined(DIRTYGEN_PERF_MC_REPEAT) || defined(DIRTYGEN_PERF_MC_ACCESS)
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    summary->raw_log_entries += in->local_log.raw_log_entries;
+    summary->committed_log_entries += in->local_log.committed_log_entries;
+    summary->duplicates += in->local_log.duplicates;
+    summary->invalid_log_entries += in->local_log.invalid_log_entries;
+    summary->reserved_bit_errors += in->local_log.reserved_bit_errors;
+    summary->index_errors += in->local_log.index_errors;
+#elif defined(DIRTYGEN_PERF_MC_REPEAT)
     summary->status |= validate_access_hart(hart, in);
 #endif
     if (in->cycle_end < in->cycle_start ||
@@ -778,11 +810,114 @@ static void aggregate_harts(uint64_t sample,
     summary->status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_SYNC;
 }
 
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+/* Keep local timestamps distinct from the seven hart-0 global boundaries. */
+static __attribute__((noinline)) void local_stamp(uint64_t *slot) {
+  *slot = read_cycle_ordered();
+}
+
+static __attribute__((noinline)) void harvest_local_log(
+    uint64_t hart, struct dirtygen_perf_mc_epoch_hart_result *out) {
+  uint64_t *snapshot = log_snapshot + hart * DIRTYGEN_PERF_MC_LOG_CAPACITY;
+  local_stamp(&out->exit_ready);
+  uint64_t entries = dirtygen_epoch_copy_log(
+      (volatile const uint64_t *)(uintptr_t)PERF_MC_LOG_BUFFER(hart),
+      out->idx_after, DIRTYGEN_PERF_MC_LOG_CAPACITY, snapshot, &out->local_log);
+  local_stamp(&out->copy_end);
+  dirtygen_epoch_normalize_local_log(snapshot, entries, PERF_MC_TRACKED_GPA,
+                                     DIRTYGEN_EPOCH_TRACKED_PAGES,
+                                     wp_live_bitmap, &out->local_log);
+}
+
+_Static_assert((PERF_MC_SHARED_L2 + (PERF_MC_TRACKED_GPA >> 12) * 8) % 64 == 0,
+               "stripe zero must start at a PTE cache line");
+
+static struct dirtygen_mc_rearm_record *rearm_record(uint64_t hart, uint64_t sample) {
+  return (struct dirtygen_mc_rearm_record *)(uintptr_t)(
+      PERF_MC_RESULT_PAGE(hart) + DIRTYGEN_EPOCH_RUNS * 512) + sample;
+}
+
+/* Odd publishes the immutable bitmap. Even publishes all PTE writes.
+   For one active line the coordinator skips the odd generation entirely. */
+static __attribute__((noinline)) void rearm_workers(
+    uint64_t hart, uint64_t sample, const uint64_t *bitmap,
+    uint64_t backend, uint64_t harts) {
+  uint64_t start = sample * 2 + 1;
+  uint64_t workers = harts;
+  if (hart == 0) {
+    epoch_sync.hfence_count = 0;
+    epoch_sync.reset_count = 0;
+    epoch_sync.resume_count = 0;
+    epoch_sync.rearm_count = 0;
+    workers = dirtygen_wp_rearm_workers(bitmap, harts);
+    if (workers > 1)
+      release_store(&epoch_sync.pte_generation, start);
+  } else {
+    uint64_t generation;
+    do {
+      generation = acquire_load(&epoch_sync.pte_generation);
+    } while (generation < start);
+    if (generation != start)
+      return;
+  }
+
+  struct dirtygen_mc_rearm_record *r = rearm_record(hart, sample);
+  r->workers = workers;
+  local_stamp(&r->begin);
+  dirtygen_wp_rearm_stripe(first_tracked_pte(), DIRTYGEN_WP_TRACKED_PAGES,
+                           bitmap, hart, workers, backend, &r->metrics);
+  local_stamp(&r->end);
+  if (workers > 1) {
+    amoadd(&epoch_sync.rearm_count, 1);
+    if (hart == 0)
+      wait_at_least(&epoch_sync.rearm_count, workers);
+  }
+}
+#endif
+
+static inline __attribute__((always_inline)) void publish_and_hfence(
+    uint64_t hart, uint64_t sample, struct dirtygen_perf_mc_epoch_hart_result *out,
+    struct dirtygen_perf_mc_epoch_sample *summary,
+    uint64_t *t_clear, uint64_t *t_hfence) {
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  uint64_t complete = 2 * (sample + 1);
+#else
+  uint64_t complete = sample + 1;
+#endif
+  if (hart == 0) {
+    *t_clear = read_cycle_ordered();
+    release_store(&epoch_sync.pte_generation, complete);
+  } else {
+    wait_for(&epoch_sync.pte_generation, complete);
+  }
+
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  local_stamp(&out->hfence_begin);
+#endif
+  local_hfence();
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  local_stamp(&out->hfence_end);
+#endif
+  out->hfence_done = sample + 1;
+  amoadd(&epoch_sync.hfence_count, 1);
+  if (hart == 0) {
+    wait_at_least(&epoch_sync.hfence_count,
+                  dirtygen_perf_mc_selection.hart_count);
+    summary->hfence_acks = epoch_sync.hfence_count;
+    *t_hfence = read_cycle_ordered();
+    release_store(&epoch_sync.hfence_release, sample + 1);
+  } else {
+    wait_for(&epoch_sync.hfence_release, sample + 1);
+  }
+}
+
 void dirtygen_perf_mc_complete(uint64_t hart) {
   uint64_t sample = hart_state[hart].sample;
   struct dirtygen_perf_mc_epoch_hart_result *out = result(hart, sample);
   struct dirtygen_perf_mc_epoch_sample *summary = &samples[sample];
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   struct dirtygen_epoch_metrics metrics;
+#endif
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
   struct dirtygen_wp_rearm_metrics wp_rearm = {0};
 #endif
@@ -793,11 +928,21 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
   uint64_t t_hfence = 0;
   uint64_t t_reset = 0;
   uint64_t t_resume = 0;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  /* The terminal trap already froze this hart's INDEX. Peers may still run. */
+  if (harvest_backend() == DIRTYGEN_WP_BACKEND_SHDLT &&
+      out->scause == PERF_MC_CAUSE_VS_ECALL)
+    harvest_local_log(hart, out);
+  local_stamp(&out->join_begin);
+#else
   uint64_t copied = 0;
-
   zero_words((uint64_t)(uintptr_t)&metrics,
              sizeof(metrics) / sizeof(uint64_t));
+#endif
   hs_barrier();
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  local_stamp(&out->join_end);
+#endif
   if (hart == 0) {
     summary->sample = sample;
     summary->warmup = sample == 0;
@@ -811,6 +956,12 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     t_quiesce = read_cycle_ordered();
     summary->quiesce_boundary = t_quiesce;
     summary->hart0_cycle_start = result(0, sample)->cycle_start;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    dirtygen_wp_bitmap_snapshot(wp_live_bitmap, summary->canonical_bitmap);
+    t_discover = read_cycle_ordered();
+    summary->canonical_dirty_pages =
+        dirtygen_wp_bitmap_count(summary->canonical_bitmap);
+#else
     if (harvest_backend() == DIRTYGEN_EPOCH_PTE_SCAN_SERIAL) {
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
       /* All workload harts are quiesced.  Preserve the accepted-fault bitmap
@@ -853,7 +1004,13 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
   }
   hs_barrier();
   if (hart == 0) {
+#endif
     t_normalize = read_cycle_ordered();
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  }
+  rearm_workers(hart, sample, summary->canonical_bitmap, harvest_backend(),
+                dirtygen_perf_mc_selection.hart_count);
+#else
     epoch_sync.hfence_count = 0;
     epoch_sync.reset_count = 0;
     epoch_sync.resume_count = 0;
@@ -867,25 +1024,13 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
         first_tracked_pte(), DIRTYGEN_EPOCH_TRACKED_PAGES,
         summary->canonical_bitmap, &metrics);
 #endif
-    t_clear = read_cycle_ordered();
-    release_store(&epoch_sync.pte_generation, sample + 1);
-  } else {
-    wait_for(&epoch_sync.pte_generation, sample + 1);
   }
+#endif
+  publish_and_hfence(hart, sample, out, summary, &t_clear, &t_hfence);
 
-  local_hfence();
-  out->hfence_done = sample + 1;
-  amoadd(&epoch_sync.hfence_count, 1);
-  if (hart == 0) {
-    wait_at_least(&epoch_sync.hfence_count,
-                  dirtygen_perf_mc_selection.hart_count);
-    summary->hfence_acks = epoch_sync.hfence_count;
-    t_hfence = read_cycle_ordered();
-    release_store(&epoch_sync.hfence_release, sample + 1);
-  } else {
-    wait_for(&epoch_sync.hfence_release, sample + 1);
-  }
-
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  local_stamp(&out->reset_begin);
+#endif
   write_hdltctl(0);
   write_hdltidx(0);
   if (harvest_backend() == DIRTYGEN_EPOCH_SHDLT_LOG)
@@ -902,13 +1047,18 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     ++out->control_errors;
     out->status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_CONTROL;
   }
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  local_stamp(&out->reset_end);
+#endif
   out->reset_done = sample + 1;
   amoadd(&epoch_sync.reset_count, 1);
   if (hart == 0) {
     wait_at_least(&epoch_sync.reset_count,
                   dirtygen_perf_mc_selection.hart_count);
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+#ifndef DIRTYGEN_PERF_MC_ACCESS
     if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY)
+#endif
       dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
 #endif
     summary->reset_acks = epoch_sync.reset_count;
@@ -918,11 +1068,21 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     wait_for(&epoch_sync.resume_generation, sample + 1);
   }
   amoadd(&epoch_sync.resume_count, 1);
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  local_stamp(&out->resume_ack);
+#endif
   if (hart == 0) {
     wait_at_least(&epoch_sync.resume_count,
                   dirtygen_perf_mc_selection.hart_count);
     t_resume = read_cycle_ordered();
-
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  }
+  /* Validate locally outside the timed epoch, before any guest can resume. */
+  hs_barrier();
+  out->status |= validate_access_hart(hart, out);
+  hs_barrier();
+  if (hart == 0) {
+#endif
     aggregate_harts(sample, summary);
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
     if (harvest_backend() == DIRTYGEN_WP_BACKEND_DIRTY) {
@@ -1018,6 +1178,7 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     if (summary->timing_errors != 0)
       summary->status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_TIMING;
 
+#ifndef DIRTYGEN_PERF_MC_ACCESS
     summary->pte_entries_scanned = metrics.pte_entries_scanned;
     summary->raw_log_entries = metrics.raw_log_entries;
     summary->committed_log_entries = metrics.committed_log_entries;
@@ -1026,7 +1187,23 @@ void dirtygen_perf_mc_complete(uint64_t hart) {
     summary->invalid_log_entries = metrics.invalid_log_entries;
     summary->reserved_bit_errors = metrics.reserved_bit_errors;
     summary->index_errors = metrics.index_errors;
+#endif
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    const uint64_t workers = rearm_record(0, sample)->workers;
+    summary->rearm_acks = epoch_sync.rearm_count;
+    if (summary->rearm_acks != (workers > 1 ? summary->hart_count : 0))
+      ++summary->sync_errors;
+    for (uint64_t peer = 0; peer < summary->hart_count; ++peer) {
+      const struct dirtygen_mc_rearm_record *r = rearm_record(peer, sample);
+      if (r->workers != (peer < workers ? workers : 0))
+        ++summary->sync_errors;
+      wp_rearm.pages += r->metrics.pages;
+      wp_rearm.missing_bits += r->metrics.missing_bits;
+    }
+    if (summary->sync_errors)
+      summary->status |= DIRTYGEN_PERF_MC_EPOCH_STATUS_SYNC;
+#endif
     summary->rearm_pages = wp_rearm.pages;
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
     summary->rearm_function_errors =
@@ -1181,7 +1358,7 @@ static void field(const char *name, uint64_t value) {
 
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
 #ifdef DIRTYGEN_PERF_MC_ACCESS
-#define MC_MEASUREMENT_PREFIX "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1_"
+#define MC_MEASUREMENT_PREFIX "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V3_"
 static void bitmap_fields(const char *prefix, const uint64_t *bitmap) {
   for (unsigned word = 0; word < DIRTYGEN_EPOCH_BITMAP_WORDS; ++word) {
     putc_mc(' ');
@@ -1294,8 +1471,47 @@ static void emit_hart(
 #endif
   field("logger_event_errors", in->logger_event_errors);
 #endif
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  if (harvest_backend() == DIRTYGEN_WP_BACKEND_SHDLT) {
+    field("exit_ready", in->exit_ready);
+    field("copy_end", in->copy_end);
+    field("local_entries", in->local_log.committed_log_entries);
+  }
+  field("join_begin", in->join_begin);
+  field("join_end", in->join_end);
+  const struct dirtygen_mc_rearm_record *r = rearm_record(in->hart_id, in->sample);
+  if (r->workers) {
+    field("rearm_begin", r->begin);
+    field("rearm_end", r->end);
+  } else {
+    status_field("rearm_begin", "NOT_APPLICABLE");
+    status_field("rearm_end", "NOT_APPLICABLE");
+  }
+  field("local_rearm_pages", r->metrics.pages);
+  field("local_rearm_errors", r->metrics.missing_bits);
+  field("hfence_begin", in->hfence_begin);
+  field("hfence_end", in->hfence_end);
+  field("reset_begin", in->reset_begin);
+  field("reset_end", in->reset_end);
+  field("resume_ack", in->resume_ack);
+#endif
   field("status", in->status);
   putc_mc('\n');
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  for (uint64_t i = 0; i < in->wp_faults && i < MC_ACCESS_PAGES; ++i) {
+    const struct dirtygen_mc_fault_record *r =
+        &fault_records[in->hart_id][in->sample][i];
+    puts_mc(MC_MEASUREMENT_PREFIX "FAULT");
+    field("sample", in->sample);
+    field("hart", in->hart_id);
+    field("fault_index", i);
+    field("page", r->page);
+    field("first", r->first);
+    field("fault_cycle_start", r->start);
+    field("fault_cycle_end", r->end);
+    putc_mc('\n');
+  }
+#endif
 }
 
 static void emit_sample(
@@ -1324,6 +1540,9 @@ static void emit_sample(
 #ifdef DIRTYGEN_PERF_MC_ACCESS
   field("pages_per_hart", MC_ACCESS_PAGES);
   field("stores_per_hart", DIRTYGEN_PERF_MC_ACCESS_OPERATIONS);
+  status_field("rearm_mode", rearm_record(0, summary->sample)->workers > 1
+                                 ? "PARALLEL" : "SERIAL");
+  field("rearm_acks", summary->rearm_acks);
 #elif defined(DIRTYGEN_PERF_MC_REPEAT)
   field("repeat_operations", dirtygen_perf_mc_repeat_operations);
 #endif
@@ -1435,7 +1654,11 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
     field("abi", DIRTYGEN_WP_EPOCH_ABI_VERSION);
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
     puts_mc(" validation_profile=MEASUREMENT");
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    field("measurement_schema", 3);
+#else
     field("measurement_schema", 1);
+#endif
 #endif
 #else
     puts_mc("SHDLT_DIRTYGEN_PERF_MC_EPOCH_BEGIN");

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from tools.audits.wp_measurement import audit_access_selection, audit_repeat_selection
 from tools.shared import mc_access
-from tools.reporting import wp_measurement as report
+from tools.reporting import mc_access_timing, wp_measurement as report
 from tools.reporting.epoch import BAD_MARKERS
 from tools.shared.input_files import read
 from tools.shared.report_output import write_report
@@ -106,14 +106,25 @@ def audit(plan, root):
         elf = root / argv[argv.index("--load-elf") + 1]
         if elf.resolve() != (root / planned[planned.index("--load-elf") + 1]).resolve():
             raise ValueError(f"{name}: executed ELF differs")
-        access = source.get("protocol") == mc_access.PREFIX
+        protocol = source.get("protocol", report.MC_PREFIX)
+        if protocol not in (report.MC_PREFIX, mc_access.PREFIX):
+            raise ValueError(f"{name}: unsupported MC protocol")
+        access = protocol == mc_access.PREFIX
         if access:
-            if samples.get("protocol") != mc_access.PREFIX or samples["begin"]["selection_magic"] != mc_access.MAGIC:
+            if (samples.get("protocol") != protocol or
+                    samples["begin"].get("measurement_schema") != mc_access.WIRE_SCHEMA or
+                    samples["begin"]["selection_magic"] != mc_access.MAGIC):
                 raise ValueError(f"{name}: report wire identity differs")
             for flag in ("--plan", "--name"):
                 if argv[argv.index(flag) + 1] != planned[planned.index(flag) + 1]:
                     raise ValueError(f"{name}: executed {flag} differs")
             selection = audit_access_selection(elf, expected)
+            if samples["begin"].get("rearm_impl") != mc_access.REARM_ID:
+                raise ValueError(f"{name}: report and ELF rearm implementation differ")
+            for sample in samples["samples"]:
+                if sample.get("rearm_impl") != selection["rearm_impl"]:
+                    raise ValueError(f"{name}: sample and ELF rearm implementation differ")
+                mc_access_timing.validate_sample(sample, verify=True)
             mode = "architecture" if "--no-rvls-check" in argv else "rvls"
             binding = dict(source_id=name, block=expected["block"], mode=mode,
                            simulation_seed=int(contract["--seed"]))
@@ -127,7 +138,8 @@ def audit(plan, root):
                       "selection": selection, "command_contract": contract,
                       "samples": samples["samples"], "trace": trace}
         if access:
-            rows[name].update(access_identity=[expected[k] for k in ("workload", "value", "hart_count", "block")],
+            rows[name].update(access_identity=[protocol, expected["workload"], expected["value"],
+                                               expected["hart_count"], expected["block"]],
                               mode=expected["mode"])
     pairs = []
     required = {(name, kind) for name, row in rows.items() if "access_identity" in row

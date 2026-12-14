@@ -46,7 +46,6 @@ static void run_pattern(const uint64_t *pages, uint64_t count,
   uint64_t before_bitmap[DIRTYGEN_WP_BITMAP_WORDS];
   uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES];
   uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES];
-  struct dirtygen_wp_rearm_metrics metrics = {0, 0, 0};
   uint64_t dirty_mask = backend == DIRTYGEN_WP_BACKEND_DIRTY
                             ? DIRTYGEN_WP_PTE_W | DIRTYGEN_WP_PTE_D
                             : DIRTYGEN_WP_PTE_D;
@@ -60,37 +59,58 @@ static void run_pattern(const uint64_t *pages, uint64_t count,
     if (index != 0)
       assert(pages[index - 1] < pages[index]);
     set_page(bitmap, pages[index]);
-    ptes[pages[index]] |= dirty_mask;
   }
   memcpy(before_bitmap, bitmap, sizeof(bitmap));
-  visit_count = 0;
-
+  const uint64_t max_harts =
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+      4;
+#else
+      1;
+#endif
+  for (uint64_t harts = 1; harts <= max_harts; harts *= 2) {
+    for (uint64_t index = 0; index < count; ++index)
+      ptes[pages[index]] |= dirty_mask;
+    uint64_t workers = 1, total = 0;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    workers = dirtygen_wp_rearm_workers(bitmap, harts);
+    /* The reference list is sorted. Its endpoints suffice to count >1 line. */
+    assert(workers == (count && pages[0] / 8 != pages[count - 1] / 8 ? harts : 1));
+#endif
+    for (uint64_t h = 0; h < workers; ++h) {
+      visit_count = 0;
+      struct dirtygen_wp_rearm_metrics metrics = {0};
 #ifdef HAVE_ASAN
-  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page) {
-    if (!dirtygen_wp_bitmap_has(bitmap, page)) {
-      __asan_poison_memory_region(&ptes[page], sizeof(ptes[page]));
-      __asan_poison_memory_region(&clean[page], sizeof(clean[page]));
+      __asan_poison_memory_region(clean, sizeof(clean));
+      __asan_poison_memory_region(ptes, sizeof(ptes));
+      for (uint64_t i = 0; i < count; ++i)
+        if (pages[i] / 8 % workers == h)
+          __asan_unpoison_memory_region(&ptes[pages[i]], sizeof(uint64_t));
+#endif
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+      dirtygen_wp_rearm_stripe(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                h, workers, backend, &metrics);
+#else
+      dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
+                                    clean, backend, &metrics);
+#endif
+#ifdef HAVE_ASAN
+      __asan_unpoison_memory_region(ptes, sizeof(ptes));
+      __asan_unpoison_memory_region(clean, sizeof(clean));
+#endif
+      assert(memcmp(bitmap, before_bitmap, sizeof(bitmap)) == 0);
+      uint64_t expected = 0;
+      for (uint64_t i = 0; i < count; ++i)
+        if (pages[i] / 8 % workers == h) {
+          assert(expected < visit_count && visits[expected] == pages[i]);
+          ++expected;
+        }
+      assert(visit_count == expected && metrics.pages == expected);
+      assert(!metrics.missing_bits && !metrics.readback_errors);
+      total += visit_count;
     }
+    assert(total == count);
+    assert(memcmp(ptes, clean, sizeof(ptes)) == 0);
   }
-#endif
-  dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
-                                clean, backend, &metrics);
-#ifdef HAVE_ASAN
-  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page) {
-    __asan_unpoison_memory_region(&ptes[page], sizeof(ptes[page]));
-    __asan_unpoison_memory_region(&clean[page], sizeof(clean[page]));
-  }
-#endif
-
-  assert(memcmp(bitmap, before_bitmap, sizeof(bitmap)) == 0);
-  assert(visit_count == count);
-  assert(metrics.pages == count);
-  assert(metrics.missing_bits == 0);
-  assert(metrics.readback_errors == 0);
-  for (uint64_t index = 0; index < count; ++index)
-    assert(visits[index] == pages[index]);
-  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
-    assert(ptes[page] == clean[page]);
 }
 
 static void run_dense(uint64_t count, uint64_t backend) {
@@ -123,24 +143,56 @@ static void test_patterns(uint64_t backend) {
   run_dense(32, backend);
   run_dense(64, backend);
   run_dense(128, backend);
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  const uint64_t high_line[] = {504, 511};
+  const uint64_t sparse_lines[] = {0, 8};
+  const uint64_t one_owner[] = {7, 32, 64};
+  run_pattern(high_line, 2, backend);
+  run_pattern(sparse_lines, 2, backend);
+  run_pattern(one_owner, 3, backend);
+  static const uint64_t across_words[] = {0, 63, 64, 127, 128, 255, 256, 495, 496, 511};
+  run_pattern(across_words, sizeof(across_words) / sizeof(*across_words), backend);
+  for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
+    run_pattern(&page, 1, backend);
+  run_dense(2, backend);
+  run_dense(4, backend);
+  run_dense(16, backend);
+  run_dense(256, backend);
+  run_dense(512, backend);
+#endif
 }
 
 static void test_errors(void) {
   uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS] = {1, 0};
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   uint64_t clean[DIRTYGEN_WP_TRACKED_PAGES] = {0};
+#endif
   uint64_t ptes[DIRTYGEN_WP_TRACKED_PAGES] = {0};
   struct dirtygen_wp_rearm_metrics metrics = {0, 0, 0};
 
   visit_count = 0;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  dirtygen_wp_rearm_stripe(ptes, 512, bitmap, 2, 2, 0, &metrics);
+  dirtygen_wp_rearm_stripe(ptes, 512, bitmap, 0, 3, 1, &metrics);
+  dirtygen_wp_rearm_stripe(ptes, 512, bitmap, 0, 0, 1, &metrics);
+  assert(!visit_count && !metrics.pages && metrics.missing_bits == 3);
+  metrics.missing_bits = 0;
+  dirtygen_wp_rearm_stripe(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap, 0, 2, 99, &metrics);
+#else
   dirtygen_wp_rearm_from_bitmap(ptes, DIRTYGEN_WP_TRACKED_PAGES, bitmap,
                                 clean, 99, &metrics);
+#endif
   assert(visit_count == 0);
   assert(metrics.pages == 0 && metrics.missing_bits == 1);
 
   memset(&metrics, 0, sizeof(metrics));
   visit_count = 0;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  dirtygen_wp_rearm_stripe(ptes, 0, bitmap, 0, 4, DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+#else
   dirtygen_wp_rearm_from_bitmap(ptes, 0, bitmap, clean,
                                 DIRTYGEN_WP_BACKEND_DIRTY, &metrics);
+#endif
   assert(visit_count == 1 && visits[0] == 0);
   assert(metrics.pages == 0 && metrics.missing_bits == 1);
 }

@@ -1,4 +1,7 @@
 #include "dirtygen_epoch.h"
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+#include "dirtygen_wp_epoch.h"
+#endif
 
 void dirtygen_epoch_zero_bitmap(
     uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS]) {
@@ -75,14 +78,24 @@ uint64_t dirtygen_epoch_copy_log(
   return entries;
 }
 
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+/* The caller owns a frozen prefix. All harts share one live bitmap. */
+void dirtygen_epoch_normalize_local_log(
+#else
 void dirtygen_epoch_normalize_log(
+#endif
     const uint64_t *snapshot, uint64_t entries, uint64_t tracked_gpa,
     uint64_t tracked_pages,
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    volatile
+#endif
     uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS],
     struct dirtygen_epoch_metrics *metrics) {
   uint64_t limit = tracked_gpa + tracked_pages * UINT64_C(4096);
 
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   dirtygen_epoch_zero_bitmap(bitmap);
+#endif
   for (uint64_t slot = 0; slot < entries; ++slot) {
     uint64_t value = snapshot[slot];
 
@@ -96,11 +109,18 @@ void dirtygen_epoch_normalize_log(
       continue;
     }
     uint64_t page = (value - tracked_gpa) >> 12;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    if (!dirtygen_wp_bitmap_record_atomic(bitmap, page))
+      ++metrics->duplicates;
+#else
     if (dirtygen_epoch_bitmap_has(bitmap, page) != 0)
       ++metrics->duplicates;
     dirtygen_epoch_bitmap_add(bitmap, page);
+#endif
   }
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   metrics->canonical_dirty_pages = dirtygen_epoch_bitmap_count(bitmap);
+#endif
 }
 
 void dirtygen_epoch_rearm_from_bitmap(

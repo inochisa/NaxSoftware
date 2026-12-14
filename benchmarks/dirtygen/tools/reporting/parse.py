@@ -101,6 +101,8 @@ def parse_source(source, root):
         else:
             samples = parse_other(stream, protocol, expected)
     if protocol == mc_access.PREFIX:
+        if expected.get("rearm_impl") != mc_access.REARM:
+            raise ValueError("MC ACCESS rearm implementation differs from plan")
         argv = record["argv"]
         mode = "architecture" if "--no-rvls-check" in argv else "rvls"
         seed = int(argv[argv.index("--seed") + 1])

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.reporting import mc_access_timing as local
 from tools.reporting.wp_epoch_timing import _validate_timing, ReportError
 from tools.shared import mc_access
 from tools.shared.report_output import analyze_output
@@ -50,12 +51,19 @@ def compare_pair(wp, shdlt, equal_fields):
             raise ComparisonError("canonical dirty-page denominator differs")
         wp_instret, wp_hart_instret = _instret(left)
         sh_instret, sh_hart_instret = _instret(right)
+        per_page = ("workload", "pause", "epoch")
+        phases = per_page
+        access = left.get("harvest_policy") == local.POLICY
+        if access:
+            per_page += ("rearm",)
+            phases += ("quiesce", "discover", "normalize", "harvest", "rearm", "hfence",
+                       "backend_reset", "resume")
         result = {
             "repetition": int(left["repetition"]),
             "wp_cycles": {name: int(left[f"{name}_cycles"])
-                          for name in ("workload", "pause", "epoch")},
+                          for name in phases},
             "shdlt_cycles": {name: int(right[f"{name}_cycles"])
-                             for name in ("workload", "pause", "epoch")},
+                             for name in phases},
             "runtime_gain": int(left["workload_cycles"]) -
                             int(right["workload_cycles"]),
             "pause_gain": int(left["pause_cycles"]) -
@@ -70,7 +78,7 @@ def compare_pair(wp, shdlt, equal_fields):
             "cycles_per_dirty_page": {
                 backend: {name: _ratio(
                     int(sample[f"{name}_cycles"]), dirty)
-                    for name in ("workload", "pause", "epoch")}
+                    for name in per_page}
                 for backend, sample in (("wp-dirty", left),
                                         ("shdlt", right))},
             "wp_faults_per_dirty_page": _ratio(int(left["wp_faults"]), dirty),
@@ -87,6 +95,8 @@ def compare_pair(wp, shdlt, equal_fields):
                                    zip(wp_hart_instret, sh_hart_instret)],
             },
         }
+        if access:
+            result.update(rearm_mode=left["rearm_mode"], rearm_acks=left["rearm_acks"])
         if len(wp_hart_instret) != len(sh_hart_instret):
             raise ComparisonError("per-hart instret vector length differs")
         results.append(result)
@@ -97,17 +107,72 @@ def _group_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
               "wp_faults_per_dirty_page", "wp_duplicate_ratio")
     result = {name: summarize([row[name] for row in rows]) for name in scalar}
     for backend in ("wp-dirty", "shdlt"):
-        for phase in ("workload", "pause", "epoch"):
-            key = "wp_cycles" if backend == "wp-dirty" else "shdlt_cycles"
+        key = "wp_cycles" if backend == "wp-dirty" else "shdlt_cycles"
+        for phase in rows[0]["cycles_per_dirty_page"][backend]:
             result[f"{backend}_{phase}_cycles"] = summarize([row[key][phase] for row in rows])
             name = f"{backend}_{phase}_cycles_per_dirty_page"
             result[name] = summarize([
                 row["cycles_per_dirty_page"][backend][phase] for row in rows])
     return result
 
+def write_hart_costs(sources, output):
+    rows, events, summaries = [], [], []
+    for name, samples in sources.items():
+        first = samples[0]
+        wp = first["harvest_backend"] == "WP_DIRTY"
+        for h in range(first["hart_count"]):
+            key = dict(source_id=name, workload=first["workload"], layout=first["layout"],
+                       rearm_impl=first["rearm_impl"], rearm_mode=first["rearm_mode"],
+                       local_rearm_status=first["harts"][h]["collection_status"].get("rearm_begin", "COLLECTED"),
+                       stores_per_hart=first["stores_per_hart"], hart_count=first["hart_count"],
+                       backend=first["harvest_backend"], mode=first["mode"], block=first["block"],
+                       simulation_seed=first["simulation_seed"], hart=h)
+            measured, pooled = [], []
+            for rep in sorted(samples):
+                sample = samples[rep]
+                hart = sample["harts"][h]
+                identity = dict(key, repetition=rep, sample=sample["sample"])
+                costs = hart["local_cycles"]
+                data = {k: hart.get(k) for k in (
+                    "workload_instret", "wp_faults", "unique_faults", "duplicate_faults", "pte_transitions",
+                    "wp_fault_cycles_total", "wp_fault_fraction", "wp_fault_cycles_per_faulted_page",
+                    "local_entries", "pte_cas_attempts", "cas_retries",
+                    "local_rearm_pages", "local_rearm_errors")}
+                data.update({k: costs.get(k) for k in (
+                    "workload_cycles", "exit_cycles", "local_discover_cycles", "local_normalize_cycles",
+                    "local_harvest_cycles", "join_wait_cycles", "rearm_dispatch_cycles",
+                    "local_rearm_cycles", "rearm_sync_wait_cycles",
+                    "local_hfence_cycles", "hfence_sync_cycles", "local_reset_cycles",
+                    "reset_resume_wait_cycles", "local_epoch_cycles", "guest_overlap_cycles")})
+                data["canonical_dirty_pages"] = sample["canonical_dirty_pages"]
+                data["rearm_acks"] = sample["rearm_acks"]
+                data["rearm_cycles"] = sample["rearm_cycles"] if h == 0 else None
+                data["wp_fault_mean_cycles"] = hart["wp_fault_statistics"]["ALL"]["mean"] if wp else None
+                data["wp_fault_cycles_per_dirty_page"] = _ratio(
+                    hart["wp_fault_cycles_total"], sample["canonical_dirty_pages"]) if wp else None
+                measured.append(data)
+                rows.append(dict(identity, **data))
+                for event in hart["faults"]:
+                    events.append({**identity, **event})
+                    pooled.append(event)
+            summaries.append({**key, "metrics": {k: summarize([r[k] for r in measured])
+                                                for k in measured[0]},
+                              "fault_statistics": local.fault_statistics(pooled) if wp else None})
+    write_csv(output / "per-hart.csv", rows)
+    write_csv(output / "wp-faults.csv", events)
+    write_json(output / "per-hart-summary.json", {
+        "protocol": mc_access.PREFIX, "harvest_policy": local.POLICY,
+        "rearm_impl": mc_access.REARM,
+        "fault_timing_scope": local.FAULT_SCOPE, "instrumented": True,
+        "guest_overlap_cycles": {"status": "NOT_COLLECTED", "reason": "hart-local counters"},
+        "groups": summaries, "hart_sample_count": len(rows), "fault_count": len(events)})
+
+
 def analyze(plan, root, output):
     if output.exists():
         raise ComparisonError(f"refusing to overwrite {output}")
+    if plan.get("protocol") not in (None, mc_access.PREFIX):
+        raise ComparisonError("unsupported comparison protocol")
     sources = load_sources(plan["sources"], root)
     groups, seen = [], set()
     access = plan.get("protocol") == mc_access.PREFIX
@@ -120,6 +185,8 @@ def analyze(plan, root, output):
         wp, shdlt = sources[spec["wp"]], sources[spec["shdlt"]]
         if access:
             selection = spec["selection"]
+            if selection.get("rearm_impl") != mc_access.REARM:
+                raise ComparisonError("MC ACCESS pair rearm implementation differs")
             dims = mc_access.dimensions(selection["workload"], selection["hart_count"], selection["value"])
             for name, samples in ((spec["wp"], wp), (spec["shdlt"], shdlt)):
                 if name in used or set(samples) != set(range(5)):
@@ -127,12 +194,17 @@ def analyze(plan, root, output):
                 used.add(name)
                 expected = dict(source_id=name, mode=selection["mode"], block=selection["block"],
                                 simulation_seed=selection["seed"], hart_count=selection["hart_count"],
+                                rearm_impl=mc_access.REARM,
                                 workload=selection["workload"].upper().replace("-", "_"), **dims)
                 for row in samples.values():
                     if any(row.get(k) != v for k, v in expected.items()):
                         raise ComparisonError("MC ACCESS source differs from pair selection")
                     try:
                         _validate_timing(row, "mc", row["harts"], name)
+                        if (row.get("harvest_policy"), row.get("fault_timing_scope")) != (
+                                local.POLICY, local.FAULT_SCOPE):
+                            raise ComparisonError("missing MC ACCESS timing identity")
+                        local.validate_sample(row, verify=True)
                     except ReportError as error:
                         raise ComparisonError(str(error)) from error
             if any(selection.get(k) != v for k, v in dims.items()):
@@ -162,7 +234,12 @@ def analyze(plan, root, output):
         raise ComparisonError("no selected pairs")
     document = {"schema": COMPARISON_SCHEMA, "inputs": plan, "groups": groups,
                 "formal_pair_count": sum(len(group["formal_pairings"]) for group in groups)}
+    if access:
+        document.update(harvest_policy=local.POLICY, fault_timing_scope=local.FAULT_SCOPE,
+                        rearm_impl=mc_access.REARM, instrumented=True)
     write_comparison(document, output)
+    if access:
+        write_hart_costs(sources, output)
     return document
 
 

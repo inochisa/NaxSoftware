@@ -1,4 +1,7 @@
 #include "dirtygen_perf_mc.h"
+#ifdef DIRTYGEN_MC_REARM_MINI
+.file "dirtygen_perf_mc_startup.S"
+#endif
 .option norvc
 
 .section .text.init
@@ -51,6 +54,7 @@ _start:
   li t0, (1 << 10) | (1 << 20) | (1 << 21) | (1 << 23) | (1 << 24)
   csrs medeleg, t0
 
+#ifndef DIRTYGEN_MC_REARM_MINI
   mv a0, tp
   la a1, dirtygen_perf_mc_guest_start
   la t0, dirtygen_perf_mc_guest_end
@@ -58,6 +62,7 @@ _start:
   call dirtygen_perf_mc_boot
   /* FENCE.I encoding; keep the requested rv64ia_zicsr build string. */
   .word 0x0000100f
+#endif
 
   li t0, PERF_MC_MSTATUS_MPP | PERF_MC_MSTATUS_MPV
   csrc mstatus, t0
@@ -72,6 +77,14 @@ dirtygen_perf_mc_hs_entry:
   la t0, dirtygen_perf_mc_hs_trap
   csrw stvec, t0
   csrw vsatp, zero
+#ifdef DIRTYGEN_MC_REARM_MINI
+  mv a0, tp
+  call dirtygen_mc_rearm_mini
+  beqz a0, fail
+  j pass
+dirtygen_perf_mc_hs_trap:
+  j fail
+#else
   call dirtygen_perf_mc_root
   srli t0, a0, 12
   li t1, PERF_MC_HGATP_MODE_SV39X4
@@ -135,13 +148,26 @@ dirtygen_perf_mc_hs_trap:
 dirtygen_perf_mc_wp_trap_entry:
   csrrw sp, sscratch, sp
   addi sp, sp, -256
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  /* s0 carries the start across the C dispatch. Never time terminal ECALL. */
+  sd s0, 64(sp)
+  csrr s0, scause
+  addi s0, s0, -23
+  bnez s0, 1f
+  fence rw, i
+  rdcycle s0
+  fence i, rw
+1:
+#endif
   sd ra, 8(sp)
   sd gp, 24(sp)
   sd tp, 32(sp)
   sd t0, 40(sp)
   sd t1, 48(sp)
   sd t2, 56(sp)
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   sd s0, 64(sp)
+#endif
   sd s1, 72(sp)
   sd a0, 80(sp)
   sd a1, 88(sp)
@@ -181,10 +207,14 @@ dirtygen_perf_mc_wp_trap_entry:
   ld ra, 8(sp)
   ld gp, 24(sp)
   ld tp, 32(sp)
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   ld t0, 40(sp)
   ld t1, 48(sp)
+#endif
   ld t2, 56(sp)
+#ifndef DIRTYGEN_PERF_MC_ACCESS
   ld s0, 64(sp)
+#endif
   ld s1, 72(sp)
   ld a0, 80(sp)
   ld a1, 88(sp)
@@ -208,6 +238,18 @@ dirtygen_perf_mc_wp_trap_entry:
   ld t4, 232(sp)
   ld t5, 240(sp)
   ld t6, 248(sp)
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  /* Only accepted WP retries reach here. x0's unused slot holds the record. */
+  ld t1, 0(sp)
+  fence rw, i
+  rdcycle t0
+  fence i, rw
+  sd s0, 0(t1)
+  sd t0, 8(t1)
+  ld s0, 64(sp)
+  ld t0, 40(sp)
+  ld t1, 48(sp)
+#endif
   addi sp, sp, 256
   csrrw sp, sscratch, sp
   sret
@@ -221,6 +263,7 @@ dirtygen_perf_mc_wp_trap_terminal:
   li t0, 4096
   add sp, sp, t0
   j dirtygen_perf_mc_hs_after_guest
+#endif
 #endif
 
 .align 2

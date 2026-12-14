@@ -1,8 +1,11 @@
 """The 64-byte MC ACCESS selection and its per-hart workload contract."""
-PREFIX = "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V1"
+WIRE_SCHEMA = 3
+PREFIX = f"SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V{WIRE_SCHEMA}"
 AUDIT_TRACE_FLAG = "--mc-access-audit-trace"
 AUDIT_TRACE_FILE = "audit-trace.log"
-MAGIC = 0x53484D4341433031
+MAGIC = 0x53484D4341433033
+REARM = "CACHELINE_STRIPED"
+REARM_ID = 2
 CAPACITY = 512
 WORKLOAD_IDS = {"repeat-private": 4, "repeat-shared": 5,
                 "unique-private": 6, "unique-shared": 7}
@@ -14,8 +17,7 @@ def dimensions(workload, harts, operations):
     pattern, layout = workload.split("-")
     if harts == 1 and layout == "shared":
         raise ValueError("H1 shared refers to the private physical source")
-    # Archived ACCESS v1 reports also used 128 (both patterns) and 4096 (REPEAT).
-    if operations not in (1, 2, 4, 8, 16, 32, 64, 128) and not (pattern == "repeat" and operations == 4096):
+    if operations not in (1, 2, 4, 8, 16, 32, 64):
         raise ValueError("invalid MC ACCESS per-hart parameter")
     pages = operations if pattern == "unique" else 1
     return dict(pattern=pattern.upper(), layout=layout.upper(), pages_per_hart=pages,

@@ -87,7 +87,7 @@ def _instructions(block: str) -> list[tuple[str, str]]:
     return rows
 
 
-def audit_monotonic_rearm_block(block: str) -> dict[str, Any]:
+def audit_monotonic_rearm_block(block: str, *, mc_access=False) -> dict[str, Any]:
     rows = _instructions(block)
     mnemonics = [mnemonic for mnemonic, _ in rows]
     if any(mnemonic in UNSUPPORTED_BITMANIP for mnemonic in mnemonics):
@@ -122,21 +122,72 @@ def audit_monotonic_rearm_block(block: str) -> dict[str, Any]:
     if any(mnemonic.startswith("fence") or mnemonic == ".insn"
            for mnemonic in mnemonics):
         raise AuditError("optimized rearm unexpectedly owns synchronization")
-    return {
+    result = {
         "status": "PASS", "instruction_count": len(rows),
         "helper_calls": 0, "unsupported_bitmanip": 0,
         "pending_shifts_static": 1, "dynamic_bit_mask_builds": 0,
         "input_bitmap_stores": 0, "real_pte_rmw": rmw,
-        "work_model": {
-            "N": "set pages", "B": "advanced bit positions through each word's last set bit",
-            "backend_common_loop_instructions": "13 + 14*N + 5*B",
-            "wp_total_instructions": "18 + 14*N + 5*B",
-            "shdlt_total_instructions": "21 + 14*N + 5*B",
-            "dense_128": {"N": 128, "B": 128,
-                          "wp_instructions": 2450,
-                          "shdlt_instructions": 2453},
-        },
     }
+    if mc_access:
+        from tools.shared.mc_access import CAPACITY
+        # a0..a6 = PTE base, limit, bitmap, hart, workers, backend, local metrics.
+        # Follow the three nested loops by their branch destinations, not ELF PCs.
+        if any(op.startswith(("div", "rem", "mul", "amo")) for op in mnemonics):
+            raise AuditError("MC ACCESS stripe uses unexpected arithmetic or atomic instruction")
+        if not re.match(
+                r"bgeu a3,a4,[^\n]+\naddi (\w+),a4,-1\nsltiu \1,\1,2\nbnez \1,[^\n]+\n"
+                r"addi \1,a4,-4\nbeqz \1,[^\n]+\nld a5,8\(a6\)\naddi a5,a5,1\n"
+                r"sd a5,8\(a6\)\nret\nbeqz a5,[^\n]+\nli \1,1\nbne a5,\1,[^\n]+\nli a5,128\n",
+                normalized):
+            raise AuditError("MC ACCESS worker bounds or backend dispatch differs")
+        pending, position = cursor[2], cursor[4]
+        traversal = re.search(
+            rf"li (\w+),{CAPACITY}\nld (\w+),0\(a2\)\nslli (\w+),a3,0x3\n"
+            r"bnez \2,[^\n]+\naddi (\w+),\4,64\naddi a2,a2,8\nbne \4,\1,", normalized)
+        if not traversal:
+            raise AuditError("MC ACCESS rearm bitmap word traversal differs")
+        _, bits, shift, base = traversal.groups()
+        if ("slli a4,a4,0x3" not in normalized or not re.search(
+                rf"srl {pending},{bits},{shift}\n(?:zext.b {pending},{pending}|andi {pending},{pending},255)\n"
+                rf"mv {position},{shift}\nbnez {pending},[^\n]+\nadd {shift},{shift},a4\n"
+                rf"bgeu (\w+),{shift},", normalized)):
+            raise AuditError("MC ACCESS stripe start, byte selection or stride differs")
+        if mnemonics.count("srl") != 1 or rows.count(("li", "a5,132")) != 1:
+            raise AuditError("MC ACCESS stripe extraction or WP mask differs")
+        scan = normalized[:cursor.start()].count("\n")
+        word = next(i for i, row in enumerate(rows) if row == ("ld", f"{bits},0(a2)"))
+        group = mnemonics.index("srl")
+        pcs = [m[1] for line in block.splitlines() if (m := functional.INSTRUCTION_RE.match(line))]
+        wp_mask = rows.index(("li", "a5,132"))
+        edges = ((0, 6), (3, 10), (5, 10), (10, wp_mask), (12, 6), (wp_mask+1, 14),
+                 (word+2, group+5), (word+5, word), (group+3, scan),
+                 (group+5, group), (group+6, word+3), (scan+4, scan),
+                 (scan+17, group+3))
+        if any(i >= len(rows) or target >= len(rows) or
+               rows[i][1].split(",")[-1].split()[:1] != [pcs[target]] for i, target in edges):
+            raise AuditError("MC ACCESS stripe loop target differs")
+        if not re.search(
+                rf"li a5,128\n.+?li (\w+),63\nnot (\w+),a5\n.+?li a5,132\n.+?"
+                rf"add (\w+),\3,{base}\nsltiu (\w+),\3,{CAPACITY}\nbeqz \4,[^\n]+\n"
+                r"bgeu \3,a1,[^\n]+\nslli \3,\3,0x3\nadd \3,a0,\3\n"
+                r"ld (\w+),0\(\3\)\nand \5,\2,\5\nsd \5,0\(\3\)", normalized, re.S):
+            raise AuditError("MC ACCESS rearm PTE address, bound or clear mask differs")
+        if not re.search(r"ld (\w+),0\(a6\)\naddi \1,\1,1\nsd \1,0\(a6\)", normalized):
+            raise AuditError("MC ACCESS rearm lacks per-page metrics increment")
+        if metric_page_stores != 2 or sum(op == "ld" and ",0(" in arg for op, arg in rows) != 3:
+            raise AuditError("MC ACCESS rearm has extra memory accesses")
+        return {**result, "bitmap_words": CAPACITY // 64, "ptes_per_line": 8,
+                "owner": "(page >> 3) % workers"}
+    result["work_model"] = {
+        "N": "set pages", "B": "advanced bit positions through each word's last set bit",
+        "backend_common_loop_instructions": "13 + 14*N + 5*B",
+        "wp_total_instructions": "18 + 14*N + 5*B",
+        "shdlt_total_instructions": "21 + 14*N + 5*B",
+        "dense_128": {"N": 128, "B": 128,
+                      "wp_instructions": 2450,
+                      "shdlt_instructions": 2453},
+    }
+    return result
 
 
 def audit_mc_smoke(elf: Path, legacy: Path, workload: str, backend: str) -> dict[str, Any]:

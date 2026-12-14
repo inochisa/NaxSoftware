@@ -238,3 +238,65 @@ make -j4和Verilator两线程是单任务内部并行参数，不是额外的任
 所有目录中的ELF、console、trace、parsed report、comparison和hash清单均为生成产物。
 单项解析成功、物理lifecycle审核、性能比较和文件hash一致是不同结论；测试范围及
 未交付部分见[范围索引](../MANUAL_VALIDATION.md)。
+
+## MC ACCESS V3
+
+仅用于 [UNIQUE / REPEAT Gate](mc-access-gate/README.md) 和 [正式采样](mc-access-architecture/README.md)。当前只接受 `SHMCAC03` selection、`SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V3_*` UART、`measurement_schema=3` 和 BEGIN `rearm_impl=2`。Timing Contract 仍为 ABI 2。ELF 在 `$RUN_ROOT/artifacts/striped/` 生成。更换版本时先排空、停服并用 `--rebuild` 归档旧状态。
+
+WP 在实际 fault 路径记账。SHDLT 在各 hart 的终止 ECALL 处冻结本地 INDEX，复制本地 `[0, INDEX)` 后再解码。二者都原子置位共享 bitmap。早退出的 hart 可同时处理日志，须等全员汇合后才由 hart 0 快照和计数。
+
+两种后端使用同一份 `CACHELINE_STRIPED` 实现。8 个连续 PTE 占一个对齐的 64 字节行。按实际 canonical bitmap 中非空字节数选择本轮模式，和哪个 hart 触发了 fault 或记录了日志无关。
+
+| `rearm_mode` | 触发条件 | 页归属 | `rearm_acks` |
+|---|---|---|---:|
+| SERIAL | H1，或仅涉及 0–1 行 | hart 0 处理全部置位页 | 0 |
+| PARALLEL | 多 hart 且至少两行 | `(page >> 3) % H`，每个 hart 在自己的行内单向枚举 | H，含未分到页的 hart |
+
+每个置位页由唯一执行者读取真实 PTE、清位、写回并记账一次。WP 清 W 和 D，SHDLT 只清 D。并行时 hart 0 先发布快照，等全员完成后再发布 PTE。两种模式都要求全部 hart 执行本地 HFENCE 并确认，随后 reset、清 live bitmap 并 resume。REPEAT 只触及首行，总是串行。H4 UNIQUE_SHARED 每 hart 16 页时分工为 8、8、0、0，四个 hart 都要确认。
+
+两套计划的 `$RUN_ROOT/comparison/` 下新增三份生成产物，均排除 warmup。原始六轮在各任务的 `report.json` 中保留。
+
+| 文件 | 内容 |
+|---|---|
+| `per-hart.csv` | 每个 source、repetition、hart 一行。含 workload、退出、复制、解码、首次汇合、rearm 分工与耗时、同步、HFENCE、reset 和等待 resume。 |
+| `wp-faults.csv` | 每次 WP fault 一行，含 hart、轮次、序号、实际页号、FIRST 或 DUPLICATE、起止 cycle 及差值。分类来自 bitmap 原子置位返回值，PTE 转换的胜者可以不同。 |
+| `per-hart-summary.json` | 每个 source 和 hart 的五轮统计，以及 ALL、FIRST、DUPLICATE 逐事件统计。无 fault 时总耗时为 0，均值和每 fault 页成本为空。 |
+
+`local_epoch_cycles` 从本地 guest 起点到本地 resume 确认。`local_harvest_cycles` 包含复制和解码。rearm 的本地分项如下。
+
+| 字段 | 本地计时边界 |
+|---|---|
+| `rearm_dispatch_cycles` | 首次汇合结束至本地 rearm 开始。hart 0 包括快照、计数和分工，其他执行者包括等候发布 |
+| `local_rearm_cycles` | 本地 PTE 处理区间，页数与错误见 `local_rearm_pages`、`local_rearm_errors` |
+| `rearm_sync_wait_cycles` | 本地 rearm 结束至本地 HFENCE 开始，含确认和发布。串行的非执行者从汇合结束起计 |
+
+串行的非执行者前两项为空，`local_rearm_status=NOT_APPLICABLE`。并行时分到 0 页也记录真实耗时。全局 `rearm_cycles` 从 hart 0 计数结束至全部写入完成、发布之前，逐 hart 表只在 hart 0 行展示。配对表按 backend 给出总量和每脏页周期。本地耗时只在同一 hart 内相减，不累加到全局。跨 hart 重叠量 `guest_overlap_cycles` 保持 `NOT_COLLECTED`。
+
+全局 runtime 仍为最长本地 workload。`quiesce_cycles` 包含退出、局部回收和汇合中暴露在最终边界上的时间。全局 discover、normalize 分别记录汇合后的 bitmap 快照和计数。保留 `epoch = workload + pause`，不要把本地回收再加到 pause。
+
+WP fault 计时从 HS 切栈、保存 s0 和识别 cause 23 后开始，至恢复大部分寄存器后、写出时间戳前结束。未覆盖硬件陷入、入口前几条指令、末尾寄存器恢复、sret 和 store 重试。完整路径仍计入 workload，含新增读计数器、fence 和记录写入的扰动。`wp_fault_fraction` 为本 hart 的累计区间耗时除以本地 workload。`wp_fault_cycles_per_faulted_page` 以本 hart 发生 fault 的页数为分母，`wp_fault_cycles_per_dirty_page` 以该轮全局 canonical 页数为分母。
+
+### 可选 H2 定向检查
+
+在 `benchmarks/dirtygen` 下执行。仅在 `mc-access-h2` 未被其他测试使用时启动此独立检查。脚本退出时关闭自己启动的 H2 Server。
+
+```bash
+(
+  set -eu
+  make test-mc-access-rearm-mini TOOLCHAIN_PREFIX=riscv64-elf
+  out=$(mktemp -d build/mc-access-rearm-mini/check-XXXXXXXX)
+  echo "$out"
+  h2=(--plan experiments/plans/mc-access-architecture/servers.yaml --environment mc-access-h2)
+  python3 -m tools.campaigns.servers start "${h2[@]}"
+  trap 'python3 -m tools.campaigns.servers stop "${h2[@]}" --timeout none' EXIT
+  python3 -m tools.campaigns.servers status "${h2[@]}"
+  python3 -m tools.campaigns.servers run "${h2[@]}" --timeout none -- \
+    --load-elf "$PWD/build/mc-access-rearm-mini/rearm.elf" \
+    --pass-symbol pass --fail-symbol fail --pass-policy all --fail-policy any \
+    --fail-after 50000000 --dbus-ready-factor 1.01 --memory-latency 0 --seed 2 \
+    --name "mc-access-h2-${out##*/}" --no-stdin --no-rvls-check >"$out/console.log" 2>&1
+  python3 -m tools.reporting.mc_rearm_mini "$out/console.log" >"$out/results.json"
+)
+```
+
+检查预置 PTE 和 bitmap 上的两种清位 mask、单行回退及 128 页串行和并行对照。使用实际分工、发布、HFENCE 和确认函数。每个区间只测一次，未运行 guest、日志消费或 RVLS。此检查不替代 Gate，也不计入性能矩阵。

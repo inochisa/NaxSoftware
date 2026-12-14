@@ -1,4 +1,5 @@
 # Matrix and common contracts for the two MC ACCESS plans.
+rearm_impl: CACHELINE_STRIPED
 patterns:
   unique: PERF_MC_UNIQUE_PAGES
   repeat: PERF_MC_REPEAT_OPERATIONS
@@ -101,6 +102,9 @@ server_environment:
   SPINAL_VERILATOR_FLAGS: --threads 2
   SPINALSIM_WORKSPACE: ${namespace}/servers/{server}/sim
 equal_fields:
+- rearm_impl
+- rearm_mode
+- rearm_acks
 - sample
 - warmup
 - repetition
@@ -147,6 +151,8 @@ equal_fields:
 hart_equal_fields:
 - sample
 - hart
+- local_rearm_pages
+- local_rearm_errors
 - warmup
 - repetition
 - operations
@@ -175,10 +181,12 @@ source_inputs:
 - ${benchmark}/tools/campaigns/servers.py
 - ${benchmark}/tools/reporting/parse.py
 - ${benchmark}/tools/reporting/wp_measurement.py
+- ${benchmark}/tools/reporting/mc_access_timing.py
 - ${benchmark}/tools/reporting/wp_epoch.py
 - ${benchmark}/tools/reporting/wp_epoch_timing.py
 - ${benchmark}/tools/reporting/epoch.py
 - ${benchmark}/tools/audits/wp_measurement.py
+- ${benchmark}/tools/audits/wp_rearm_optimized.py
 - ${benchmark}/tools/audits/wp_epoch.py
 - ${benchmark}/tools/audits/wp_epoch_timing.py
 - ${benchmark}/tools/audits/wp_measurement_trace.py

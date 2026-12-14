@@ -127,14 +127,47 @@ extern void dirtygen_wp_rearm_test_visit(uint64_t page);
 #define DIRTYGEN_WP_REARM_VISIT(page) ((void)0)
 #endif
 
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+/* One bitmap byte describes eight consecutive PTEs in a 64-byte line. */
+uint64_t dirtygen_wp_rearm_workers(
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t harts) {
+  if (harts == 1)
+    return 1;
+  uint64_t seen = 0;
+  for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word) {
+    uint64_t bits = bitmap[word];
+    while (bits) {
+      if (bits & 0xff) {
+        if (seen)
+          return harts;
+        seen = 1;
+      }
+      bits >>= 8;
+    }
+  }
+  return 1;
+}
+
+void dirtygen_wp_rearm_stripe(
+    volatile uint64_t *ptes, uint64_t tracked_pages,
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
+    uint64_t hart, uint64_t workers, uint64_t backend,
+    struct dirtygen_wp_rearm_metrics *metrics) {
+#else
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
     const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
     const uint64_t clean_ptes[DIRTYGEN_WP_TRACKED_PAGES], uint64_t backend,
     struct dirtygen_wp_rearm_metrics *metrics) {
+#endif
   uint64_t clear_mask;
 
-#ifdef DIRTYGEN_PERF_WP_MEASUREMENT
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  if (hart >= workers || (workers != 1 && workers != 2 && workers != 4)) {
+    ++metrics->missing_bits;
+    return;
+  }
+#elif defined(DIRTYGEN_PERF_WP_MEASUREMENT)
   (void)clean_ptes;
 #endif
 
@@ -147,45 +180,56 @@ void dirtygen_wp_rearm_from_bitmap(
     return;
   }
   for (uint64_t word = 0; word < DIRTYGEN_WP_BITMAP_WORDS; ++word) {
-    uint64_t pending = bitmap[word];
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+    uint64_t bits = bitmap[word];
+    if (!bits)
+      continue;
+    for (uint64_t shift = hart * 8; shift < 64; shift += workers * 8) {
+      uint64_t pending = (bits >> shift) & 0xff;
+      uint64_t in_word = shift;
+#else
+    {
+      uint64_t pending = bitmap[word];
 #ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
-    uint64_t in_word = 0;
+      uint64_t in_word = 0;
+#endif
 #endif
 
-    while (pending != 0) {
+      while (pending != 0) {
 #ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
-      while ((pending & 1) == 0) {
+        while ((pending & 1) == 0) {
+          pending >>= 1;
+          ++in_word;
+        }
+        uint64_t page = word * 64 + in_word;
+
         pending >>= 1;
         ++in_word;
-      }
-      uint64_t page = word * 64 + in_word;
-
-      pending >>= 1;
-      ++in_word;
 #else
-      uint64_t in_word = first_set_bit(pending);
-      uint64_t page = word * 64 + in_word;
-      uint64_t bit = UINT64_C(1) << in_word;
+        uint64_t in_word = first_set_bit(pending);
+        uint64_t page = word * 64 + in_word;
+        uint64_t bit = UINT64_C(1) << in_word;
 
-      pending &= ~bit;
+        pending &= ~bit;
 #endif
-      DIRTYGEN_WP_REARM_VISIT(page);
-      if (page < tracked_pages && page < DIRTYGEN_WP_TRACKED_PAGES) {
-        uint64_t before = ptes[page];
-        uint64_t after = before & ~clear_mask;
+        DIRTYGEN_WP_REARM_VISIT(page);
+        if (page < tracked_pages && page < DIRTYGEN_WP_TRACKED_PAGES) {
+          uint64_t before = ptes[page];
+          uint64_t after = before & ~clear_mask;
 #ifndef DIRTYGEN_PERF_WP_MEASUREMENT
-        uint64_t expected_before = clean_ptes[page] | clear_mask;
-        if (before != expected_before)
+          uint64_t expected_before = clean_ptes[page] | clear_mask;
+          if (before != expected_before)
+            ++metrics->missing_bits;
+#endif
+          ptes[page] = after;
+#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
+          if (ptes[page] != clean_ptes[page])
+            ++metrics->readback_errors;
+#endif
+          ++metrics->pages;
+        } else {
           ++metrics->missing_bits;
-#endif
-        ptes[page] = after;
-#ifndef DIRTYGEN_PERF_WP_MEASUREMENT
-        if (ptes[page] != clean_ptes[page])
-          ++metrics->readback_errors;
-#endif
-        ++metrics->pages;
-      } else {
-        ++metrics->missing_bits;
+        }
       }
     }
   }

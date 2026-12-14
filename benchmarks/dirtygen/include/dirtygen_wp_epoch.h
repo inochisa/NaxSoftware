@@ -12,7 +12,10 @@
 #define DIRTYGEN_PERF_WP_PROFILE_MEASUREMENT 1
 #define DIRTYGEN_WP_REARM_IMPL_LEGACY_SHIFT_RESTART 0
 #define DIRTYGEN_WP_REARM_IMPL_MONOTONIC_WORD 1
-#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+#define DIRTYGEN_WP_REARM_IMPL_CACHELINE_STRIPED 2
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+#define DIRTYGEN_WP_REARM_IMPL DIRTYGEN_WP_REARM_IMPL_CACHELINE_STRIPED
+#elif defined(DIRTYGEN_PERF_WP_REARM_OPTIMIZED)
 #define DIRTYGEN_WP_REARM_IMPL DIRTYGEN_WP_REARM_IMPL_MONOTONIC_WORD
 #else
 #define DIRTYGEN_WP_REARM_IMPL DIRTYGEN_WP_REARM_IMPL_LEGACY_SHIFT_RESTART
@@ -69,11 +72,21 @@ enum dirtygen_wp_pte_state dirtygen_wp_classify_pte(
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
 enum dirtygen_wp_pte_state dirtygen_wp_classify_wd_state(uint64_t pte);
 #endif
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+uint64_t dirtygen_wp_rearm_workers(
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS], uint64_t harts);
+void dirtygen_wp_rearm_stripe(
+    volatile uint64_t *ptes, uint64_t tracked_pages,
+    const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
+    uint64_t hart, uint64_t workers, uint64_t backend,
+    struct dirtygen_wp_rearm_metrics *metrics);
+#else
 void dirtygen_wp_rearm_from_bitmap(
     volatile uint64_t *ptes, uint64_t tracked_pages,
     const uint64_t bitmap[DIRTYGEN_WP_BITMAP_WORDS],
     const uint64_t clean_ptes[DIRTYGEN_WP_TRACKED_PAGES], uint64_t backend,
     struct dirtygen_wp_rearm_metrics *metrics);
+#endif
 
 #endif
 #endif

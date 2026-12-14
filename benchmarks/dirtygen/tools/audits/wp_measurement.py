@@ -107,22 +107,35 @@ def audit_access_selection_bytes(data: bytes, expected: dict) -> dict:
         raise AuditError("MC ACCESS ELF selection differs from plan")
     return dict(status="PASS", magic=hex(mc_access.MAGIC), bytes=len(data), abi=2,
                 selection_sha256=hashlib.sha256(data).hexdigest(), validation_profile=1,
-                workload=workload, hart_count=harts, backend=backend,
-                rearm_impl="LEGACY_SHIFT_RESTART", **dims)
+                workload=workload, hart_count=harts, backend=backend, **dims)
 
 
 def audit_access_selection(elf: Path, expected: dict) -> dict:
+    from tools.audits import wp_rearm_optimized as optimized
+    if expected.get("rearm_impl") != mc_access.REARM:
+        raise AuditError("MC ACCESS rearm selection differs from plan")
     start = functional.symbols(elf)["dirtygen_perf_mc_selection"]
     result = audit_access_selection_bytes(functional.byte_range(elf, start, start + 64), expected)
+    # Check the implementation itself in addition to the wire identity.
+    try:
+        result["enumeration"] = optimized.audit_monotonic_rearm_block(
+            functional.function_disassembly(elf, "dirtygen_wp_rearm_stripe"),
+            mc_access=True)
+    except optimized.AuditError as error:
+        raise AuditError(f"{elf}: {error}") from error
+    result["rearm_impl"] = mc_access.REARM
     return {**result, "elf_sha256": hashlib.sha256(elf.read_bytes()).hexdigest(),
             **timing.paired_range_hash(elf, "mc", expected["workload"]), "layout": _layout(elf, "mc"),
             "access_layout": result["layout"]}
 
 
 def audit_repeat_selections(root: Path, selections: list[dict], *, access=False) -> list[dict]:
-    selection_reader = audit_access_selection if access else audit_repeat_selection
-    rows = [{"elf": spec["elf"], **selection_reader(root / spec["elf"], spec["expected"])}
-            for spec in selections]
+    rows = []
+    for spec in selections:
+        elf, expected = root / spec["elf"], spec["expected"]
+        result = (audit_access_selection(elf, expected) if access else
+                  audit_repeat_selection(elf, expected))
+        rows.append({"elf": spec["elf"], **result})
     groups = {}
     for row in rows:
         key = (row["workload"], row["hart_count"], row["stores_per_hart" if access else "repeat_operations"])
@@ -134,9 +147,11 @@ def audit_repeat_selections(root: Path, selections: list[dict], *, access=False)
             if pair[0][field] != pair[1][field]:
                 raise AuditError(f"MC REPEAT backend {field} differs: {key}")
     for row in rows:
-        row["static_checks"] = audit_repeat_static(root / row["elf"])
+        row["static_checks"] = audit_repeat_static(root / row["elf"], access=access)
         if access:
             row["static_checks"]["guest"]["shdlt_instret_contract"] = "5*N+5"
+    if access and len({row["static_checks"]["publication"]["code_sha256"] for row in rows}) != 1:
+        raise AuditError("MC ACCESS ELFs do not share the same rearm function")
     return rows
 
 
@@ -170,26 +185,109 @@ def audit_repeat_guest(text: str, table: dict[str, int]) -> dict:
             "loop_instructions": 5, "shdlt_instret_contract": "5*R+5"}
 
 
-def audit_repeat_static(elf: Path) -> dict:
+def audit_access_workers(text: str, complete: str) -> dict:
+    selector = functional.symbol_block(text, "dirtygen_wp_rearm_workers")
+    functional.require_order(selector, [
+        "beq\ta1,", "ld\t", "bnez\t", "li\ta0,1", "ret", "zext.b\t",
+        "beqz\t", "bnez\t", "srli\t", ",0x8",
+    ], "MC ACCESS second active PTE line")
+    worker = functional.symbol_block(text, "rearm_workers")
+    functional.require_order(worker, [
+        "slli\ts1,a1,0x1", "addi\ts1,s1,1", "<epoch_sync>", "bnez\ta0,",
+        "<epoch_sync+0x30>", "<dirtygen_wp_rearm_workers>", "bgeu\t",
+        "fence\trw,w", "sd\ts1,0(s3)", "<local_stamp>", "li\ta1,512",
+        "<dirtygen_wp_rearm_stripe>", "<local_stamp>", "bgeu\t",
+        "<epoch_sync+0x30>", "amoadd.d.aqrl", "bnez\t", "ld\ta5,48(s3)",
+        "fence\tr,rw", "bltu\ta5,s0,", "ld\ta5,0(s3)", "fence\tr,rw",
+        "bltu\ta5,s1,", "beq\ts1,a5,",
+    ], "MC ACCESS stripe publication and completion")
+    graph, lines = functional.instruction_graph(worker)
+    update = functional.unique_call_site(lines, "dirtygen_wp_rearm_stripe")
+    peer = next(pc for pc, line in lines.items() if "ld\ta5,0(s3)" in line)
+    ack = next(pc for pc, line in lines.items() if "ld\ta5,48(s3)" in line)
+    if (worker.count("<local_stamp>") != 2 or worker.count("amoadd.d.aqrl") != 1 or
+            peer not in graph.get(peer + 8, ()) or ack not in graph.get(ack + 8, ()) or
+            not functional.graph_reaches(graph, peer, update) or
+            functional.graph_reaches(graph, peer + 16, update)):
+        raise AuditError("MC ACCESS worker wait, rearm or serial bypass differs")
+
+    # Both paths must reach the same HFENCE after the even generation.
+    tail = complete.split("<rearm_workers>", 1)[-1]
+    before, _, after = tail.partition(".insn\t4, 0x620")
+    store = re.search(r"sd\s+(\w+),0\((\w+)\)", before)
+    branch = re.search(r"bnez\s+\w+,([0-9a-f]+) <", before)
+    if not store or not branch or "fence\trw,w" not in before:
+        raise AuditError("MC ACCESS missing even PTE publication")
+    generation, base = store.groups()
+    functional.require_order(before, [
+        f"slli\t{generation},", ",0x1", "<epoch_sync>", branch[0],
+        "<read_cycle_ordered>", "fence\trw,w", store[0], "<local_stamp>",
+    ], "MC ACCESS even generation")
+    if not re.search(
+            rf"{branch[1]}:\s+\w+\s+ld\s+(\w+),0\({base}\)\n[^\n]+fence\s+r,rw\n"
+            rf"[^\n]+bne\s+{generation},\1,{branch[1]} ", after):
+        raise AuditError("MC ACCESS peer does not acquire the completed generation")
+    return {"status": "PASS", "local_rearm_boundaries": 2,
+            "parallel_ack": "amoadd.d.aqrl", "serial_peer": "BYPASS"}
+
+
+def audit_access_timing(text: str, complete: str) -> dict:
+    trap = functional.symbol_block(text, "dirtygen_perf_mc_wp_trap_entry")
+    dispatch = functional.symbol_block(text, "dirtygen_perf_mc_wp_trap_dispatch")
+    functional.require_order(trap, [
+        "sd\ts0,64(sp)", "csrr\ts0,scause", "addi\ts0,s0,-23", "bnez\ts0,",
+        "fence\trw,i", "rdcycle\ts0", "fence\ti,rw",
+        "<dirtygen_perf_mc_wp_trap_dispatch>", "li\tt0,1", "bne\ta0,t0,",
+        "<dirtygen_perf_mc_wp_trap_terminal>", "ld\tt1,0(sp)",
+        "fence\trw,i", "rdcycle\tt0", "fence\ti,rw", "sd\ts0,0(t1)", "sd\tt0,8(t1)",
+        "ld\ts0,64(sp)", "ld\tt0,40(sp)", "ld\tt1,48(sp)", "sret"
+    ], "MC ACCESS HS fault interval")
+    skip = re.search(r"\bbnez\s+s0,([0-9a-f]+)\b", trap)
+    resume = re.search(r"^\s*([0-9a-f]+):.*\bsd\s+ra,8\(sp\)", trap, re.M)
+    if not skip or not resume or skip[1] != resume[1]:
+        raise AuditError("non-fault entry does not skip the start timestamp")
+    if (trap.count("rdcycle") != 2 or "rdcycle" in dispatch or "<read_cycle_ordered>" in dispatch or
+            "<fault_records" not in dispatch or "<wp_live_bitmap>" not in dispatch):
+        raise AuditError("unexpected fault timing or result destination")
+    stamp = functional.symbol_block(text, "local_stamp")
+    if stamp.count("<read_cycle_ordered>") != 1 or complete.count("<local_stamp>") != 7:
+        raise AuditError("missing local ordered cycle boundary")
+    functional.require_order(complete, [
+        "<harvest_local_log>", "<local_stamp>", "<hs_barrier>", "<local_stamp>",
+        "<dirtygen_wp_bitmap_snapshot>", "<dirtygen_wp_bitmap_count>",
+        "<rearm_workers>", "fence\trw,w",
+        "<local_stamp>", ".insn\t4, 0x620", "<local_stamp>", "amoadd.d.aqrl",
+        "<local_stamp>", "csrw\t0x682", "<local_stamp>", "amoadd.d.aqrl",
+        "<dirtygen_wp_bitmap_reset_atomic>", "amoadd.d.aqrl", "<local_stamp>",
+        "<read_cycle_ordered>", "<hs_barrier>"
+    ], "MC ACCESS local timing and reset")
+    return {"status": "PASS", "per_fault_cycle_reads": 2, "scope": "HS_ENTRY_TO_PRE_SRET",
+            "local_boundaries": 7, "local_log_boundaries": 2,
+            "rearm": audit_access_workers(text, complete)}
+
+
+def audit_repeat_static(elf: Path, *, access=False) -> dict:
     """Reuse the measurement path audits for each new MC REPEAT selection."""
     text = functional.disassembly(elf)
     complete = functional.function_disassembly(elf, "dirtygen_perf_mc_complete")
     try:
         return {
             "guest": audit_repeat_guest(text, functional.symbols(elf)),
-            "trap": functional.audit_trap(text, "dirtygen_perf_mc_wp"),
+            "trap": functional.audit_trap(text, "dirtygen_perf_mc_wp", fault_timing=access),
             "trap_stack": functional.audit_trap_stack(elf, text, "mc"),
             "fault_path": audit_measurement_dispatch_block(
                 functional.function_disassembly(elf, "dirtygen_perf_mc_wp_trap_dispatch")),
-            "no_fault_cycle_reads": timing.audit_no_fault_cycle_reads(text, "mc"),
+            **({"access_timing": audit_access_timing(text, complete)} if access else
+               {"no_fault_cycle_reads": timing.audit_no_fault_cycle_reads(text, "mc")}),
             "cycle_reader": timing.audit_ordered_cycle_reader(
                 functional.symbol_block(text, "read_cycle_ordered")),
-            "phase_order": timing.audit_phase_block(complete, "mc"),
-            "hart0_timing": timing.audit_mc_hart0_cycle_reads(complete),
+            "phase_order": timing.audit_phase_block(complete, "mc", local=access),
+            "hart0_timing": timing.audit_mc_hart0_cycle_reads(complete, local=access),
             "rearm": audit_measurement_rearm_block(
-                functional.function_disassembly(elf, "dirtygen_wp_rearm_from_bitmap")),
-            "publication": functional.audit_rearm(elf, "mc"),
-            "logger_epoch": functional.audit_shdlt_epoch(elf, "mc"),
+                functional.function_disassembly(elf, "dirtygen_wp_rearm_stripe" if access
+                                                else "dirtygen_wp_rearm_from_bitmap")),
+            "publication": functional.audit_rearm(elf, "mc", local=access),
+            "logger_epoch": functional.audit_shdlt_epoch(elf, "mc", local=access),
         }
     except (functional.AuditError, timing.AuditError) as error:
         raise AuditError(str(error)) from error
@@ -391,7 +489,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         plan = files.read(args.inputs)
         if "selections" in plan:
-            access = plan.get("protocol") == mc_access.PREFIX
+            protocol = plan.get("protocol")
+            if protocol not in (None, mc_access.PREFIX):
+                raise AuditError(f"unsupported ELF plan protocol: {protocol}")
+            access = protocol == mc_access.PREFIX
             rows = audit_repeat_selections(args.root, plan["selections"], access=access)
             result = {"status": "PASS", "scope": "MC_ACCESS_STATIC_AUDIT" if access else "MC_REPEAT_STATIC_AUDIT", "artifacts": rows}
         else:

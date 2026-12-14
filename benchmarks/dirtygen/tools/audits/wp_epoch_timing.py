@@ -68,14 +68,14 @@ def call_offsets(block: str, symbol: str) -> list[int]:
                                                        block)]
 
 
-def audit_phase_block(block: str, profile: str) -> dict[str, Any]:
+def audit_phase_block(block: str, profile: str, *, local=False) -> dict[str, Any]:
     reads = call_offsets(block, "read_cycle_ordered")
     if len(reads) != 7:
         raise AuditError(f"{profile} phase must contain seven ordered cycle reads")
     timing = call_offsets(block, "dirtygen_wp_timing_calculate")
     if len(timing) != 1 or timing[0] <= reads[-1]:
         raise AuditError(f"{profile} timing helper call is absent or early")
-    rearm = call_offsets(block, "dirtygen_wp_rearm_from_bitmap")
+    rearm = call_offsets(block, "rearm_workers" if local else "dirtygen_wp_rearm_from_bitmap")
     if len(rearm) != 1 or not reads[2] < rearm[0] < reads[3]:
         raise AuditError(f"{profile} rearm boundary does not enclose rearm")
     hfence = block.find(".insn\t4, 0x620", reads[3])
@@ -107,7 +107,7 @@ def audit_no_fault_cycle_reads(disassembly: str, profile: str) -> dict[str, Any]
             "per_fault_cycle_reads": 0}
 
 
-def audit_mc_hart0_cycle_reads(block: str) -> dict[str, Any]:
+def audit_mc_hart0_cycle_reads(block: str, *, local=False) -> dict[str, Any]:
     instructions = []
     for line in block.splitlines():
         matched = v1_audit.INSTRUCTION_RE.match(line)
@@ -167,6 +167,11 @@ def audit_mc_hart0_cycle_reads(block: str) -> dict[str, Any]:
         else:
             successors = [following]
         pending.extend((pc, known) for pc in successors if pc in indices)
+    if local:
+        for name in ("harvest_local_log", "rearm_workers"):
+            sites = [pc for pc, _, _, line in instructions if f"<{name}>" in line]
+            if len(sites) != 1 or (sites[0], True) not in reachable:
+                raise AuditError(f"nonzero hart cannot reach {name}")
     if escaped:
         raise AuditError(f"nonzero MC hart can reach global cycle reads {sorted(escaped)}")
     if len(read_sites) != 7:

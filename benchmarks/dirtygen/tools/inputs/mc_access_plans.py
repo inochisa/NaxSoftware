@@ -34,6 +34,9 @@ def configurations(config, suite):
 
 
 def documents(config, suite):
+    impl = config["rearm_impl"]
+    if impl != mc_access.REARM:
+        raise ValueError(f"MC ACCESS requires {mc_access.REARM} rearm")
     family = f"mc-access-{suite}"
     root, plans = "${runs}/" + family, "${plans}/" + family
     options = config["suites"][suite]
@@ -43,6 +46,8 @@ def documents(config, suite):
     inputs = [*config["source_inputs"], *options.get("input_files", [])]
     outputs = [f"{root}/{file}" for file in ("artifacts.json", "input-files.json", "build-state/execution.json",
                "execution-state/execution.json", "audit.json", "comparison/comparison.json", "comparison/comparison.csv")]
+    outputs.extend(f"{root}/comparison/{file}" for file in
+                   ("per-hart.csv", "wp-faults.csv", "per-hart-summary.json"))
     for block in options["blocks"]:
         for pattern, make_parameter, n, h, layout in configurations(config, suite):
             workload = f"{pattern}-{layout}"
@@ -52,14 +57,14 @@ def documents(config, suite):
             for mode in options["modes"]:
                 group = f"{block}-{key}-{mode}"
                 selection = dict(profile="mc", validation_profile="measurement",
-                    rearm_impl="LEGACY_SHIFT_RESTART", workload=workload, hart_count=h,
+                    rearm_impl=impl, workload=workload, hart_count=h,
                     value=n, mode=mode, block=block, seed=seed, h1_shared_reference=h == 1, **dims)
                 for backend in config["orders"][block]:
                     artifact = f"{key}-{backend}"
-                    folder = f"{root}/artifacts/{artifact}"
+                    folder = f"{root}/artifacts/striped/{artifact}"
                     elf = f"{folder}/{config['elf_name']}"
                     expected = dict(workload=workload, value=n, hart_count=h,
-                                    backend=backend, warmup=1, measured=5)
+                                    backend=backend, warmup=1, measured=5, rearm_impl=impl)
                     if block == options["blocks"][0] and mode == options["modes"][0]:
                         builds.append(dict(id="build-" + artifact, cwd="${workspace}",
                             argv=["make", "-C", "${benchmark}", "SUITE=perf-mc-wp-epoch-v2-measurement",
@@ -93,7 +98,7 @@ def documents(config, suite):
                     sources.append(dict(id=name, execution_record=record, console=console,
                         protocol=mc_access.PREFIX, expected=dict(expected, **meta), output=report))
                     comparisons.append(dict(id=name, report=report, samples_path=["samples"],
-                        repetitions=list(range(5)), expected=dict(source_id=name, **meta, **dims,
+                        repetitions=list(range(5)), expected=dict(source_id=name, rearm_impl=impl, **meta, **dims,
                             workload=workload.upper().replace("-", "_"), hart_count=h,
                             harvest_backend=backend.upper().replace("-", "_"))))
                     outputs.extend([record, console, report])

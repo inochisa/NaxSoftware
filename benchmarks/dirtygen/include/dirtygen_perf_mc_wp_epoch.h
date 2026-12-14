@@ -6,7 +6,7 @@
 #include "dirtygen_wp_epoch.h"
 
 #ifdef DIRTYGEN_PERF_MC_ACCESS
-#define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x53484d4341433031)
+#define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x53484d4341433033)
 #elif defined(DIRTYGEN_PERF_WP_MEASUREMENT)
 #define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x534857504d4d3031)
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
@@ -33,18 +33,22 @@
 #include <stdint.h>
 
 #if defined(DIRTYGEN_PERF_MC_REPEAT) || defined(DIRTYGEN_PERF_MC_ACCESS)
-#if !defined(DIRTYGEN_PERF_WP_MEASUREMENT) || \
-    !defined(DIRTYGEN_PERF_WP_TIMING_V2) || \
-    defined(DIRTYGEN_PERF_WP_REARM_OPTIMIZED)
-#error "MC access workloads require measurement Timing v2 with legacy rearm"
+#if !defined(DIRTYGEN_PERF_WP_MEASUREMENT) || !defined(DIRTYGEN_PERF_WP_TIMING_V2)
+#error "MC access workloads require measurement Timing v2"
 #endif
 #ifdef DIRTYGEN_PERF_MC_ACCESS
+#ifndef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+#error "MC ACCESS V3 requires MONOTONIC_WORD enumeration"
+#endif
 #define MC_ACCESS_SHARED (DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_SHARED || \
                           DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_SHARED)
 #define MC_ACCESS_UNIQUE (DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_PRIVATE || \
                           DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_SHARED)
 #define MC_ACCESS_PAGES (MC_ACCESS_UNIQUE ? DIRTYGEN_PERF_MC_ACCESS_OPERATIONS : 1)
 #else
+#ifdef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
+#error "Standalone MC REPEAT requires legacy rearm"
+#endif
 extern const uint64_t dirtygen_perf_mc_repeat_operations;
 #endif
 #endif
@@ -93,7 +97,21 @@ struct dirtygen_perf_mc_epoch_hart_result {
   uint64_t register_errors;
 #endif
   uint64_t logger_event_errors;
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  struct dirtygen_epoch_metrics local_log;
+  uint64_t exit_ready;
+  uint64_t copy_end;
+  uint64_t join_begin;
+  uint64_t join_end;
+  uint64_t hfence_begin;
+  uint64_t hfence_end;
+  uint64_t reset_begin;
+  uint64_t reset_end;
+  uint64_t resume_ack;
+  uint64_t reserved[1];
+#else
   uint64_t reserved[21];
+#endif
 };
 
 struct dirtygen_perf_mc_epoch_sample {
@@ -185,11 +203,39 @@ struct dirtygen_perf_mc_epoch_sample {
 #endif
   uint64_t logger_event_errors;
 #ifdef DIRTYGEN_PERF_WP_TIMING_V2
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+  uint64_t rearm_acks;
+  uint64_t reserved[54 - 2 * (DIRTYGEN_WP_BITMAP_WORDS - 2)];
+#else
   uint64_t reserved[55 - 2 * (DIRTYGEN_WP_BITMAP_WORDS - 2)];
+#endif
 #else
   uint64_t reserved[61];
 #endif
 };
+
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+struct dirtygen_mc_rearm_record {
+  uint64_t begin;
+  uint64_t end;
+  struct dirtygen_wp_rearm_metrics metrics;
+  uint64_t workers;
+  uint64_t reserved[2];
+};
+_Static_assert(sizeof(struct dirtygen_mc_rearm_record) == 64 &&
+               DIRTYGEN_EPOCH_RUNS * (512 + sizeof(struct dirtygen_mc_rearm_record)) <= 4096,
+               "per-hart rearm records must fit the result page");
+
+struct dirtygen_mc_fault_record {
+  uint64_t start;
+  uint64_t end;
+  uint64_t page;
+  uint64_t first;
+};
+_Static_assert(__builtin_offsetof(struct dirtygen_mc_fault_record, start) == 0 &&
+               __builtin_offsetof(struct dirtygen_mc_fault_record, end) == 8,
+               "trap return stores the two cycle readings at offsets 0 and 8");
+#endif
 
 struct dirtygen_perf_mc_wp_trap_frame {
   uint64_t x[32];

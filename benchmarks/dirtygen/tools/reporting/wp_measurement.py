@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from tools.shared import mc_access
+from tools.reporting import mc_access_timing as local
 from tools.reporting import wp_epoch as v1
 from tools.reporting import wp_epoch_timing as v2
 
@@ -73,7 +74,8 @@ REPEAT_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "repe
 
 ACCESS_BEGIN_FIELDS = insert_fields(MC_BEGIN_FIELDS, "workload", "selection_magic", "rearm_impl",
                                    "pages_per_hart", "stores_per_hart")
-ACCESS_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "pages_per_hart", "stores_per_hart")
+ACCESS_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "pages_per_hart",
+                                     "stores_per_hart", "rearm_mode", "rearm_acks")
 for prefix in ("expected_bitmap", "canonical_bitmap"):
     ACCESS_SAMPLE_FIELDS = insert_fields(ACCESS_SAMPLE_FIELDS, prefix + "1",
                                          *(prefix + str(i) for i in range(2, mc_access.CAPACITY // 64)))
@@ -86,13 +88,16 @@ def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
 
 def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
     access = profile == "mc-access"
-    prefix = mc_access.PREFIX if access else SINGLE_PREFIX if profile == "single" else MC_PREFIX
+    prefix = SINGLE_PREFIX if profile == "single" else MC_PREFIX
     result: dict[str, Any] = {"begin": None, "samples": [], "harts": [],
                               "end": None, "order": []}
+    if access:
+        prefix = result["protocol"] = mc_access.PREFIX
     for raw in stream:
         offset = raw.find(prefix)
         if offset < 0:
-            if (access and "SHDLT_DIRTYGEN_" in raw) or (profile == "mc" and mc_access.PREFIX in raw):
+            if (access and "SHDLT_DIRTYGEN_" in raw) or (
+                    profile == "mc" and "SHDLT_DIRTYGEN_WP_MC_ACCESS_" in raw):
                 raise ReportError("mixed MC measurement wire protocols")
             continue
         tokens = raw[offset:].strip().split()
@@ -125,10 +130,22 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
         elif profile != "single" and tag == prefix + "_HART":
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("measurement HART outside BEGIN/END")
-            _require_schema(fields, MC_HART_FIELDS, tag)
+            if access:
+                logs = local.LOG_FIELDS if result["begin"]["harvest_backend"] == "SHDLT" else ()
+                _require_schema(fields, insert_fields(MC_HART_FIELDS, "logger_event_errors",
+                                                       *logs, *local.LOCAL_FIELDS), tag)
+                fields["faults"] = []
+            else:
+                _require_schema(fields, MC_HART_FIELDS, tag)
             result["harts"].append(fields)
             result["order"].append(("hart", fields.get("sample"),
                                     fields.get("hart")))
+        elif access and tag == prefix + "_FAULT":
+            _require_schema(fields, local.FAULT_FIELDS, tag)
+            if (result["end"] is not None or not result["order"] or
+                    result["order"][-1] != ("hart", fields["sample"], fields["hart"])):
+                raise ReportError("FAULT must follow its own HART record")
+            result["harts"][-1]["faults"].append(fields)
         elif tag == prefix + "_END":
             if result["begin"] is None or result["end"] is not None:
                 raise ReportError("duplicate or early measurement END")
@@ -157,6 +174,10 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
         if field in normalized:
             status[field] = "NOT_COLLECTED"
             normalized[field] = None
+    for field in ("rearm_begin", "rearm_end"):
+        if normalized.get(field) == "NOT_APPLICABLE":
+            status[field] = "NOT_APPLICABLE"
+            normalized[field] = None
     normalized["collection_status"] = status
     return normalized
 
@@ -169,7 +190,7 @@ def _validate_mc_workload(begin, samples, workload, operations, harts, backend, 
             raise ReportError(str(error)) from error
         pages, capacity = dims["pages_per_hart"], dims["tracked_pages"]
         parameters = {"pages_per_hart": pages, "stores_per_hart": operations}
-        identity = dict(selection_magic=mc_access.MAGIC, rearm_impl=0, **parameters)
+        identity = dict(selection_magic=mc_access.MAGIC, rearm_impl=mc_access.REARM_ID, **parameters)
     else:
         if harts not in (1, 2, 4) or operations not in (1, 8, 128, 4096):
             raise ReportError("invalid MC REPEAT H/R selection")
@@ -243,15 +264,18 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
     begin = document.get("begin")
     if begin is None or begin.get("abi") != 2:
         raise ReportError("measurement BEGIN ABI is not timing v2")
+    access = profile == "mc-access"
+    if access and document.get("protocol") != mc_access.PREFIX:
+        raise ReportError("unsupported MC ACCESS protocol")
+    version = mc_access.WIRE_SCHEMA if access else WIRE_SCHEMA
     if begin.get("validation_profile") != PROFILE or \
-            begin.get("measurement_schema") != WIRE_SCHEMA:
+            begin.get("measurement_schema") != version:
         raise ReportError("measurement BEGIN profile/schema differs")
     for ordinal, row in enumerate(document.get("samples", [])):
         _require_not_collected(row, f"measurement sample {ordinal}")
     for ordinal, row in enumerate(document.get("harts", [])):
         _require_not_collected(row, f"measurement hart {ordinal}")
 
-    access = profile == "mc-access"
     if access:
         profile = "mc"
         if workload not in mc_access.WORKLOAD_IDS:
@@ -263,6 +287,11 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
             backend, 2, workload_name=workload.upper().replace("-", "_"),
             tracked_pages=mc_access.CAPACITY if access else 128)
         _validate_mc_workload(begin, rows, workload, value, harts, backend, access)
+        if access:
+            for row in rows:
+                local.validate_sample(row)
+                row.update(harvest_policy=local.POLICY, fault_timing_scope=local.FAULT_SCOPE,
+                           rearm_impl=mc_access.REARM)
         validated = {"samples": rows, "wp_fault_metrics": metrics}
     else:
         validated = v2.validate_console(
@@ -276,10 +305,10 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
         samples.append(normalized)
     normalized_begin = dict(begin)
     return {
-        "schema": "shdlt-dirtygen-wp-measurement-samples-v1",
+        "schema": f"shdlt-dirtygen-wp-measurement-samples-v{version}",
         **({"protocol": mc_access.PREFIX} if access else {}),
         "status": "PASS", "validation_profile": "measurement",
-        "timing_contract_abi": 2, "wire_schema_version": 1,
+        "timing_contract_abi": 2, "wire_schema_version": version,
         "profile": profile, "workload": workload, "value": value,
         "hart_count": harts, "backend": backend,
         "begin": normalized_begin, "samples": samples,

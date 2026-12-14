@@ -9,6 +9,9 @@ files:
   - ${runs}/mc-access-architecture/audit.json
   - ${runs}/mc-access-architecture/comparison/comparison.json
   - ${runs}/mc-access-architecture/comparison/comparison.csv
+  - ${runs}/mc-access-architecture/comparison/per-hart.csv
+  - ${runs}/mc-access-architecture/comparison/wp-faults.csv
+  - ${runs}/mc-access-architecture/comparison/per-hart-summary.json
   - ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p1-wp-dirty-architecture/execution.json
   - ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p1-wp-dirty-architecture/console.log
   - ${runs}/mc-access-architecture/runs/E0-h4-unique-private-p1-wp-dirty-architecture/report.json

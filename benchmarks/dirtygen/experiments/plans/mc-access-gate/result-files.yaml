@@ -9,6 +9,9 @@ files:
   - ${runs}/mc-access-gate/audit.json
   - ${runs}/mc-access-gate/comparison/comparison.json
   - ${runs}/mc-access-gate/comparison/comparison.csv
+  - ${runs}/mc-access-gate/comparison/per-hart.csv
+  - ${runs}/mc-access-gate/comparison/wp-faults.csv
+  - ${runs}/mc-access-gate/comparison/per-hart-summary.json
   - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/audit-trace.log
   - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/execution.json
   - ${runs}/mc-access-gate/runs/G-h4-unique-private-p64-wp-dirty-architecture/console.log

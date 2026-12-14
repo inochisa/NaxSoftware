@@ -121,7 +121,7 @@ def require_no_sepc_write(text: str, context: str) -> None:
         raise AuditError(f"{context} modifies sepc")
 
 
-def audit_trap(text: str, prefix: str) -> dict[str, Any]:
+def audit_trap(text: str, prefix: str, *, fault_timing=False) -> dict[str, Any]:
     entry = symbol_block(text, prefix + "_trap_entry")
     resume = symbol_block(text, prefix + "_trap_resume") if \
         prefix == "dirtygen_perf_wp" else entry
@@ -146,6 +146,8 @@ def audit_trap(text: str, prefix: str) -> dict[str, Any]:
     else:
         if "sret" not in entry:
             raise AuditError("MC trap resume lacks sret")
+        if fault_timing:
+            restored[0] = "t1"  # HS-only result pointer, never a guest register.
         require_frame_registers(frame_registers(entry, "ld"), restored,
                                 "MC trap-frame restore")
         require_order(entry, ["addi\tsp,sp,256",
@@ -402,8 +404,8 @@ def audit_shdlt_discovery_control_flow(text: str) -> dict[str, bool]:
             "normalize_reaches_common_rearm": True}
 
 
-def audit_rearm(elf: Path, profile: str) -> dict[str, Any]:
-    helper = "dirtygen_wp_rearm_from_bitmap"
+def audit_rearm(elf: Path, profile: str, *, local=False) -> dict[str, Any]:
+    helper = "rearm_workers" if local else "dirtygen_wp_rearm_from_bitmap"
     caller = ("dirtygen_perf_collect" if profile == "single" else
               "dirtygen_perf_mc_complete")
     text = function_disassembly(elf, caller)
@@ -421,6 +423,8 @@ def audit_rearm(elf: Path, profile: str) -> dict[str, Any]:
     if profile == "mc":
         ordered.append("amoadd.d.aqrl")
     require_order(tail, ordered, f"{profile} rearm publication/HFENCE")
+    if local:
+        helper = "dirtygen_wp_rearm_stripe"
     start, end = function_range(elf, helper)
     helper_hash = hashlib.sha256(byte_range(elf, start, end)).hexdigest()
     return {"symbol": helper, "calls_from_epoch_path": 1,
@@ -447,11 +451,16 @@ def audit_shdlt_freeze_blocks(dispatch: str, profile: str,
             "completion_release_after_index": profile == "mc"}
 
 
-def audit_shdlt_reset_block(text: str, profile: str) -> dict[str, Any]:
-    helper = "<dirtygen_wp_rearm_from_bitmap>"
+def audit_shdlt_reset_block(text: str, profile: str, *, local=False) -> dict[str, Any]:
+    helper = "<rearm_workers>" if local else "<dirtygen_wp_rearm_from_bitmap>"
     if text.count(helper) != 1:
         raise AuditError("SHDLT epoch path must reference common rearm once")
-    if text.count("<dirtygen_epoch_copy_log>") != 1 or \
+    if local:
+        require_order(text, ["<harvest_local_log>", "<hs_barrier>",
+                             "<dirtygen_wp_bitmap_snapshot>",
+                             "<dirtygen_wp_bitmap_count>", helper],
+                      "MC ACCESS local consumption before join")
+    elif text.count("<dirtygen_epoch_copy_log>") != 1 or \
             text.count("<dirtygen_epoch_normalize_log>") != 1:
         raise AuditError("SHDLT epoch path lacks one log copy/normalize site")
     tail = text[text.index(helper):]
@@ -476,7 +485,7 @@ def audit_shdlt_reset_block(text: str, profile: str) -> dict[str, Any]:
             "reset_ack_before_resume": profile == "mc"}
 
 
-def audit_shdlt_epoch(elf: Path, profile: str) -> dict[str, Any]:
+def audit_shdlt_epoch(elf: Path, profile: str, *, local=False) -> dict[str, Any]:
     text = disassembly(elf)
     dispatch_name = ("dirtygen_perf_wp_trap_dispatch" if profile == "single"
                      else "dirtygen_perf_mc_wp_trap_dispatch")
@@ -492,11 +501,30 @@ def audit_shdlt_epoch(elf: Path, profile: str) -> dict[str, Any]:
                       "single SHDLT frozen control/INDEX capture")
     elif collect.count("<hs_barrier>") < 2:
         raise AuditError("MC SHDLT discovery lacks quiesce barriers")
-    discovery = audit_shdlt_discovery_control_flow(collect)
-    reset = audit_shdlt_reset_block(collect, profile)
+    if local:
+        block = function_disassembly(elf, "harvest_local_log")
+        normalize = function_disassembly(elf, "dirtygen_epoch_normalize_local_log")
+        require_order(block, ["<local_stamp>", "<dirtygen_epoch_copy_log>",
+                              "<local_stamp>", "<wp_live_bitmap>",
+                              "<dirtygen_epoch_normalize_local_log>"], "local log phases")
+        if (block.count("<dirtygen_epoch_copy_log>") != 1 or
+                block.count("<dirtygen_epoch_normalize_local_log>") != 1 or
+                not all(re.search(rf"\bslli\s+\w+,a0,{shift}\b", block)
+                        for shift in ("0xc", "0x17")) or
+                not re.search(r"\bld\s+a1,120\(", block) or
+                "<dirtygen_wp_bitmap_record_atomic>" not in normalize or
+                "<dirtygen_epoch_zero_bitmap>" in normalize or
+                "amoor.d.aqrl" not in function_disassembly(elf, "dirtygen_wp_bitmap_record_atomic") or
+                "<dirtygen_epoch_copy_log>" in collect or "<dirtygen_epoch_normalize_log>" in collect):
+            raise AuditError("MC ACCESS local INDEX, owner stride or atomic bitmap differs")
+        discovery = {"harvest_impl": "PER_HART_ATOMIC_BITMAP",
+                     "overlap_policy": "EXIT_BEFORE_GLOBAL_JOIN"}
+    else:
+        discovery = audit_shdlt_discovery_control_flow(collect)
+    reset = audit_shdlt_reset_block(collect, profile, local=local)
     return {"status": "PASS", "freeze": freeze, "reset": reset,
             "discovery_control_flow": discovery,
-            "quiesce_before_discovery": True,
+            "quiesce_before_discovery": not local,
             "valid_log_range": "per-hart [0, INDEX)"}
 
 
