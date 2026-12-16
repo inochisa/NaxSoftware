@@ -6,8 +6,6 @@
 #define UART_ADDRESS UINT64_C(0x10000000)
 #define LOG_SENTINEL UINT64_C(0xe11e000000000000)
 #define VALUE_PREFIX UINT64_C(0x4d43000000000000)
-#define LOG_SNAPSHOT_ENTRIES \
-  (DIRTYGEN_PERF_MC_MAX_HARTS * DIRTYGEN_PERF_MC_LOG_CAPACITY)
 
 struct dirtygen_perf_mc_epoch_hart_state {
   uint64_t sample;
@@ -42,9 +40,8 @@ static uint64_t pte_snapshot[DIRTYGEN_EPOCH_TRACKED_PAGES];
 static struct dirtygen_mc_fault_record
     fault_records[DIRTYGEN_PERF_MC_MAX_HARTS][DIRTYGEN_EPOCH_RUNS][MC_ACCESS_PAGES]
     __attribute__((aligned(64)));
-static uint64_t log_snapshot[LOG_SNAPSHOT_ENTRIES] __attribute__((aligned(64)));
 #else
-static uint64_t log_snapshot[LOG_SNAPSHOT_ENTRIES];
+static uint64_t log_snapshot[DIRTYGEN_PERF_MC_MAX_HARTS * DIRTYGEN_PERF_MC_LOG_CAPACITY];
 #endif
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
 static volatile uint64_t wp_live_bitmap[DIRTYGEN_WP_BITMAP_WORDS]
@@ -353,8 +350,10 @@ void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
                sizeof(epoch_sync) / sizeof(uint64_t));
     zero_words((uint64_t)(uintptr_t)pte_snapshot,
                sizeof(pte_snapshot) / sizeof(uint64_t));
+#ifndef DIRTYGEN_PERF_MC_ACCESS
     zero_words((uint64_t)(uintptr_t)log_snapshot,
                sizeof(log_snapshot) / sizeof(uint64_t));
+#endif
 #ifdef DIRTYGEN_PERF_MC_WP_EPOCH
     dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
     for (uint64_t page = 0; page < DIRTYGEN_WP_TRACKED_PAGES; ++page)
@@ -818,15 +817,11 @@ static __attribute__((noinline)) void local_stamp(uint64_t *slot) {
 
 static __attribute__((noinline)) void harvest_local_log(
     uint64_t hart, struct dirtygen_perf_mc_epoch_hart_result *out) {
-  uint64_t *snapshot = log_snapshot + hart * DIRTYGEN_PERF_MC_LOG_CAPACITY;
   local_stamp(&out->exit_ready);
-  uint64_t entries = dirtygen_epoch_copy_log(
+  dirtygen_epoch_consume_local_log(
       (volatile const uint64_t *)(uintptr_t)PERF_MC_LOG_BUFFER(hart),
-      out->idx_after, DIRTYGEN_PERF_MC_LOG_CAPACITY, snapshot, &out->local_log);
-  local_stamp(&out->copy_end);
-  dirtygen_epoch_normalize_local_log(snapshot, entries, PERF_MC_TRACKED_GPA,
-                                     DIRTYGEN_EPOCH_TRACKED_PAGES,
-                                     wp_live_bitmap, &out->local_log);
+      out->idx_after, DIRTYGEN_PERF_MC_LOG_CAPACITY, PERF_MC_TRACKED_GPA,
+      DIRTYGEN_EPOCH_TRACKED_PAGES, wp_live_bitmap, &out->local_log);
 }
 
 _Static_assert((PERF_MC_SHARED_L2 + (PERF_MC_TRACKED_GPA >> 12) * 8) % 64 == 0,
@@ -1358,7 +1353,7 @@ static void field(const char *name, uint64_t value) {
 
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
 #ifdef DIRTYGEN_PERF_MC_ACCESS
-#define MC_MEASUREMENT_PREFIX "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V3_"
+#define MC_MEASUREMENT_PREFIX "SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V4_"
 static void bitmap_fields(const char *prefix, const uint64_t *bitmap) {
   for (unsigned word = 0; word < DIRTYGEN_EPOCH_BITMAP_WORDS; ++word) {
     putc_mc(' ');
@@ -1474,7 +1469,6 @@ static void emit_hart(
 #ifdef DIRTYGEN_PERF_MC_ACCESS
   if (harvest_backend() == DIRTYGEN_WP_BACKEND_SHDLT) {
     field("exit_ready", in->exit_ready);
-    field("copy_end", in->copy_end);
     field("local_entries", in->local_log.committed_log_entries);
   }
   field("join_begin", in->join_begin);
@@ -1655,7 +1649,7 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
 #ifdef DIRTYGEN_PERF_WP_MEASUREMENT
     puts_mc(" validation_profile=MEASUREMENT");
 #ifdef DIRTYGEN_PERF_MC_ACCESS
-    field("measurement_schema", 3);
+    field("measurement_schema", 4);
 #else
     field("measurement_schema", 1);
 #endif

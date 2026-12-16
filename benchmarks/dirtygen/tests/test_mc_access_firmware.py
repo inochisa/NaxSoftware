@@ -47,6 +47,29 @@ class McAccessFirmwareTest(unittest.TestCase):
                     self.assertIn(old, text)
                     rearm.audit_monotonic_rearm_block(text.replace(old, new, 1), mc_access=True)
 
+    def test_direct_log_machine_code(self):
+        with tempfile.TemporaryDirectory() as directory:
+            subprocess.run(["make", "-s", TARGET, "PERF_MC_ACCESS=1", "PERF_MC_HARTS=4",
+                            "PERF_MC_WORKLOAD=unique-shared", "PERF_MC_UNIQUE_PAGES=64",
+                            "PERF_WP_BACKEND=shdlt", f"BUILD_DIR={directory}"], cwd=BENCH, check=True)
+            elf, = Path(directory).glob("*.elf")
+            audit = wp_epoch.audit_shdlt_epoch(elf, "mc", local=True)
+            self.assertEqual(audit["reset"]["copy_log_sites"], 0)
+            self.assertEqual(audit["discovery_control_flow"]["log_load_sites"], 1)
+            text = wp_epoch.disassembly(elf)
+            for func, substitutions in (
+                ("harvest_local_log", [("0x17", "0x16"), ("120(a1)", "112(a1)"),
+                                       ("<local_stamp>", "<dirtygen_epoch_copy_log>")]),
+                ("dirtygen_epoch_consume_local_log", [
+                    ("bgeu\ta2,", "bltu\ta2,"), ("ld\ta1,0(a4)", "ld\ta1,8(a4)"),
+                    ("ld\ta1,0(a4)", "ld\ta1,0(a4)\nld\ta1,0(a4)"),
+                    ("bltu\ta1,", "nop"), ("<dirtygen_wp_bitmap_record_atomic>", "<other>")]),
+            ):
+                block = wp_epoch.symbol_block(text, func)
+                for before, after in substitutions:
+                    with self.subTest(before=before, after=after), self.assertRaises(wp_epoch.AuditError):
+                        wp_epoch.audit_local_log(text.replace(block, block.replace(before, after, 1)))
+
     def test_worker_publication(self):
         with tempfile.TemporaryDirectory() as directory:
             subprocess.run(["make", "-s", TARGET, "PERF_MC_ACCESS=1", "PERF_MC_HARTS=2",

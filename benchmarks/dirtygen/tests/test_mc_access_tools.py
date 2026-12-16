@@ -31,7 +31,7 @@ def access_console(workload, h, n, backend, **winners):
     begin = doc["begin"]
     begin.update(tracked_pages=512, workload=workload.upper().replace("-", "_"),
                  pages_per_hart=pages, stores_per_hart=n, selection_magic=mc_access.MAGIC,
-                 measurement_schema=3, rearm_impl=2)
+                 measurement_schema=mc_access.WIRE_SCHEMA, rearm_impl=2)
     doc["begin"] = {k: begin[k] for k in wire.ACCESS_BEGIN_FIELDS}
     per_hart = ("wp_faults", "unique_faults", "duplicate_faults", "pte_transitions", "fault_hfences",
                 "retry_count", "d_transitions", "committed_appends", "pte_cas_attempts", "cas_retries")
@@ -43,7 +43,7 @@ def access_console(workload, h, n, backend, **winners):
         end = row["cycle_end"]
         status = row.pop("status")
         if backend == "shdlt":
-            row.update(exit_ready=end+1, copy_end=end+2, local_entries=row["idx_after"])
+            row.update(exit_ready=end+1, local_entries=row["idx_after"])
         active = row["hart"] == 0 or parallel
         row.update(join_begin=end+3, join_end=end+4,
                    rearm_begin=end+20 if active else "NOT_APPLICABLE",
@@ -220,6 +220,7 @@ class AccessToolsTest(unittest.TestCase):
         self.assertEqual(h1["wp_fault_fraction"], 20 / 1010)
         for hart in (h0, h1):
             self.assertEqual(hart["local_cycles"]["local_epoch_cycles"], 1049)
+            self.assertIsNone(hart["local_cycles"]["local_harvest_cycles"])
             self.assertIsNone(hart["local_cycles"]["guest_overlap_cycles"])
         idle = parse(access_console(*args, contenders={0}), *args)["samples"][0]["harts"][1]
         self.assertEqual(idle["wp_fault_cycles_total"], 0)
@@ -246,13 +247,19 @@ class AccessToolsTest(unittest.TestCase):
         text = access_console(*args)
         owner, other = parse(text, *args)["samples"][0]["harts"]
         self.assertEqual((owner["local_entries"], other["local_entries"]), (4, 0))
-        self.assertEqual(owner["local_cycles"]["local_harvest_cycles"], 2)
+        for hart in (owner, other):
+            self.assertEqual(hart["local_cycles"]["local_harvest_cycles"], 2)
+            self.assertEqual(hart["local_cycles"]["local_epoch_cycles"], 1049)
+            self.assertNotIn("copy_end", hart)
         self.assertNotIn("wp_fault_cycles_total", owner)
         for bad in (text.replace("local_entries=4", "local_entries=3", 1),
-                    text.replace("copy_end=1112", "copy_end=1110", 1),
+                    text.replace("exit_ready=1111", "exit_ready=1114", 1),
+                    text.replace("local_entries=4", "copy_end=1112 local_entries=4", 1),
                     text.replace("hfence_begin=1135", "hfence_begin=1133", 1),
-                    text.replace(mc_access.PREFIX, mc_access.PREFIX[:-1] + "1", 1),
-                    text.replace("measurement_schema=3", "measurement_schema=2")):
+                    text.replace(mc_access.PREFIX, mc_access.PREFIX[:-1] + "3"),
+                    text.replace(str(mc_access.MAGIC), str(0x53484D4341433033)),
+                    text.replace("measurement_schema=4", "measurement_schema=3")):
+            self.assertNotEqual(bad, text)
             with self.assertRaises(wire.ReportError):
                 parse(bad, *args)
 
@@ -407,7 +414,11 @@ class AccessToolsTest(unittest.TestCase):
             self.assertEqual(stats["hart_sample_count"], len(rows))
             self.assertEqual(stats["fault_count"], len(events))
             self.assertEqual(stats["rearm_impl"], "CACHELINE_STRIPED")
+            for field in ("local_discover_cycles", "local_normalize_cycles"):
+                self.assertNotIn(field, rows[0])
+                self.assertNotIn(field, stats["groups"][0]["metrics"])
             for row in rows:
+                self.assertEqual(row["local_harvest_cycles"], "2" if row["backend"] == "SHDLT" else "")
                 active = row["hart"] == "0"
                 self.assertEqual(row["local_rearm_status"], "COLLECTED" if active else "NOT_APPLICABLE")
                 self.assertEqual(row["local_rearm_cycles"], "2" if active else "")
@@ -415,7 +426,7 @@ class AccessToolsTest(unittest.TestCase):
             self.assertEqual(len(events), 5 * e["hart_count"] * e["value"])
             self.assertEqual({row["sample"] for row in events}, set("12345"))
             self.assertTrue(all(row["fault_cycles"] == "5" for row in events))
-            for mutation in ("block", "source", "duplicate", "warmup", "repetition", "rearm_cycles",
+            for mutation in ("block", "source", "protocol", "duplicate", "warmup", "repetition", "rearm_cycles",
                              "wp_fault_cycles_total", "fault_cycles", "local_cycles",
                              "selection_impl", "rearm_impl", "rearm_acks", "local_rearm_pages"):
                 with self.subTest(mutation=mutation):
@@ -433,7 +444,9 @@ class AccessToolsTest(unittest.TestCase):
                         doc = json.loads((root/spec["report"]).read_text())
                         sample = doc["samples"][1]
                         hart = sample["harts"][0]
-                        if mutation in ("wp_fault_cycles_total", "local_rearm_pages"):
+                        if mutation == "protocol":
+                            doc["protocol"] = mc_access.PREFIX[:-1] + "3"
+                        elif mutation in ("wp_fault_cycles_total", "local_rearm_pages"):
                             hart[mutation] += 1
                         elif mutation == "fault_cycles":
                             hart["faults"][0][mutation] += 1
@@ -493,8 +506,11 @@ class AccessToolsTest(unittest.TestCase):
     def test_delivered_matrices(self):
         for suite, builds, runs, modes in (("gate", 40, 80, 40), ("architecture", 140, 280, 0)):
             folder = PLANS / ("mc-access-"+suite)
-            tasks = read(folder/"execution.yaml")["execution"]["tasks"]
-            compile_tasks = read(folder/"build.yaml")["execution"]["tasks"]
+            run = read(folder/"execution.yaml")["execution"]
+            build = read(folder/"build.yaml")["execution"]
+            self.assertEqual(run["protocol"], mc_access.PREFIX)
+            self.assertEqual(build["protocol"], mc_access.PREFIX)
+            tasks, compile_tasks = run["tasks"], build["tasks"]
             self.assertEqual(len(compile_tasks), builds)
             self.assertTrue(all("PERF_MC_ACCESS=1" in task["argv"] for task in compile_tasks))
             workspace = Path(read(folder/"servers.yaml")["runtime"]["cwd"])

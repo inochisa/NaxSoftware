@@ -4,7 +4,7 @@ from tools.reporting.wp_epoch import ReportError
 from tools.shared.analysis_inputs import summarize
 from tools.shared.mc_access import CAPACITY
 
-LOG_FIELDS = ("exit_ready", "copy_end", "local_entries")
+LOG_FIELDS = ("exit_ready", "local_entries")
 LOCAL_FIELDS = ("join_begin", "join_end", "rearm_begin", "rearm_end",
                 "local_rearm_pages", "local_rearm_errors",
                 "hfence_begin", "hfence_end", "reset_begin", "reset_end", "resume_ack")
@@ -23,8 +23,8 @@ def local_cycles(sample, hart, wp):
     if not wp:
         if hart["local_entries"] != hart["idx_after"]:
             raise ReportError(f"{context} local harvest differs from frozen INDEX")
-        times.extend([hart["exit_ready"], hart["copy_end"]])
-        phases.extend(["local_discover_cycles", "local_normalize_cycles"])
+        times.append(hart["exit_ready"])
+        phases.append("local_harvest_cycles")
     times.extend([hart["join_begin"], hart["join_end"]])
     phases.append("join_wait_cycles")
     active = not h or sample["rearm_mode"] == "PARALLEL"
@@ -49,7 +49,8 @@ def local_cycles(sample, hart, wp):
         raise ReportError(f"{context} local epoch does not close")
     if not active:
         costs.update(rearm_dispatch_cycles=None, local_rearm_cycles=None)
-    costs["local_harvest_cycles"] = None if wp else hart["join_begin"] - hart["exit_ready"]
+    if wp:
+        costs["local_harvest_cycles"] = None
     costs["local_epoch_cycles"] = elapsed
     # Only local counters are available. Compensation for work hidden by peers
     # would require a common time base.

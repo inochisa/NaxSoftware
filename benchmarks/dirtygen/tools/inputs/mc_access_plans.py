@@ -113,8 +113,11 @@ def documents(config, suite):
                         kind="mode", equal_fields=config["equal_fields"], hart_equal_fields=config["hart_equal_fields"]))
     run_paths = [f"{root}/{part}" for part in ("runs", "execution-state", "comparison", "audit.json", "result-files.json")]
     build_paths = [f"{root}/{part}" for part in ("artifacts", "build-logs", "build-state", "artifacts.json", "input-files.json")]
-    docs = {"build": dict(execution=dict(stage="build", restart_paths=build_paths + run_paths, tasks=builds)),
-            "execution": dict(execution=dict(stage="run", configuration_files=[f"{plans}/servers.yaml"],
+    # The executor compares the saved plan on resume. Paths alone do not distinguish firmware versions.
+    docs = {"build": dict(execution=dict(stage="build", protocol=mc_access.PREFIX,
+                                         restart_paths=build_paths + run_paths, tasks=builds)),
+            "execution": dict(execution=dict(stage="run", protocol=mc_access.PREFIX,
+                                             configuration_files=[f"{plans}/servers.yaml"],
                                              restart_paths=run_paths, tasks=tasks)),
             "parsing": dict(parsing=dict(sources=sources)),
             "artifacts": dict(protocol=mc_access.PREFIX, selections=selections),

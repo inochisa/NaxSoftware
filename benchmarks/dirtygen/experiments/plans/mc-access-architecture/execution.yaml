@@ -2,6 +2,7 @@
 paths_file: ../paths.yaml
 execution:
   stage: run
+  protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V4
   configuration_files:
   - ${plans}/mc-access-architecture/servers.yaml
   restart_paths:

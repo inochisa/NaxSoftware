@@ -262,7 +262,7 @@ def audit_access_timing(text: str, complete: str) -> dict:
         "<read_cycle_ordered>", "<hs_barrier>"
     ], "MC ACCESS local timing and reset")
     return {"status": "PASS", "per_fault_cycle_reads": 2, "scope": "HS_ENTRY_TO_PRE_SRET",
-            "local_boundaries": 7, "local_log_boundaries": 2,
+            "local_boundaries": 7, "local_log_boundaries": 1,
             "rearm": audit_access_workers(text, complete)}
 
 

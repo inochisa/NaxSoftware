@@ -479,10 +479,38 @@ def audit_shdlt_reset_block(text: str, profile: str, *, local=False) -> dict[str
              "csrw\t0x682", "csrw\t0x681", "csrr\t", "0x682",
              "amoadd.d.aqrl", "fence\trw,w", "amoadd.d.aqrl"],
             "MC SHDLT rearm/HFENCE/reset/resume")
-    return {"copy_log_sites": 1, "normalize_log_sites": 1,
+    return {"copy_log_sites": int(not local), "normalize_log_sites": int(not local),
             "common_rearm_calls": 1, "index_reset_after_hfence": True,
             "logger_restart_after_index_reset": True,
             "reset_ack_before_resume": profile == "mc"}
+
+
+def audit_local_log(text: str) -> dict[str, Any]:
+    caller = symbol_block(text, "harvest_local_log")
+    consume = symbol_block(text, "dirtygen_epoch_consume_local_log")
+    require_order(caller, [
+        "mv\ts0,a0", "<local_stamp>", "slli\ta0,s0,0x17", "lui\ta7,0x8201",
+        "ld\ta1,120(a1)", "li\ta4,512", "slli\ta7,a7,0x4", "<wp_live_bitmap>",
+        "lui\ta3,0x10", "mv\ta2,a4", "add\ta0,a0,a7", "<dirtygen_epoch_consume_local_log>",
+    ], "MC ACCESS owner log base, frozen INDEX and capacity")
+    # The loop reads log[slot] once. All other loads/stores use the stack or metrics (a6).
+    accesses = re.findall(r"\b([ls][bdhw]u?)\s+\w+,(-?\d+)\((\w+)\)", consume)
+    if [a for a in accesses if a[2] not in ("sp", "a6")] != [("ld", "0", "a4")]:
+        raise AuditError("MC ACCESS expected a single direct log load")
+    require_order(consume, [
+        "mv\ts0,a1", "mv\ts4,a0", "bgeu\ta2,s0,", "mv\ts0,a2", "li\ts3,0",
+        "bne\ts3,s0,", "slli\ta4,s3,0x3", "add\ta4,s4,a4", "ld\ta1,0(a4)",
+        "and\ta4,a1,", "beqz\ta4,", "addi\ts3,s3,1", "bltu\ta1,a3,",
+        "bgeu\ta1,", "sub\ta1,a1,a3", "srli\ta1,a1,0xc", "<dirtygen_wp_bitmap_record_atomic>",
+    ], "MC ACCESS bounded prefix, reserved bits and GPA")
+    if (caller.count("<local_stamp>") != 1 or text.count("<harvest_local_log>") != 2 or
+            text.count("<dirtygen_epoch_consume_local_log>") != 2 or
+            consume.count("<dirtygen_wp_bitmap_record_atomic>") != 1 or
+            "<dirtygen_epoch_zero_bitmap>" in consume or
+            "amoor.d.aqrl" not in symbol_block(text, "dirtygen_wp_bitmap_record_atomic")):
+        raise AuditError("MC ACCESS local consume or atomic bitmap differs")
+    return {"harvest_impl": "DIRECT_PREFIX_ATOMIC_BITMAP", "log_load_sites": 1,
+            "overlap_policy": "EXIT_BEFORE_GLOBAL_JOIN"}
 
 
 def audit_shdlt_epoch(elf: Path, profile: str, *, local=False) -> dict[str, Any]:
@@ -502,23 +530,10 @@ def audit_shdlt_epoch(elf: Path, profile: str, *, local=False) -> dict[str, Any]
     elif collect.count("<hs_barrier>") < 2:
         raise AuditError("MC SHDLT discovery lacks quiesce barriers")
     if local:
-        block = function_disassembly(elf, "harvest_local_log")
-        normalize = function_disassembly(elf, "dirtygen_epoch_normalize_local_log")
-        require_order(block, ["<local_stamp>", "<dirtygen_epoch_copy_log>",
-                              "<local_stamp>", "<wp_live_bitmap>",
-                              "<dirtygen_epoch_normalize_local_log>"], "local log phases")
-        if (block.count("<dirtygen_epoch_copy_log>") != 1 or
-                block.count("<dirtygen_epoch_normalize_local_log>") != 1 or
-                not all(re.search(rf"\bslli\s+\w+,a0,{shift}\b", block)
-                        for shift in ("0xc", "0x17")) or
-                not re.search(r"\bld\s+a1,120\(", block) or
-                "<dirtygen_wp_bitmap_record_atomic>" not in normalize or
-                "<dirtygen_epoch_zero_bitmap>" in normalize or
-                "amoor.d.aqrl" not in function_disassembly(elf, "dirtygen_wp_bitmap_record_atomic") or
-                "<dirtygen_epoch_copy_log>" in collect or "<dirtygen_epoch_normalize_log>" in collect):
-            raise AuditError("MC ACCESS local INDEX, owner stride or atomic bitmap differs")
-        discovery = {"harvest_impl": "PER_HART_ATOMIC_BITMAP",
-                     "overlap_policy": "EXIT_BEFORE_GLOBAL_JOIN"}
+        if {"log_snapshot", "dirtygen_epoch_copy_log", "dirtygen_epoch_normalize_log",
+                "dirtygen_epoch_normalize_local_log"}.intersection(symbols(elf)):
+            raise AuditError("MC ACCESS retains a log snapshot or a second pass")
+        discovery = audit_local_log(text)
     else:
         discovery = audit_shdlt_discovery_control_flow(collect)
     reset = audit_shdlt_reset_block(collect, profile, local=local)

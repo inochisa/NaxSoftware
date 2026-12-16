@@ -62,42 +62,48 @@ void dirtygen_epoch_normalize_pte_snapshot(
   metrics->canonical_dirty_pages = dirtygen_epoch_bitmap_count(bitmap);
 }
 
+static uint64_t bounded_log_entries(uint64_t index, uint64_t capacity,
+                                    struct dirtygen_epoch_metrics *metrics) {
+  metrics->raw_log_entries += index;
+  if (index > capacity) {
+    ++metrics->index_errors;
+    return capacity;
+  }
+  return index;
+}
+
+#ifndef DIRTYGEN_PERF_MC_ACCESS
 uint64_t dirtygen_epoch_copy_log(
     volatile const uint64_t *log, uint64_t index, uint64_t capacity,
     uint64_t *snapshot, struct dirtygen_epoch_metrics *metrics) {
-  uint64_t entries = index;
-
-  metrics->raw_log_entries += index;
-  if (entries > capacity) {
-    ++metrics->index_errors;
-    entries = capacity;
-  }
+  uint64_t entries = bounded_log_entries(index, capacity, metrics);
   for (uint64_t slot = 0; slot < entries; ++slot)
     snapshot[slot] = log[slot];
   metrics->committed_log_entries += entries;
   return entries;
 }
 
-#ifdef DIRTYGEN_PERF_MC_ACCESS
-/* The caller owns a frozen prefix. All harts share one live bitmap. */
-void dirtygen_epoch_normalize_local_log(
-#else
 void dirtygen_epoch_normalize_log(
-#endif
-    const uint64_t *snapshot, uint64_t entries, uint64_t tracked_gpa,
-    uint64_t tracked_pages,
-#ifdef DIRTYGEN_PERF_MC_ACCESS
-    volatile
-#endif
-    uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS],
+    const uint64_t *log, uint64_t entries, uint64_t tracked_gpa,
+    uint64_t tracked_pages, uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS],
     struct dirtygen_epoch_metrics *metrics) {
+#else
+/* The owner has frozen its log. Other harts can still add to the bitmap. */
+void dirtygen_epoch_consume_local_log(
+    volatile const uint64_t *log, uint64_t index, uint64_t capacity,
+    uint64_t tracked_gpa, uint64_t tracked_pages,
+    volatile uint64_t bitmap[DIRTYGEN_EPOCH_BITMAP_WORDS],
+    struct dirtygen_epoch_metrics *metrics) {
+  uint64_t entries = bounded_log_entries(index, capacity, metrics);
+  metrics->committed_log_entries += entries;
+#endif
   uint64_t limit = tracked_gpa + tracked_pages * UINT64_C(4096);
 
 #ifndef DIRTYGEN_PERF_MC_ACCESS
   dirtygen_epoch_zero_bitmap(bitmap);
 #endif
   for (uint64_t slot = 0; slot < entries; ++slot) {
-    uint64_t value = snapshot[slot];
+    uint64_t value = log[slot];
 
     if ((value & DIRTYGEN_EPOCH_LOG_RESERVED_MASK) != 0) {
       ++metrics->reserved_bit_errors;

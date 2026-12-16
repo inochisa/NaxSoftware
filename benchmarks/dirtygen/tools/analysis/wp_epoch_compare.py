@@ -139,8 +139,8 @@ def write_hart_costs(sources, output):
                     "local_entries", "pte_cas_attempts", "cas_retries",
                     "local_rearm_pages", "local_rearm_errors")}
                 data.update({k: costs.get(k) for k in (
-                    "workload_cycles", "exit_cycles", "local_discover_cycles", "local_normalize_cycles",
-                    "local_harvest_cycles", "join_wait_cycles", "rearm_dispatch_cycles",
+                    "workload_cycles", "exit_cycles", "local_harvest_cycles",
+                    "join_wait_cycles", "rearm_dispatch_cycles",
                     "local_rearm_cycles", "rearm_sync_wait_cycles",
                     "local_hfence_cycles", "hfence_sync_cycles", "local_reset_cycles",
                     "reset_resume_wait_cycles", "local_epoch_cycles", "guest_overlap_cycles")})
@@ -173,7 +173,7 @@ def analyze(plan, root, output):
         raise ComparisonError(f"refusing to overwrite {output}")
     if plan.get("protocol") not in (None, mc_access.PREFIX):
         raise ComparisonError("unsupported comparison protocol")
-    sources = load_sources(plan["sources"], root)
+    sources = load_sources(plan["sources"], root, protocol=plan.get("protocol"))
     groups, seen = [], set()
     access = plan.get("protocol") == mc_access.PREFIX
     used = set()

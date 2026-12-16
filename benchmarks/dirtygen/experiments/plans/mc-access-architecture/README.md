@@ -6,7 +6,7 @@ UNIQUE 和 REPEAT 均取每 hart 1、2、4、8、16、32、64 七档。70 个配
 
 H1 在 PRIVATE/SHARED 图中引用同一份实际 PRIVATE 样本。H2/H4 分别运行两种布局。UNIQUE 每 hart 顺序写 P 页，REPEAT 每 hart 对一页写 R 次。PRIVATE 按 hart 分页，SHARED 各 hart 在同一组页中写各自的 64 字节偏移。容量恒为 512 页。各 hart 本地 workload 周期差的最大值作为 runtime。
 
-本轮使用 [MC ACCESS V3 逐 hart 计时](../README.md#mc-access-v3) 和 `CACHELINE_STRIPED`。从 NaxSoftware 的 `benchmarks/dirtygen` 执行以下命令。
+本轮使用 [MC ACCESS V4 逐 hart 计时](../README.md#mc-access-v4) 和 `CACHELINE_STRIPED`。从 NaxSoftware 的 `benchmarks/dirtygen` 执行以下命令。
 
 - 新目录直接执行。旧目录先排空请求并停止 Server，再给首次 build 命令追加 `--rebuild`。旧输出归档到 `$RUN_ROOT/history/`。
 - 旧版固件必须重新构建，不能用 `--rerun` 或 `--resume` 复用。仅当同一新计划的 run 已暂停时，恢复才给 run 命令追加 `--resume`，沿用原构建。
@@ -65,5 +65,5 @@ python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeou
 两个阶段均通过文件校验后，从 NaxSoftware 根目录打包本轮 Gate 与正式采样的生成产物。输出文件已存在时另选文件名。
 
 ```bash
-python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py -o benchmarks/dirtygen/build/mc-access-striped-audit.tar.gz
+python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py -o benchmarks/dirtygen/build/mc-access-v4-audit.tar.gz
 ```

@@ -6,11 +6,11 @@ UNIQUE 和 REPEAT 均取每 hart 1、64 两个端点。H4 UNIQUE_PRIVATE/P64 排
 
 两个模式都用 `--mc-access-audit-trace` 在 Server 中直接写 `audit-trace.log`，每个 hart 只记录 epoch 和 workload 的四个边界 PC、trap 及全部 MMU 事件（包括 redo、CAS、物理预写生命周期和架构 store）。请求结束后，客户端把该文件移到 `runs/<task>/`。UART 和错误信息保存在 `console.log`，RVLS 仍逐指令锁步。需要逐指令诊断时，在独立目录和请求名下单项重放，将该标志替换为 `--with-rvls-log`，并将 `--trace-output` 指向新的 `tracer.log`。
 
-V3 Gate 逐轮逐 hart 对照 workload 内的 cause 23 trap 数和 UART fault 明细，并检查实际 bitmap 对应的 rearm 模式、逐 hart 页数、耗时边界和确认计数。只有 Gate 的执行、解析、审计、配对和文件校验都成功后才进入[正式采样](../mc-access-architecture/README.md)。
+V4 Gate 逐轮逐 hart 对照 WP 的 cause 23 trap 和 UART fault 明细，核对 SHDLT 直接消费的条目数、冻结 INDEX 和日志生命周期，并检查实际 bitmap 对应的 rearm 模式、逐 hart 页数、耗时边界和确认计数。只有 Gate 的执行、解析、审计、配对和文件校验都成功后才进入[正式采样](../mc-access-architecture/README.md)。
 
 H1 在 PRIVATE/SHARED 图中引用同一份实际 PRIVATE 样本。H2/H4 分别运行两种布局。UNIQUE 每 hart 顺序写 P 页，REPEAT 每 hart 对一页写 R 次。PRIVATE 按 hart 分页，SHARED 各 hart 在同一组页中写各自的 64 字节偏移。容量恒为 512 页。各 hart 本地 workload 周期差的最大值作为 runtime。
 
-本轮使用 [MC ACCESS V3 逐 hart 计时](../README.md#mc-access-v3) 和 `CACHELINE_STRIPED`。从 NaxSoftware 的 `benchmarks/dirtygen` 执行以下命令。
+本轮使用 [MC ACCESS V4 逐 hart 计时](../README.md#mc-access-v4) 和 `CACHELINE_STRIPED`。从 NaxSoftware 的 `benchmarks/dirtygen` 执行以下命令。
 
 - 新目录直接执行。旧目录先排空请求并停止 Server，再给首次 build 命令追加 `--rebuild`。旧输出归档到 `$RUN_ROOT/history/`。
 - 旧版固件必须重新构建，不能用 `--rerun` 或 `--resume` 复用。仅当同一新计划的 run 已暂停时，恢复才给 run 命令追加 `--resume`，沿用原构建。

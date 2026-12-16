@@ -239,11 +239,11 @@ make -j4和Verilator两线程是单任务内部并行参数，不是额外的任
 单项解析成功、物理lifecycle审核、性能比较和文件hash一致是不同结论；测试范围及
 未交付部分见[范围索引](../MANUAL_VALIDATION.md)。
 
-## MC ACCESS V3
+## MC ACCESS V4
 
-仅用于 [UNIQUE / REPEAT Gate](mc-access-gate/README.md) 和 [正式采样](mc-access-architecture/README.md)。当前只接受 `SHMCAC03` selection、`SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V3_*` UART、`measurement_schema=3` 和 BEGIN `rearm_impl=2`。Timing Contract 仍为 ABI 2。ELF 在 `$RUN_ROOT/artifacts/striped/` 生成。更换版本时先排空、停服并用 `--rebuild` 归档旧状态。
+仅用于 [UNIQUE / REPEAT Gate](mc-access-gate/README.md) 和 [正式采样](mc-access-architecture/README.md)。当前只接受 `SHMCAC04` selection、`SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V4_*` UART、`measurement_schema=4` 和 BEGIN `rearm_impl=2`。Timing Contract 仍为 ABI 2。ELF 在 `$RUN_ROOT/artifacts/striped/` 生成。两套计划各自记录协议版本。更换版本时先排空、停服，再分别用 `--rebuild` 归档旧状态并构建两个 backend。
 
-WP 在实际 fault 路径记账。SHDLT 在各 hart 的终止 ECALL 处冻结本地 INDEX，复制本地 `[0, INDEX)` 后再解码。二者都原子置位共享 bitmap。早退出的 hart 可同时处理日志，须等全员汇合后才由 hart 0 快照和计数。
+WP 在实际 fault 路径记账。SHDLT 在各 hart 的终止 ECALL 处关闭本地 logger，排序后读取 INDEX。每个 hart 直接遍历自己的 `[0, INDEX)`，每条只读一次，检查保留位和 GPA 后用与 WP 相同的原子 OR 更新共享 bitmap、检测重复。INDEX 越界会记错并限制读取范围。没有中间日志副本。早退出的 hart 可与其他 hart 的 guest 执行重叠。全员汇合后，hart 0 快照并统计共享 bitmap。计时结束后仍独立检查原日志有效前缀。
 
 两种后端使用同一份 `CACHELINE_STRIPED` 实现。8 个连续 PTE 占一个对齐的 64 字节行。按实际 canonical bitmap 中非空字节数选择本轮模式，和哪个 hart 触发了 fault 或记录了日志无关。
 
@@ -258,11 +258,11 @@ WP 在实际 fault 路径记账。SHDLT 在各 hart 的终止 ECALL 处冻结本
 
 | 文件 | 内容 |
 |---|---|
-| `per-hart.csv` | 每个 source、repetition、hart 一行。含 workload、退出、复制、解码、首次汇合、rearm 分工与耗时、同步、HFENCE、reset 和等待 resume。 |
+| `per-hart.csv` | 每个 source、repetition、hart 一行。含 workload、退出、本地日志消费、首次汇合、rearm 分工与耗时、同步、HFENCE、reset 和等待 resume。 |
 | `wp-faults.csv` | 每次 WP fault 一行，含 hart、轮次、序号、实际页号、FIRST 或 DUPLICATE、起止 cycle 及差值。分类来自 bitmap 原子置位返回值，PTE 转换的胜者可以不同。 |
 | `per-hart-summary.json` | 每个 source 和 hart 的五轮统计，以及 ALL、FIRST、DUPLICATE 逐事件统计。无 fault 时总耗时为 0，均值和每 fault 页成本为空。 |
 
-`local_epoch_cycles` 从本地 guest 起点到本地 resume 确认。`local_harvest_cycles` 包含复制和解码。rearm 的本地分项如下。
+`local_epoch_cycles` 从本地 guest 起点到本地 resume 确认。SHDLT 的 `local_harvest_cycles = join_begin - exit_ready`，包含有效前缀读取、校验、解码和 bitmap 记账。空前缀也记录实测区间，WP 此项为空。V4 删除了 `copy_end`、`local_discover_cycles` 和 `local_normalize_cycles`。rearm 的本地分项如下。
 
 | 字段 | 本地计时边界 |
 |---|---|

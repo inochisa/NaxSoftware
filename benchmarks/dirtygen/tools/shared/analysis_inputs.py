@@ -7,13 +7,15 @@ from typing import Any
 from pathlib import Path
 
 
-def load_sources(specifications, root):
+def load_sources(specifications, root, *, protocol=None):
     sources = {}
     for spec in specifications:
         name = spec["id"]
         if name in sources:
             raise ValueError(f"duplicate source: {name}")
         document = json.loads((root / spec["report"]).read_text())
+        if protocol is not None and document.get("protocol") != protocol:
+            raise ValueError(f"{name}: report protocol differs from plan")
         rows = document
         for field in spec["samples_path"]:
             rows = rows[field]

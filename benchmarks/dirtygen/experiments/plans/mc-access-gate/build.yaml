@@ -2,6 +2,7 @@
 paths_file: ../paths.yaml
 execution:
   stage: build
+  protocol: SHDLT_DIRTYGEN_WP_MC_ACCESS_MEASUREMENT_V4
   restart_paths:
   - ${runs}/mc-access-gate/artifacts
   - ${runs}/mc-access-gate/build-logs

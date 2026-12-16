@@ -40,7 +40,6 @@ static void putc_mc(char c) {
 }
 
 static volatile uint64_t wp_live_bitmap[8];
-static uint64_t log_snapshot[4 * 512];
 
 /* Exercise the real dispatch and join with host equivalents of the HS primitives. */
 #include "host-sync.inc"
@@ -148,7 +147,9 @@ static void epoch(unsigned sample, unsigned harts, unsigned backend) {
       __asan_poison_memory_region(logs, sizeof(logs));
       __asan_unpoison_memory_region(logs[h], r->idx_after * sizeof(uint64_t));
       harvest_local_log(h, r);
-      assert(r->exit_ready < r->copy_end && r->local_log.committed_log_entries == r->idx_after);
+      local_stamp(&r->join_begin);
+      assert(r->join_begin == r->exit_ready + 1);
+      assert(r->local_log.committed_log_entries == r->idx_after);
     }
     assert(validate_access_hart(h, r) == 0);
     __asan_unpoison_memory_region(logs, sizeof(logs));
@@ -226,18 +227,49 @@ static void concurrent_harvest(void) {
   for (unsigned h = 0; h < 4; ++h) {
     assert(!pthread_join(workers[h], NULL));
     duplicates += local[h].local_log.duplicates;
-    assert(!memcmp(log_snapshot + 512 * h, logs[h], 2 * sizeof(uint64_t)));
+    assert(local[h].local_log.committed_log_entries == 2);
+    assert(logs[h][0] == PERF_MC_TRACKED_GPA + h * 4096);
+    assert(logs[h][1] == PERF_MC_TRACKED_GPA + 64 * 4096);
   }
   assert(duplicates == 3 && wp_live_bitmap[0] == 15 && wp_live_bitmap[1] == 1);
-  struct dirtygen_perf_mc_epoch_hart_result bad = {.idx_after = 513};
-  logs[3][0] = PERF_MC_TRACKED_GPA | 1;
-  logs[3][1] = PERF_MC_TRACKED_GPA + 512 * 4096;
-  harvest_local_log(3, &bad);
-  assert(bad.local_log.index_errors == 1 && bad.local_log.committed_log_entries == 512);
-  assert(bad.local_log.reserved_bit_errors == 1 && bad.local_log.invalid_log_entries == 512);
+}
+
+static void frozen_prefix(void) {
+  const unsigned indices[] = {0, 1, 64, 512, 513};
+  for (unsigned i = 0; i < sizeof(indices) / sizeof(indices[0]); ++i) {
+    unsigned index = indices[i], count = index > 512 ? 512 : index;
+    struct dirtygen_perf_mc_epoch_hart_result r = {.idx_after = index};
+    dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+    for (unsigned p = 0; p < 512; ++p)
+      logs[0][p] = PERF_MC_TRACKED_GPA + 4096 * p;
+    __asan_poison_memory_region(logs, sizeof(logs));
+    __asan_unpoison_memory_region(logs[0], count * sizeof(uint64_t));
+    harvest_local_log(0, &r);
+    __asan_unpoison_memory_region(logs, sizeof(logs));
+    assert(r.local_log.raw_log_entries == index && r.local_log.committed_log_entries == count);
+    assert(r.local_log.index_errors == (index > 512));
+    assert(!r.local_log.invalid_log_entries && !r.local_log.duplicates);
+    for (unsigned p = 0; p < 512; ++p) {
+      assert(logs[0][p] == PERF_MC_TRACKED_GPA + 4096 * p);
+      assert(((wp_live_bitmap[p / 64] >> (p % 64)) & 1) == (p < count));
+    }
+  }
+  dirtygen_wp_bitmap_reset_atomic(wp_live_bitmap);
+  struct dirtygen_perf_mc_epoch_hart_result bad = {.idx_after = 5};
+  logs[0][0] = PERF_MC_TRACKED_GPA | 1;
+  logs[0][1] = PERF_MC_TRACKED_GPA | (UINT64_C(1) << 56);
+  logs[0][2] = PERF_MC_TRACKED_GPA - 4096;
+  logs[0][3] = PERF_MC_TRACKED_GPA + 512 * 4096;
+  logs[0][4] = PERF_MC_TRACKED_GPA + 4096;
+  harvest_local_log(0, &bad);
+  assert(bad.local_log.reserved_bit_errors == 2 && bad.local_log.invalid_log_entries == 4);
+  assert(wp_live_bitmap[0] == 2);
+  for (unsigned w = 1; w < DIRTYGEN_WP_BITMAP_WORDS; ++w)
+    assert(wp_live_bitmap[w] == 0);
 }
 
 int main(void) {
+  frozen_prefix();
   concurrent_harvest();
   uint64_t bitmap[8] = {0};
   char expected[sizeof(uart)] = {0};

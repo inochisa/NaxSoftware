@@ -6,7 +6,7 @@
 #include "dirtygen_wp_epoch.h"
 
 #ifdef DIRTYGEN_PERF_MC_ACCESS
-#define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x53484d4341433033)
+#define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x53484d4341433034)
 #elif defined(DIRTYGEN_PERF_WP_MEASUREMENT)
 #define DIRTYGEN_PERF_MC_WP_SELECTION_MAGIC UINT64_C(0x534857504d4d3031)
 #elif defined(DIRTYGEN_PERF_WP_TIMING_V2)
@@ -38,7 +38,7 @@
 #endif
 #ifdef DIRTYGEN_PERF_MC_ACCESS
 #ifndef DIRTYGEN_PERF_WP_REARM_OPTIMIZED
-#error "MC ACCESS V3 requires MONOTONIC_WORD enumeration"
+#error "MC ACCESS V4 requires MONOTONIC_WORD enumeration"
 #endif
 #define MC_ACCESS_SHARED (DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_REPEAT_SHARED || \
                           DIRTYGEN_PERF_MC_WORKLOAD == DIRTYGEN_PERF_MC_UNIQUE_SHARED)
@@ -100,7 +100,7 @@ struct dirtygen_perf_mc_epoch_hart_result {
 #ifdef DIRTYGEN_PERF_MC_ACCESS
   struct dirtygen_epoch_metrics local_log;
   uint64_t exit_ready;
-  uint64_t copy_end;
+  uint64_t reserved_before_join; /* Keep join_begin on its original cache line. */
   uint64_t join_begin;
   uint64_t join_end;
   uint64_t hfence_begin;
