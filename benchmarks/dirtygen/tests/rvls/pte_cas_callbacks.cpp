@@ -41,9 +41,179 @@ TraceMmuStore store(u64 address, u64 value, bool error) {
     return item;
 }
 
+// MC ACCESS page 57. Keep the guest instruction and the two stores in
+// separate mappings so instruction fetch never needs a PTE update.
+constexpr u64 pc = 0x58, sd = 0x00653023; // sd t1,0(a0)
+constexpr u64 page = 0x49000, data = 0x81239000;
+constexpr u64 root = 0x81000000, leaves = 0x81005000;
+constexpr u64 leaf = leaves + (page >> 12) * 8;
+
+void write64(Context& ctx, u64 address, u64 value) {
+    ctx.memory.write(address, 8, reinterpret_cast<u8*>(&value));
+}
+
+u64 read64(Context& ctx, u64 address) {
+    u64 value;
+    ctx.memory.read(address, 8, reinterpret_cast<u8*>(&value));
+    return value;
+}
+
+Hart& addHart(Context& ctx, unsigned id, unsigned translationCsr) {
+    RvlsCpuConfig cfg;
+    cfg.isa = "rv64imach_zicsr_zifencei_zicntr_svadu";
+#ifdef CSR_HDLTCTL
+    cfg.isa += "_shdlt";
+#endif
+    cfg.priv = "MSU";
+    ctx.cpuMemoryViewNew(id, 16, 16);
+    ctx.rvNew(id, cfg, id, stderr);
+    auto& hart = ctx.harts.at(id);
+    hart.addRegion({RegionType::mem, 0x80000000, 0x80000000});
+    hart.backdoorWriteCsr(CSR_MENVCFG, MENVCFG_ADUE);
+    hart.backdoorWriteCsr(CSR_HENVCFG, HENVCFG_ADUE);
+    hart.backdoorWriteCsr(translationCsr, (8ULL << 60) | (root >> 12));
+    hart.proc->set_privilege(PRV_S, translationCsr != CSR_SATP);
+    hart.setPc(pc);
+    return hart;
+}
+
+void mapStore(Context& ctx, u64 clean) {
+    write64(ctx, root, (0x81004000 >> 2) | PTE_V);
+    write64(ctx, 0x81004000, (leaves >> 2) | PTE_V);
+    write64(ctx, leaves, (0x81010000 >> 2) | PTE_V | PTE_R | PTE_X | PTE_A | (clean & PTE_U));
+    write64(ctx, 0x81010000 + pc, sd);
+    write64(ctx, leaf, clean);
+}
+
+void commitStore(Hart& hart, u64 target = data) {
+    const u64 offset = hart.hartId * 64;
+    u64 value = 0x4d43000000000039ULL | (u64(hart.hartId) << 8);
+    hart.setRegister(10, page + offset);
+    hart.setRegister(6, value);
+    hart.memory->storeExecute(0, target + offset, 8, reinterpret_cast<u8*>(&value));
+    hart.memory->storeCommit(0);
+    hart.commit(pc, sd);
+    hart.memory->storeBroadcast(0);
+    require(hart.state->pc == pc + 4 && read64(hart.context, target + offset) == value,
+            "guest store did not retire at the expected mapping");
+}
+
+enum class Order { WinnerFirst, ObserverFirst, RedundantLoserFirst };
+
+void checkCommitOrder(Order order) {
+    Context ctx;
+    const u64 clean = (data >> 2) | PTE_V | PTE_U | PTE_R | PTE_W | PTE_A;
+    const u64 dirty = clean | PTE_D;
+    mapStore(ctx, clean);
+    auto& observer = addHart(ctx, 0, CSR_HGATP);
+    auto& winner = addHart(ctx, 2, CSR_HGATP);
+#ifdef CSR_HDLTCTL
+    const u64 log0 = 0x82010000, log2 = 0x83010000;
+    observer.backdoorWriteCsr(CSR_HDLTCTL, (log0 >> 2) | 1);
+    winner.backdoorWriteCsr(CSR_HDLTCTL, (log2 >> 2) | 1);
+    winner.mmuStorePhysical(log2, 8, page);
+    winner.mmuStore(log2, 8, page, false);
+#endif
+    ctx.mmuPteCas(2, 1, 1, 100, leaf, 8, clean, dirty, clean, false, true);
+    winner.mmuStore(leaf, 8, dirty, false);
+    if(order == Order::RedundantLoserFirst) {
+#ifdef CSR_HDLTCTL
+        observer.mmuStorePhysical(log0, 8, page);
+#endif
+        ctx.mmuPteCas(0, 1, 1, 101, leaf, 8, clean, dirty, dirty, false, false);
+    }
+    if(order == Order::WinnerFirst) {
+        commitStore(winner);
+        commitStore(observer);
+    } else {
+        commitStore(observer);
+        require(read64(ctx, leaf) == clean && ctx.pteCasEvents.size() == 1 &&
+                ctx.pteCasEvents.front().hartId == 2,
+                "observer published or consumed the pending winner");
+        commitStore(winner);
+    }
+    require(read64(ctx, leaf) == dirty, "winner failed to publish the dirty PTE");
+#ifdef CSR_HDLTCTL
+    require(winner.state->hdltidx->read() == 1 && observer.state->hdltidx->read() == 0,
+            "only the successful CAS may advance INDEX");
+#endif
+    ctx.checkFinalState();
+}
+
+// The backing word stays stale through both mismatches. Preserve the new
+// A bit and the changed PPN before the local CAS adds D.
+void checkRepeatedMismatch(unsigned translationCsr) {
+    Context ctx;
+    const u64 initial = (data >> 2) | PTE_V | PTE_R | PTE_W;
+    const u64 accessed = initial | PTE_A;
+    const u64 remapped = accessed + (1ULL << PTE_PPN_SHIFT);
+    mapStore(ctx, initial);
+    auto& hart = addHart(ctx, 0, translationCsr);
+    ctx.mmuPteCas(0, 0, 1, 100, leaf, 8, initial, accessed | PTE_D, accessed, false, false);
+    ctx.mmuPteCas(0, 0, 2, 101, leaf, 8, accessed, accessed | PTE_D, remapped, false, false);
+    ctx.mmuPteCas(0, 0, 3, 102, leaf, 8, remapped, remapped | PTE_D, remapped, false, true);
+    hart.mmuStore(leaf, 8, remapped | PTE_D, false);
+    commitStore(hart, data + 4096);
+    require(read64(ctx, leaf) == (remapped | PTE_D), "CAS lost observed PPN or A");
+    ctx.checkFinalState();
+}
+
+void expectStoreFault(Hart& hart, u64 cause) {
+    const u64 before = read64(hart.context, leaf);
+    write64(hart.context, data, 0);
+    try {
+        hart.proc->get_mmu()->store<uint64_t>(page, 1);
+    } catch(trap_t& trap) {
+        require(trap.cause() == cause && trap.get_tval() == page, "wrong store fault");
+        require(read64(hart.context, leaf) == before && read64(hart.context, data) == 0,
+                "fault changed PTE or data");
+        hart.context.checkFinalState();
+        return;
+    }
+    throw std::runtime_error("expected store fault");
+}
+
+void checkPermissionLoss(unsigned translationCsr) {
+    Context ctx;
+    const bool guestStage = translationCsr == CSR_HGATP;
+    const u64 clean = (data >> 2) | PTE_V | PTE_R | PTE_W | PTE_A | (guestStage ? PTE_U : 0);
+    mapStore(ctx, clean);
+    auto& hart = addHart(ctx, 0, translationCsr);
+    ctx.mmuPteCas(0, guestStage, 1, 100, leaf, 8, clean, clean | PTE_D,
+                  (clean | PTE_D) & ~PTE_W, false, false);
+    expectStoreFault(hart, guestStage ? CAUSE_STORE_GUEST_PAGE_FAULT : CAUSE_STORE_PAGE_FAULT);
+}
+
+#ifdef CSR_HDLTCTL
+void checkPreCasFault(bool full) {
+    Context ctx;
+    const u64 log = 0x82010000, index = full ? 512 : 0;
+    mapStore(ctx, (data >> 2) | PTE_V | PTE_U | PTE_R | PTE_W | PTE_A);
+    auto& hart = addHart(ctx, 0, CSR_HGATP);
+    hart.backdoorWriteCsr(CSR_HDLTCTL, (log >> 2) | 1);
+    hart.backdoorWriteCsr(CSR_HDLTIDX, index);
+    if(!full) hart.mmuStore(log, 8, page, true);
+    expectStoreFault(hart, full ? CAUSE_DIRTY_LOG_BUFFER_FAULT : CAUSE_STORE_ACCESS);
+    require(hart.state->hdltidx->read() == index, "pre-CAS fault advanced INDEX");
+}
+#endif
+
 } // namespace
 
 int main() {
+    checkCommitOrder(Order::WinnerFirst);
+    checkCommitOrder(Order::ObserverFirst);
+    checkCommitOrder(Order::RedundantLoserFirst);
+    checkRepeatedMismatch(CSR_SATP);
+    checkRepeatedMismatch(CSR_VSATP);
+    checkPermissionLoss(CSR_SATP);
+    checkPermissionLoss(CSR_VSATP);
+    checkPermissionLoss(CSR_HGATP);
+#ifdef CSR_HDLTCTL
+    checkPreCasFault(false);
+    checkPreCasFault(true);
+#endif
+
     Context context;
     CpuMemoryView view0(context, context.memory, 1, 1);
     CpuMemoryView view1(context, context.memory, 1, 1);
@@ -73,8 +243,7 @@ int main() {
             "mismatch consumed an architectural store");
     hart0.mmuStoreQueue.pop();
 
-    // A hart that issued no CAS can still synchronize its reference PTE cache
-    // from the terminal value observed by RTL.  No winner identity is assumed.
+    // A hart that issued no CAS can still observe the terminal PTE from RTL.
     observed = 0;
     require(hart1.mmio_mmu_pte_update_probe(
                 kPte, 8, bytes(kClean), bytes(kDirty),
