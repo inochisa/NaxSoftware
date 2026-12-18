@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from tools.shared import mc_access
+from tools.inputs import mc_random
 from tools.reporting import mc_access_timing as local
 from tools.reporting import wp_epoch as v1
 from tools.reporting import wp_epoch_timing as v2
@@ -74,6 +75,8 @@ REPEAT_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "repe
 
 ACCESS_BEGIN_FIELDS = insert_fields(MC_BEGIN_FIELDS, "workload", "selection_magic", "rearm_impl",
                                    "pages_per_hart", "stores_per_hart")
+RANDOM_BEGIN_FIELDS = insert_fields(ACCESS_BEGIN_FIELDS, "stores_per_hart", "workload_seed",
+                                   *mc_random.HASH_FIELDS)
 ACCESS_SAMPLE_FIELDS = insert_fields(MC_SAMPLE_FIELDS, "total_operations", "pages_per_hart",
                                      "stores_per_hart", "rearm_mode", "rearm_acks")
 for prefix in ("expected_bitmap", "canonical_bitmap"):
@@ -87,12 +90,13 @@ def _require_schema(record: dict[str, Any], expected: tuple[str, ...],
 
 
 def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
-    access = profile == "mc-access"
+    random = profile == "mc-random"
+    access = random or profile == "mc-access"
     prefix = SINGLE_PREFIX if profile == "single" else MC_PREFIX
     result: dict[str, Any] = {"begin": None, "samples": [], "harts": [],
                               "end": None, "order": []}
     if access:
-        prefix = result["protocol"] = mc_access.PREFIX
+        prefix = result["protocol"] = mc_random.PREFIX if random else mc_access.PREFIX
     for raw in stream:
         offset = raw.find(prefix)
         if offset < 0:
@@ -111,7 +115,7 @@ def parse_console(stream: TextIO, profile: str) -> dict[str, Any]:
                 raise ReportError("duplicate or late measurement BEGIN")
             schema = SINGLE_BEGIN_FIELDS if profile == "single" else MC_BEGIN_FIELDS
             if access:
-                schema = ACCESS_BEGIN_FIELDS
+                schema = RANDOM_BEGIN_FIELDS if random else ACCESS_BEGIN_FIELDS
             elif profile == "mc" and fields.get("workload") in REPEAT_WORKLOADS.values():
                 schema = REPEAT_BEGIN_FIELDS
             _require_schema(fields, schema, tag)
@@ -182,8 +186,15 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
     return normalized
 
 
-def _validate_mc_workload(begin, samples, workload, operations, harts, backend, access):
-    if access:
+def _validate_mc_workload(begin, samples, workload, operations, harts, backend, access,
+                          random_input=None):
+    if random_input:
+        _, dims, streams, bits = random_input
+        pages, capacity = dims["pages_per_hart"], dims["tracked_pages"]
+        operations = mc_random.OPERATIONS
+        parameters = dict(pages_per_hart=pages, stores_per_hart=operations)
+        identity = dict(**mc_random.wire_identity(dims), rearm_impl=mc_access.REARM_ID)
+    elif access:
         try:
             dims = mc_access.dimensions(workload, harts, operations)
         except ValueError as error:
@@ -200,8 +211,10 @@ def _validate_mc_workload(begin, samples, workload, operations, harts, backend, 
         if begin[field] != wanted:
             raise ReportError(f"BEGIN {field} differs from selection")
     private = workload.endswith("-private")
-    dirty = pages * (harts if private else 1)
-    bitmap = {f"{prefix}{i}": (1 << min(64, max(0, dirty - 64 * i))) - 1
+    if not random_input:
+        bits = (1 << (pages * (harts if private else 1))) - 1
+    dirty = bits.bit_count()
+    bitmap = {f"{prefix}{i}": (bits >> (64 * i)) & mc_random.MASK64
               for prefix in ("expected_bitmap", "canonical_bitmap") for i in range(capacity // 64)}
     hpm = ("d_transitions", "committed_appends", "pte_cas_attempts", "cas_retries")
     faults = ("wp_faults", "unique_faults", "duplicate_faults", "pte_transitions",
@@ -231,6 +244,7 @@ def _validate_mc_workload(begin, samples, workload, operations, harts, backend, 
         if sample["idx_after_total"] != sum(row["idx_after"] for row in rows):
             raise ReportError(f"{context} per-hart INDEX sum differs")
         for hart, row in enumerate(rows):
+            visited = streams[hart]["visited_pages"] if random_input else pages
             identity = (sample["sample"], hart, sample["warmup"], sample["repetition"], operations)
             if tuple(row[k] for k in ("sample", "hart", "warmup", "repetition", "operations")) != identity:
                 raise ReportError(f"{context} hart {hart} identity/operations differs")
@@ -239,18 +253,18 @@ def _validate_mc_workload(begin, samples, workload, operations, harts, backend, 
                 raise ReportError(f"{context} hart {hart} terminal/sync/INDEX differs")
             if backend == "wp-dirty":
                 f, u, d, t, hf, retry = (row[k] for k in faults)
-                if (f > pages or f != u + d or t > f or hf != f or retry != f or
-                        (private and (f, u, d, t) != (pages, pages, 0, pages)) or
+                if (f > visited or f != u + d or t > f or hf != f or retry != f or
+                        (private and (f, u, d, t) != (visited, visited, 0, visited)) or
                         row["idx_after"] != 0 or any(row[k] for k in hpm)):
                     raise ReportError(f"{context} hart {hart} WP accounting/isolation differs")
             else:
                 index = row["idx_after"]
                 attempts = row["pte_cas_attempts"]
-                if (index > pages or (private and index != pages) or
+                if (index > visited or (private and index != visited) or
                         row["d_transitions"] != index or row["committed_appends"] != index or
                         attempts < index or (not access and attempts > 1) or
                         (access and private and attempts != index) or row["cas_retries"] != attempts - index or
-                        row["workload_instret"] != 5 * operations + 5):
+                        row["workload_instret"] != (mc_random.INSTRET if random_input else 5 * operations + 5)):
                     raise ReportError(f"{context} hart {hart} SHDLT INDEX/HPM/instret differs")
         if backend == "wp-dirty":
             if (sample["unique_faults"] != dirty or sample["pte_transitions"] != dirty or
@@ -260,12 +274,14 @@ def _validate_mc_workload(begin, samples, workload, operations, harts, backend, 
 
 def validate_console(document: dict[str, Any], profile: str, workload: str,
                      value: int | None, harts: int,
-                     backend: str) -> dict[str, Any]:
+                     backend: str, *, workload_seed=None) -> dict[str, Any]:
     begin = document.get("begin")
     if begin is None or begin.get("abi") != 2:
         raise ReportError("measurement BEGIN ABI is not timing v2")
-    access = profile == "mc-access"
-    if access and document.get("protocol") != mc_access.PREFIX:
+    random = profile == "mc-random"
+    access = random or profile == "mc-access"
+    prefix = mc_random.PREFIX if random else mc_access.PREFIX
+    if access and document.get("protocol") != prefix:
         raise ReportError("unsupported MC ACCESS protocol")
     version = mc_access.WIRE_SCHEMA if access else WIRE_SCHEMA
     if begin.get("validation_profile") != PROFILE or \
@@ -276,9 +292,10 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
     for ordinal, row in enumerate(document.get("harts", [])):
         _require_not_collected(row, f"measurement hart {ordinal}")
 
+    random_input = mc_random.inputs(workload, harts, value, workload_seed) if random else None
     if access:
         profile = "mc"
-        if workload not in mc_access.WORKLOAD_IDS:
+        if not random and workload not in mc_access.WORKLOAD_IDS:
             raise ReportError("invalid MC ACCESS workload")
     if access or workload in REPEAT_WORKLOADS:
         if profile != "mc":
@@ -286,9 +303,11 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
         rows, metrics = v1.validate_records(document, profile, workload, value, harts,
             backend, 2, workload_name=workload.upper().replace("-", "_"),
             tracked_pages=mc_access.CAPACITY if access else 128)
-        _validate_mc_workload(begin, rows, workload, value, harts, backend, access)
+        _validate_mc_workload(begin, rows, workload, value, harts, backend, access, random_input)
         if access:
             for row in rows:
+                if random:
+                    row.update({k: v for k, v in random_input[1].items() if k not in row})
                 local.validate_sample(row)
                 row.update(harvest_policy=local.POLICY, fault_timing_scope=local.FAULT_SCOPE,
                            rearm_impl=mc_access.REARM)
@@ -299,14 +318,15 @@ def validate_console(document: dict[str, Any], profile: str, workload: str,
     samples = []
     for row in validated["samples"]:
         normalized = _normalize_record(row)
-        if access:
+        if access and not random:
             normalized.update(pattern=workload.split("-")[0].upper(), layout=workload.split("-")[1].upper())
         normalized["harts"] = [_normalize_record(hart) for hart in row["harts"]]
         samples.append(normalized)
     normalized_begin = dict(begin)
     return {
         "schema": f"shdlt-dirtygen-wp-measurement-samples-v{version}",
-        **({"protocol": mc_access.PREFIX} if access else {}),
+        **({"protocol": prefix} if access else {}),
+        **({"workload_seed": workload_seed, "streams": random_input[2]} if random else {}),
         "status": "PASS", "validation_profile": "measurement",
         "timing_contract_abi": 2, "wire_schema_version": version,
         "profile": profile, "workload": workload, "value": value,

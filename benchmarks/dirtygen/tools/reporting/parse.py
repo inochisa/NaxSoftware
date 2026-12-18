@@ -9,6 +9,8 @@ from pathlib import Path
 from yaml import YAMLError
 
 from tools.shared import mc_access
+from tools.inputs import mc_random
+from tools.reporting import mc_random as random_report
 from tools.shared.input_files import read
 from tools.shared.report_output import write_report
 from tools.reporting import wp_epoch, wp_epoch_timing, wp_measurement, no_tracking, h1_random
@@ -84,7 +86,9 @@ def parse_source(source, root):
         raise ValueError("console differs from execution record")
     protocol, expected = source["protocol"], source["expected"]
     with console.open() as stream:
-        if protocol in WP_PROTOCOLS:
+        if protocol in (mc_random.PREFIX, mc_random.REF_PREFIX):
+            samples = random_report.parse(stream, expected, protocol)
+        elif protocol in WP_PROTOCOLS:
             module, profile = WP_PROTOCOLS[protocol]
             parsed = module.parse_console(stream, profile)
             samples = module.validate_console(parsed, profile, expected["workload"],
@@ -100,8 +104,8 @@ def parse_source(source, root):
                 backend=expected.get("backend"), reference=reference)
         else:
             samples = parse_other(stream, protocol, expected)
-    if protocol == mc_access.PREFIX:
-        if expected.get("rearm_impl") != mc_access.REARM:
+    if protocol in (mc_access.PREFIX, mc_random.PREFIX, mc_random.REF_PREFIX):
+        if protocol != mc_random.REF_PREFIX and expected.get("rearm_impl") != mc_access.REARM:
             raise ValueError("MC ACCESS rearm implementation differs from plan")
         argv = record["argv"]
         mode = "architecture" if "--no-rvls-check" in argv else "rvls"

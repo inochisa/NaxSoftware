@@ -1,0 +1,10 @@
+paths_file: plans/paths.yaml
+access_matrix: ${benchmark}/experiments/mc-access.yaml
+random_matrix: ${benchmark}/experiments/mc-random.yaml
+# Generated audit and comparison directories. A transferred V4 run can live elsewhere.
+mc-same-pte:
+  gate: ${runs}/mc-same-pte-gate
+  architecture: ${runs}/mc-access-architecture
+mc-random:
+  gate: ${runs}/mc-random-gate
+  architecture: ${runs}/mc-random-architecture

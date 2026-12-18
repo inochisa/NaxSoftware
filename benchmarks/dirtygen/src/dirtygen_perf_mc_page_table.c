@@ -81,6 +81,10 @@ void dirtygen_perf_mc_build_tables(const uint8_t *guest,
   map_leaf(PERF_MC_TABLE_ALIAS_GPA + 4 * 4096, PERF_MC_SHARED_L1,
            PERF_MC_PTE_V | PERF_MC_PTE_R | PERF_MC_PTE_W |
                PERF_MC_PTE_A | PERF_MC_PTE_D);
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  map_leaf(MC_RANDOM_IDS_GPA, (uint64_t)(uintptr_t)mc_random_ids,
+           PERF_MC_PTE_V | PERF_MC_PTE_R | PERF_MC_PTE_U | PERF_MC_PTE_A | PERF_MC_PTE_D);
+#endif
   map_leaf(PERF_MC_TABLE_ALIAS_GPA + 5 * 4096, PERF_MC_SHARED_L2,
            PERF_MC_PTE_V | PERF_MC_PTE_R | PERF_MC_PTE_W |
                PERF_MC_PTE_A | PERF_MC_PTE_D);

@@ -433,7 +433,7 @@ def _validate_backend_counts(sample: dict[str, Any], ordinal: int, backend: str,
             raise ReportError(f"sample {ordinal} {name} must be {value}")
 
 
-def symbol_values(elf: Path, profile: str, workload: str) -> dict[str, int]:
+def symbol_values(elf: Path, profile: str, workload: str, *, extra=()) -> dict[str, int]:
     if profile == "single":
         timed = ("dirtygen_perf_unique_timed_start" if workload == "unique"
                  else "dirtygen_perf_repeat_timed_start")
@@ -444,6 +444,7 @@ def symbol_values(elf: Path, profile: str, workload: str) -> dict[str, int]:
         wanted = {"dirtygen_perf_mc_guest_start", "dirtygen_perf_mc_timed_start",
                   "dirtygen_perf_mc_timed_end", "dirtygen_perf_mc_epoch_start",
                   "dirtygen_perf_mc_epoch_end"}
+    wanted.update(extra)
     try:
         output = subprocess.check_output(["riscv64-elf-nm", "-n", str(elf)], text=True)
     except (OSError, subprocess.CalledProcessError) as error:

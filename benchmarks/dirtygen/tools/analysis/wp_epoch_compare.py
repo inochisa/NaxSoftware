@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.reporting import mc_access_timing as local
 from tools.reporting.wp_epoch_timing import _validate_timing, ReportError
 from tools.shared import mc_access
+from tools.inputs import mc_random
 from tools.shared.report_output import analyze_output
 from tools.shared.input_files import read
 from tools.shared.analysis_inputs import load_sources, paired_repetitions, summarize, write_json, write_csv
@@ -97,6 +98,13 @@ def compare_pair(wp, shdlt, equal_fields):
         }
         if access:
             result.update(rearm_mode=left["rearm_mode"], rearm_acks=left["rearm_acks"])
+        if "sequence_sha256" in left:
+            result.update(pause_penalty=-result["pause_gain"], epoch_speedup=result["speedup"],
+                          dirty_ratio=_ratio(dirty, left["selectable_pages"]),
+                          first_dirty_fraction=_ratio(dirty, left["total_operations"]),
+                          wp_faults=left["wp_faults"], wp_duplicate_faults=left["duplicate_faults"],
+                          shdlt_entries=right["committed_log_entries"], cas_attempts=right["pte_cas_attempts"],
+                          cas_retries=right["cas_retries"])
         if len(wp_hart_instret) != len(sh_hart_instret):
             raise ComparisonError("per-hart instret vector length differs")
         results.append(result)
@@ -115,7 +123,7 @@ def _group_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 row["cycles_per_dirty_page"][backend][phase] for row in rows])
     return result
 
-def write_hart_costs(sources, output):
+def write_hart_costs(sources, output, protocol=mc_access.PREFIX):
     rows, events, summaries = [], [], []
     for name, samples in sources.items():
         first = samples[0]
@@ -127,6 +135,11 @@ def write_hart_costs(sources, output):
                        stores_per_hart=first["stores_per_hart"], hart_count=first["hart_count"],
                        backend=first["harvest_backend"], mode=first["mode"], block=first["block"],
                        simulation_seed=first["simulation_seed"], hart=h)
+            if protocol == mc_random.PREFIX:
+                key.update({k: first[k] for k in ("pages_per_hart", "workload_seed", "sequence_sha256")})
+                stream = mc_random.verify_sample(first)[h]
+                key.update(visited_pages=stream["visited_pages"], actual_page_switches=stream["actual_page_switches"],
+                           hart_sequence_sha256=stream["sequence_sha256"])
             measured, pooled = [], []
             for rep in sorted(samples):
                 sample = samples[rep]
@@ -161,7 +174,7 @@ def write_hart_costs(sources, output):
     write_csv(output / "per-hart.csv", rows)
     write_csv(output / "wp-faults.csv", events)
     write_json(output / "per-hart-summary.json", {
-        "protocol": mc_access.PREFIX, "harvest_policy": local.POLICY,
+        "protocol": protocol, "harvest_policy": local.POLICY,
         "rearm_impl": mc_access.REARM,
         "fault_timing_scope": local.FAULT_SCOPE, "instrumented": True,
         "guest_overlap_cycles": {"status": "NOT_COLLECTED", "reason": "hart-local counters"},
@@ -171,11 +184,19 @@ def write_hart_costs(sources, output):
 def analyze(plan, root, output):
     if output.exists():
         raise ComparisonError(f"refusing to overwrite {output}")
-    if plan.get("protocol") not in (None, mc_access.PREFIX):
+    protocol = plan.get("protocol")
+    random = protocol == mc_random.PREFIX
+    if protocol not in (None, mc_access.PREFIX, mc_random.PREFIX):
         raise ComparisonError("unsupported comparison protocol")
-    sources = load_sources(plan["sources"], root, protocol=plan.get("protocol"))
+    ref_specs = [s for s in plan["sources"] if random and s["expected"].get("role") == "REFERENCE_ONLY"]
+    ref_ids = {s["id"] for s in ref_specs}
+    sources = load_sources([s for s in plan["sources"] if s["id"] not in ref_ids], root, protocol=protocol)
+    refs = load_sources(ref_specs, root, protocol=mc_random.REF_PREFIX)
+    if len(sources) + len(refs) != len(plan["sources"]):
+        raise ComparisonError("duplicate epoch or reference identity")
     groups, seen = [], set()
-    access = plan.get("protocol") == mc_access.PREFIX
+    access = protocol == mc_access.PREFIX or random
+    ref_blocks = {name: set() for name in refs}
     used = set()
     for spec in plan["pairs"]:
         key = spec["id"]
@@ -187,7 +208,9 @@ def analyze(plan, root, output):
             selection = spec["selection"]
             if selection.get("rearm_impl") != mc_access.REARM:
                 raise ComparisonError("MC ACCESS pair rearm implementation differs")
-            dims = mc_access.dimensions(selection["workload"], selection["hart_count"], selection["value"])
+            args = selection["workload"], selection["hart_count"], selection["value"]
+            dims = (mc_random.inputs(*args, selection["workload_seed"])[1] if random
+                    else mc_access.dimensions(*args))
             for name, samples in ((spec["wp"], wp), (spec["shdlt"], shdlt)):
                 if name in used or set(samples) != set(range(5)):
                     raise ComparisonError("reused MC ACCESS source or missing repetition")
@@ -211,10 +234,22 @@ def analyze(plan, root, output):
                 raise ComparisonError("MC ACCESS pair dimensions differ")
         rows = compare_pair(wp, shdlt, spec["equal_fields"])
         references = []
+        if random and ("reference" in spec) != (selection["block"] != "G"):
+            raise ComparisonError("random reference scope differs")
         if "reference" in spec:
-            reference = sources[spec["reference"]]
+            reference = (refs if random else sources)[spec["reference"]]
+            if random:
+                blocks = ref_blocks[spec["reference"]]
+                if selection["block"] in blocks:
+                    raise ComparisonError("reference repeated in one block")
+                blocks.add(selection["block"])
             for repetition in paired_repetitions(wp, shdlt, reference):
                 baseline = reference[repetition]
+                if random and (any(baseline[k] != v for k, v in dims.items()) or
+                        baseline["hart_count"] != selection["hart_count"] or
+                        baseline["simulation_seed"] != selection["seed"] or baseline["epoch_protocol"] or
+                        baseline["timing_scope"] != "GUEST_WORKLOAD_ONLY" or baseline["block"] != "R"):
+                    raise ComparisonError("incompatible MC random reference")
                 if any(baseline.get(f"{phase}_cycles") is not None
                        for phase in ("pause", "harvest", "rearm", "epoch")):
                     raise ComparisonError("NO_TRACKING is workload-only")
@@ -230,6 +265,8 @@ def analyze(plan, root, output):
                        "no_tracking_reference": references})
     if access and used != set(sources):
         raise ComparisonError("unpaired MC ACCESS source")
+    if any(blocks != {"E0", "E1"} for blocks in ref_blocks.values()):
+        raise ComparisonError("each random reference must be used once per launch order")
     if not groups:
         raise ComparisonError("no selected pairs")
     document = {"schema": COMPARISON_SCHEMA, "inputs": plan, "groups": groups,
@@ -237,9 +274,11 @@ def analyze(plan, root, output):
     if access:
         document.update(harvest_policy=local.POLICY, fault_timing_scope=local.FAULT_SCOPE,
                         rearm_impl=mc_access.REARM, instrumented=True)
+    if random:
+        document.update(reference_count=len(refs), independent_reference_samples=sum(map(len, refs.values())))
     write_comparison(document, output)
     if access:
-        write_hart_costs(sources, output)
+        write_hart_costs(sources, output, protocol)
     return document
 
 
@@ -249,7 +288,8 @@ def write_comparison(document, output):
     output.mkdir(parents=True)
     write_json(output / "comparison.json", document)
     write_csv(output / "comparison.csv", [
-        {"pair": group["key"], **(group["selection"] if document["inputs"].get("protocol") == mc_access.PREFIX else {}), **row} for group in document["groups"]
+        {"pair": group["key"], **(group["selection"] if document["inputs"].get("protocol") in
+                                    (mc_access.PREFIX, mc_random.PREFIX) else {}), **row} for group in document["groups"]
         for row in group["formal_pairings"]])
 
 

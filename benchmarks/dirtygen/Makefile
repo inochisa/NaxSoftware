@@ -306,6 +306,31 @@ C_SOURCES := \
 ASM_SOURCES := \
   src/dirtygen_perf_mc_startup.S \
   src/dirtygen_perf_mc_guest.S
+else ifeq ($(SUITE),perf-mc-random)
+BUILD_DIR ?= build/mc-random-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)-m$(RANDOM_PAGES)-ws$(RANDOM_WORKLOAD_SEED)-$(PERF_WP_BACKEND)
+IMAGE_NAME := dirtygen_perf_mc_random
+ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
+SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
+SUITE_LDFLAGS := -Wl,--build-id=none -Wl,--section-start=.mc_random_input=0x80040000
+SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_RANDOM -DDIRTYGEN_PERF_MC_ACCESS \
+                  -DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) -I$(BUILD_DIR)
+ASM_SOURCES := src/dirtygen_perf_mc_startup.S src/dirtygen_perf_mc_guest.S
+C_SOURCES := src/dirtygen_perf_mc_random.c src/dirtygen_perf_mc_page_table.c
+ifeq ($(PERF_WP_BACKEND),no-tracking)
+LINKER_SCRIPT := linker_perf_mc.ld
+SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_NO_TRACKING
+C_SOURCES += src/dirtygen_perf_mc.c
+else
+ifeq ($(PERF_WP_BACKEND_ID),)
+$(error perf-mc-random requires wp-dirty, shdlt or no-tracking)
+endif
+LINKER_SCRIPT := linker_perf_mc_wp.ld
+SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_WP_EPOCH -DDIRTYGEN_PERF_WP_TIMING_V2 \
+                  -DDIRTYGEN_PERF_WP_MEASUREMENT -DDIRTYGEN_PERF_WP_REARM_OPTIMIZED \
+                  -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
+C_SOURCES += src/dirtygen_perf_mc_wp_epoch.c src/dirtygen_epoch.c \
+             src/dirtygen_wp_epoch.c src/dirtygen_wp_timing.c
+endif
 else ifeq ($(SUITE),perf-mc-wp-epoch-v2-measurement)
 ifeq ($(PERF_MC_ACCESS),1)
 BUILD_DIR ?= build/$(SUITE)-access-striped-h$(PERF_MC_HARTS)-$(MC_ACCESS_NAME)-$(if $(filter 6 7,$(MC_ACCESS_ID)),p,r)$(MC_ACCESS_VALUE)-$(if $(filter 0,$(PERF_WP_BACKEND_ID)),wp-dirty,shdlt)
@@ -812,6 +837,7 @@ test-wp-epoch-tools:
 		tests.test_mc_repeat_firmware \
 		tests.test_mc_repeat_tools \
 		tests.test_mc_access_tools \
+		tests.test_mc_random \
 		tests.test_wp_measurement \
 		tests.test_wp_validation_overhead \
 		tests.test_wp_rearm_optimized \
@@ -907,6 +933,13 @@ $(BUILD_DIR)/$(IMAGE_NAME).bin: $(BUILD_DIR)/$(IMAGE_NAME).elf
 
 $(BUILD_DIR)/$(IMAGE_NAME).asm: $(BUILD_DIR)/$(IMAGE_NAME).elf
 	$(OBJDUMP) -S -d $< > $@
+
+ifeq ($(SUITE),perf-mc-random)
+$(OBJECTS): $(BUILD_DIR)/mc_random_input.h
+$(BUILD_DIR)/mc_random_input.h: tools/inputs/mc_random.py tools/inputs/h1_random_sequences.py | $(BUILD_DIR)
+	python3 -m tools.inputs.mc_random --workload $(PERF_MC_WORKLOAD) --harts $(PERF_MC_HARTS) \
+		--pages $(RANDOM_PAGES) $(if $(filter-out none,$(RANDOM_WORKLOAD_SEED)),--seed $(RANDOM_WORKLOAD_SEED)) --output $@
+endif
 
 $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@

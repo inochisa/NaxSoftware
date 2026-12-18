@@ -1,0 +1,17 @@
+# Inherit per-hart page pools, layouts, hardware, simulator and blocks from mc-access.yaml.
+patterns: [uniform-random, round-robin-burst, random-burst]
+workload_seeds: [2, 17, 101]
+gate_seed: 2
+stores_per_hart: 512
+burst: [1, 8]
+reference: no-tracking
+single_page: single-page-control
+elf_name: dirtygen_perf_mc_random.elf
+source_inputs:
+- ${benchmark}/experiments/mc-random.yaml
+- ${benchmark}/linker_perf_mc.ld
+- ${benchmark}/src/dirtygen_perf_mc.c
+- ${benchmark}/src/dirtygen_perf_mc_random.c
+- ${benchmark}/tools/inputs/mc_random.py
+- ${benchmark}/tools/inputs/h1_random_sequences.py
+- ${benchmark}/tools/reporting/mc_random.py

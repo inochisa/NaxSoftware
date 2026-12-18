@@ -109,6 +109,7 @@ class PlanDocumentationTest(unittest.TestCase):
     def test_current_document_links_and_module_setup(self):
         bench = Path(__file__).resolve().parents[1]
         docs = [bench / "README.md", bench / "experiments/README.md",
+                bench / "experiments/MC_RANDOM_ACCESS.md",
                 bench / "experiments/MANUAL_VALIDATION.md",
                 *sorted((bench / "experiments/plans").rglob("*.md"))]
         for path in docs:

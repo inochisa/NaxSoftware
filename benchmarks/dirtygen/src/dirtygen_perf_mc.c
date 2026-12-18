@@ -115,9 +115,13 @@ static void fill_fixture(uint64_t sample) {
   uint64_t initial_d = dirtygen_perf_mc_selection.baseline <
                        DIRTYGEN_PERF_MC_B2;
 
-  /* The largest SAME_PTE offset is 192 bytes; clear four cache lines/page. */
+  /* The random reference checks every word, just like its tracked peers. */
   for (uint64_t page = 0; page < DIRTYGEN_PERF_MC_TRACKED_PAGES; ++page)
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+    zero_words(PERF_MC_TRACKED_DATA + page * 4096, 512);
+#else
     zero_words(PERF_MC_TRACKED_DATA + page * 4096, 32);
+#endif
 
   for (uint64_t hart = 0; hart < dirtygen_perf_mc_selection.hart_count;
        ++hart) {
@@ -171,6 +175,10 @@ static uint64_t read_hpm(uint64_t slot) {
 }
 
 static uint64_t workload_operations(uint64_t hart) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  (void)hart;
+  return MC_RANDOM_STORES;
+#else
   switch (dirtygen_perf_mc_selection.workload) {
     case DIRTYGEN_PERF_MC_PRIVATE_STRONG: {
       uint64_t harts = dirtygen_perf_mc_selection.hart_count;
@@ -187,9 +195,14 @@ static uint64_t workload_operations(uint64_t hart) {
       (void)hart;
       return 0;
   }
+#endif
 }
 
 static uint64_t workload_first_page(uint64_t hart, uint64_t operations) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  (void)operations;
+  return MC_RANDOM_SHARED ? 0 : hart * MC_RANDOM_PAGES;
+#else
   if (dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_SAME_PTE
 #ifdef DIRTYGEN_PERF_MC_PREFILLED
       || dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_PREFILLED_SAME_PTE
@@ -201,6 +214,7 @@ static uint64_t workload_first_page(uint64_t hart, uint64_t operations) {
   if (operations == 64)
     return hart << 6;
   return hart << 5;
+#endif
 }
 
 static void prepare_command(uint64_t hart, uint64_t sample) {
@@ -208,17 +222,25 @@ static void prepare_command(uint64_t hart, uint64_t sample) {
   uint64_t operations = workload_operations(hart);
   uint64_t first_page = workload_first_page(hart, operations);
   uint64_t data_offset =
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+      MC_RANDOM_SHARED
+#else
       (dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_SAME_PTE
 #ifdef DIRTYGEN_PERF_MC_PREFILLED
        || dirtygen_perf_mc_selection.workload == DIRTYGEN_PERF_MC_PREFILLED_SAME_PTE
 #endif
       )
+#endif
           ? hart * 64
           : 0;
 
   out->base_gpa = PERF_MC_TRACKED_GPA + first_page * 4096 + data_offset;
   out->operations = operations;
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  out->stride = 0;
+#else
   out->stride = 4096;
+#endif
   out->value = VALUE_PREFIX | (sample << 16) | (hart << 8);
   out->cycle_start = 0;
   out->cycle_end = 0;
@@ -230,6 +252,9 @@ void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
                            uint64_t guest_bytes) {
   if (hart == 0) {
     dirtygen_perf_mc_build_tables(guest, guest_bytes);
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+    mc_random_init_oracle();
+#endif
 #ifdef DIRTYGEN_PERF_MC_PREFILLED
     *(volatile uint64_t *)(uintptr_t)(PERF_MC_SHARED_CONTROL +
                                       PERF_MC_GUEST_HART_COUNT) =
@@ -309,7 +334,11 @@ void dirtygen_perf_mc_record_trap(uint64_t hart, uint64_t scause,
   out->instret_start = in->instret_start;
   out->instret_end = in->instret_end;
   out->workload_instret = in->instret_end - in->instret_start;
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  if (out->workload_instret != MC_RANDOM_INSTRET)
+#else
   if (out->workload_instret != 5 * out->operations + 5)
+#endif
     out->status |= DIRTYGEN_PERF_MC_STATUS_SELECTION;
   out->idx_after = read_hdltidx();
   for (uint64_t slot = 0; slot < 4; ++slot)
@@ -327,6 +356,34 @@ void dirtygen_perf_mc_record_trap(uint64_t hart, uint64_t scause,
   release_store(&out->done, 1);
 }
 
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+static void validate_sample(uint64_t sample, struct dirtygen_perf_mc_sample *summary) {
+  summary->pte_errors = count_fixture_pte_errors(1);
+  summary->data_errors = mc_random_data_errors();
+  for (uint64_t h = 0; h < summary->hart_count; ++h) {
+    const struct dirtygen_perf_mc_hart_result *in = result(h, sample);
+    volatile const uint64_t *log = (volatile const uint64_t *)(uintptr_t)PERF_MC_LOG_BUFFER(h);
+    if (in->idx_before || in->idx_after)
+      summary->status |= DIRTYGEN_PERF_MC_STATUS_LOG;
+    summary->hpm_d_transitions += in->hpm_delta[0];
+    summary->hpm_committed_appends += in->hpm_delta[1];
+    summary->hpm_pte_cas_attempts += in->hpm_delta[2];
+    summary->hpm_cas_retries += in->hpm_delta[3];
+    for (unsigned i = 0; i < 4; ++i)
+      if (in->hpm_delta[i])
+        summary->status |= DIRTYGEN_PERF_MC_STATUS_HPM;
+    for (unsigned i = 0; i < DIRTYGEN_PERF_MC_LOG_CAPACITY; ++i)
+      summary->buffer_errors += log[i] != log_sentinel(h, i);
+    summary->control_errors += in->control_errors;
+  }
+  if (summary->initial_pte_errors || summary->pte_errors)
+    summary->status |= DIRTYGEN_PERF_MC_STATUS_PTE;
+  if (summary->data_errors)
+    summary->status |= DIRTYGEN_PERF_MC_STATUS_DATA;
+  if (summary->buffer_errors)
+    summary->status |= DIRTYGEN_PERF_MC_STATUS_BUFFER;
+}
+#else
 static uint64_t distinct_dirty_pages(void) {
   if (dirtygen_perf_mc_selection.workload ==
       DIRTYGEN_PERF_MC_PRIVATE_STRONG)
@@ -697,6 +754,8 @@ static void validate_sample(uint64_t sample,
     summary->status |= DIRTYGEN_PERF_MC_STATUS_HPM;
 }
 
+#endif
+
 void dirtygen_perf_mc_complete(uint64_t hart) {
   uint64_t sample = hart_state[hart].sample;
 
@@ -765,6 +824,13 @@ static void field(const char *name, uint64_t value) {
   puthex_mc(value);
 }
 
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+#define PERF_MC_PREFIX "SHDLT_DIRTYGEN_MC_RANDOM_REFERENCE_V1_"
+static const char *workload_name(uint64_t workload) {
+  return workload == MC_RANDOM_ID ? MC_RANDOM_NAME : "INVALID";
+}
+#else
+#define PERF_MC_PREFIX "SHDLT_DIRTYGEN_PERF_MC_"
 static const char *workload_name(uint64_t workload) {
 #ifdef DIRTYGEN_PERF_MC_PREFILLED
   static const char *const names[] = {
@@ -781,6 +847,8 @@ static const char *workload_name(uint64_t workload) {
 #endif
 }
 
+#endif
+
 static const char *baseline_name(uint64_t baseline) {
   static const char *const names[] = {"B0", "B1", "B2", "B3"};
 
@@ -788,7 +856,7 @@ static const char *baseline_name(uint64_t baseline) {
 }
 
 static void emit_hart(const struct dirtygen_perf_mc_hart_result *in) {
-  puts_mc("SHDLT_DIRTYGEN_PERF_MC_HART");
+  puts_mc(PERF_MC_PREFIX "HART");
   field("sample", in->sample);
   field("hart", in->hart_id);
   field("warmup", in->warmup);
@@ -802,6 +870,7 @@ static void emit_hart(const struct dirtygen_perf_mc_hart_result *in) {
   field("operations", in->operations);
   field("idx_before", in->idx_before);
   field("idx_after", in->idx_after);
+#ifndef DIRTYGEN_PERF_MC_RANDOM
   field("idx_delta", in->idx_after - in->idx_before);
   field("expected_idx_delta", in->expected_idx_delta);
   field("valid_log_entries", in->valid_log_entries);
@@ -813,6 +882,7 @@ static void emit_hart(const struct dirtygen_perf_mc_hart_result *in) {
   field("tail_value", in->tail_value);
   field("tail_errors", in->tail_errors);
   field("data_errors", in->data_errors);
+#endif
   field("control_errors", in->control_errors);
   field("d_transitions", in->hpm_delta[0]);
   field("committed_appends", in->hpm_delta[1]);
@@ -828,7 +898,7 @@ static void emit_hart(const struct dirtygen_perf_mc_hart_result *in) {
 }
 
 static void emit_sample(const struct dirtygen_perf_mc_sample *summary) {
-  puts_mc("SHDLT_DIRTYGEN_PERF_MC_SAMPLE");
+  puts_mc(PERF_MC_PREFIX "SAMPLE");
   field("sample", summary->sample);
   field("hart_count", summary->hart_count);
   puts_mc(" workload=");
@@ -839,6 +909,7 @@ static void emit_sample(const struct dirtygen_perf_mc_sample *summary) {
   field("repetition", summary->repetition);
   field("total_operations", summary->total_operations);
   field("max_local_cycles", summary->max_local_cycles);
+#ifndef DIRTYGEN_PERF_MC_RANDOM
   field("absolute_start_min", summary->absolute_start_min);
   field("absolute_end_max", summary->absolute_end_max);
   field("completion_cycles", summary->completion_cycles);
@@ -860,6 +931,7 @@ static void emit_sample(const struct dirtygen_perf_mc_sample *summary) {
   field("extra", summary->extra);
   field("duplicates", summary->duplicates);
   field("tail_writes", summary->tail_writes);
+#endif
   field("initial_pte_errors", summary->initial_pte_errors);
   field("pte_errors", summary->pte_errors);
   field("data_errors", summary->data_errors);
@@ -877,13 +949,23 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
   if (hart == 0) {
     uint64_t failures = 0;
 
-    puts_mc("SHDLT_DIRTYGEN_PERF_MC_BEGIN");
+    puts_mc(PERF_MC_PREFIX "BEGIN");
     field("abi", DIRTYGEN_PERF_MC_ABI_VERSION);
     field("hart_count", dirtygen_perf_mc_selection.hart_count);
     puts_mc(" workload=");
     puts_mc(workload_name(dirtygen_perf_mc_selection.workload));
     puts_mc(" baseline=");
     puts_mc(baseline_name(dirtygen_perf_mc_selection.baseline));
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+    field("selection_magic", dirtygen_perf_mc_selection.magic);
+    field("pages_per_hart", MC_RANDOM_PAGES);
+    field("stores_per_hart", MC_RANDOM_STORES);
+    field("workload_seed", MC_RANDOM_SEED);
+    field("sequence_sha256_0", mc_random_digest[0]);
+    field("sequence_sha256_1", mc_random_digest[1]);
+    field("sequence_sha256_2", mc_random_digest[2]);
+    field("sequence_sha256_3", mc_random_digest[3]);
+#endif
     field("samples", DIRTYGEN_PERF_MC_RUNS);
     putc_mc('\n');
     for (uint64_t sample = 0; sample < DIRTYGEN_PERF_MC_RUNS; ++sample) {
@@ -893,7 +975,7 @@ uint64_t dirtygen_perf_mc_finish(uint64_t hart) {
            peer < dirtygen_perf_mc_selection.hart_count; ++peer)
         emit_hart(result(peer, sample));
     }
-    puts_mc("SHDLT_DIRTYGEN_PERF_MC_END");
+    puts_mc(PERF_MC_PREFIX "END");
     field("samples", DIRTYGEN_PERF_MC_RUNS);
     field("failures", failures);
     field("status", failures != 0);

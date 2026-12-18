@@ -18,6 +18,7 @@ from typing import Any
 from tools.audits import wp_epoch as functional
 from tools.audits import wp_epoch_timing as timing
 from tools.shared import mc_access, input_files as files
+from tools.inputs import mc_random
 from tools.shared.report_output import write_report
 
 
@@ -110,52 +111,93 @@ def audit_access_selection_bytes(data: bytes, expected: dict) -> dict:
                 workload=workload, hart_count=harts, backend=backend, **dims)
 
 
+def audit_random_selection(elf: Path, table: dict, data: bytes, expected: dict) -> dict:
+    workload, harts, pages, seed, backend = (expected[k] for k in
+        ("workload", "hart_count", "value", "workload_seed", "backend"))
+    stream, dims, _, _ = mc_random.inputs(workload, harts, pages, seed)
+    code = {"wp-dirty": 0, "shdlt": 1, "no-tracking": 2}[backend]
+    wanted = (mc_random.MAGIC, 2, harts, mc_random.WORKLOAD_IDS[workload],
+              3 if code == 1 else 0, 6, code, int(code != 2), pages, seed or 0)
+    if len(data) != 64 or struct.unpack("<6Q4I", data) != wanted:
+        raise AuditError("MC RANDOM selection differs from plan")
+    base = table["mc_random_ids"]
+    if (base != 0x80040000 or dims["sequence_sha256"] != expected["sequence_sha256"] or
+            functional.byte_range(elf, base, base + 4096) != stream.ljust(4096, b"\0")):
+        raise AuditError("MC RANDOM input bytes, address or digest differ")
+    if code == 2 and any(s in table for s in ("dirtygen_perf_mc_wp_trap_dispatch",
+                                               "dirtygen_wp_rearm_stripe", "harvest_local_log")):
+        raise AuditError("NO_TRACKING contains an epoch path")
+    return dict(status="PASS", magic=hex(mc_random.MAGIC), bytes=len(data), abi=2,
+                selection_sha256=hashlib.sha256(data).hexdigest(), validation_profile=int(code != 2),
+                workload=workload, hart_count=harts, backend=backend, input_address=base, **dims)
+
+
 def audit_access_selection(elf: Path, expected: dict) -> dict:
     from tools.audits import wp_rearm_optimized as optimized
-    if expected.get("rearm_impl") != mc_access.REARM:
+    random = expected["workload"] in mc_random.WORKLOAD_IDS
+    reference = random and expected["backend"] == "no-tracking"
+    if not reference and expected.get("rearm_impl") != mc_access.REARM:
         raise AuditError("MC ACCESS rearm selection differs from plan")
-    start = functional.symbols(elf)["dirtygen_perf_mc_selection"]
-    result = audit_access_selection_bytes(functional.byte_range(elf, start, start + 64), expected)
+    table = functional.symbols(elf)
+    start = table["dirtygen_perf_mc_selection"]
+    data = functional.byte_range(elf, start, start + 64)
+    result = (audit_random_selection(elf, table, data, expected) if random else
+              audit_access_selection_bytes(data, expected))
     # Check the implementation itself in addition to the wire identity.
     try:
-        result["enumeration"] = optimized.audit_monotonic_rearm_block(
-            functional.function_disassembly(elf, "dirtygen_wp_rearm_stripe"),
-            mc_access=True)
+        if not reference:
+            result["enumeration"] = optimized.audit_monotonic_rearm_block(
+                functional.function_disassembly(elf, "dirtygen_wp_rearm_stripe"),
+                mc_access=True)
     except optimized.AuditError as error:
         raise AuditError(f"{elf}: {error}") from error
-    result["rearm_impl"] = mc_access.REARM
+    if not reference:
+        result["rearm_impl"] = mc_access.REARM
     return {**result, "elf_sha256": hashlib.sha256(elf.read_bytes()).hexdigest(),
             **timing.paired_range_hash(elf, "mc", expected["workload"]), "layout": _layout(elf, "mc"),
             "access_layout": result["layout"]}
 
 
-def audit_repeat_selections(root: Path, selections: list[dict], *, access=False) -> list[dict]:
+def audit_repeat_selections(root: Path, selections: list[dict], *, access=False, random=False,
+                            references=False) -> list[dict]:
     rows = []
     for spec in selections:
         elf, expected = root / spec["elf"], spec["expected"]
         result = (audit_access_selection(elf, expected) if access else
                   audit_repeat_selection(elf, expected))
+        if random != (result["workload"] in mc_random.WORKLOAD_IDS):
+            raise AuditError("mixed MC plan protocols")
         rows.append({"elf": spec["elf"], **result})
     groups = {}
     for row in rows:
-        key = (row["workload"], row["hart_count"], row["stores_per_hart" if access else "repeat_operations"])
+        key = (row["workload"], row["hart_count"], row["stores_per_hart" if access else "repeat_operations"],
+               row.get("pages_per_hart"), row.get("workload_seed"))
         groups.setdefault(key, []).append(row)
     for key, pair in groups.items():
-        if len(pair) != 2 or {row["backend"] for row in pair} != {"wp-dirty", "shdlt"}:
+        required = {"wp-dirty", "shdlt"} | ({"no-tracking"} if references else set())
+        if len(pair) != len(required) or {row["backend"] for row in pair} != required:
             raise AuditError(f"MC REPEAT backend pair incomplete: {key}")
         for field in ("workload_sha256", "timed_window_sha256", "layout"):
-            if pair[0][field] != pair[1][field]:
+            if any(pair[0][field] != peer[field] for peer in pair[1:]):
                 raise AuditError(f"MC REPEAT backend {field} differs: {key}")
     for row in rows:
-        row["static_checks"] = audit_repeat_static(root / row["elf"], access=access)
-        if access:
+        elf = root / row["elf"]
+        if row["backend"] == "no-tracking":
+            row["static_checks"] = {"guest": audit_repeat_guest(functional.disassembly(elf),
+                                                                  functional.symbols(elf), random=True)}
+            continue
+        row["static_checks"] = audit_repeat_static(elf, access=access, random=random)
+        if access and not random:
             row["static_checks"]["guest"]["shdlt_instret_contract"] = "5*N+5"
-    if access and len({row["static_checks"]["publication"]["code_sha256"] for row in rows}) != 1:
+    if random and len({row["workload_sha256"] for row in rows}) != 1:
+        raise AuditError("the random matrix must share one guest executor")
+    if access and len({row["static_checks"]["publication"]["code_sha256"] for row in rows
+                       if row["backend"] != "no-tracking"}) != 1:
         raise AuditError("MC ACCESS ELFs do not share the same rearm function")
     return rows
 
 
-def audit_repeat_guest(text: str, table: dict[str, int]) -> dict:
+def audit_repeat_guest(text: str, table: dict[str, int], *, random=False) -> dict:
     start, end = (table[name] for name in
                   ("dirtygen_perf_mc_timed_start", "dirtygen_perf_mc_timed_end"))
     instructions = {}
@@ -170,9 +212,17 @@ def audit_repeat_guest(text: str, table: dict[str, int]) -> dict:
         ("add", "a0,a0,a2"), ("addi", "t0,t0,1"),
         ("bltu", f"t0,a1,{loop:x} <dirtygen_perf_mc_store_loop>"),
         ("fence", "rw,irw"), ("rdcycle", "t2"), ("rdinstret", "t3")]
+    store = loop + 4
+    if random:
+        expected[4:7] = [("slli", "t1,t0,0x1"), ("add", "t1,a2,t1"), ("lhu", "t2,0(t1)"),
+                          ("slli", "t2,t2,0xc"), ("add", "t3,a0,t2"), ("addi", "t4,t0,1"),
+                          ("sd", "t4,0(t3)")]
+        store = loop + 24
+        if table.get("dirtygen_perf_mc_random_store") != store:
+            raise AuditError("MC RANDOM store PC differs")
     actual = [instructions.get(pc) for pc in range(start, end, 4)]
-    if actual != expected or table["dirtygen_perf_mc_wp_guest_store"] != loop + 4:
-        raise AuditError("MC REPEAT five-instruction store loop/counter contract changed")
+    if actual != expected or table["dirtygen_perf_mc_wp_guest_store"] != store:
+        raise AuditError("MC store loop/counter contract changed")
     if (instructions.get(start - 4) != ("fence", "rw,i") or
             instructions.get(end) != ("fence", "i,rw")):
         raise AuditError("MC REPEAT counter boundary fence changed")
@@ -180,9 +230,9 @@ def audit_repeat_guest(text: str, table: dict[str, int]) -> dict:
               table["dirtygen_perf_mc_guest_start"] <= pc < table["dirtygen_perf_mc_guest_end"]]
     if len(ecalls) != 1 or ecalls[0] <= end:
         raise AuditError("MC REPEAT terminal ECALL is not outside the timed window")
-    return {"status": "PASS", "store_pc": loop + 4,
+    return {"status": "PASS", "store_pc": store,
             "timed_start": start, "timed_end": end, "terminal_ecall": ecalls[0],
-            "loop_instructions": 5, "shdlt_instret_contract": "5*R+5"}
+            "loop_instructions": 9 if random else 5, "shdlt_instret_contract": "9*N+5" if random else "5*R+5"}
 
 
 def audit_access_workers(text: str, complete: str) -> dict:
@@ -266,13 +316,13 @@ def audit_access_timing(text: str, complete: str) -> dict:
             "rearm": audit_access_workers(text, complete)}
 
 
-def audit_repeat_static(elf: Path, *, access=False) -> dict:
+def audit_repeat_static(elf: Path, *, access=False, random=False) -> dict:
     """Reuse the measurement path audits for each new MC REPEAT selection."""
     text = functional.disassembly(elf)
     complete = functional.function_disassembly(elf, "dirtygen_perf_mc_complete")
     try:
         return {
-            "guest": audit_repeat_guest(text, functional.symbols(elf)),
+            "guest": audit_repeat_guest(text, functional.symbols(elf), random=random),
             "trap": functional.audit_trap(text, "dirtygen_perf_mc_wp", fault_timing=access),
             "trap_stack": functional.audit_trap_stack(elf, text, "mc"),
             "fault_path": audit_measurement_dispatch_block(
@@ -490,11 +540,14 @@ def main(argv: list[str] | None = None) -> int:
         plan = files.read(args.inputs)
         if "selections" in plan:
             protocol = plan.get("protocol")
-            if protocol not in (None, mc_access.PREFIX):
+            if protocol not in (None, mc_access.PREFIX, mc_random.PREFIX):
                 raise AuditError(f"unsupported ELF plan protocol: {protocol}")
-            access = protocol == mc_access.PREFIX
-            rows = audit_repeat_selections(args.root, plan["selections"], access=access)
-            result = {"status": "PASS", "scope": "MC_ACCESS_STATIC_AUDIT" if access else "MC_REPEAT_STATIC_AUDIT", "artifacts": rows}
+            random = protocol == mc_random.PREFIX
+            access = protocol == mc_access.PREFIX or random
+            rows = audit_repeat_selections(args.root, plan["selections"], access=access,
+                                           random=random, references=plan.get("references", False))
+            scope = "MC_RANDOM" if random else "MC_ACCESS" if access else "MC_REPEAT"
+            result = {"status": "PASS", "scope": scope + "_STATIC_AUDIT", "artifacts": rows}
         else:
             matrix = audit_matrix(args.root, plan["configurations"])
             result = {"schema": "shdlt-dirtygen-wp-measurement-static-audit-v1",

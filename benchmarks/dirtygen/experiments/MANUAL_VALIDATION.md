@@ -9,6 +9,10 @@ YAML 字段语义见 [README.md](README.md)。
 
 ## 1. 实际交付的计划
 
+[SAME_PTE 和多 hart 随机访问](MC_RANDOM_ACCESS.md) 从两份配置生成三个计划，另含
+12 个 SAME_PTE Gate 请求、80 个随机 Gate 请求、1100 个正式请求和 275 个参考请求。
+下表只列预先展开的计划。MC ACCESS V4 另有 80 个 Gate 和 280 个正式请求。
+
 所有路径以下表的 `plans/` 为起点；完整任务、依赖及配置见
 [catalog.yaml](plans/catalog.yaml)，目录均真实存在，不是占位 PLAN_DIR。
 

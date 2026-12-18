@@ -329,6 +329,9 @@ def function_range(elf: Path, label: str) -> tuple[int, int]:
 
 
 def function_disassembly(elf: Path, label: str) -> str:
+    # epoch_end is an inline trace marker. GCC can place peer wait loops after it.
+    if label == "dirtygen_perf_mc_complete":
+        return command("riscv64-elf-objdump", "-d", f"--disassemble={label}", str(elf))
     start, end = function_range(elf, label)
     return command("riscv64-elf-objdump", "-d", "--start-address", hex(start),
                    "--stop-address", hex(end), str(elf))

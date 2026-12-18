@@ -14,6 +14,7 @@ from typing import Any, TextIO
 
 from tools.reporting import epoch as legacy
 from tools.shared import mc_access
+from tools.inputs import mc_random
 
 
 RUNS = 6
@@ -283,14 +284,79 @@ def validate_shdlt_slot_coverage(
     return coverage
 
 
+def _random_commits(lines, samples, layout, counts):
+    """Observe retired sd independently of attempted stores and SHDLT writes."""
+    harts = samples["hart_count"]
+    active = [None] * harts
+    exits = [0] * harts
+    pending_exit = [False] * harts
+    faults = [0] * harts
+    pattern, kind = samples["workload"].rsplit("-", 1)
+    pages = samples["value"]
+    sequences = [mc_random.stream(pattern, pages, samples["workload_seed"], h).page_ids
+                 for h in range(harts)]
+    for line in lines:
+        match = legacy.COMMIT_RE.match(line)
+        if match:
+            h, pc = int(match[1]), int(match[2], 16)
+            if h >= harts:
+                raise ReportError("unexpected hart in random guest")
+            if pc == layout["timed_start"]:
+                if active[h] is not None or exits[h] >= RUNS or pending_exit[h]:
+                    raise ReportError("invalid random timed start or missing ECALL")
+                active[h] = exits[h]
+                faults[h] = 0
+            elif pc == layout["store"]:
+                if active[h] is None or line.split()[4].lower() != "01de3023":
+                    raise ReportError("random store outside window or wrong instruction")
+                counts[active[h]][h] += 1
+            elif pc == layout["timed_end"]:
+                if active[h] is None or counts[active[h]][h] != mc_random.OPERATIONS:
+                    raise ReportError(f"hart {h} random store count differs")
+                active[h] = None
+                pending_exit[h] = True
+        elif line.startswith("rv trap "):
+            fields = line.split()
+            if len(fields) != 5 or not fields[2].isdigit() or int(fields[2]) >= harts:
+                raise ReportError("invalid random trap identity")
+            h = int(fields[2])
+            if fields[3:] == ["0", "10"] and pending_exit[h]:
+                exits[h] += 1
+                pending_exit[h] = False
+            elif fields[3:] == ["0", "23"] and samples["backend"] == "wp-dirty" and active[h] is not None:
+                ordinal = counts[active[h]][h]
+                events = samples["samples"][active[h]]["harts"][h]["faults"]
+                base = h * pages if kind == "private" else 0
+                if (ordinal >= mc_random.OPERATIONS or faults[h] >= len(events) or
+                        events[faults[h]]["page"] != base + sequences[h][ordinal]):
+                    raise ReportError("WP fault page differs from the next unretired random store")
+                faults[h] += 1
+            else:
+                raise ReportError("unexpected random trap")
+        yield line
+    if exits != [RUNS] * harts:
+        raise ReportError("incomplete random terminal ECALL coverage")
+
+
 def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str, Any]:
-    if samples.get("protocol") not in (None, mc_access.PREFIX):
+    random = samples.get("protocol") == mc_random.PREFIX
+    if samples.get("protocol") not in (None, mc_access.PREFIX, mc_random.PREFIX):
         raise ReportError("unsupported trace protocol")
     backend = samples["backend"]
-    symbols = legacy.symbol_values(elf, samples["profile"], samples["workload"])
+    extras = {"extra": ("dirtygen_perf_mc_random_store",)} if random else {}
+    symbols = legacy.symbol_values(elf, samples["profile"], samples["workload"], **extras)
     layout = legacy.trace_layout(symbols, samples["profile"],
                                  samples["workload"], samples["hart_count"])
-    if samples.get("protocol") == mc_access.PREFIX:
+    evidence = {}
+    if random:
+        local = mc_random.verify_sample(samples["samples"][0])
+        layout["tracked_pages"] = mc_access.CAPACITY
+        layout["hart_ranges"] = [set(row["first_visit_order"]) for row in local]
+        layout["store"] = symbols["dirtygen_perf_mc_random_store"] - symbols["dirtygen_perf_mc_guest_start"]
+        counts = [[0] * samples["hart_count"] for _ in range(RUNS)]
+        stream = _random_commits(stream, samples, layout, counts)
+        evidence = dict(retired_target_stores=counts, store_pc=layout["store"])
+    elif samples.get("protocol") == mc_access.PREFIX:
         dims = mc_access.dimensions(samples["workload"], samples["hart_count"], samples["value"])
         pages = dims["pages_per_hart"]
         layout["tracked_pages"] = dims["tracked_pages"]
@@ -309,12 +375,13 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
         result["backend"] = backend
         result["slot_coverage"] = validate_shdlt_slot_coverage(
             result, samples, layout)
+        result.update(evidence)
         return result
     active = [None] * samples["hart_count"]
     timed = [None] * samples["hart_count"]
     next_sample = [0] * samples["hart_count"]
     timed_count = [0] * samples["hart_count"]
-    check_faults = samples.get("protocol") == mc_access.PREFIX
+    check_faults = random or samples.get("protocol") == mc_access.PREFIX
     trap_counts = [[None] * len(active) for _ in range(RUNS)]
     for line in stream:
         lower = line.lower()
@@ -373,7 +440,7 @@ def check_trace(stream: TextIO, samples: dict[str, Any], elf: Path) -> dict[str,
         raise ReportError("incomplete WP epoch trace segmentation")
     return {"schema": "shdlt-dirtygen-wp-epoch-trace-v1",
             "status": "PASS", "profile": samples["profile"],
-            "backend": backend, "samples": RUNS,
+            "backend": backend, "samples": RUNS, **evidence,
             **({"wp_faults_by_sample_hart": trap_counts} if check_faults else {}),
             "pte_cas_attempts": 0, "physical_attempts": 0,
             "architectural_mmu_stores": 0}

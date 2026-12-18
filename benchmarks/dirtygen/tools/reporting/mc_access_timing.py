@@ -3,6 +3,7 @@
 from tools.reporting.wp_epoch import ReportError
 from tools.shared.analysis_inputs import summarize
 from tools.shared.mc_access import CAPACITY
+from tools.inputs import mc_random
 
 LOG_FIELDS = ("exit_ready", "local_entries")
 LOCAL_FIELDS = ("join_begin", "join_end", "rearm_begin", "rearm_end",
@@ -69,6 +70,7 @@ def validate_sample(sample, *, verify=False):
             record.update(values)
 
     wp = sample["harvest_backend"] == "WP_DIRTY"
+    streams = mc_random.verify_sample(sample) if "sequence_sha256" in sample else None
     pages = sample["pages_per_hart"]
     first_pages = set()
     if len(sample["harts"]) != sample["hart_count"]:
@@ -109,14 +111,16 @@ def validate_sample(sample, *, verify=False):
             continue
         base = h * pages if sample["workload"].endswith("_PRIVATE") else 0
         previous = row["cycle_start"]
-        previous_page = base - 1
+        order = streams[h]["first_visit_order"] if streams else range(base, base + pages)
+        rank = {page: i for i, page in enumerate(order)}
+        previous_rank = -1
         unique = 0
         for i, event in enumerate(events):
             page, first = event["page"], event["first"]
             start, end = event["fault_cycle_start"], event["fault_cycle_end"]
             if (event["sample"], event["hart"], event["fault_index"]) != (sample["sample"], h, i):
                 raise ReportError(f"{context} fault identity/order differs")
-            if not previous_page < page < base + pages or first not in (0, 1):
+            if rank.get(page, -1) <= previous_rank or first not in (0, 1):
                 raise ReportError(f"{context} invalid fault page or kind")
             if not previous <= start < end <= row["cycle_end"]:
                 raise ReportError(f"{context} fault outside workload or overlapping")
@@ -125,7 +129,7 @@ def validate_sample(sample, *, verify=False):
                     raise ReportError(f"{context} repeated FIRST for page {page}")
                 first_pages.add(page)
                 unique += 1
-            previous, previous_page = end, page
+            previous, previous_rank = end, rank[page]
             derived(event, fault_kind="FIRST" if first else "DUPLICATE", fault_cycles=end - start)
         total = sum(e["fault_cycles"] for e in events)
         if (unique != row["unique_faults"] or len(events)-unique != row["duplicate_faults"] or

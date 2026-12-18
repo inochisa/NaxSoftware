@@ -55,6 +55,12 @@
 #define PERF_MC_RESULT_ALIAS_GPA 0x00006000
 #define PERF_MC_TABLE_ALIAS_GPA 0x0000a000
 #define PERF_MC_TRACKED_GPA 0x00010000
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+/* The page after the full 512-page tracking range. */
+#define MC_RANDOM_IDS_GPA 0x00210000
+#define MC_RANDOM_STORES 512
+#define MC_RANDOM_INSTRET (9 * MC_RANDOM_STORES + 5)
+#endif
 
 /* The barrier owns cache line zero.  Private slots start on later lines. */
 #define PERF_MC_BARRIER_COUNT 0
@@ -219,6 +225,20 @@ _Static_assert(sizeof(struct dirtygen_perf_mc_hart_result) == 352,
                "six perf-mc hart results must fit in one result page");
 
 extern const struct dirtygen_perf_mc_selection dirtygen_perf_mc_selection;
+
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+#include "mc_random_input.h"
+#define MC_RANDOM_SHARED (MC_RANDOM_ID & 1)
+#define MC_RANDOM_MAGIC UINT64_C(0x53484d43524e3031)
+extern const uint16_t mc_random_ids[4][MC_RANDOM_STORES];
+extern const uint64_t mc_random_digest[4];
+extern uint64_t mc_random_distinct[4];
+extern uint64_t mc_random_total;
+extern uint64_t mc_random_bitmap[DIRTYGEN_TRACKING_WORDS];
+void mc_random_init_oracle(void);
+uint64_t mc_random_data_errors(void);
+uint64_t mc_random_visited(uint64_t hart, uint64_t page);
+#endif
 
 void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
                            uint64_t guest_bytes);

@@ -19,8 +19,14 @@ dirtygen_perf_mc_guest_start:
   add s2, s2, t0
   ld a0, PERF_MC_CMD_BASE_GPA(s2)
   ld a1, PERF_MC_CMD_OPERATIONS(s2)
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  li a2, MC_RANDOM_IDS_GPA
+  slli t0, tp, 10
+  add a2, a2, t0
+#else
   ld a2, PERF_MC_CMD_STRIDE(s2)
   ld a3, PERF_MC_CMD_VALUE(s2)
+#endif
 
 .align 6
   fence rw, i
@@ -31,6 +37,19 @@ dirtygen_perf_mc_timed_start:
   fence i, rw
   li t0, 0
 dirtygen_perf_mc_store_loop:
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  slli t1, t0, 1
+  add t1, a2, t1
+  lhu t2, 0(t1)
+  slli t2, t2, 12
+  add t3, a0, t2
+  addi t4, t0, 1
+.globl dirtygen_perf_mc_wp_guest_store
+.globl dirtygen_perf_mc_random_store
+dirtygen_perf_mc_wp_guest_store:
+dirtygen_perf_mc_random_store:
+  sd t4, 0(t3)
+#else
   xor t1, a3, t0
 #if defined(DIRTYGEN_PERF_MC_WP_EPOCH) || defined(DIRTYGEN_PERF_MC_NO_TRACKING)
 .globl dirtygen_perf_mc_wp_guest_store
@@ -38,6 +57,7 @@ dirtygen_perf_mc_wp_guest_store:
 #endif
   sd t1, 0(a0)
   add a0, a0, a2
+#endif
   addi t0, t0, 1
   bltu t0, a1, dirtygen_perf_mc_store_loop
   fence rw, irw

@@ -39,6 +39,10 @@ PARSE_INPUTS="$PLAN_DIR/parsing.yaml"
 目录绑定与调用前的位置无关；`python3 -m tools...` 的模块入口统一从这里加载。
 
 实际计划目录和依赖见 [catalog.yaml](catalog.yaml)，各目录 README 说明其范围。每 hart 固定工作量的 MC UNIQUE/REPEAT 使用[统一矩阵](../mc-access.yaml)、[功能 Gate](mc-access-gate/README.md)和[正式采样计划](mc-access-architecture/README.md)。
+
+[SAME_PTE 和多 hart 随机访问](../MC_RANDOM_ACCESS.md) 复用同一批 Server，按需生成
+`mc-same-pte-gate`、`mc-random-gate` 和 `mc-random-architecture`。
+这三套生成计划的 PLAN_DIR 位于 `build/mc-random-plans-v1/`，不在预展开目录中。
 YAML 是输入数据，不能直接作为 shell 脚本执行；所有工具通过同一个数据读取器解析路径。
 
 ## 构建、执行与维护暂停

@@ -10,6 +10,8 @@ Current manual commands and matrix coverage are documented in
 Actual command plans and project-root setup are in
 [experiments/plans/README.md](experiments/plans/README.md); named directories
 are configured once in `experiments/plans/paths.yaml`.
+For SAME_PTE and random H1/H2/H4 access, use the
+[MC random plan generator and run instructions](experiments/MC_RANDOM_ACCESS.md).
 Historical runner commands in old reports describe their recorded commits,
 not current executable entrypoints.
 
