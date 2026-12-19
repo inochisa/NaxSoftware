@@ -97,6 +97,29 @@ python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml"
 python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeout none
 ```
 
+## 下载两套 Gate 的日志
+
+在远端 NaxSoftware 根目录执行。两套 Gate 均已审核时使用下面的完整包。若仿真已全部结束、尚未解析，在命令末尾加 `--raw`，省略报告、比较和审核结果。输出已存在时用 `-o` 指定其他文件名。
+
+```bash
+python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py --random-gates -o mc-random-gates.tar.gz
+```
+
+脚本按两套计划清单收集 92 份 console、精简 trace 和执行记录，以及 ELF、随机序列、构建状态和输入清单。缺少必需文件时停止。默认不收集正式采样、历史记录、模型目录和 RVLS 动态库。压缩包生成后会显示 SHA-256。
+
+在本地将 `REMOTE` 改为远端 SSH 主机名，按实际情况修改 `NAX`。核对下载文件的 SHA-256 后解压至新目录，保留 `mc-same-pte-gate/` 和 `mc-random-gate/` 两个目录。
+
+```bash
+REMOTE=user@host
+NAX=/mnt/code/inochi/shdlt/VexiiRiscv/ext/NaxSoftware
+scp "$REMOTE:$NAX/mc-random-gates.tar.gz" .
+sha256sum mc-random-gates.tar.gz
+```
+
+```bash
+mkdir mc-random-gates && tar -xzf mc-random-gates.tar.gz -C mc-random-gates
+```
+
 ## 合并结果
 
 [报告输入](mc-random-report.yaml) 中 `mc-same-pte.architecture` 指向上一轮 V4 的生成目录。传回本地时可以在这份 YAML 的同目录副本中修改此项，替换下条命令的 `--inputs`。保留 Gate 的 artifacts、runs、audit.json 和 comparison。文件哈希审计独立运行，收集文件时也一并保留 input-files.json 与 result-files.json。

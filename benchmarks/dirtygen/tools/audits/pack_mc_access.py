@@ -1,4 +1,4 @@
-"""Pack MC ACCESS gate and architecture evidence from the NaxSoftware root."""
+"""Pack MC ACCESS or SAME_PTE and random gate evidence from the NaxSoftware root."""
 
 import argparse
 from pathlib import Path
@@ -13,13 +13,18 @@ if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(bench))
 
 from tools.audits.files import sha256
-from tools.shared.input_files import path_bindings, read
+from tools.shared.input_files import path_bindings, read, substitute_paths
 
 
-def members(paths, *, raw, with_inputs):
+def members(paths, *, raw, with_inputs, random_gates=False):
     runs, workspace, plans = (Path(paths[key]) for key in ("runs", "workspace", "plans"))
+    suites = ("mc-access-gate", "mc-access-architecture")
+    if random_gates:
+        from tools.inputs.mc_random import PLAN_ROOT
+        plans = Path(substitute_paths(PLAN_ROOT, paths))
+        suites = ("mc-same-pte-gate", "mc-random-gate")
     files = {}
-    for suite in ("mc-access-gate", "mc-access-architecture"):
+    for suite in suites:
         for plan in ("input-files.yaml", "result-files.yaml"):
             inventory = read(plans / suite / plan)["files"]
             for name in [*inventory["inputs"], inventory["manifest"]]:
@@ -65,14 +70,17 @@ def pack(files, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--random-gates", action="store_true",
+                        help="pack only mc-same-pte-gate and mc-random-gate")
     parser.add_argument("--raw", action="store_true", help="omit post-run analysis and result manifests")
     parser.add_argument("--with-inputs", action="store_true", help="include workspace sources, plans and rvls.so")
-    parser.add_argument("-o", "--output", type=Path, help="default: <runs>/mc-access-audit.tar.gz")
+    parser.add_argument("-o", "--output", type=Path, help="default: mc-access-audit.tar.gz or mc-random-gates.tar.gz under runs/")
     args = parser.parse_args()
     try:
         paths = path_bindings(Path("benchmarks/dirtygen/experiments/plans/paths.yaml"))
-        files = members(paths, raw=args.raw, with_inputs=args.with_inputs)
-        pack(files, args.output or Path(paths["runs"]) / "mc-access-audit.tar.gz")
+        files = members(paths, raw=args.raw, with_inputs=args.with_inputs, random_gates=args.random_gates)
+        filename = "mc-random-gates.tar.gz" if args.random_gates else "mc-access-audit.tar.gz"
+        pack(files, args.output or Path(paths["runs"]) / filename)
     except (OSError, ValueError, tarfile.TarError) as error:
         parser.exit(1, f"MC ACCESS packing failed: {error}\n")
 

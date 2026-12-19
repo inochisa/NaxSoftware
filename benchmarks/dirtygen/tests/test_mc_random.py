@@ -14,12 +14,13 @@ import yaml
 
 from tests.test_mc_access_tools import access_console
 from tools.analysis import mc_random as report, wp_epoch_compare
-from tools.audits import wp_measurement as static, wp_measurement_trace
+from tools.audits import pack_mc_access, wp_measurement as static, wp_measurement_trace
 from tools.inputs import mc_random as random
 from tools.inputs.mc_access_plans import PLANS, documents, _matrix
 from tools.reporting import epoch, mc_random as parser, parse, wp_epoch
 from tools.reporting import wp_measurement as wire
 from tools.shared import mc_access
+from tools.shared.input_files import path_bindings, substitute_paths
 
 
 BENCH = PLANS.parents[1]
@@ -82,6 +83,30 @@ def reference(dims):
 
 
 class RandomInputTest(unittest.TestCase):
+    def test_gate_archive_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths_file = Path(tmp) / "ext/NaxSoftware/benchmarks/dirtygen/experiments/plans/paths.yaml"
+            paths_file.parent.mkdir(parents=True)
+            paths_file.write_bytes((PLANS / "paths.yaml").read_bytes())
+            paths = path_bindings(paths_file)
+            plans = Path(substitute_paths(random.PLAN_ROOT, paths))
+            access = yaml.safe_load((PLANS.parent / "mc-access.yaml").read_text())
+            for experiment, cfg in (("mc-same-pte", access), ("mc-random", config())):
+                folder = plans / (experiment + "-gate")
+                folder.mkdir(parents=True)
+                docs = documents(cfg, "gate", experiment)
+                for key in ("input-files", "result-files"):
+                    (folder / (key + ".yaml")).write_text(yaml.safe_dump(
+                        dict(paths_file=str(paths_file), **docs[key])))
+            for raw in (False, True):
+                files = pack_mc_access.members(paths, random_gates=True, raw=raw, with_inputs=False)
+                self.assertEqual({name.split("/")[0] for name in files}, {"mc-same-pte-gate", "mc-random-gate"})
+                for suffix, count in (("/console.log", 92), ("/audit-trace.log", 92),
+                                      (".elf", 46), ("/sequence.json", 40),
+                                      ("/report.json", 0 if raw else 92),
+                                      ("/result-files.json", 0 if raw else 2)):
+                    self.assertEqual(sum(name.endswith(suffix) for name in files), count, suffix)
+
     def test_matrix_and_one_page_alias(self):
         c = config()
         plans = documents(c, "gate", "mc-same-pte")
