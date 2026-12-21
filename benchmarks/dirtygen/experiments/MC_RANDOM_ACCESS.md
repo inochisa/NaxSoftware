@@ -120,6 +120,30 @@ sha256sum mc-random-gates.tar.gz
 mkdir mc-random-gates && tar -xzf mc-random-gates.tar.gz -C mc-random-gates
 ```
 
+## 下载 RANDOM_ACCESS 正式结果
+
+在远端 NaxSoftware 根目录执行。完成正式矩阵的解析、审核和文件清单生成后，直接打包本轮结果。两套 Gate 和上一轮 V4 数据可单独保存在本地。
+
+```bash
+python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py \
+    --random-architecture -o mc-random-architecture.tar.gz
+```
+
+包内的 `mc-random-architecture/` 保持计划中的相对路径，含 WP、SHDLT 和 NO_TRACKING 共 1375 份执行记录、console 和逐项报告，以及 ELF、序列、audit.json、comparison 和文件清单。若只完成了仿真，可加 `--raw` 跳过解析与审核产物。
+
+若已在远端生成包含本轮正式配对的合并报告，在完整打包命令后加 `--report-dir benchmarks/dirtygen/build/manual-plans-v1/mc-random-report`。包内会另存 `mc-random-report/`，含 AsciiDoc、摘要、输入清单和已有的配对与事件 CSV。该选项只收集指定报告，请确认其对应本轮数据。
+
+在本地沿用上面的 `REMOTE` 和 `NAX`，下载后比对打包命令输出的 SHA-256，再解压。
+
+```bash
+scp "$REMOTE:$NAX/mc-random-architecture.tar.gz" .
+sha256sum mc-random-architecture.tar.gz
+```
+
+```bash
+mkdir mc-random-results && tar -xzf mc-random-architecture.tar.gz -C mc-random-results
+```
+
 ## 合并结果
 
 [报告输入](mc-random-report.yaml) 中 `mc-same-pte.architecture` 指向上一轮 V4 的生成目录。传回本地时可以在这份 YAML 的同目录副本中修改此项，替换下条命令的 `--inputs`。保留 Gate 的 artifacts、runs、audit.json 和 comparison。文件哈希审计独立运行，收集文件时也一并保留 input-files.json 与 result-files.json。

@@ -1,4 +1,4 @@
-"""Pack MC ACCESS or SAME_PTE and random gate evidence from the NaxSoftware root."""
+"""Pack MC ACCESS, random gates or the random architecture campaign from the NaxSoftware root."""
 
 import argparse
 from pathlib import Path
@@ -16,13 +16,13 @@ from tools.audits.files import sha256
 from tools.shared.input_files import path_bindings, read, substitute_paths
 
 
-def members(paths, *, raw, with_inputs, random_gates=False):
+def members(paths, *, raw, with_inputs, random_gates=False, random_architecture=False):
     runs, workspace, plans = (Path(paths[key]) for key in ("runs", "workspace", "plans"))
     suites = ("mc-access-gate", "mc-access-architecture")
-    if random_gates:
+    if random_gates or random_architecture:
         from tools.inputs.mc_random import PLAN_ROOT
         plans = Path(substitute_paths(PLAN_ROOT, paths))
-        suites = ("mc-same-pte-gate", "mc-random-gate")
+        suites = ("mc-random-architecture",) if random_architecture else ("mc-same-pte-gate", "mc-random-gate")
     files = {}
     for suite in suites:
         for plan in ("input-files.yaml", "result-files.yaml"):
@@ -44,6 +44,20 @@ def members(paths, *, raw, with_inputs, random_gates=False):
                     raise ValueError(f"unsafe archive path: {path}")
                 files[member.as_posix()] = path
     return files
+
+
+def report_members(directory):
+    directory = directory.resolve(strict=True)
+    names = ["MC_RANDOM_ACCESS.adoc", "summary.json", "streams.csv", "mc-random-architecture-pairs.csv"]
+    # A partial report can have just the formal random matrix, without Gate or V4 data.
+    for name in ("mc-same-pte-architecture-pairs.csv", "mc-same-pte-gate-events.csv", "mc-random-gate-events.csv"):
+        if (directory / name).exists():
+            names.append(name)
+    for name in names:
+        path = directory / name
+        if not path.resolve().is_relative_to(directory):
+            raise ValueError(f"unsafe report path: {path}")
+        yield f"mc-random-report/{name}", path
 
 
 def pack(files, output):
@@ -70,16 +84,28 @@ def pack(files, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--random-gates", action="store_true",
-                        help="pack only mc-same-pte-gate and mc-random-gate")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--random-gates", action="store_true",
+                           help="pack only mc-same-pte-gate and mc-random-gate")
+    selection.add_argument("--random-architecture", action="store_true",
+                           help="pack the formal random matrix, including NO_TRACKING")
+    parser.add_argument("--report-dir", type=Path,
+                        help="also include the generated tools.analysis.mc_random report directory")
     parser.add_argument("--raw", action="store_true", help="omit post-run analysis and result manifests")
     parser.add_argument("--with-inputs", action="store_true", help="include workspace sources, plans and rvls.so")
-    parser.add_argument("-o", "--output", type=Path, help="default: mc-access-audit.tar.gz or mc-random-gates.tar.gz under runs/")
+    parser.add_argument("-o", "--output", type=Path, help="default: a campaign-specific .tar.gz under runs/")
     args = parser.parse_args()
+    if args.report_dir and (not args.random_architecture or args.raw):
+        parser.error("--report-dir requires --random-architecture without --raw")
     try:
         paths = path_bindings(Path("benchmarks/dirtygen/experiments/plans/paths.yaml"))
-        files = members(paths, raw=args.raw, with_inputs=args.with_inputs, random_gates=args.random_gates)
+        files = members(paths, raw=args.raw, with_inputs=args.with_inputs,
+                        random_gates=args.random_gates, random_architecture=args.random_architecture)
+        if args.report_dir:
+            files.update(report_members(args.report_dir))
         filename = "mc-random-gates.tar.gz" if args.random_gates else "mc-access-audit.tar.gz"
+        if args.random_architecture:
+            filename = "mc-random-architecture.tar.gz"
         pack(files, args.output or Path(paths["runs"]) / filename)
     except (OSError, ValueError, tarfile.TarError) as error:
         parser.exit(1, f"MC ACCESS packing failed: {error}\n")

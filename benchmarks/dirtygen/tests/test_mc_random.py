@@ -83,7 +83,7 @@ def reference(dims):
 
 
 class RandomInputTest(unittest.TestCase):
-    def test_gate_archive_inventory(self):
+    def test_random_archive_inventories(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths_file = Path(tmp) / "ext/NaxSoftware/benchmarks/dirtygen/experiments/plans/paths.yaml"
             paths_file.parent.mkdir(parents=True)
@@ -91,10 +91,12 @@ class RandomInputTest(unittest.TestCase):
             paths = path_bindings(paths_file)
             plans = Path(substitute_paths(random.PLAN_ROOT, paths))
             access = yaml.safe_load((PLANS.parent / "mc-access.yaml").read_text())
-            for experiment, cfg in (("mc-same-pte", access), ("mc-random", config())):
-                folder = plans / (experiment + "-gate")
+            for experiment, suite, cfg in (("mc-same-pte", "gate", access),
+                                           ("mc-random", "gate", config()),
+                                           ("mc-random", "architecture", config())):
+                folder = plans / f"{experiment}-{suite}"
                 folder.mkdir(parents=True)
-                docs = documents(cfg, "gate", experiment)
+                docs = documents(cfg, suite, experiment)
                 for key in ("input-files", "result-files"):
                     (folder / (key + ".yaml")).write_text(yaml.safe_dump(
                         dict(paths_file=str(paths_file), **docs[key])))
@@ -106,6 +108,32 @@ class RandomInputTest(unittest.TestCase):
                                       ("/report.json", 0 if raw else 92),
                                       ("/result-files.json", 0 if raw else 2)):
                     self.assertEqual(sum(name.endswith(suffix) for name in files), count, suffix)
+                files = pack_mc_access.members(paths, random_architecture=True, raw=raw, with_inputs=False)
+                self.assertTrue(all(name.startswith("mc-random-architecture/") for name in files))
+                for suffix, count in (("/console.log", 1375), ("/audit-trace.log", 0),
+                                      ("-no-tracking-architecture/console.log", 275),
+                                      (".elf", 825), ("/sequence.json", 825),
+                                      ("/report.json", 0 if raw else 1375)):
+                    self.assertEqual(sum(name.endswith(suffix) for name in files), count, suffix)
+                for output in ("audit.json", "result-files.json", "comparison/per-hart.csv",
+                               "comparison/wp-faults.csv", "comparison/comparison.json"):
+                    self.assertEqual("mc-random-architecture/" + output in files, not raw)
+
+    def test_random_report_archive_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = root / "generated"
+            report.mkdir()
+            names = {"MC_RANDOM_ACCESS.adoc", "summary.json", "streams.csv",
+                     "mc-random-architecture-pairs.csv", "mc-random-gate-events.csv"}
+            for name in names | {"stale.csv"}:
+                (report / name).touch()
+            self.assertEqual(dict(pack_mc_access.report_members(report)),
+                             {"mc-random-report/" + name: report / name for name in names})
+            (report / "mc-same-pte-gate-events.csv").symlink_to(root / "outside")
+            (root / "outside").touch()
+            with self.assertRaisesRegex(ValueError, "unsafe report path"):
+                dict(pack_mc_access.report_members(report))
 
     def test_matrix_and_one_page_alias(self):
         c = config()
