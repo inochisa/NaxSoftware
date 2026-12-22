@@ -1,4 +1,4 @@
-"""Pack MC ACCESS, random gates or the random architecture campaign from the NaxSoftware root."""
+"""Pack all MC ACCESS, SAME_PTE and RANDOM_ACCESS Gate and formal results by default."""
 
 import argparse
 from pathlib import Path
@@ -16,17 +16,23 @@ from tools.audits.files import sha256
 from tools.shared.input_files import path_bindings, read, substitute_paths
 
 
-def members(paths, *, raw, with_inputs, random_gates=False, random_architecture=False):
+def members(paths, *, raw, with_inputs, access_only=False, random_gates=False, random_architecture=False):
     runs, workspace, plans = (Path(paths[key]) for key in ("runs", "workspace", "plans"))
-    suites = ("mc-access-gate", "mc-access-architecture")
-    if random_gates or random_architecture:
+    suites = []
+    if not (random_gates or random_architecture):
+        suites.extend([plans / "mc-access-gate", plans / "mc-access-architecture"])
+    if not access_only:
         from tools.inputs.mc_random import PLAN_ROOT
-        plans = Path(substitute_paths(PLAN_ROOT, paths))
-        suites = ("mc-random-architecture",) if random_architecture else ("mc-same-pte-gate", "mc-random-gate")
+        generated = Path(substitute_paths(PLAN_ROOT, paths))
+        if not random_architecture:
+            suites.extend([generated / "mc-same-pte-gate", generated / "mc-random-gate"])
+        if not random_gates:
+            suites.append(generated / "mc-random-architecture")
     files = {}
-    for suite in suites:
+    for directory in suites:
+        suite = directory.name
         for plan in ("input-files.yaml", "result-files.yaml"):
-            inventory = read(plans / suite / plan)["files"]
+            inventory = read(directory / plan)["files"]
             for name in [*inventory["inputs"], inventory["manifest"]]:
                 path = Path(name)
                 if path.is_relative_to(runs / suite):
@@ -85,6 +91,8 @@ def pack(files, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--access-only", action="store_true",
+                           help="pack only mc-access-gate and mc-access-architecture")
     selection.add_argument("--random-gates", action="store_true",
                            help="pack only mc-same-pte-gate and mc-random-gate")
     selection.add_argument("--random-architecture", action="store_true",
@@ -95,16 +103,20 @@ def main():
     parser.add_argument("--with-inputs", action="store_true", help="include workspace sources, plans and rvls.so")
     parser.add_argument("-o", "--output", type=Path, help="default: a campaign-specific .tar.gz under runs/")
     args = parser.parse_args()
-    if args.report_dir and (not args.random_architecture or args.raw):
-        parser.error("--report-dir requires --random-architecture without --raw")
+    if args.report_dir and (args.access_only or args.random_gates or args.raw):
+        parser.error("--report-dir requires the full set or --random-architecture, without --raw")
     try:
         paths = path_bindings(Path("benchmarks/dirtygen/experiments/plans/paths.yaml"))
-        files = members(paths, raw=args.raw, with_inputs=args.with_inputs,
+        files = members(paths, raw=args.raw, with_inputs=args.with_inputs, access_only=args.access_only,
                         random_gates=args.random_gates, random_architecture=args.random_architecture)
         if args.report_dir:
             files.update(report_members(args.report_dir))
-        filename = "mc-random-gates.tar.gz" if args.random_gates else "mc-access-audit.tar.gz"
-        if args.random_architecture:
+        filename = "mc-all-audit.tar.gz"
+        if args.access_only:
+            filename = "mc-access-audit.tar.gz"
+        elif args.random_gates:
+            filename = "mc-random-gates.tar.gz"
+        elif args.random_architecture:
             filename = "mc-random-architecture.tar.gz"
         pack(files, args.output or Path(paths["runs"]) / filename)
     except (OSError, ValueError, tarfile.TarError) as error:

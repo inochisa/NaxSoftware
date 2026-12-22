@@ -62,8 +62,8 @@ python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeou
 )
 ```
 
-两个阶段均通过文件校验后，从 NaxSoftware 根目录打包本轮 Gate 与正式采样的生成产物。输出文件已存在时另选文件名。
+两个阶段均通过文件校验后，从 NaxSoftware 根目录用 `--access-only` 单独打包本轮 Gate 与正式采样的生成产物。省略该选项会[打包全部五套测试](../../MC_RANDOM_ACCESS.md#一次打包全部测试数据)。输出文件已存在时另选文件名。
 
 ```bash
-python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py -o benchmarks/dirtygen/build/mc-access-v4-audit.tar.gz
+python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py --access-only -o benchmarks/dirtygen/build/mc-access-v4-audit.tar.gz
 ```

@@ -97,7 +97,23 @@ python3 -m tools.campaigns.execute --stage run --plan "$PLAN_DIR/execution.yaml"
 python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeout none
 ```
 
-## 下载两套 Gate 的日志
+## 一次打包全部测试数据
+
+在远端 NaxSoftware 根目录执行。默认按五套计划的输入和结果清单打包，共 1,827 份执行记录。
+
+```bash
+python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py -o mc-all-audit.tar.gz
+```
+
+| 单独打包选项 | 计划 | 执行记录 |
+|---|---|---:|
+| `--access-only` | mc-access-gate、mc-access-architecture | 80 + 280 |
+| `--random-gates` | mc-same-pte-gate、mc-random-gate | 12 + 80 |
+| `--random-architecture` | mc-random-architecture，含 275 份 NO_TRACKING | 1,375 |
+
+省略 `-o` 时全量包写入 `benchmarks/dirtygen/build/manual-plans-v1/mc-all-audit.tar.gz`。缺少计划或必需文件时停止，已有压缩包不会被覆盖。只完成了仿真时加 `--raw`，仍要求所选计划的全部运行数据。需要额外收集工作区源码、计划和 RVLS 动态库时加 `--with-inputs`。全量包和随机正式包均可用 `--report-dir` 附上合并报告，不能与 `--raw` 同用。
+
+## 仅下载 SAME_PTE 和 RANDOM_ACCESS 的 Gate 日志
 
 在远端 NaxSoftware 根目录执行。两套 Gate 均已审核时使用下面的完整包。若仿真已全部结束、尚未解析，在命令末尾加 `--raw`，省略报告、比较和审核结果。输出已存在时用 `-o` 指定其他文件名。
 
@@ -105,7 +121,7 @@ python3 -m tools.campaigns.servers stop --plan "$PLAN_DIR/servers.yaml" --timeou
 python3 benchmarks/dirtygen/tools/audits/pack_mc_access.py --random-gates -o mc-random-gates.tar.gz
 ```
 
-脚本按两套计划清单收集 92 份 console、精简 trace 和执行记录，以及 ELF、随机序列、构建状态和输入清单。缺少必需文件时停止。默认不收集正式采样、历史记录、模型目录和 RVLS 动态库。压缩包生成后会显示 SHA-256。
+该选项按两套 Gate 清单收集 92 份 console、精简 trace 和执行记录，以及 ELF、随机序列、构建状态和输入清单。压缩包生成后会显示 SHA-256。
 
 在本地将 `REMOTE` 改为远端 SSH 主机名，按实际情况修改 `NAX`。核对下载文件的 SHA-256 后解压至新目录，保留 `mc-same-pte-gate/` 和 `mc-random-gate/` 两个目录。
 

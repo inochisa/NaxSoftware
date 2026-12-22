@@ -91,23 +91,31 @@ class RandomInputTest(unittest.TestCase):
             paths = path_bindings(paths_file)
             plans = Path(substitute_paths(random.PLAN_ROOT, paths))
             access = yaml.safe_load((PLANS.parent / "mc-access.yaml").read_text())
-            for experiment, suite, cfg in (("mc-same-pte", "gate", access),
+            for experiment, suite, cfg in (("mc-access", "gate", access),
+                                           ("mc-access", "architecture", access),
+                                           ("mc-same-pte", "gate", access),
                                            ("mc-random", "gate", config()),
                                            ("mc-random", "architecture", config())):
-                folder = plans / f"{experiment}-{suite}"
+                root = paths_file.parent if experiment == "mc-access" else plans
+                folder = root / f"{experiment}-{suite}"
                 folder.mkdir(parents=True)
                 docs = documents(cfg, suite, experiment)
                 for key in ("input-files", "result-files"):
                     (folder / (key + ".yaml")).write_text(yaml.safe_dump(
                         dict(paths_file=str(paths_file), **docs[key])))
             for raw in (False, True):
-                files = pack_mc_access.members(paths, random_gates=True, raw=raw, with_inputs=False)
-                self.assertEqual({name.split("/")[0] for name in files}, {"mc-same-pte-gate", "mc-random-gate"})
+                access_files = pack_mc_access.members(paths, access_only=True, raw=raw, with_inputs=False)
+                self.assertEqual({name.split("/")[0] for name in access_files},
+                                 {"mc-access-gate", "mc-access-architecture"})
+                self.assertEqual(sum(name.endswith("/console.log") for name in access_files), 360)
+                self.assertEqual(sum(name.endswith("/audit-trace.log") for name in access_files), 80)
+                gates = pack_mc_access.members(paths, random_gates=True, raw=raw, with_inputs=False)
+                self.assertEqual({name.split("/")[0] for name in gates}, {"mc-same-pte-gate", "mc-random-gate"})
                 for suffix, count in (("/console.log", 92), ("/audit-trace.log", 92),
                                       (".elf", 46), ("/sequence.json", 40),
                                       ("/report.json", 0 if raw else 92),
                                       ("/result-files.json", 0 if raw else 2)):
-                    self.assertEqual(sum(name.endswith(suffix) for name in files), count, suffix)
+                    self.assertEqual(sum(name.endswith(suffix) for name in gates), count, suffix)
                 files = pack_mc_access.members(paths, random_architecture=True, raw=raw, with_inputs=False)
                 self.assertTrue(all(name.startswith("mc-random-architecture/") for name in files))
                 for suffix, count in (("/console.log", 1375), ("/audit-trace.log", 0),
@@ -118,6 +126,8 @@ class RandomInputTest(unittest.TestCase):
                 for output in ("audit.json", "result-files.json", "comparison/per-hart.csv",
                                "comparison/wp-faults.csv", "comparison/comparison.json"):
                     self.assertEqual("mc-random-architecture/" + output in files, not raw)
+                self.assertEqual(pack_mc_access.members(paths, raw=raw, with_inputs=False),
+                                 access_files | gates | files)
 
     def test_random_report_archive_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
