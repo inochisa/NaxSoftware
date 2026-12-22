@@ -311,20 +311,22 @@ BUILD_DIR ?= build/mc-random-h$(PERF_MC_HARTS)-$(PERF_MC_WORKLOAD)-m$(RANDOM_PAG
 IMAGE_NAME := dirtygen_perf_mc_random
 ARCH_FLAGS := -march=rv64ia_zicsr -mabi=lp64 -mcmodel=medany
 SUITE_COMMON_FLAGS := -mno-relax -fno-stack-protector
-SUITE_LDFLAGS := -Wl,--build-id=none -Wl,--section-start=.mc_random_input=0x80040000
+SUITE_LDFLAGS := -Wl,--build-id=none -Wl,--section-start=.mc_random_input=0x80040000 \
+                 -Wl,--section-start=.perf_mc_selection=0x80008240
+LINKER_SCRIPT := linker_perf_mc_random.ld
 SUITE_CPPFLAGS := -DDIRTYGEN_PERF_MC_RANDOM -DDIRTYGEN_PERF_MC_ACCESS \
                   -DDIRTYGEN_PERF_MC_HARTS=$(PERF_MC_HARTS) -I$(BUILD_DIR)
 ASM_SOURCES := src/dirtygen_perf_mc_startup.S src/dirtygen_perf_mc_guest.S
 C_SOURCES := src/dirtygen_perf_mc_random.c src/dirtygen_perf_mc_page_table.c
 ifeq ($(PERF_WP_BACKEND),no-tracking)
-LINKER_SCRIPT := linker_perf_mc.ld
+LINKER_SCRIPT += linker_perf_mc.ld
 SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_NO_TRACKING
 C_SOURCES += src/dirtygen_perf_mc.c
 else
 ifeq ($(PERF_WP_BACKEND_ID),)
 $(error perf-mc-random requires wp-dirty, shdlt or no-tracking)
 endif
-LINKER_SCRIPT := linker_perf_mc_wp.ld
+LINKER_SCRIPT += linker_perf_mc_wp.ld
 SUITE_CPPFLAGS += -DDIRTYGEN_PERF_MC_WP_EPOCH -DDIRTYGEN_PERF_WP_TIMING_V2 \
                   -DDIRTYGEN_PERF_WP_MEASUREMENT -DDIRTYGEN_PERF_WP_REARM_OPTIMIZED \
                   -DDIRTYGEN_PERF_WP_BACKEND=$(PERF_WP_BACKEND_ID)
@@ -461,7 +463,8 @@ CFLAGS := $(COMMON_FLAGS) -std=c11 -Wall -Wextra -Werror \
           -Wno-missing-field-initializers
 ASFLAGS := $(COMMON_FLAGS)
 LDFLAGS := $(ARCH_FLAGS) -nostdlib -nostartfiles -static \
-           -Wl,-T,$(or $(LINKER_SCRIPT),linker.ld),-Map,$(BUILD_DIR)/dirtygen.map,--gc-sections \
+           $(foreach script,$(or $(LINKER_SCRIPT),linker.ld),-Wl,-T,$(script)) \
+           -Wl,-Map,$(BUILD_DIR)/dirtygen.map,--gc-sections \
            $(SUITE_LDFLAGS)
 
 ASM_SOURCES ?= src/startup.S

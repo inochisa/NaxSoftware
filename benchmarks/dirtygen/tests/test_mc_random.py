@@ -151,6 +151,8 @@ class RandomInputTest(unittest.TestCase):
         self.assertEqual(len(plans["execution"]["execution"]["tasks"]), 12)
         for suite, count, requests in (("gate", 20, 80), ("architecture", 275, 1375)):
             plans = documents(c, suite, "mc-random")
+            self.assertIn("${benchmark}/linker_perf_mc_random.ld",
+                          plans["input-files"]["files"]["inputs"])
             tasks = plans["execution"]["execution"]["tasks"]
             self.assertEqual(len(tasks), requests)
             self.assertEqual(len({t["id"] for t in tasks}), requests)
@@ -253,6 +255,21 @@ int main(void) {
   assert(l1[1] == pointer_pte((uintptr_t)&l2[512]));
   uint64_t input_leaf = l2[MC_RANDOM_IDS_GPA >> 12];
   assert(input_leaf == leaf_pte((uintptr_t)mc_random_ids, 0xd3));
+  for (unsigned h = 0; h < DIRTYGEN_PERF_MC_MAX_HARTS; ++h) {
+    assert(l2[(PERF_MC_RESULT_ALIAS_GPA >> 12) + h] ==
+           leaf_pte(PERF_MC_RESULT_PAGE(h), PERF_MC_PTE_V | PERF_MC_PTE_R |
+                    PERF_MC_PTE_W | PERF_MC_PTE_A | PERF_MC_PTE_D));
+    for (unsigned s = 0; s < DIRTYGEN_PERF_MC_RUNS; ++s) {
+      uintptr_t slot = mc_random_result_slot(h, s);
+      assert(slot == PERF_MC_RESULT_PAGE(h) + 4096 * s + (h < 2 ? 0x900 : 0x500));
+      assert(slot >= PERF_MC_LOG_BUFFER(h) + 8 * DIRTYGEN_PERF_MC_LOG_CAPACITY);
+      assert(slot + MC_RANDOM_RESULT_BYTES + 64 <= PERF_MC_HART_BASE(h + 1));
+      for (unsigned line = 0; line <= MC_RANDOM_RESULT_BYTES; line += 64) {
+        unsigned set = ((slot + line) / 64) % 64;
+        assert(set / 16 != h);  /* Includes the optional rearm cache line. */
+      }
+    }
+  }
   unsigned flags = MC_RANDOM_BACKEND == 2 ? 0xd7 : MC_RANDOM_BACKEND == 1 ? 0x57 : 0x53;
   for (unsigned page = 0; page < 512; ++page)
     assert((dirtygen_perf_mc_read_tracked_pte(page) & 0xff) == flags);
@@ -298,14 +315,26 @@ class RandomEvidenceTest(unittest.TestCase):
         spec = dict(workload="uniform-random-private", hart_count=1, value=4,
                     backend="wp-dirty", workload_seed=2, sequence_sha256=dims["sequence_sha256"])
         selection = struct.pack("<6Q4I", random.MAGIC, 2, 1, 10, 0, 6, 0, 1, 4, 2)
-        table = dict(mc_random_ids=0x80040000)
+        table = dict(mc_random_ids=0x80040000, dirtygen_perf_mc_selection=0x80008240,
+                     hart_state=0x800082c0, epoch_sync=0x800083c0)
         with patch.object(static.functional, "byte_range", return_value=stream.ljust(4096, b"\0")) as payload:
             self.assertEqual(static.audit_random_selection(None, table, selection, spec)["status"], "PASS")
+            for name in table:
+                with self.subTest(moved=name), self.assertRaises(static.AuditError):
+                    static.audit_random_selection(None, {**table, name: table[name] + 64}, selection, spec)
             with self.assertRaises(static.AuditError):
                 static.audit_random_selection(None, table, selection, dict(spec, backend="no-tracking"))
             payload.return_value = bytes(4096)
             with self.assertRaises(static.AuditError):
                 static.audit_random_selection(None, table, selection, spec)
+
+    def test_no_result_helper_call_in_fault_path(self):
+        for target in ("result.isra.0", "mc_random_result_slot"):
+            call = f"    800030b8:  124080e7    jalr ra,292(ra) # 80002100 <{target}>"
+            with self.subTest(target=target), patch.object(static.functional, "disassembly", return_value=""), \
+                    patch.object(static.functional, "function_disassembly", side_effect=["", call]):
+                with self.assertRaisesRegex(static.AuditError, "result address helper"):
+                    static.audit_repeat_static(None, access=True, random=True)
 
     def test_shared_guest_machine_code_including_input_pointer(self):
         with tempfile.TemporaryDirectory() as directory:

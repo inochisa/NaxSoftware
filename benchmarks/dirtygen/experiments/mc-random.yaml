@@ -10,6 +10,7 @@ elf_name: dirtygen_perf_mc_random.elf
 source_inputs:
 - ${benchmark}/experiments/mc-random.yaml
 - ${benchmark}/linker_perf_mc.ld
+- ${benchmark}/linker_perf_mc_random.ld
 - ${benchmark}/src/dirtygen_perf_mc.c
 - ${benchmark}/src/dirtygen_perf_mc_random.c
 - ${benchmark}/tools/inputs/mc_random.py

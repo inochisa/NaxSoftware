@@ -3,8 +3,6 @@
 #define UART_ADDRESS UINT64_C(0x10000000)
 #define LOG_SENTINEL UINT64_C(0xe11e000000000000)
 #define VALUE_PREFIX UINT64_C(0x4d43000000000000)
-#define HART_RESULT_BYTES \
-  (DIRTYGEN_PERF_MC_RUNS * sizeof(struct dirtygen_perf_mc_hart_result))
 
 struct dirtygen_perf_mc_hart_state {
   uint64_t sample;
@@ -13,8 +11,10 @@ struct dirtygen_perf_mc_hart_state {
 
 _Static_assert(sizeof(struct dirtygen_perf_mc_hart_state) == 64,
                "perf-mc HS state must occupy one cache line per hart");
-_Static_assert(HART_RESULT_BYTES <= 4096,
+#ifndef DIRTYGEN_PERF_MC_RANDOM
+_Static_assert(DIRTYGEN_PERF_MC_RUNS * sizeof(struct dirtygen_perf_mc_hart_result) <= 4096,
                "perf-mc results must fit in one page per hart");
+#endif
 
 static volatile uint64_t boot_ready __attribute__((aligned(64)));
 static volatile uint64_t terminal_decision __attribute__((aligned(64)));
@@ -40,9 +40,13 @@ static struct dirtygen_perf_mc_command *command(uint64_t hart) {
 
 static struct dirtygen_perf_mc_hart_result *result(uint64_t hart,
                                                    uint64_t sample) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  return (struct dirtygen_perf_mc_hart_result *)mc_random_result_slot(hart, sample);
+#else
   return (struct dirtygen_perf_mc_hart_result *)(uintptr_t)(
       PERF_MC_RESULT_PAGE(hart) +
       sample * sizeof(struct dirtygen_perf_mc_hart_result));
+#endif
 }
 
 static uint64_t amoadd(volatile uint64_t *address, uint64_t value) {
@@ -261,7 +265,9 @@ void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
         dirtygen_perf_mc_selection.hart_count;
 #endif
     for (uint64_t index = 0; index < DIRTYGEN_PERF_MC_MAX_HARTS; ++index) {
+#ifndef DIRTYGEN_PERF_MC_RANDOM
       zero_words(PERF_MC_RESULT_PAGE(index), 512);
+#endif
       hart_state[index].sample = 0;
     }
     zero_words((uint64_t)(uintptr_t)samples,
@@ -294,7 +300,11 @@ uint64_t dirtygen_perf_mc_prepare_next(uint64_t hart) {
   hs_barrier();
 
   out = result(hart, sample);
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  zero_words((uintptr_t)out, MC_RANDOM_RESULT_BYTES / sizeof(uint64_t));
+#else
   zero_words((uint64_t)(uintptr_t)out, sizeof(*out) / sizeof(uint64_t));
+#endif
   out->abi_version = DIRTYGEN_PERF_MC_ABI_VERSION;
   out->hart_id = hart;
   out->sample = sample;

@@ -229,9 +229,16 @@ struct dirtygen_mc_rearm_record {
   uint64_t workers;
   uint64_t reserved[2];
 };
-_Static_assert(sizeof(struct dirtygen_mc_rearm_record) == 64 &&
-               DIRTYGEN_EPOCH_RUNS * (512 + sizeof(struct dirtygen_mc_rearm_record)) <= 4096,
+_Static_assert(sizeof(struct dirtygen_mc_rearm_record) == 64,
+               "per-hart rearm record must occupy one cache line");
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+_Static_assert(sizeof(struct dirtygen_perf_mc_epoch_hart_result) == MC_RANDOM_RESULT_BYTES &&
+               DIRTYGEN_EPOCH_RUNS == DIRTYGEN_PERF_MC_RUNS,
+               "random epoch and reference must use the same result slots");
+#else
+_Static_assert(DIRTYGEN_EPOCH_RUNS * (512 + sizeof(struct dirtygen_mc_rearm_record)) <= 4096,
                "per-hart rearm records must fit the result page");
+#endif
 
 struct dirtygen_mc_fault_record {
   uint64_t start;

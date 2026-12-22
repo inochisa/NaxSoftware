@@ -222,7 +222,7 @@ _Static_assert(sizeof(struct dirtygen_perf_mc_selection) == 64,
 _Static_assert(sizeof(struct dirtygen_perf_mc_command) == 64,
                "perf-mc command must occupy exactly one cache line");
 _Static_assert(sizeof(struct dirtygen_perf_mc_hart_result) == 352,
-               "six perf-mc hart results must fit in one result page");
+               "unexpected perf-mc hart record size");
 
 extern const struct dirtygen_perf_mc_selection dirtygen_perf_mc_selection;
 
@@ -230,6 +230,16 @@ extern const struct dirtygen_perf_mc_selection dirtygen_perf_mc_selection;
 #include "mc_random_input.h"
 #define MC_RANDOM_SHARED (MC_RANDOM_ID & 1)
 #define MC_RANDOM_MAGIC UINT64_C(0x53484d43524e3031)
+#define MC_RANDOM_RESULT_BYTES 512
+/* Each hart reads 16 consecutive L1 sets of page IDs. Keep its result and
+   optional rearm line in the same disjoint sets across all six samples. */
+static inline __attribute__((always_inline))
+uintptr_t mc_random_result_slot(uint64_t hart, uint64_t sample) {
+  const uintptr_t offset = 0x500 + ((hart < 2) << 10); /* 0x900 for harts 0 and 1 */
+  return PERF_MC_RESULT_PAGE(hart) + sample * 4096 + offset;
+}
+_Static_assert(sizeof(struct dirtygen_perf_mc_hart_result) <= MC_RANDOM_RESULT_BYTES,
+               "random reference result exceeds its slot");
 extern const uint16_t mc_random_ids[4][MC_RANDOM_STORES];
 extern const uint64_t mc_random_digest[4];
 extern uint64_t mc_random_distinct[4];

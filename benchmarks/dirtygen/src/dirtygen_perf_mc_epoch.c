@@ -65,11 +65,31 @@ static struct dirtygen_perf_mc_command *command(uint64_t hart) {
       hart * PERF_MC_CONTROL_SLOT_STRIDE);
 }
 
-static struct dirtygen_perf_mc_epoch_hart_result *result(uint64_t hart,
-                                                         uint64_t sample) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+/* At -Os an out-of-line address calculation spills trap arguments on every fault. */
+__attribute__((always_inline))
+#endif
+static inline struct dirtygen_perf_mc_epoch_hart_result *result(uint64_t hart,
+                                                                uint64_t sample) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  return (struct dirtygen_perf_mc_epoch_hart_result *)mc_random_result_slot(hart, sample);
+#else
   return (struct dirtygen_perf_mc_epoch_hart_result *)(uintptr_t)(
       PERF_MC_RESULT_PAGE(hart) + sample * 512);
+#endif
 }
+
+#ifdef DIRTYGEN_PERF_MC_ACCESS
+static struct dirtygen_mc_rearm_record *rearm_record(uint64_t hart, uint64_t sample) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+  return (struct dirtygen_mc_rearm_record *)(mc_random_result_slot(hart, sample) +
+                                             MC_RANDOM_RESULT_BYTES);
+#else
+  return (struct dirtygen_mc_rearm_record *)(uintptr_t)(
+      PERF_MC_RESULT_PAGE(hart) + DIRTYGEN_EPOCH_RUNS * 512) + sample;
+#endif
+}
+#endif
 
 static uint64_t amoadd(volatile uint64_t *address, uint64_t value) {
   uint64_t old;
@@ -341,7 +361,14 @@ void dirtygen_perf_mc_boot(uint64_t hart, const uint8_t *guest,
     mc_random_init_oracle();
 #endif
     for (uint64_t index = 0; index < DIRTYGEN_PERF_MC_MAX_HARTS; ++index) {
+#ifdef DIRTYGEN_PERF_MC_RANDOM
+      /* A hart that skips serial rearm never writes its worker record. */
+      for (uint64_t s = 0; s < DIRTYGEN_EPOCH_RUNS; ++s)
+        zero_words((uintptr_t)rearm_record(index, s),
+                   sizeof(struct dirtygen_mc_rearm_record) / sizeof(uint64_t));
+#else
       zero_words(PERF_MC_RESULT_PAGE(index), 512);
+#endif
       hart_state[index].sample = 0;
       volatile uint64_t *log =
           (volatile uint64_t *)(uintptr_t)PERF_MC_LOG_BUFFER(index);
@@ -858,11 +885,6 @@ static __attribute__((noinline)) void harvest_local_log(
 
 _Static_assert((PERF_MC_SHARED_L2 + (PERF_MC_TRACKED_GPA >> 12) * 8) % 64 == 0,
                "stripe zero must start at a PTE cache line");
-
-static struct dirtygen_mc_rearm_record *rearm_record(uint64_t hart, uint64_t sample) {
-  return (struct dirtygen_mc_rearm_record *)(uintptr_t)(
-      PERF_MC_RESULT_PAGE(hart) + DIRTYGEN_EPOCH_RUNS * 512) + sample;
-}
 
 /* Odd publishes the immutable bitmap. Even publishes all PTE writes.
    For one active line the coordinator skips the odd generation entirely. */

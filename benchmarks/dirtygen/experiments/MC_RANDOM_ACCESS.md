@@ -23,6 +23,19 @@ SAME_PTE 每个 hart 写一次，共享一页，各写独立的 64 字节缓存�
 
 随机 epoch 使用 `SHDLT_DIRTYGEN_WP_MC_RANDOM_MEASUREMENT_V1`，共用 [V4 的逐 hart 成本与 rearm 协议](plans/README.md#mc-access-v4)。计入页号读取、地址计算、循环和 store，WP 包括真实异常和重试。SHDLT 退出时直接消费本地有效前缀。SHDLT 和独立 B0 参考的每 hart workload 退休数为 `9×512+5`。参考使用 `SHDLT_DIRTYGEN_MC_RANDOM_REFERENCE_V1`，同布局、代码和输入，仅记录 guest 窗口，绝不作为第三个 epoch 后端。
 
+## 随机执行器的缓存布局
+
+当前 L1 数据缓存按地址位 `[11:6]` 选择 64 个组。每个 hart 的页号数组占 16 组。三种固件为每轮结果分配相同的 512 字节槽，按 4 KiB 跨轮递增，进入 guest 前清零整个槽。跟踪固件的本地 rearm 记录紧随其后。NO_TRACKING 的有效结构仍为 352 字节。下面的组号均相对于各自 hart 的 L1。
+
+| hart | 页号数组 | 结果槽 | rearm 记录 |
+|---|---|---|---|
+| 0、1 | 0–15、16–31 | 36–43 | 44 |
+| 2、3 | 32–47、48–63 | 20–27 | 28 |
+
+链接时固定 selection 在第 9 组，hart_state 在第 11–14 组，跟踪固件的 epoch_sync 在第 15 组。结果槽不再随轮次挤出本核页号行。hart 0 仍负责准备数据和页表，控制结构和目标访存也会影响它的缓存。逐轮差分保留正负号，不能把小幅负值直接解释为追踪提高了执行速度。
+
+更新布局后重新生成 `mc-random` 计划，重建随机 Gate 和正式矩阵的全部固件，含独立参考。同一份对照只使用同版的三种固件。已有结果时，首次 build 追加 `--rebuild`，执行器会先把该计划的既有构建和运行产物移入 `history/`。不要用 `--resume` 接续旧布局。已通过且 ELF 未变的 SAME_PTE 和 MC ACCESS 可复用。
+
 ## 生成与离线验证
 
 ```bash

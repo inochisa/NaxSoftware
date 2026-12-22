@@ -120,6 +120,12 @@ def audit_random_selection(elf: Path, table: dict, data: bytes, expected: dict) 
               3 if code == 1 else 0, 6, code, int(code != 2), pages, seed or 0)
     if len(data) != 64 or struct.unpack("<6Q4I", data) != wanted:
         raise AuditError("MC RANDOM selection differs from plan")
+    controls = {"dirtygen_perf_mc_selection": 0x80008240, "hart_state": 0x800082c0}
+    if code != 2:
+        controls["epoch_sync"] = 0x800083c0
+    for name, address in controls.items():
+        if table.get(name) != address:
+            raise AuditError(f"MC RANDOM {name} moved from {address:#x}")
     base = table["mc_random_ids"]
     if (base != 0x80040000 or dims["sequence_sha256"] != expected["sequence_sha256"] or
             functional.byte_range(elf, base, base + 4096) != stream.ljust(4096, b"\0")):
@@ -129,7 +135,8 @@ def audit_random_selection(elf: Path, table: dict, data: bytes, expected: dict) 
         raise AuditError("NO_TRACKING contains an epoch path")
     return dict(status="PASS", magic=hex(mc_random.MAGIC), bytes=len(data), abi=2,
                 selection_sha256=hashlib.sha256(data).hexdigest(), validation_profile=int(code != 2),
-                workload=workload, hart_count=harts, backend=backend, input_address=base, **dims)
+                workload=workload, hart_count=harts, backend=backend, input_address=base,
+                control_addresses=controls, **dims)
 
 
 def audit_access_selection(elf: Path, expected: dict) -> dict:
@@ -320,13 +327,15 @@ def audit_repeat_static(elf: Path, *, access=False, random=False) -> dict:
     """Reuse the measurement path audits for each new MC REPEAT selection."""
     text = functional.disassembly(elf)
     complete = functional.function_disassembly(elf, "dirtygen_perf_mc_complete")
+    dispatch = functional.function_disassembly(elf, "dirtygen_perf_mc_wp_trap_dispatch")
+    if random and re.search(r"\bjalr?\b.*<(?:mc_random_result_slot|result)(?:\.|>)", dispatch):
+        raise AuditError("MC RANDOM fault path calls a result address helper")
     try:
         return {
             "guest": audit_repeat_guest(text, functional.symbols(elf), random=random),
             "trap": functional.audit_trap(text, "dirtygen_perf_mc_wp", fault_timing=access),
             "trap_stack": functional.audit_trap_stack(elf, text, "mc"),
-            "fault_path": audit_measurement_dispatch_block(
-                functional.function_disassembly(elf, "dirtygen_perf_mc_wp_trap_dispatch")),
+            "fault_path": audit_measurement_dispatch_block(dispatch),
             **({"access_timing": audit_access_timing(text, complete)} if access else
                {"no_fault_cycle_reads": timing.audit_no_fault_cycle_reads(text, "mc")}),
             "cycle_reader": timing.audit_ordered_cycle_reader(
